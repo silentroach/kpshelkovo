@@ -3,6 +3,7 @@ title: Вода пропала или идёт со слабым напором
 service: water
 kind: incident
 started_at: 28.11.2026
+ended_at: 28.11.2026 21:00
 areas:
   - forest
   - village
