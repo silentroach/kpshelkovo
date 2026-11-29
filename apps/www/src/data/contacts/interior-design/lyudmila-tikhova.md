@@ -1,7 +1,7 @@
 ---
 title: 'Людмила Тихова'
 slug: 'lyudmila-tikhova'
-category: 'construction'
+category: 'interior-design'
 summary: 'Дизайн интерьера квартир и домов'
 contacts:
   phone: '+7 913 738-00-91'

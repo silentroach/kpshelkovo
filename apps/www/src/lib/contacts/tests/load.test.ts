@@ -98,6 +98,7 @@ describe('buildContactsDataset', () => {
   it('orders populated categories by resident tasks regardless of input order', () => {
     const entries = [
       entry({ id: 'fence/fence', data: { category: 'fence' } }),
+      entry({ id: 'interior-design/designer', data: { category: 'interior-design' } }),
       entry({ id: 'services/services', data: { category: 'services' } }),
       entry({ id: 'plumbing/septic', data: { category: 'plumbing' } }),
       entry({
@@ -128,6 +129,7 @@ describe('buildContactsDataset', () => {
         "houses",
         "plumbing",
         "construction",
+        "interior-design",
         "electricity",
         "fence",
         "furniture",

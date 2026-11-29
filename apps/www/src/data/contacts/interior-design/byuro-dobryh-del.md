@@ -1,7 +1,7 @@
 ---
 title: 'Бюро Добрых Дел'
 slug: 'byuro-dobryh-del'
-category: 'construction'
+category: 'interior-design'
 summary: 'Дизайн интерьера квартир и частных домов, в том числе онлайн'
 contacts:
   website: 'https://design62.ru/'

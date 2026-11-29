@@ -2,6 +2,7 @@ export const CONTACT_CATEGORIES = [
   'houses',
   'plumbing',
   'construction',
+  'interior-design',
   'electricity',
   'fence',
   'furniture',
