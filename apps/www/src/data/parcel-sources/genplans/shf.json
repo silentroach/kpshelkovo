@@ -1,7 +1,7 @@
 {
   "part": "shf",
   "page": "https://genplan.zmotech.ru/shelkovo-forest/",
-  "capturedAt": "2026-11-27T19:05:03.496Z",
+  "capturedAt": "2026-11-29T19:06:23.208Z",
   "plots": [
     {
       "id": "M1",
@@ -181,7 +181,7 @@
     {
       "id": "M27",
       "cadastralReference": "50:33:0010101:1275",
-      "status": "Свободен",
+      "status": "Забронирован",
       "location": "с видом на лес",
       "objectprice": 3299000
     },
