@@ -18,17 +18,17 @@ import {
 
 describe('contact routes', () => {
   it('builds stable index, category and detail URLs', () => {
-    const contact = { category: 'fence', slug: 'ivan-petrov-fence' };
+    const contact = { category: 'interior-design', slug: 'designer' };
 
     expect(contactsUrl()).toBe('/sarafan/');
     expect(contactsMarkdownUrl()).toBe('/sarafan/index.md');
-    expect(contactCategoryUrl(contact)).toBe('/sarafan/fence/');
-    expect(contactCategoryMarkdownUrl(contact)).toBe('/sarafan/fence/index.md');
-    expect(contactUrl(contact)).toBe('/sarafan/fence/ivan-petrov-fence/');
-    expect(contactMarkdownUrl(contact)).toBe('/sarafan/fence/ivan-petrov-fence/index.md');
-    expect(contactVcfUrl(contact)).toBe('/sarafan/fence/ivan-petrov-fence/contact.vcf');
+    expect(contactCategoryUrl(contact)).toBe('/sarafan/interior-design/');
+    expect(contactCategoryMarkdownUrl(contact)).toBe('/sarafan/interior-design/index.md');
+    expect(contactUrl(contact)).toBe('/sarafan/interior-design/designer/');
+    expect(contactMarkdownUrl(contact)).toBe('/sarafan/interior-design/designer/index.md');
+    expect(contactVcfUrl(contact)).toBe('/sarafan/interior-design/designer/contact.vcf');
     expect(contactCanonical(contact)).toBe(
-      'https://kpshelkovo.online/sarafan/fence/ivan-petrov-fence/'
+      'https://kpshelkovo.online/sarafan/interior-design/designer/'
     );
   });
 
