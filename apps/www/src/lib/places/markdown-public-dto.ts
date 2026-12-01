@@ -7,6 +7,11 @@ export type PlaceMarkdownPublicDto = {
   readonly category: PlaceCategory;
   readonly status: PlaceStatus;
   readonly availability?: 'closed';
+  readonly closures?: readonly {
+    readonly start: string;
+    readonly end?: string;
+    readonly url?: string;
+  }[];
   readonly address?: string;
   readonly map: {
     readonly url: string;

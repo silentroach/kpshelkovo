@@ -93,6 +93,84 @@ describe('PlaceMap', () => {
     }
   );
 
+  it('updates the same focused marker at both closure boundaries', async () => {
+    vi.useRealTimers();
+    vi.useFakeTimers({
+      toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval']
+    });
+    vi.setSystemTime(new Date('2026-08-17T07:15:12Z'));
+    const starts = Date.parse('2026-08-17T07:16:00Z');
+    const ends = Date.parse('2026-08-17T07:17:00Z');
+    const view = render(PlaceMap, {
+      props: {
+        places: [
+          {
+            ...place,
+            status: 'planned',
+            statusLabel: 'Планируется',
+            closure: {
+              initialClosed: false,
+              changes: [
+                { at: starts, closed: true },
+                { at: ends, closed: false }
+              ]
+            }
+          }
+        ]
+      }
+    });
+    await vi.waitFor(() => expect(markerElements).toHaveLength(1));
+    const marker = markerElements[0]!;
+    mapElements[0]?.append(marker);
+    marker.focus();
+    const readMarker = () => ({
+      href: marker.getAttribute('href'),
+      name: marker.getAttribute('aria-label'),
+      title: marker.title,
+      open: marker.dataset.open,
+      cross: Boolean(marker.querySelector('.place-marker-badge--closed'))
+    });
+
+    vi.advanceTimersByTime(starts - Date.now() - 1);
+    const before = readMarker();
+    vi.advanceTimersByTime(1);
+    const during = readMarker();
+    vi.advanceTimersByTime(ends - Date.now());
+    const after = readMarker();
+    expect({ before, during, after }).toMatchInlineSnapshot(`
+      {
+        "after": {
+          "cross": false,
+          "href": "/map/burzhuyka/",
+          "name": "Открыть место «Буржуйка», Планируется, открыто до 22:00",
+          "open": "true",
+          "title": "Буржуйка, Планируется
+      открыто до 22:00",
+        },
+        "before": {
+          "cross": false,
+          "href": "/map/burzhuyka/",
+          "name": "Открыть место «Буржуйка», Планируется, открыто до 10:16",
+          "open": "true",
+          "title": "Буржуйка, Планируется
+      открыто до 10:16",
+        },
+        "during": {
+          "cross": true,
+          "href": "/map/burzhuyka/",
+          "name": "Открыть место «Буржуйка», Планируется, Временно закрыто",
+          "open": undefined,
+          "title": "Буржуйка, Планируется
+      Временно закрыто",
+        },
+      }
+    `);
+    expect(document.activeElement).toBe(marker);
+    expect(clustererProps[0]?.features).toHaveLength(1);
+    view.unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('renders the place as an accessible detail link and fits its coordinates', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
 

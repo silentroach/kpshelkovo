@@ -1,6 +1,8 @@
 import type { LngLatBounds } from '@yandex/ymaps3-types';
 import type { Snippet } from 'svelte';
 
+import type { PlaceMarkerClosure } from '@/lib/places/place-marker-types';
+
 import type { PlaceMapLayer, PlaceMarker, PlaceStatus } from './schema';
 import type { PlaceCoordinates, PlaceGeometry, PlaceOpeningHours } from './types';
 
@@ -15,6 +17,7 @@ export interface PlaceMapItem {
   readonly marker?: PlaceMarker;
   readonly status: PlaceStatus;
   readonly availability?: 'closed';
+  readonly closure?: PlaceMarkerClosure;
   readonly statusLabel?: string;
   readonly coordinates: PlaceCoordinates;
   readonly geometry?: PlaceGeometry;

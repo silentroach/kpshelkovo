@@ -31,6 +31,15 @@ const frontmatterSchema = z.strictObject({
   ]),
   status: z.enum(['existing', 'planned', 'underConstruction']),
   availability: z.literal('closed').optional(),
+  closures: z
+    .array(
+      z.strictObject({
+        start: z.string(),
+        end: z.string().optional(),
+        url: z.url().optional()
+      })
+    )
+    .optional(),
   address: z.string().min(1).optional(),
   map: z.strictObject({
     url: z.url(),
@@ -145,6 +154,38 @@ describe('places Markdown', () => {
       }
     `);
     expect(readCard(place).frontmatter).not.toHaveProperty('availability');
+  });
+
+  it('exports closure dates and sources without inventing time or a reopening date', () => {
+    const { frontmatter } = readCard({
+      ...place,
+      closures: [
+        {
+          start: Date.parse('2026-11-15T00:00:00+03:00'),
+          startIso: '2026-11-15',
+          sourceUrl: '/news/2026/11/checkpoint-closures/'
+        },
+        {
+          start: Date.parse('2026-12-08T10:00:00+03:00'),
+          end: Date.parse('2026-12-08T14:00:00+03:00'),
+          startIso: '2026-12-08T10:00:00+03:00',
+          endIso: '2026-12-08T14:00:00+03:00'
+        }
+      ]
+    });
+    expect(frontmatter.closures).toMatchInlineSnapshot(`
+      [
+        {
+          "start": "2026-11-15",
+          "url": "https://example.com/news/2026/11/checkpoint-closures/",
+        },
+        {
+          "end": "2026-12-08T14:00:00+03:00",
+          "start": "2026-12-08T10:00:00+03:00",
+        },
+      ]
+    `);
+    expect(readCard(place).frontmatter).not.toHaveProperty('closures');
   });
   it('keeps the complete graph and context independently of the compact HTML selection', () => {
     const incidents = [

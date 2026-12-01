@@ -24,6 +24,7 @@ const rawPlaceGeometryFiles = import.meta.glob<string>('../../data/places/*.geoj
   query: '?raw'
 });
 const placeGeometries = parsePlaceGeometryFiles(rawPlaceGeometryFiles);
+const placesBuildMs = Date.now();
 
 let cache: Promise<PlacesDataset> | undefined;
 let graphCache: Promise<PlacesWithBacklinksDataset> | undefined;
@@ -31,11 +32,13 @@ let graphCache: Promise<PlacesWithBacklinksDataset> | undefined;
 export const buildPlacesDataset = (
   entries: readonly PlaceEntry[],
   opts?: {
+    readonly buildMs?: number;
     readonly contactUrls?: ReadonlyMap<string, string>;
     readonly geometries?: ReadonlyMap<string, PlaceGeometry>;
     readonly mentionRegistry?: SiteMentionRegistry;
   }
 ): PlacesDataset => {
+  const buildMs = opts?.buildMs ?? Date.now();
   const contactUrls = opts?.contactUrls ?? new Map<string, string>();
   const geometries = opts?.geometries ?? new Map();
   const placeSlugs = new Set(entries.map((entry) => entry.id));
@@ -56,6 +59,7 @@ export const buildPlacesDataset = (
       }
 
       return mapRawPlace(entry, {
+        buildMs,
         contact: contactId && contactUrl ? { id: contactId, url: contactUrl } : undefined,
         geometry: geometries.get(entry.id),
         mentionRegistry: opts?.mentionRegistry
@@ -80,6 +84,7 @@ const buildPlacesData = async (): Promise<PlacesDataset> => {
   );
 
   return buildPlacesDataset(entries, {
+    buildMs: placesBuildMs,
     contactUrls,
     geometries: placeGeometries,
     mentionRegistry

@@ -1,8 +1,10 @@
 import { z } from 'astro/zod';
 
 import { CONTACT_CATEGORIES, CONTACT_SLUG } from '@/lib/contacts/schema';
+import { contentDateSchema } from '@/lib/content-date';
 import { RawSearchAliasesSchema } from '@/lib/search/raw-schema';
 
+import { getPlaceClosureEndMs } from './closure-dates';
 import {
   PLACE_CATEGORIES,
   PLACE_MAP_LAYERS,
@@ -35,6 +37,28 @@ const isHttpsUrl = (value: string): boolean => {
 const httpsUrl = nonBlankText.url().refine(isHttpsUrl, {
   message: 'url must use https://'
 });
+
+const closureSourceUrl = nonBlankText.refine(
+  (value) =>
+    /^\/(?!\/)[^\s\\]*$/u.test(value) || (/^https:\/\//iu.test(value) && isHttpsUrl(value)),
+  { message: 'source_url must be a site path or an HTTPS URL' }
+);
+
+const closure = z
+  .object({
+    started_at: contentDateSchema('started_at'),
+    ended_at: contentDateSchema('ended_at').optional(),
+    source_url: closureSourceUrl.optional()
+  })
+  .strict()
+  .refine(
+    ({ started_at, ended_at }) =>
+      !ended_at || getPlaceClosureEndMs(ended_at) > started_at.at.valueOf(),
+    {
+      path: ['ended_at'],
+      message: 'ended_at must be later than started_at after date-only normalization'
+    }
+  );
 
 const YANDEX_MAP_ORIGIN = 'https://yandex.ru';
 const YANDEX_MAP_PATH = /^\/(?:maps|navi)(?:\/|$)/u;
@@ -114,6 +138,7 @@ export const RawPlaceSchema = z
     marker: z.enum(PLACE_MARKERS).optional(),
     status: z.enum(PLACE_STATUSES),
     availability: z.literal('closed').optional(),
+    closures: z.array(closure).optional(),
     show_on_map: z.boolean().optional(),
     map_layer: z.enum(PLACE_MAP_LAYERS).optional(),
     map_preview: z.literal('square').optional(),
