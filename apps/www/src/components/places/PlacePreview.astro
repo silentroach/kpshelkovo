@@ -3,6 +3,7 @@ import MapPreview from '@/components/maps/MapPreview.astro';
 import type { MapPreviewData } from '@/components/maps/map-preview.types';
 import { normalizeCoordinate } from '@/lib/geometry/coordinate-precision';
 import { EditorialMapDataSchema } from '@/lib/geometry/editorial-map-data-schema';
+import { toPlaceMarkerClosure } from '@/lib/places/place-marker-data';
 import { formatPlaceStatus } from '@/lib/places/view';
 
 import { PLACE_MARKER_IMAGES } from './marker-images';
@@ -11,13 +12,16 @@ import type { PlacePreviewProps as Props } from './place-preview.types';
 
 const { place } = Astro.props;
 const marker = place.marker ? PLACE_MARKER_IMAGES[place.marker] : undefined;
+const closure = toPlaceMarkerClosure(place);
 const badgeKind =
   place.availability === 'closed'
     ? 'closed'
     : place.openingHours
       ? 'hours'
       : undefined;
-const markerLabel = `Открыть карту: ${place.name}${place.availability === 'closed' ? `${place.status === 'existing' ? '' : `, ${formatPlaceStatus(place.status)}`}, Закрыто` : ''}`;
+const baseLabel = `Открыть карту: ${place.name}`;
+const closedLabel = `${baseLabel}${place.status === 'existing' ? '' : `, ${formatPlaceStatus(place.status)}`}, ${closure ? 'Временно закрыто' : 'Закрыто'}`;
+const markerLabel = place.availability === 'closed' ? closedLabel : baseLabel;
 const preview = {
   coordinates: {
     lat: normalizeCoordinate(place.coordinates.lat),
@@ -27,6 +31,7 @@ const preview = {
     ? EditorialMapDataSchema.parse(place.geometry)
     : undefined,
   openingHours: place.openingHours,
+  closure,
   interactive: true,
   copyrightsPosition: 'bottom right',
 } satisfies MapPreviewData;
@@ -47,6 +52,8 @@ const preview = {
       draggable="false"
       aria-label={markerLabel}
       title={markerLabel}
+      data-place-label={closure ? baseLabel : undefined}
+      data-closed-label={closure ? closedLabel : undefined}
     >
       {marker ? (
         <img
@@ -59,9 +66,14 @@ const preview = {
       ) : (
         <span class="ui-map-marker" />
       )}
-      {badgeKind && (
+      {(badgeKind || closure?.changes?.length) && (
         <span
-          class={`place-marker-badge place-marker-badge--${badgeKind}`}
+          class:list={[
+            'place-marker-badge',
+            badgeKind && `place-marker-badge--${badgeKind}`,
+          ]}
+          data-place-badge={closure ? '' : undefined}
+          hidden={!badgeKind}
           aria-hidden="true"
         />
       )}

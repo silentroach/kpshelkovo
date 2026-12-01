@@ -57,7 +57,7 @@ static/InfrastructureTable.XXXXXXXX.js:
     rendered: 3563
 static/MapPreview.astro_astro_type_script_index_0_lang.XXXXXXXX.js:
   apps/www/src/components/maps/map-preview.ts:
-    rendered: 6052
+    rendered: 7513
   apps/www/src/components/maps/MapPreview.astro?astro&type=script&index=0&lang.ts:
     rendered: 171
 static/PlaceMap.XXXXXXXX.js:
@@ -70,7 +70,7 @@ static/PlaceMap.XXXXXXXX.js:
   apps/www/src/components/places/place-marker-badge.css:
     rendered: 0
   apps/www/src/components/places/PlaceMap.svelte:
-    rendered: 66015
+    rendered: 67731
   apps/www/src/components/places/PlaceMap.svelte?svelte&type=style&lang.css:
     rendered: 0
   apps/www/src/lib/parcels/parcel-url.ts:
@@ -113,7 +113,7 @@ static/PlaceMap.XXXXXXXX.js:
     rendered: 93
 static/PlaceOpeningHours.astro_astro_type_script_index_0_lang.XXXXXXXX.js:
   apps/www/src/components/places/PlaceOpeningHours.astro?astro&type=script&index=0&lang.ts:
-    rendered: 1147
+    rendered: 138
 static/ServiceTable.XXXXXXXX.js:
   apps/www/src/compare/components/ServiceTable.svelte:
     rendered: 1209
@@ -468,6 +468,9 @@ static/index.astro_astro_type_script_index_0_lang-5.XXXXXXXX.js:
     rendered: 5906
   apps/www/src/pages/status/calendar/[year]/index.astro?astro&type=script&index=0&lang.ts:
     rendered: 124
+static/index.astro_astro_type_script_index_0_lang-6.XXXXXXXX.js:
+  apps/www/src/pages/map/[slug]/index.astro?astro&type=script&index=0&lang.ts:
+    rendered: 124
 static/lazy.XXXXXXXX.js:
   apps/www/src/components/search/lazy.ts:
     rendered: 550
@@ -497,7 +500,7 @@ static/number.XXXXXXXX.js:
     rendered: 857
 static/opening-hours.XXXXXXXX.js:
   apps/www/src/lib/places/opening-hours.ts:
-    rendered: 1421
+    rendered: 1766
 static/page.XXXXXXXX.js:
   astro:scripts/page.js:
     rendered: 33
@@ -520,6 +523,12 @@ static/parcel-set-outline.XXXXXXXX.js:
     rendered: 10392
   packages/geo/src/polygon-union.ts:
     rendered: 444
+static/place-availability.XXXXXXXX.js:
+  apps/www/src/components/places/place-availability.ts:
+    rendered: 4112
+static/place-marker-state.XXXXXXXX.js:
+  apps/www/src/lib/places/place-marker-state.ts:
+    rendered: 780
 static/prefetch.XXXXXXXX.js:
   node_modules/.pnpm/astro@7.4.13_@types+node@26.5.0_esbuild@0.28.2_yaml@2.9.1/node_modules/astro/dist/prefetch/index.js:
     rendered: 5005
@@ -535,7 +544,7 @@ static/runtime.XXXXXXXX.js:
   apps/www/src/lib/yandex-maps/open-maps-control.ts:
     rendered: 349
   apps/www/src/lib/yandex-maps/runtime.ts:
-    rendered: 2355
+    rendered: 3635
 static/schema.XXXXXXXX.js:
   apps/www/src/lib/parcels/schema.ts:
     rendered: 140

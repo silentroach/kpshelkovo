@@ -1,31 +1,31 @@
 - file: static/404.XXXXXXXX.css
   bytes: 1647
-  brotli: 616
+  brotli: 619
   gzip: 720
 - file: static/BaseLayout.XXXXXXXX.css
-  bytes: 58710
-  brotli: 9238
-  gzip: 10361
+  bytes: 59406
+  brotli: 9374
+  gzip: 10530
 - file: static/BaseLayout.astro_astro_type_script_index_0_lang.XXXXXXXX.js
   bytes: 11277
-  brotli: 3570
-  gzip: 4111
+  brotli: 3566
+  gzip: 4110
 - file: static/Breadcrumbs.XXXXXXXX.css
   bytes: 2418
-  brotli: 528
-  gzip: 629
+  brotli: 534
+  gzip: 628
 - file: static/ClientRouter.astro_astro_type_script_index_0_lang.XXXXXXXX.js
   bytes: 14184
   brotli: 4316
   gzip: 4832
 - file: static/CommonSpacesTable.XXXXXXXX.js
   bytes: 1325
-  brotli: 638
-  gzip: 780
+  brotli: 634
+  gzip: 783
 - file: static/ComparisonTable.XXXXXXXX.js
   bytes: 3607
-  brotli: 1442
-  gzip: 1712
+  brotli: 1429
+  gzip: 1696
 - file: static/ContactListItem.XXXXXXXX.css
   bytes: 700
   brotli: 244
@@ -36,8 +36,8 @@
   gzip: 518
 - file: static/EditorialMapScript.astro_astro_type_script_index_0_lang.XXXXXXXX.js
   bytes: 3265
-  brotli: 1254
-  gzip: 1451
+  brotli: 1253
+  gzip: 1452
 - file: static/EventList.XXXXXXXX.css
   bytes: 555
   brotli: 197
@@ -61,7 +61,7 @@
 - file: static/InfrastructureTable.XXXXXXXX.js
   bytes: 2536
   brotli: 955
-  gzip: 1145
+  gzip: 1148
 - file: static/InventoryKindList.XXXXXXXX.css
   bytes: 461
   brotli: 170
@@ -76,16 +76,16 @@
   gzip: 184
 - file: static/LinkWithIcon.XXXXXXXX.css
   bytes: 488
-  brotli: 196
-  gzip: 242
+  brotli: 200
+  gzip: 244
 - file: static/MapPreview.XXXXXXXX.css
   bytes: 1200
   brotli: 350
   gzip: 457
 - file: static/MapPreview.astro_astro_type_script_index_0_lang.XXXXXXXX.js
-  bytes: 4169
-  brotli: 1517
-  gzip: 1759
+  bytes: 5099
+  brotli: 1798
+  gzip: 2076
 - file: static/NewsArchiveSummary.XXXXXXXX.css
   bytes: 261
   brotli: 115
@@ -107,21 +107,20 @@
   brotli: 290
   gzip: 371
 - file: static/PlaceMap.XXXXXXXX.js
-  bytes: 35222
-  brotli: 11251
-  gzip: 12580
+  bytes: 35978
+  brotli: 11550
+  gzip: 12879
 - file: static/PlaceOpeningHours.astro_astro_type_script_index_0_lang.XXXXXXXX.js
-  bytes: 693
-  brotli: 338
-  gzip: 433
+  bytes: 78
+  brotli: 72
 - file: static/ReviewMeta.XXXXXXXX.css
   bytes: 863
-  brotli: 264
-  gzip: 325
+  brotli: 267
+  gzip: 324
 - file: static/ServiceTable.XXXXXXXX.js
   bytes: 923
-  brotli: 476
-  gzip: 559
+  brotli: 489
+  gzip: 562
 - file: static/ShelkovoArea.XXXXXXXX.css
   bytes: 217
   brotli: 126
@@ -135,9 +134,9 @@
   brotli: 196
   gzip: 231
 - file: static/StatusIncidentRow.XXXXXXXX.css
-  bytes: 1618
-  brotli: 360
-  gzip: 436
+  bytes: 1748
+  brotli: 381
+  gzip: 450
 - file: static/StatusServiceState.astro_astro_type_script_index_0_lang.XXXXXXXX.js
   bytes: 739
   brotli: 385
@@ -174,13 +173,13 @@
   brotli: 984
   gzip: 1120
 - file: static/client-2.XXXXXXXX.js
-  bytes: 56060
-  brotli: 19357
-  gzip: 21377
+  bytes: 56093
+  brotli: 19355
+  gzip: 21397
 - file: static/client.XXXXXXXX.js
   bytes: 1005
-  brotli: 478
-  gzip: 549
+  brotli: 473
+  gzip: 551
 - file: static/editorial-map.XXXXXXXX.css
   bytes: 3694
   brotli: 847
@@ -200,17 +199,17 @@
   brotli: 2108
   gzip: 2432
 - file: static/explorer-component.XXXXXXXX.js
-  bytes: 23599
-  brotli: 7847
-  gzip: 8970
+  bytes: 23603
+  brotli: 7823
+  gzip: 8955
 - file: static/format-date.XXXXXXXX.js
   bytes: 429
   brotli: 235
   gzip: 267
 - file: static/index-client.XXXXXXXX.js
   bytes: 2166
-  brotli: 883
-  gzip: 982
+  brotli: 884
+  gzip: 977
 - file: static/index-1.XXXXXXXX.css
   bytes: 15491
   brotli: 2672
@@ -240,17 +239,17 @@
   brotli: 1197
   gzip: 1418
 - file: static/index-8.XXXXXXXX.css
-  bytes: 8004
-  brotli: 1502
-  gzip: 1781
+  bytes: 9449
+  brotli: 1677
+  gzip: 1948
 - file: static/index-9.XXXXXXXX.css
-  bytes: 15906
-  brotli: 3031
-  gzip: 3473
+  bytes: 15919
+  brotli: 3033
+  gzip: 3459
 - file: static/index-10.XXXXXXXX.css
-  bytes: 6534
-  brotli: 1134
-  gzip: 1309
+  bytes: 7000
+  brotli: 1209
+  gzip: 1396
 - file: static/index-11.XXXXXXXX.css
   bytes: 1109
   brotli: 296
@@ -328,9 +327,9 @@
   brotli: 176
   gzip: 212
 - file: static/index-30.XXXXXXXX.css
-  bytes: 5804
-  brotli: 969
-  gzip: 1123
+  bytes: 5978
+  brotli: 1006
+  gzip: 1143
 - file: static/index-31.XXXXXXXX.css
   bytes: 1607
   brotli: 443
@@ -358,18 +357,21 @@
   bytes: 2828
   brotli: 969
   gzip: 1118
+- file: static/index.astro_astro_type_script_index_0_lang-6.XXXXXXXX.js
+  bytes: 77
+  brotli: 69
 - file: static/index.astro_astro_type_script_index_0_lang.XXXXXXXX.js
   bytes: 2146
-  brotli: 1021
-  gzip: 1176
+  brotli: 1016
+  gzip: 1177
 - file: static/lazy.XXXXXXXX.css
   bytes: 2417
   brotli: 619
   gzip: 765
 - file: static/lazy.XXXXXXXX.js
   bytes: 18649
-  brotli: 6714
-  gzip: 7599
+  brotli: 6697
+  gzip: 7604
 - file: static/lifecycle.XXXXXXXX.js
   bytes: 631
   brotli: 296
@@ -385,9 +387,9 @@
   brotli: 248
   gzip: 278
 - file: static/opening-hours.XXXXXXXX.js
-  bytes: 756
-  brotli: 406
-  gzip: 458
+  bytes: 925
+  brotli: 485
+  gzip: 541
 - file: static/page.XXXXXXXX.js
   bytes: 47
 - file: static/parcel-label.XXXXXXXX.js
@@ -402,10 +404,18 @@
   bytes: 42203
   brotli: 13692
   gzip: 15038
+- file: static/place-availability.XXXXXXXX.js
+  bytes: 2316
+  brotli: 939
+  gzip: 1098
 - file: static/place-marker-badge.XXXXXXXX.css
-  bytes: 1307
-  brotli: 385
-  gzip: 478
+  bytes: 1348
+  brotli: 390
+  gzip: 490
+- file: static/place-marker-state.XXXXXXXX.js
+  bytes: 438
+  brotli: 241
+  gzip: 285
 - file: static/prefetch.XXXXXXXX.js
   bytes: 2491
   brotli: 964
@@ -423,9 +433,9 @@
   brotli: 276
   gzip: 350
 - file: static/runtime.XXXXXXXX.js
-  bytes: 1500
-  brotli: 746
-  gzip: 886
+  bytes: 2158
+  brotli: 1012
+  gzip: 1178
 - file: static/schema.XXXXXXXX.js
   bytes: 250
   brotli: 197

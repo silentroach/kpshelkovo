@@ -15,6 +15,11 @@ export const toPlaceMarkdownPublic = (place: Place): PlaceMarkdownPublicDto => {
     category: place.category,
     status: place.status,
     availability: place.availability,
+    closures: place.closures?.map(({ startIso, endIso, sourceUrl }) => ({
+      start: startIso,
+      end: endIso,
+      url: sourceUrl ? absoluteUrl(sourceUrl) : undefined
+    })),
     address: place.address,
     map: {
       url: absoluteUrl(place.mapUrl),

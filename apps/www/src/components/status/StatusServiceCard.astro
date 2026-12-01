@@ -143,6 +143,13 @@ const ServiceIcon = serviceIcons[summary.service];
     padding: 1rem var(--page-content-inset);
   }
 
+  .status-service-row:has(
+    :global([data-status-service-state='amber']),
+    :global([data-status-service-state='red'])
+  ) {
+    padding-inline-start: max(1rem, var(--page-content-inset));
+  }
+
   .status-service-row:has(:global([data-status-service-state='amber'])) {
     background: color-mix(
       in oklab,

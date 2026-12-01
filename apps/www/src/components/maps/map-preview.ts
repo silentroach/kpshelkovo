@@ -1,7 +1,7 @@
 import type { LngLat, Margin, YMap, YMapLocationRequest } from '@yandex/ymaps3-types';
 
 import { createEditorialMapObjects, getEditorialMapBounds } from '@/components/maps/editorial-map';
-import { isPlaceOpen } from '@/lib/places/opening-hours';
+import { getPlaceMarkerState } from '@/lib/places/place-marker-state';
 import { createOpenMapsControl, OPEN_MAPS_BUTTON_TITLE } from '@/lib/yandex-maps/open-maps-control';
 import { installYandexMapsRuntimeHeadPersistence, loadYandexMaps } from '@/lib/yandex-maps/runtime';
 
@@ -40,6 +40,7 @@ export class MapPreviewElement extends HTMLElement {
   private sizeObserver?: ResizeObserver;
   private actionObserver?: MutationObserver;
   private markerUpdateTimer?: number;
+  private refreshMarker?: () => void;
   private gestureController?: AbortController;
 
   connectedCallback(): void {
@@ -89,8 +90,13 @@ export class MapPreviewElement extends HTMLElement {
     this.gestureController = undefined;
     this.actionObserver?.disconnect();
     this.actionObserver = undefined;
-    window.clearInterval(this.markerUpdateTimer);
+    window.clearTimeout(this.markerUpdateTimer);
     this.markerUpdateTimer = undefined;
+    if (this.refreshMarker) {
+      document.removeEventListener('visibilitychange', this.refreshMarker);
+      window.removeEventListener('pageshow', this.refreshMarker);
+    }
+    this.refreshMarker = undefined;
     const canvas = this.querySelector<HTMLElement>('[data-canvas]');
     map?.destroy();
     canvas?.replaceChildren();
@@ -179,13 +185,41 @@ export class MapPreviewElement extends HTMLElement {
         // Preserve the browser's link menu before the SDK cancels context menus.
         marker.addEventListener('contextmenu', (event) => event.stopPropagation());
       }
-      const openingHours = data.openingHours;
-      if (openingHours) {
+      const { openingHours, closure } = data;
+      if (openingHours || closure?.changes?.length) {
+        const badge = marker.querySelector<HTMLElement>('[data-place-badge]');
         const refreshMarker = (): void => {
-          marker.dataset.open = String(isPlaceOpen(openingHours));
+          window.clearTimeout(this.markerUpdateTimer);
+          const now = new Date();
+          const state = getPlaceMarkerState(openingHours, undefined, closure, now);
+          if (state.hasOpeningHours) marker.dataset.open = String(Boolean(state.closingTime));
+          else delete marker.dataset.open;
+
+          if (badge) {
+            badge.classList.toggle('place-marker-badge--closed', Boolean(state.closure));
+            badge.classList.toggle('place-marker-badge--hours', state.hasOpeningHours);
+            badge.hidden = !state.closure && !state.hasOpeningHours;
+            const label = state.closure ? marker.dataset.closedLabel : marker.dataset.placeLabel;
+            if (label && marker.title !== label) {
+              marker.title = label;
+              marker.setAttribute('aria-label', label);
+            }
+          }
+
+          const nowMs = now.valueOf();
+          const next = closure?.changes?.find(({ at }) => at > nowMs);
+          if (state.hasOpeningHours || next) {
+            const nextMinute = state.hasOpeningHours ? 60_000 - (nowMs % 60_000) : Infinity;
+            this.markerUpdateTimer = window.setTimeout(
+              refreshMarker,
+              Math.min(nextMinute, next ? next.at - nowMs : Infinity)
+            );
+          }
         };
+        this.refreshMarker = refreshMarker;
+        document.addEventListener('visibilitychange', refreshMarker);
+        window.addEventListener('pageshow', refreshMarker);
         refreshMarker();
-        this.markerUpdateTimer = window.setInterval(refreshMarker, 60_000);
       }
       map.addChild(
         new maps.YMapMarker({ coordinates: [data.coordinates.lng, data.coordinates.lat] }, marker)

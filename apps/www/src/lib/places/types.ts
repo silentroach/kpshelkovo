@@ -53,6 +53,23 @@ export interface PlaceOpeningHours {
   readonly periods: readonly PlaceOpeningHoursPeriod[];
 }
 
+export interface PlaceClosure {
+  /** Inclusive Moscow start, in epoch milliseconds. */
+  readonly start: number;
+  /** Exclusive end, in epoch milliseconds. A date-only end advances to the following midnight. */
+  readonly end?: number;
+  /** ISO date or date-time at the precision given by the source. */
+  readonly startIso: string;
+  readonly endIso?: string;
+  readonly sourceUrl?: string;
+}
+
+export interface PlaceClosureSnapshot {
+  readonly buildMs: number;
+  /** Hours hidden at build time that can become effective within the client's 24-hour window. */
+  readonly runtimeOpeningHours?: PlaceOpeningHours;
+}
+
 export type PlaceNameCaseForms = EntityMentionLabelCaseForms;
 
 export interface PlaceMentionTarget extends EntityMentionTarget {
@@ -76,8 +93,12 @@ export interface Place {
   readonly category: PlaceCategory;
   readonly marker?: PlaceMarker;
   readonly status: PlaceStatus;
-  /** Editorial access closure, independent of lifecycle; absence does not mean “open”. */
+  /** Editorial access closure at build time, independent of lifecycle; absence does not mean “open”. */
   readonly availability?: 'closed';
+  readonly manualClosure?: true;
+  /** Active and upcoming periods, ordered by start time. */
+  readonly closures?: readonly PlaceClosure[];
+  readonly closureSnapshot?: PlaceClosureSnapshot;
   readonly summary: string;
   readonly searchAliases?: readonly string[];
   readonly body: PreprocessedSiteMarkdownBody;
@@ -86,7 +107,7 @@ export interface Place {
   readonly coordinates: PlaceCoordinates;
   readonly geometry?: PlaceGeometry;
   readonly mapUrl: string;
-  /** Effective schedule; withheld during editorial closure. Source hours stay in YAML. */
+  /** Effective schedule at build time; withheld during editorial closure. */
   readonly openingHours?: PlaceOpeningHours;
   readonly contact?: PlaceContact;
   readonly url: string;

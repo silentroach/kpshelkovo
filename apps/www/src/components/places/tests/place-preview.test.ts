@@ -538,7 +538,7 @@ it.each([true, false])(
 );
 
 it('keeps marker opening hours current and clears the timer on disconnect', async () => {
-  vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+  vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
   vi.setSystemTime(new Date('2026-09-17T06:59:00Z'));
   const { marker } = setupMaps();
   vi.mocked(loadYandexMaps).mockResolvedValue();
@@ -564,6 +564,47 @@ it('keeps marker opening hours current and clears the timer on disconnect', asyn
   await vi.advanceTimersByTimeAsync(60_000);
   expect(content.dataset.open).toBe('true');
   element.remove();
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+it('updates the same preview marker at a closure boundary and after foregrounding', async () => {
+  vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+  const start = Date.parse('2026-12-08T07:00:00Z');
+  const end = Date.parse('2026-12-08T11:00:00Z');
+  vi.setSystemTime(start - 1);
+  const { marker } = setupMaps();
+  vi.mocked(loadYandexMaps).mockResolvedValue();
+  const element = mount({
+    coordinates: { lng: 37, lat: 55 },
+    closure: {
+      initialClosed: false,
+      changes: [
+        { at: start, closed: true },
+        { at: end, closed: false }
+      ]
+    }
+  });
+  element.querySelector('template')!.innerHTML = `
+    <a href="https://example.com/map" title="КПП" aria-label="КПП"
+      data-place-label="КПП" data-closed-label="КПП, Временно закрыто">
+      <span class="place-marker-badge" data-place-badge hidden></span>
+    </a>`;
+  approach(element);
+  await Promise.resolve();
+  const content = marker.mock.calls[0]![1];
+  const badge = content.querySelector<HTMLElement>('[data-place-badge]')!;
+  expect(badge.hidden).toBe(true);
+
+  await vi.advanceTimersByTimeAsync(1);
+  expect(badge.classList.contains('place-marker-badge--closed')).toBe(true);
+  expect(content.getAttribute('aria-label')).toBe('КПП, Временно закрыто');
+
+  vi.setSystemTime(end);
+  document.dispatchEvent(new Event('visibilitychange'));
+  expect(badge.hidden).toBe(true);
+  expect(content.title).toBe('КПП');
+  expect(content.dataset.open).toBeUndefined();
+  expect(marker).toHaveBeenCalledOnce();
   expect(vi.getTimerCount()).toBe(0);
 });
 

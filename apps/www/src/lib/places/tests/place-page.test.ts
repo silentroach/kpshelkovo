@@ -5,12 +5,19 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
 import { PLACE_MARKER_IMAGES } from '@/components/places/marker-images';
+import { definePlaceAvailabilityElement } from '@/components/places/place-availability';
 // @ts-expect-error Astro modules are resolved by Astro/Vitest at test time.
 import PlacePreview from '@/components/places/PlacePreview.astro';
 import { buildPlaceMapPublicPayload } from '@/lib/places/map-public';
 import { toPlaceMarkdownPublic } from '@/lib/places/markdown-public';
 import type { PlaceMarker } from '@/lib/places/schema';
-import type { PlaceBacklinks, PlaceContact, PlaceOpeningHours } from '@/lib/places/types';
+import type {
+  PlaceBacklinks,
+  PlaceClosure,
+  PlaceClosureSnapshot,
+  PlaceContact,
+  PlaceOpeningHours
+} from '@/lib/places/types';
 import type { StatusIncident } from '@/lib/status/types';
 import { createAstroContainer } from '@/test/astro-container';
 
@@ -25,6 +32,9 @@ const fixture = vi.hoisted(() => ({
     category: 'nature' as const,
     status: 'existing' as const,
     availability: undefined as 'closed' | undefined,
+    manualClosure: undefined as true | undefined,
+    closures: undefined as readonly PlaceClosure[] | undefined,
+    closureSnapshot: undefined as PlaceClosureSnapshot | undefined,
     summary: 'Сад рядом со спортивной площадкой',
     body: 'Подробное описание места.',
     mentions: [],
@@ -92,14 +102,17 @@ vi.mock('@/lib/status/load', () => ({
 // @ts-expect-error Astro page modules are resolved by Astro/Vitest at test time.
 import PlacePage from '@/pages/map/[slug]/index.astro';
 
-const renderPage = async () => {
+const renderPageHtml = async () => {
   const container = await createAstroContainer();
-  const html = await container.renderToString(PlacePage, {
+  return container.renderToString(PlacePage, {
     params: { slug: fixture.place.slug },
     request: new Request(fixture.place.canonical)
   });
+};
+
+const renderPage = async () => {
   const window = new Window();
-  window.document.body.innerHTML = html;
+  window.document.body.innerHTML = await renderPageHtml();
   return window.document;
 };
 
@@ -108,6 +121,8 @@ afterEach(() => {
   Object.assign(fixture.place, originalPlace);
   fixture.neighbors = [];
   fixture.incidents = [];
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 describe('place preview marker', () => {
@@ -207,6 +222,7 @@ describe('place preview marker', () => {
 describe('/map/[slug]/', () => {
   it('renders static closure and preview annotation without schedule scripts', async () => {
     fixture.place.availability = 'closed';
+    fixture.place.manualClosure = true;
     const document = await renderPage();
     const marker = document
       .querySelector('map-preview')
@@ -310,7 +326,9 @@ describe('/map/[slug]/', () => {
     const article = document.querySelector('article');
     const figure = document.querySelector('aside figure');
     expect({
-      hoursBeforeBody: !!article?.querySelector('dl + [data-pagefind-body]'),
+      hoursBeforeBody: !!article?.querySelector(
+        'place-availability:has(dl) + [data-pagefind-body]'
+      ),
       bodyRendered:
         article?.querySelector('[data-pagefind-body]')?.textContent === fixture.place.body,
       summaryRendered: article?.textContent.replace(/\s/g, ' ').includes(fixture.place.summary),
@@ -332,6 +350,219 @@ describe('/map/[slug]/', () => {
         "summaryRendered": false,
       }
     `);
+  });
+
+  it('pre-renders active and upcoming notices with focusable sources and only nearby transitions', async () => {
+    fixture.place.availability = 'closed';
+    fixture.place.closureSnapshot = { buildMs: Date.parse('2026-12-07T10:00:00+03:00') };
+    fixture.place.closures = [
+      {
+        start: Date.parse('2026-11-15T00:00:00+03:00'),
+        startIso: '2026-11-15',
+        sourceUrl: '/news/source/'
+      },
+      {
+        start: Date.parse('2026-12-06T18:30:00+03:00'),
+        startIso: '2026-12-06T18:30:00+03:00',
+        end: Date.parse('2026-12-08T00:00:00+03:00'),
+        endIso: '2026-12-07'
+      },
+      {
+        start: Date.parse('2026-12-08T10:00:00+03:00'),
+        startIso: '2026-12-08T10:00:00+03:00',
+        end: Date.parse('2026-12-08T14:00:00+03:00'),
+        endIso: '2026-12-08T14:00:00+03:00',
+        sourceUrl: 'https://example.com/announcement/'
+      },
+      {
+        start: Date.parse('2026-12-12T00:00:00+03:00'),
+        startIso: '2026-12-12',
+        end: Date.parse('2026-12-15T00:00:00+03:00'),
+        endIso: '2026-12-14'
+      }
+    ];
+    const document = await renderPage();
+    const card = document.querySelector('place-availability')!;
+    const rows = [...card.querySelectorAll('[data-place-closure]')];
+    expect({
+      hasManualLabel: Boolean(document.querySelector('.place-availability')),
+      hasHours: Boolean(card.querySelector('dl')),
+      heading: card.querySelector('h2')?.textContent,
+      rows: rows.map((row) => ({
+        text: [...row.querySelectorAll('[data-closure-active], [data-closure-upcoming]')]
+          .filter((label) => !label.hasAttribute('hidden'))
+          .map((label) => label.textContent.trim().replaceAll('\u00a0', ' ')),
+        href: row.querySelector('a')?.getAttribute('href'),
+        tabIndex: row.querySelector('a')?.tabIndex,
+        start: row.getAttribute('data-closure-start') ?? undefined,
+        end: row.getAttribute('data-closure-end') ?? undefined
+      }))
+    }).toMatchInlineSnapshot(`
+      {
+        "hasHours": false,
+        "hasManualLabel": false,
+        "heading": "Будет закрыто",
+        "rows": [
+          {
+            "end": undefined,
+            "href": "/news/source/",
+            "start": undefined,
+            "tabIndex": 0,
+            "text": [
+              "Временно закрыто с 15 ноября",
+              "Дата открытия неизвестна.",
+            ],
+          },
+          {
+            "end": "1796677200000",
+            "href": undefined,
+            "start": undefined,
+            "tabIndex": undefined,
+            "text": [
+              "Временно закрыто с 18:30 6 декабря по 7 декабря включительно",
+            ],
+          },
+          {
+            "end": undefined,
+            "href": "https://example.com/announcement/",
+            "start": "1796713200000",
+            "tabIndex": 0,
+            "text": [
+              "8 декабря, с 10:00 до 14:00",
+            ],
+          },
+          {
+            "end": undefined,
+            "href": undefined,
+            "start": undefined,
+            "tabIndex": undefined,
+            "text": [
+              "12–14 декабря включительно",
+            ],
+          },
+        ],
+      }
+    `);
+  });
+
+  it.each([false, true])(
+    'updates the warning and hours together across start, pageshow and end (closed at build: %s)',
+    async (closedAtBuild) => {
+      const startIso = '2026-12-08T10:00:00+03:00';
+      const endIso = '2026-12-08T14:00:00+03:00';
+      const start = Date.parse(startIso);
+      const end = Date.parse(endIso);
+      const openingHours = {
+        periods: [{ days: ['tue'], opensAt: '07:00', closesAt: '23:00' }]
+      } satisfies PlaceOpeningHours;
+      fixture.place.closures = [{ start, end, startIso, endIso, sourceUrl: '/news/source/' }];
+      fixture.place.availability = closedAtBuild ? 'closed' : undefined;
+      fixture.place.closureSnapshot = {
+        buildMs: closedAtBuild ? start : start - 60_000,
+        runtimeOpeningHours: closedAtBuild ? openingHours : undefined
+      };
+      fixture.place.openingHours = closedAtBuild ? undefined : openingHours;
+      const html = await renderPageHtml();
+
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(closedAtBuild ? start : start - 1);
+      const window = new Window();
+      const timer = vi.spyOn(window, 'setTimeout');
+      vi.stubGlobal('HTMLElement', window.HTMLElement);
+      vi.stubGlobal('customElements', window.customElements);
+      window.document.body.innerHTML = html;
+      const card = window.document.querySelector('place-availability')!;
+      const status = card.querySelector('[data-place-opening-status]')!;
+      const hours = card.querySelector('dl')!;
+      expect(hours.hasAttribute('hidden')).toBe(closedAtBuild);
+      definePlaceAvailabilityElement('place-availability');
+      const readCard = () => ({
+        visibleGroup:
+          card
+            .querySelector('[data-place-closure-group]:not([hidden])')
+            ?.getAttribute('data-place-closure-group') ?? undefined,
+        showsHours: !hours.hasAttribute('hidden'),
+        title: status.getAttribute('title'),
+        accessibleText: card.querySelector('[aria-live]')?.textContent
+      });
+
+      if (!closedAtBuild) {
+        expect(readCard()).toMatchInlineSnapshot(`
+          {
+            "accessibleText": "Открыто до 10:00",
+            "showsHours": true,
+            "title": "Открыто до 10:00",
+            "visibleGroup": "upcoming",
+          }
+        `);
+        const [refresh, delay] = timer.mock.calls[0]!;
+        expect(delay).toBe(1);
+        vi.setSystemTime(start);
+        if (typeof refresh !== 'function') throw new Error('Expected a scheduled refresh');
+        refresh();
+      }
+      expect(readCard()).toMatchInlineSnapshot(`
+        {
+          "accessibleText": "",
+          "showsHours": false,
+          "title": "",
+          "visibleGroup": "active",
+        }
+      `);
+      expect(card.querySelector('[data-closure-active]:not([hidden])')?.textContent).toContain(
+        'Временно закрыто'
+      );
+
+      vi.setSystemTime(end);
+      window.dispatchEvent(new window.Event('pageshow'));
+      expect(readCard()).toMatchInlineSnapshot(`
+        {
+          "accessibleText": "Открыто до 23:00",
+          "showsHours": true,
+          "title": "Открыто до 23:00",
+          "visibleGroup": undefined,
+        }
+      `);
+      await window.close();
+    }
+  );
+
+  it('updates notices without hours and stops scheduling beyond the last nearby boundary', async () => {
+    const endIso = '2026-12-08T14:00:00+03:00';
+    const end = Date.parse(endIso);
+    fixture.place.availability = 'closed';
+    fixture.place.manualClosure = true;
+    fixture.place.closureSnapshot = { buildMs: end - 60_000 };
+    fixture.place.closures = [
+      { start: Date.parse('2026-12-08T00:00:00+03:00'), startIso: '2026-12-08', end, endIso },
+      { start: Date.parse('2026-12-12T00:00:00+03:00'), startIso: '2026-12-12' }
+    ];
+    const html = await renderPageHtml();
+    const window = new Window();
+    const timer = vi.spyOn(window, 'setTimeout');
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(end);
+    vi.stubGlobal('HTMLElement', window.HTMLElement);
+    vi.stubGlobal('customElements', window.customElements);
+    window.document.body.innerHTML = html;
+    definePlaceAvailabilityElement('place-availability');
+
+    expect({
+      manualLabel: window.document.querySelector('.place-availability')?.textContent,
+      visibleGroup: window.document
+        .querySelector('[data-place-closure-group]:not([hidden])')
+        ?.getAttribute('data-place-closure-group'),
+      hasHours: Boolean(window.document.querySelector('[data-place-hours]')),
+      timers: timer.mock.calls.length
+    }).toMatchInlineSnapshot(`
+      {
+        "hasHours": false,
+        "manualLabel": "Закрыто",
+        "timers": 0,
+        "visibleGroup": "upcoming",
+      }
+    `);
+    await window.close();
   });
 
   it('renders a minimal hidden place with summary and no no-JS map fallback', async () => {

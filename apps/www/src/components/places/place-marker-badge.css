@@ -7,6 +7,10 @@
   pointer-events: none;
 }
 
+.place-marker-badge[hidden] {
+  display: none;
+}
+
 .place-marker-badge::before,
 .place-marker-badge::after {
   position: absolute;

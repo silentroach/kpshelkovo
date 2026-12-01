@@ -8,6 +8,7 @@ import { GET as getInfra } from '@/pages/map/data/layers/infra.json';
 import { loadPlaces } from '../load';
 import { PlaceMapBasePayloadSchema, PlaceMapLayerPayloadSchema } from '../map-layer-schema';
 import { buildPlaceMapPublicPayload } from '../map-public';
+import { getPlaceMarkerState } from '../place-marker-state';
 import { testPlace } from './place.test-helper';
 
 vi.mock('../load', () => ({ loadPlaces: vi.fn() }));
@@ -27,6 +28,42 @@ const geometry = parseEditorialGeometry(
 );
 
 describe('place map layer routes', () => {
+  it('restores hours after a nearby closure without adding its schedule to the public catalog', async () => {
+    const buildMs = Date.parse('2026-12-08T07:00:00Z');
+    const reopen = Date.parse('2026-12-08T11:00:00Z');
+    const place = testPlace({
+      showOnMap: true,
+      mapLayer: 'club',
+      availability: 'closed',
+      closureSnapshot: {
+        buildMs,
+        runtimeOpeningHours: {
+          periods: [{ days: ['tue'], opensAt: '07:00', closesAt: '23:00' }]
+        }
+      },
+      closures: [
+        { start: buildMs, end: reopen, startIso: '2026-12-08T10:00:00+03:00' },
+        {
+          start: buildMs + 86_400_001,
+          startIso: '2026-12-09T10:00:00+03:00'
+        }
+      ]
+    });
+    vi.mocked(loadPlaces).mockResolvedValue([place]);
+    const publicPlace = JSON.parse(JSON.stringify(buildPlaceMapPublicPayload([place]))).places[0];
+    expect(publicPlace).not.toHaveProperty('opening_hours');
+    expect(publicPlace).not.toHaveProperty('closure');
+    const layer = PlaceMapLayerPayloadSchema.parse(await (await getClub()).json());
+    const closure = layer.places[0]?.closure;
+    expect(closure?.changes).toEqual([{ at: reopen, closed: false }]);
+    expect(getPlaceMarkerState(undefined, 'closed', closure, new Date(reopen - 1)).closure).toBe(
+      'temporary'
+    );
+    expect(getPlaceMarkerState(undefined, 'closed', closure, new Date(reopen)).closingTime).toBe(
+      '23:00'
+    );
+  });
+
   it('partitions the same place DTOs as the public catalog and indexes visible optional-layer places', async () => {
     const basePlace = testPlace({
       slug: 'ordinary',

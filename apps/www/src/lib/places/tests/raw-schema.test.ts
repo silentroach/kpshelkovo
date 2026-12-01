@@ -32,6 +32,38 @@ const place = {
 } as const;
 
 describe('RawPlaceSchema', () => {
+  it.each([
+    ['08.12.2026 10:00', '08.12.2026 10:00'],
+    ['08.12.2026 10:00', '08.12.2026 09:59'],
+    ['09.12.2026', '08.12.2026']
+  ])('rejects a nonpositive closure from %s to %s', (started_at, ended_at) => {
+    const result = RawPlaceSchema.safeParse({ ...place, closures: [{ started_at, ended_at }] });
+    if (result.success) throw new Error('nonpositive closure passed validation');
+    expect(result.error.issues[0]?.path).toEqual(['closures', 0, 'ended_at']);
+  });
+
+  it.each([
+    [{ ended_at: '08.12.2026' }, 'started_at'],
+    [{ started_at: '08.12.2026', ended_at: '30.02.2027' }, 'ended_at']
+  ])('rejects invalid closure dates in %j', (closure, field) => {
+    const result = RawPlaceSchema.safeParse({ ...place, closures: [closure] });
+    if (result.success) throw new Error('invalid closure date passed validation');
+    expect(result.error.issues[0]?.path).toEqual(['closures', 0, field]);
+  });
+
+  it.each(['//example.com/', '/\\example.com/', 'http://example.com/', 'news/closure/', '#notice'])(
+    'rejects closure source URL %s',
+    (source_url) => {
+      const result = RawPlaceSchema.safeParse({
+        ...place,
+        closures: [{ started_at: '08.12.2026', source_url }]
+      });
+      if (result.success)
+        throw new Error('non-HTTPS external URL or non-root path passed validation');
+      expect(result.error.issues[0]?.path).toEqual(['closures', 0, 'source_url']);
+    }
+  );
+
   it.each([undefined, 'square'] as const)('maps preview shape %s', (mapPreview) => {
     const data = RawPlaceSchema.parse({ ...place, map_preview: mapPreview });
     expect(mapRawPlace({ id: 'preview-place', body: '', data }).mapPreview).toBe(mapPreview);

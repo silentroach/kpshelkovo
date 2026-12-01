@@ -15,11 +15,14 @@
     PARCEL_QUERY_PARAM
   } from '@/lib/parcels/parcel-url';
   import { PARCEL_CODE, type ParcelPart } from '@/lib/parcels/schema';
-  import type { PlaceMapBasePayloadDto, PlaceMapLayerPayloadDto } from '@/lib/places/map-layer-dto';
+  import type {
+    PlaceMapBasePayloadDto,
+    PlaceMapLayerItemDto,
+    PlaceMapLayerPayloadDto
+  } from '@/lib/places/map-layer-dto';
   import { isPlaceLayerVisible, PLACE_MAP_LAYER_OPTIONS } from '@/lib/places/map-layers';
-  import type { PlaceMapPublicItemDto } from '@/lib/places/map-public-dto';
   import type { PlaceMapItem, PlaceMapProps } from '@/lib/places/map-types';
-  import { getPlaceClosingTime } from '@/lib/places/opening-hours';
+  import { getPlaceMarkerState } from '@/lib/places/place-marker-state';
   import { placeUrl } from '@/lib/places/routes';
   import { PLACE_MAP_LAYERS, type PlaceMapLayer } from '@/lib/places/schema';
   import { OSM_SOURCE } from '@/lib/roads/osm';
@@ -87,13 +90,14 @@
   ];
   const areaFormatter = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
   const priceFormatter = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
-  const toPlaceMapItem = (place: PlaceMapPublicItemDto): PlaceMapItem => ({
+  const toPlaceMapItem = (place: PlaceMapLayerItemDto): PlaceMapItem => ({
     slug: place.slug,
     mapLayer: place.mapLayer,
     name: place.name,
     marker: place.marker,
     status: place.status,
     availability: place.availability,
+    closure: place.closure,
     statusLabel: place.status_label,
     coordinates: { lng: place.coordinates[0], lat: place.coordinates[1] },
     geometry: place.geometry ? fromPublicEditorialGeometry(place.geometry) : undefined,
@@ -138,6 +142,8 @@
   >();
   let setGeometryObjects: (ymaps3.YMapFeature | ymaps3.YMapMarker)[] = [];
   let markerContents: Array<readonly [PlaceMapItem, HTMLAnchorElement]> = [];
+  let markerHoursTimer: number | undefined;
+  let markerClosureTimer: number | undefined;
   const markerHoveredGeometry = new Set<string>();
   const focusedGeometry = new Set<string>();
   const highlightedGeometry = new Set<string>();
@@ -280,38 +286,91 @@
     updateGeometryVisibility(place);
   };
 
-  const updateMarkerContent = (place: PlaceMapItem, link: HTMLAnchorElement): void => {
-    const closingTime = place.openingHours ? getPlaceClosingTime(place.openingHours) : undefined;
+  const updateMarkerContent = (
+    place: PlaceMapItem,
+    link: HTMLAnchorElement,
+    now: Date
+  ): boolean => {
+    const { closure, closingTime, hasOpeningHours } = getPlaceMarkerState(
+      place.openingHours,
+      place.availability,
+      place.closure,
+      now
+    );
 
-    if (!place.openingHours) {
+    const open = hasOpeningHours ? String(Boolean(closingTime)) : undefined;
+    if (open !== undefined) {
+      if (link.dataset.open !== open) link.dataset.open = open;
+    } else if (link.dataset.open !== undefined) {
       delete link.dataset.open;
-    } else {
-      link.dataset.open = String(Boolean(closingTime));
     }
 
     const status = place.statusLabel ? `, ${place.statusLabel}` : '';
     let openingStatus = '';
 
-    if (place.availability === 'closed') {
+    if (closure === 'temporary') {
+      openingStatus = 'Временно закрыто';
+    } else if (closure === 'closed') {
       openingStatus = 'Закрыто';
-    } else if (place.openingHours) {
+    } else if (hasOpeningHours) {
       openingStatus = closingTime ? `открыто до ${closingTime}` : 'сейчас закрыто';
     }
 
-    link.setAttribute(
-      'aria-label',
-      `Открыть место «${place.name}»${status}${openingStatus ? `, ${openingStatus}` : ''}`
-    );
-    link.title =
-      place.status === 'underConstruction' && !place.availability
+    const label = `Открыть место «${place.name}»${status}${openingStatus ? `, ${openingStatus}` : ''}`;
+    if (link.getAttribute('aria-label') !== label) link.setAttribute('aria-label', label);
+    const title =
+      place.status === 'underConstruction' && !closure
         ? place.name
         : `${place.name}${status}${openingStatus ? `\n${openingStatus}` : ''}`;
+    if (link.title !== title) link.title = title;
+
+    const badgeKind = closure ? 'closed' : hasOpeningHours ? 'hours' : undefined;
+    const badge = link.querySelector('.place-marker-badge');
+    if (badgeKind) {
+      const badgeClass = `place-marker-badge place-marker-badge--${badgeKind}`;
+      if (badge) {
+        if (badge.className !== badgeClass) badge.className = badgeClass;
+      } else {
+        const newBadge = document.createElement('span');
+        newBadge.className = badgeClass;
+        newBadge.setAttribute('aria-hidden', 'true');
+        link.firstElementChild?.append(newBadge);
+      }
+    } else {
+      badge?.remove();
+    }
+
+    return hasOpeningHours;
   };
 
   const refreshMarkerContents = (): void => {
+    const now = new Date();
+    const timestamp = now.getTime();
+    let hasOpeningHours = false;
+    let nextClosure = Infinity;
+
     for (const [place, link] of markerContents) {
-      updateMarkerContent(place, link);
+      if (!isPlaceVisible(place)) continue;
+      if (updateMarkerContent(place, link, now)) hasOpeningHours = true;
+      const change = place.closure?.changes?.find(({ at }) => at > timestamp);
+      if (change) nextClosure = Math.min(nextClosure, change.at);
     }
+
+    if (hasOpeningHours && markerHoursTimer === undefined) {
+      markerHoursTimer = window.setInterval(refreshMarkerContents, 60_000);
+    } else if (!hasOpeningHours && markerHoursTimer !== undefined) {
+      window.clearInterval(markerHoursTimer);
+      markerHoursTimer = undefined;
+    }
+
+    if (markerClosureTimer !== undefined) window.clearTimeout(markerClosureTimer);
+    markerClosureTimer = Number.isFinite(nextClosure)
+      ? window.setTimeout(refreshMarkerContents, Math.max(0, nextClosure - Date.now()))
+      : undefined;
+  };
+
+  const refreshVisibleMarkers = (): void => {
+    if (document.visibilityState === 'visible') refreshMarkerContents();
   };
 
   const createMarkerContent = (place: PlaceMapItem): HTMLAnchorElement => {
@@ -322,7 +381,6 @@
     link.className = 'place-map-marker';
     link.href = place.url;
     link.dataset.status = place.status;
-    updateMarkerContent(place, link);
     link.addEventListener(
       'click',
       (event) => {
@@ -379,15 +437,6 @@
       visual.className = 'place-map-marker-point';
       point.className = 'place-map-marker-point-surface ui-map-marker';
       visual.append(point);
-    }
-
-    const badgeKind =
-      place.availability === 'closed' ? 'closed' : place.openingHours ? 'hours' : undefined;
-    if (badgeKind) {
-      const badge = document.createElement('span');
-      badge.className = `place-marker-badge place-marker-badge--${badgeKind}`;
-      badge.setAttribute('aria-hidden', 'true');
-      visual.append(badge);
     }
 
     visual.setAttribute('aria-hidden', 'true');
@@ -508,6 +557,10 @@
   };
 
   const clearMap = (): void => {
+    if (markerHoursTimer !== undefined) window.clearInterval(markerHoursTimer);
+    if (markerClosureTimer !== undefined) window.clearTimeout(markerClosureTimer);
+    markerHoursTimer = undefined;
+    markerClosureTimer = undefined;
     markerEvents.abort();
     cancelClusterFocus();
     clearSetGeometry();
@@ -1131,7 +1184,6 @@
         if (selectedParts.includes(part) !== checked) toggleParcelPart(part, checked);
     };
     let highlightTimer: number | undefined;
-    let markerUpdateTimer: number | undefined;
     const requestedSlug = !requestedParcelCode
       ? initialUrl.searchParams.get(PLACE_HIGHLIGHT_QUERY_PARAM) || undefined
       : undefined;
@@ -1225,8 +1277,6 @@
             createEditorialMapObjects(window.ymaps3, place.geometry)
           );
       }
-      if (markerUpdateTimer === undefined && items.some((place) => place.openingHours))
-        markerUpdateTimer = window.setInterval(refreshMarkerContents, 60_000);
     };
 
     const applyPlaceLayer = (layer: PlaceMapLayer, loaded?: LoadedPlaceMapLayer): void => {
@@ -1235,6 +1285,7 @@
         places = [...places, ...loaded.places];
         registerPlaces(loaded.places);
       }
+      refreshMarkerContents();
       syncSetPlaces();
       syncRoads(layer, loaded?.roads);
       if (layer === highlightLayer) resolvePlaceHighlight();
@@ -1296,6 +1347,7 @@
       if (layer === highlightLayer) resolvePlaceHighlight();
       if (highlightedPlace?.mapLayer === layer) clearPlaceHighlight();
       syncRoads(layer);
+      refreshMarkerContents();
       for (const [place, content] of markerContents) {
         if (isPlaceVisible(place)) continue;
         if (content === document.activeElement) mapContainer?.focus({ preventScroll: true });
@@ -1391,6 +1443,7 @@
         const { YMapListener, YMapMarker } = ymaps3;
 
         registerPlaces(places);
+        refreshMarkerContents();
         mapListener = new YMapListener({
           onUpdate: ({ location }) => {
             updateMarkerScale(location.zoom);
@@ -1542,7 +1595,6 @@
         parcelLayer = undefined;
         onParcelSelection();
         if (highlightTimer !== undefined) window.clearTimeout(highlightTimer);
-        if (markerUpdateTimer !== undefined) window.clearInterval(markerUpdateTimer);
         clearMap();
 
         removeHighlightQuery(highlightedPlace?.slug ?? requestedSlug);
@@ -1567,13 +1619,13 @@
       if (highlightTimer !== undefined) {
         window.clearTimeout(highlightTimer);
       }
-      if (markerUpdateTimer !== undefined) {
-        window.clearInterval(markerUpdateTimer);
-      }
       clearMap();
     };
   });
 </script>
+
+<svelte:window onfocus={refreshVisibleMarkers} onpageshow={refreshVisibleMarkers} />
+<svelte:document onvisibilitychange={refreshVisibleMarkers} />
 
 <div bind:this={mapRoot} data-testid="place-map" class="place-map">
   {#if error}
@@ -1834,14 +1886,12 @@
 
 <style>
   .place-map {
-    --map-copyright-offset: 0px;
-    --map-credit-height: 1.5rem;
+    anchor-scope: --place-map-yandex-credit;
     --map-controls-top: 4.5rem;
     --parcel-map-boundary: oklch(55.4% 0.041 257.4);
     --parcel-map-selection: oklch(46.9% 0.067 241.9);
     --parcel-map-set: #7c3aed;
     position: relative;
-    container-type: inline-size;
     /* Keep SDK control layers below site navigation. */
     isolation: isolate;
     width: 100%;
@@ -1899,11 +1949,13 @@
   .road-map-credit {
     position: absolute;
     z-index: 3;
-    bottom: calc(var(--map-copyright-offset) + 2.25rem);
+    /* Without anchor positioning, leave room for both SDK rows and their inset. */
+    bottom: 56px;
+    bottom: anchor(--place-map-yandex-credit top, 56px);
     left: 10px;
     display: grid;
     align-items: center;
-    min-block-size: var(--map-credit-height);
+    min-block-size: 1.5rem;
     color: #000;
     font:
       0.6875rem / 0.875rem Verdana,
@@ -2312,14 +2364,12 @@
   }
 
   .place-map__canvas :global(.ymaps3--map-copyrights_bottom) {
-    bottom: var(--map-copyright-offset);
-  }
-
-  @container (max-width: 32rem) {
-    .place-map__canvas,
-    .road-map-credit {
-      --map-copyright-offset: 3.5rem;
-    }
+    anchor-name: --place-map-yandex-credit;
+    /* Leave room on the right for the native button. */
+    max-inline-size: calc(100% - 9rem);
+    flex-direction: column;
+    align-items: flex-start;
+    row-gap: 2px;
   }
 
   .map-placeholder {
