@@ -12,17 +12,17 @@ tags:
 source_url: https://okkomfort.domyland.app/news?targetId=119187&entityName=news&t=okkomfort
 ---
 
-**Обновление от 12 ноября:** основные работы на дамбе завершены. ОК Комфорт [объявила об открытии проезда через КПП Ривера **13 ноября в 12:00**](/news/2026/11/dam-reconstruction-complete/). Временный въезд через [КПП Парка](@park-checkpoint) закроют **16 ноября**.
+**Обновление от 12 ноября:** основные работы на [дамбе](@river-dam) завершены. ОК Комфорт [объявила об открытии проезда через КПП Ривера **13 ноября в 12:00**](/news/2026/11/dam-reconstruction-complete/). Временный въезд через [КПП Парка](@park-checkpoint) закроют **16 ноября**.
 
-На время [реконструкции дамбы](/status/incidents/2026/09/dam-river-reconstruction/) жители поселка смогут пользоваться **[техническим въездом в Шелково Парк](@park-checkpoint)** (КПП № 4). [КПП Шелково Ривер](@river-checkpoint) на период работ закроют для проезда. Ниже показана схема объезда из Семеновского.
+На время [реконструкции дамбы](/status/incidents/2026/09/dam-river-reconstruction/) жители поселка смогут пользоваться **[техническим въездом в Шелково Парк](@park-checkpoint)** (КПП № 4). [КПП Шелково Ривер](@river-checkpoint) на период работ закроют для проезда. Ниже показана схема объезда из Семёновского.
 
 ```map https://yandex.ru/maps/?um=constructor%3A868dc810f703c33e9d996846f6e6ec6a103fff5a3c76fa44c6a05325a9666e0d&source=constructorLink
 {
   "type": "FeatureCollection",
   "metadata": {
-    "name": "Объезд закрытой дамбы из Семеновского",
+    "name": "Объезд закрытой дамбы из Семёновского",
     "creator": "Yandex Map Constructor",
-    "description": "Как попасть в поселок из Семеновского через временный проезд с воротами через Парк"
+    "description": "Как попасть в поселок из Семёновского через временный проезд с воротами через Парк"
   },
   "features": [
     {
@@ -62,7 +62,7 @@ source_url: https://okkomfort.domyland.app/news?targetId=119187&entityName=news&
       "type": "Feature",
       "id": 1,
       "geometry": { "coordinates": [37.76426411085491, 55.05675656992527], "type": "Point" },
-      "properties": { "iconCaption": "Семеновское", "iconContent": "1", "marker-color": "#1e98ff" }
+      "properties": { "iconCaption": "Семёновское", "iconContent": "1", "marker-color": "#1e98ff" }
     },
     {
       "type": "Feature",
@@ -99,4 +99,4 @@ source_url: https://okkomfort.domyland.app/news?targetId=119187&entityName=news&
 ## Будьте внимательны
 
 - Из Авдотьино на А-108 можно выехать **только направо**.
-- С А-108 в Авдотьино можно заехать **только со стороны Семеновского**.
+- С А-108 в Авдотьино можно заехать **только со стороны Семёновского**.

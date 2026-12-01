@@ -23,6 +23,7 @@ vi.mock('@/lib/mentions/registry', async (importOriginal) => {
         [],
         [
           { id: 'beach', data: { title: 'Пляж' } },
+          { id: 'river-dam', data: { title: 'Дамба через Лопасню' } },
           { id: 'titanic', data: { title: 'Титаник' } }
         ]
       )

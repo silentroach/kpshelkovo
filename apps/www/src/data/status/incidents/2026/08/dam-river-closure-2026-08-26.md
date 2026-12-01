@@ -4,6 +4,7 @@ service: dam
 kind: maintenance
 affected_places:
   - river-checkpoint
+  - river-dam
 started_at: 26.08.2026 10:00
 ended_at: 26.08.2026 13:00
 areas:

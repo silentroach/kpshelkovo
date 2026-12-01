@@ -45,6 +45,7 @@
     "./markers/Animals.webp": "./src/markers/Animals.webp",
     "./markers/Beach.webp": "./src/markers/Beach.webp",
     "./markers/Construction.webp": "./src/markers/Construction.webp",
+    "./markers/Dam.webp": "./src/markers/Dam.webp",
     "./markers/Fish.webp": "./src/markers/Fish.webp",
     "./markers/Foodtruck.webp": "./src/markers/Foodtruck.webp",
     "./markers/Kpp.webp": "./src/markers/Kpp.webp",

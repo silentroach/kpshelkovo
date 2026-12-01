@@ -2,6 +2,7 @@ import animalsMarkerUrl from './Animals.webp?url';
 import appleMarkerUrl from './Apple.webp?url';
 import beachMarkerUrl from './Beach.webp?url';
 import constructionMarkerUrl from './Construction.webp?url';
+import damMarkerUrl from './Dam.webp?url';
 import fishMarkerUrl from './Fish.webp?url';
 import foodtruckMarkerUrl from './Foodtruck.webp?url';
 import kppMarkerUrl from './Kpp.webp?url';
@@ -33,6 +34,12 @@ export const CONSTRUCTION_MARKER = {
   src: constructionMarkerUrl,
   width: 144,
   height: 141
+} as const;
+
+export const DAM_MARKER = {
+  src: damMarkerUrl,
+  width: 144,
+  height: 96
 } as const;
 
 export const FISH_MARKER = {
