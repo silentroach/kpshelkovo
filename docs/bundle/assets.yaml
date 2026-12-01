@@ -243,9 +243,9 @@
   brotli: 1677
   gzip: 1948
 - file: static/index-9.XXXXXXXX.css
-  bytes: 15906
-  brotli: 3031
-  gzip: 3473
+  bytes: 15919
+  brotli: 3033
+  gzip: 3459
 - file: static/index-10.XXXXXXXX.css
   bytes: 7000
   brotli: 1209
