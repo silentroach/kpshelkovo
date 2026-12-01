@@ -18,5 +18,3 @@ opening_hours:
       opens_at: '07:00'
       closes_at: '23:00'
 ---
-
-Для въезда и выезда используйте [КПП Фореста](@forest-checkpoint) или [КПП Ривера](@river-checkpoint).
