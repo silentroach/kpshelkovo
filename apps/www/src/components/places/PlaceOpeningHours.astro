@@ -6,9 +6,11 @@ import type { PlaceOpeningHours } from '@/lib/places/types';
 
 interface Props {
   readonly openingHours?: PlaceOpeningHours;
+  readonly managed?: boolean;
 }
 
-const { openingHours } = Astro.props;
+const { openingHours, managed } = Astro.props;
+const StatusTag = managed ? 'span' : 'place-opening-hours';
 const rows = openingHours ? formatPlaceOpeningHours(openingHours) : [];
 const descriptionHtml = openingHours?.description
   ? formatTextHtml(openingHours.description)
@@ -19,7 +21,7 @@ const descriptionHtml = openingHours?.description
   <div class="place-opening-hours-row">
     <dt class="place-opening-hours-label">
       Время работы
-      <place-opening-hours data-opening-hours={JSON.stringify(openingHours)}>
+      <StatusTag data-opening-hours={JSON.stringify(openingHours)}>
         <span
           data-place-opening-status
           class="place-opening-hours-status"
@@ -27,7 +29,7 @@ const descriptionHtml = openingHours?.description
           hidden
         />
         <span class="ui-visually-hidden" aria-live="polite" />
-      </place-opening-hours>
+      </StatusTag>
     </dt>
     <dd class="place-opening-hours-value">
       <ul class="place-opening-hours-week">
@@ -53,50 +55,9 @@ const descriptionHtml = openingHours?.description
 )}
 
 <script>
-  import { getPlaceClosingTime } from '@/lib/places/opening-hours';
-  import type { PlaceOpeningHours } from '@/lib/places/types';
+  import { definePlaceAvailabilityElement } from './place-availability';
 
-  class PlaceOpeningHoursElement extends HTMLElement {
-    updateTimer?: number;
-
-    connectedCallback(): void {
-      const value = this.dataset.openingHours;
-      const status = this.querySelector<HTMLElement>(
-        '[data-place-opening-status]',
-      );
-
-      const announcement = this.querySelector<HTMLElement>('[aria-live]');
-      if (!value || !status || !announcement) return;
-
-      const openingHours = JSON.parse(value) as PlaceOpeningHours;
-      const update = (): void => {
-        const closingTime = getPlaceClosingTime(openingHours);
-        const label = closingTime
-          ? `Открыто до ${closingTime}`
-          : 'Сейчас закрыто';
-
-        status.dataset.open = String(Boolean(closingTime));
-        status.title = label;
-        if (announcement.textContent !== label)
-          announcement.textContent = label;
-        status.hidden = false;
-      };
-
-      update();
-      this.updateTimer = window.setInterval(update, 60_000);
-    }
-
-    disconnectedCallback(): void {
-      if (this.updateTimer === undefined) return;
-
-      window.clearInterval(this.updateTimer);
-      this.updateTimer = undefined;
-    }
-  }
-
-  if (!customElements.get('place-opening-hours')) {
-    customElements.define('place-opening-hours', PlaceOpeningHoursElement);
-  }
+  definePlaceAvailabilityElement('place-opening-hours');
 </script>
 
 <style>

@@ -352,6 +352,80 @@ describe('club place layer', () => {
     }
   );
 
+  it.each([false, true])(
+    'refreshes closures on late layer load and on tab return (saved hours: %s)',
+    async (withHours) => {
+      const step = (time: string) => vi.setSystemTime(new Date(`2026-08-17T${time}Z`));
+      step('07:10');
+      const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+      const pending = Promise.withResolvers<Response>();
+      vi.stubGlobal(
+        'fetch',
+        vi.fn((url: string) =>
+          url === baseLayerUrl ? Promise.resolve(clubBase()) : pending.promise
+        )
+      );
+      const interval = vi.spyOn(window, 'setInterval');
+      const hoursUpdates = () => interval.mock.calls.filter(([, delay]) => delay === 60_000);
+      render(PlaceMap, { props: { dataUrl: baseLayerUrl } });
+      const checkbox = await ready();
+      await fireEvent.click(checkbox);
+      step('07:30');
+      pending.resolve(
+        Response.json({
+          places: [
+            {
+              ...clubDto,
+              availability: 'closed',
+              opening_hours: undefined,
+              closure: {
+                initialClosed: true,
+                openingHours: withHours ? place.openingHours : undefined,
+                changes: [
+                  { at: Date.parse('2026-08-17T07:15Z'), closed: false },
+                  { at: Date.parse('2026-08-17T07:35Z'), closed: true },
+                  { at: Date.parse('2026-08-17T07:45Z'), closed: false }
+                ]
+              }
+            }
+          ]
+        })
+      );
+      await waitFor(() => expect(clusterIds()).toContain(club.slug));
+      const props = clustererProps[0]!;
+      const feature = clustererUpdates.mock.lastCall?.[0].features[1];
+      props.marker(feature);
+      const marker = markerElements.at(-1)!;
+      const expectReopenedMarker = (closingTime: string) => {
+        const status = withHours ? `открыто до ${closingTime}` : '';
+        expect(marker.getAttribute('aria-label')).toBe(
+          `Открыть место «${clubDto.name}»${status ? `, ${status}` : ''}`
+        );
+        expect(marker.title).toBe(`${clubDto.name}${status ? `\n${status}` : ''}`);
+        expect(marker.querySelector('.place-marker-badge--closed')).toBeFalsy();
+        expect(marker.dataset.open).toBe(withHours ? 'true' : undefined);
+      };
+      expectReopenedMarker('10:35');
+      expect(hoursUpdates()).toHaveLength(withHours ? 1 : 0);
+
+      const returnToTabAt = (time: string) => {
+        visibility.mockReturnValue('hidden');
+        document.dispatchEvent(new Event('visibilitychange'));
+        step(time);
+        visibility.mockReturnValue('visible');
+        document.dispatchEvent(new Event('visibilitychange'));
+      };
+      returnToTabAt('07:36');
+      expect(marker.querySelector('.place-marker-badge--closed')).toBeTruthy();
+      expect(marker.title).toContain('Временно закрыто');
+      expect(marker.dataset.open).toBeUndefined();
+
+      returnToTabAt('07:45');
+      expectReopenedMarker('22:00');
+      expect(hoursUpdates()).toHaveLength(withHours ? 2 : 0);
+    }
+  );
+
   it.each(['h=unknown', `p=unknown&h=${club.slug}`])(
     'does not request a layer for %s',
     async (query) => {

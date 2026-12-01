@@ -2,15 +2,34 @@ import { normalizeCoordinate } from '@/lib/geometry/coordinate-precision';
 import { preprocessSiteMarkdown, preprocessSiteMarkdownContent } from '@/lib/markdown/render';
 import type { SiteMentionRegistry } from '@/lib/mentions';
 
+import { getPlaceClosureEndMs, placeClosureDateIso } from './closure-dates';
+import { getPlaceClosureBoundaries, getPlaceClosurePhase } from './closures';
 import { placeCanonical, placeMarkdownUrl, placeUrl } from './routes';
-import type { Place, PlaceContact, PlaceCoordinates, PlaceEntry, PlaceGeometry } from './types';
+import type {
+  Place,
+  PlaceClosure,
+  PlaceContact,
+  PlaceCoordinates,
+  PlaceEntry,
+  PlaceGeometry
+} from './types';
 
 const buildYandexMapUrl = (coordinates: PlaceCoordinates): string =>
   `https://yandex.ru/maps/?pt=${normalizeCoordinate(coordinates.lng)},${normalizeCoordinate(coordinates.lat)}&z=18&l=map`;
 
+const hasActiveClosure = (closures: readonly PlaceClosure[], nowMs: number): boolean =>
+  closures.some((closure) => getPlaceClosurePhase(closure, nowMs) === 'active');
+
+const canRestoreOpeningHours = (closures: readonly PlaceClosure[], buildMs: number): boolean =>
+  closures.some((closure) => {
+    const { end } = getPlaceClosureBoundaries(closure, buildMs);
+    return end !== undefined && !hasActiveClosure(closures, end);
+  });
+
 export const mapRawPlace = (
   entry: PlaceEntry,
   opts?: {
+    readonly buildMs?: number;
     readonly contact?: PlaceContact;
     readonly geometry?: PlaceGeometry;
     readonly mentionRegistry?: SiteMentionRegistry;
@@ -25,6 +44,41 @@ export const mapRawPlace = (
       })
     : preprocessSiteMarkdown(markdown);
 
+  const buildMs = opts?.buildMs ?? Date.now();
+  const manualClosure = entry.data.availability === 'closed' ? true : undefined;
+  const upcomingOrActive = entry.data.closures
+    ?.map(({ started_at, ended_at, source_url }): PlaceClosure => ({
+      start: started_at.at.valueOf(),
+      end: ended_at ? getPlaceClosureEndMs(ended_at) : undefined,
+      startIso: placeClosureDateIso(started_at),
+      endIso: ended_at ? placeClosureDateIso(ended_at) : undefined,
+      sourceUrl: source_url
+    }))
+    .filter((closure) => getPlaceClosurePhase(closure, buildMs) !== 'ended')
+    .sort((a, b) => a.start - b.start);
+  const closures = upcomingOrActive?.length ? upcomingOrActive : undefined;
+  const closed = manualClosure || (closures && hasActiveClosure(closures, buildMs));
+  const sourceHours = entry.data.opening_hours;
+  const openingHours = sourceHours
+    ? {
+        description: sourceHours.description,
+        periods: sourceHours.periods.map((period) => ({
+          days: period.days,
+          opensAt: period.opens_at,
+          closesAt: period.closes_at
+        }))
+      }
+    : undefined;
+  const closureSnapshot = closures
+    ? {
+        buildMs,
+        runtimeOpeningHours:
+          openingHours && closed && !manualClosure && canRestoreOpeningHours(closures, buildMs)
+            ? openingHours
+            : undefined
+      }
+    : undefined;
+
   return {
     showOnMap: entry.data.show_on_map === true,
     mapLayer: entry.data.map_layer,
@@ -35,7 +89,10 @@ export const mapRawPlace = (
     category: entry.data.category,
     marker: entry.data.marker,
     status: entry.data.status,
-    availability: entry.data.availability,
+    availability: closed ? 'closed' : undefined,
+    manualClosure,
+    closures,
+    closureSnapshot,
     summary: entry.data.summary,
     searchAliases: entry.data.search_aliases,
     body: body.markdown,
@@ -44,17 +101,7 @@ export const mapRawPlace = (
     coordinates,
     geometry: opts?.geometry,
     mapUrl: entry.data.location.map_url ?? buildYandexMapUrl(coordinates),
-    openingHours:
-      entry.data.availability !== 'closed' && entry.data.opening_hours
-        ? {
-            description: entry.data.opening_hours.description,
-            periods: entry.data.opening_hours.periods.map((period) => ({
-              days: period.days,
-              opensAt: period.opens_at,
-              closesAt: period.closes_at
-            }))
-          }
-        : undefined,
+    openingHours: closed ? undefined : openingHours,
     contact: opts?.contact,
     url: placeUrl(entry.id),
     markdownUrl: placeMarkdownUrl(entry.id),

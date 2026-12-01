@@ -49,6 +49,167 @@ const entry = (overrides?: Partial<PlaceEntry>): PlaceEntry => ({
 });
 
 describe('buildPlacesDataset', () => {
+  it('shares one build time and retains overlapping declarations in start and source order', () => {
+    const buildMs = Date.parse('2026-12-08T11:00:00+03:00');
+    const data = RawPlaceSchema.parse({
+      ...rawPlace({ contact: undefined }),
+      closures: [
+        { started_at: '09.12.2026 10:00', ended_at: '09.12.2026 14:00' },
+        { started_at: '08.12.2026', ended_at: '08.12.2026', source_url: '/news/closure/' },
+        { started_at: '07.12.2026', ended_at: '07.12.2026' },
+        { started_at: '08.12.2026 00:00', source_url: 'https://example.com/closure' }
+      ]
+    });
+    const { bySlug } = buildPlacesDataset(
+      [
+        entry({ id: 'temporary', data }),
+        entry({ id: 'manual', data: { ...data, availability: 'closed' } })
+      ],
+      { buildMs }
+    );
+    const temporary = bySlug.get('temporary')!;
+    const manual = bySlug.get('manual')!;
+
+    expect(temporary.closures).toMatchInlineSnapshot(`
+      [
+        {
+          "end": 1796763600000,
+          "endIso": "2026-12-08",
+          "sourceUrl": "/news/closure/",
+          "start": 1796677200000,
+          "startIso": "2026-12-08",
+        },
+        {
+          "end": undefined,
+          "endIso": undefined,
+          "sourceUrl": "https://example.com/closure",
+          "start": 1796677200000,
+          "startIso": "2026-12-08T00:00:00+03:00",
+        },
+        {
+          "end": 1796814000000,
+          "endIso": "2026-12-09T14:00:00+03:00",
+          "sourceUrl": undefined,
+          "start": 1796799600000,
+          "startIso": "2026-12-09T10:00:00+03:00",
+        },
+      ]
+    `);
+    expect(
+      [temporary, manual].map((place) => ({
+        buildMs: place.closureSnapshot?.buildMs,
+        availability: place.availability,
+        manual: place.manualClosure,
+        restoredHours: place.closureSnapshot?.runtimeOpeningHours,
+        effectiveHours: place.openingHours
+      }))
+    ).toMatchInlineSnapshot(`
+      [
+        {
+          "availability": "closed",
+          "buildMs": 1796716800000,
+          "effectiveHours": undefined,
+          "manual": undefined,
+          "restoredHours": undefined,
+        },
+        {
+          "availability": "closed",
+          "buildMs": 1796716800000,
+          "effectiveHours": undefined,
+          "manual": true,
+          "restoredHours": undefined,
+        },
+      ]
+    `);
+  });
+
+  it.each([
+    ['2026-12-08T09:59:59+03:00', 'upcoming'],
+    ['2026-12-08T10:00:00+03:00', 'active'],
+    ['2026-12-08T13:59:59+03:00', 'active'],
+    ['2026-12-08T14:00:00+03:00', 'ended']
+  ])('applies precise Moscow boundaries at %s', (time, phase) => {
+    const data = RawPlaceSchema.parse({
+      ...rawPlace({ contact: undefined }),
+      closures: [{ started_at: '08.12.2026 10:00', ended_at: '08.12.2026 14:00' }]
+    });
+    const place = buildPlacesDataset([entry({ data })], { buildMs: Date.parse(time) }).places[0]!;
+
+    expect({
+      closed: place.availability === 'closed',
+      hasEffectiveHours: Boolean(place.openingHours),
+      hasRestorationHours: Boolean(place.closureSnapshot?.runtimeOpeningHours),
+      hasSnapshot: Boolean(place.closureSnapshot)
+    }).toEqual({
+      closed: phase === 'active',
+      hasEffectiveHours: phase !== 'active',
+      hasRestorationHours: phase === 'active',
+      hasSnapshot: phase !== 'ended'
+    });
+  });
+
+  it('keeps a date-only end through Moscow midnight and restores the same schedule', () => {
+    const data = RawPlaceSchema.parse({
+      ...rawPlace({ contact: undefined }),
+      closures: [{ started_at: '08.12.2026 18:30', ended_at: '08.12.2026' }]
+    });
+    const midnight = Date.parse('2026-12-08T21:00:00Z');
+    const closed = buildPlacesDataset([entry({ data })], { buildMs: midnight - 1 }).places[0]!;
+    const reopened = buildPlacesDataset([entry({ data })], { buildMs: midnight }).places[0]!;
+    const manuallyClosed = buildPlacesDataset(
+      [entry({ data: { ...data, availability: 'closed' } })],
+      { buildMs: midnight - 1 }
+    ).places[0]!;
+
+    expect(reopened.openingHours).toBeDefined();
+    expect(closed.closureSnapshot?.runtimeOpeningHours).toEqual(reopened.openingHours);
+    expect({
+      availabilityBefore: closed.availability,
+      endIso: closed.closures?.[0]?.endIso,
+      availabilityAfter: reopened.availability,
+      manualRestorationHours: manuallyClosed.closureSnapshot?.runtimeOpeningHours,
+      snapshotAfter: reopened.closureSnapshot
+    }).toMatchInlineSnapshot(`
+      {
+        "availabilityAfter": undefined,
+        "availabilityBefore": "closed",
+        "endIso": "2026-12-08",
+        "manualRestorationHours": undefined,
+        "snapshotAfter": undefined,
+      }
+    `);
+  });
+
+  it.each([
+    ['09.12.2026 10:00', true],
+    ['09.12.2026 10:01', false]
+  ])('only retains hidden hours that can return within 24 hours (%s)', (end, expected) => {
+    const data = RawPlaceSchema.parse({
+      ...rawPlace({ contact: undefined }),
+      closures: [{ started_at: '08.12.2026 10:00', ended_at: end }]
+    });
+    const place = buildPlacesDataset([entry({ data })], {
+      buildMs: Date.parse('2026-12-08T10:00:00+03:00')
+    }).places[0]!;
+
+    expect(Boolean(place.closureSnapshot?.runtimeOpeningHours)).toBe(expected);
+  });
+
+  it('does not send hidden hours when adjacent periods keep the place closed beyond the window', () => {
+    const data = RawPlaceSchema.parse({
+      ...rawPlace({ contact: undefined }),
+      closures: [
+        { started_at: '08.12.2026 10:00', ended_at: '08.12.2026 14:00' },
+        { started_at: '08.12.2026 14:00', ended_at: '09.12.2026 14:00' }
+      ]
+    });
+    const place = buildPlacesDataset([entry({ data })], {
+      buildMs: Date.parse('2026-12-08T10:00:00+03:00')
+    }).places[0]!;
+
+    expect(place.closureSnapshot?.runtimeOpeningHours).toBeUndefined();
+  });
+
   it.each(['existing', 'planned', 'underConstruction'] as const)(
     'withholds hours during closure without losing the source or %s lifecycle',
     (status) => {
@@ -157,6 +318,8 @@ describe('buildPlacesDataset', () => {
         "body": "Описание **места**.",
         "canonical": "https://kpshelkovo.online/map/burzhuyka/",
         "category": "food",
+        "closureSnapshot": undefined,
+        "closures": undefined,
         "contact": {
           "id": "food/burzhuyka",
           "url": "/sarafan/food/burzhuyka/",
@@ -166,6 +329,7 @@ describe('buildPlacesDataset', () => {
           "lng": 37.716242,
         },
         "geometry": undefined,
+        "manualClosure": undefined,
         "mapLayer": undefined,
         "mapPreview": undefined,
         "mapUrl": "https://yandex.ru/navi/-/CTfgq-5r",

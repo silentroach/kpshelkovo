@@ -76,16 +76,29 @@ const placeLocalTime = (
 
 export const getPlaceClosingTime = (
   openingHours: PlaceOpeningHours,
-  date = new Date()
+  date = new Date(),
+  nextClosureMs?: number
 ): string | undefined => {
   const localTime = placeLocalTime(date);
 
-  return openingHours.periods.find(
+  const closingTime = openingHours.periods.find(
     (period) =>
       period.days.includes(localTime.weekday) &&
       localTime.minutes >= minutesFromTime(period.opensAt) &&
       localTime.minutes < minutesFromTime(period.closesAt)
   )?.closesAt;
+
+  if (!closingTime || nextClosureMs === undefined) return closingTime;
+
+  const untilClosingMs =
+    (minutesFromTime(closingTime) - localTime.minutes) * 60_000 - (date.valueOf() % 60_000);
+  if (nextClosureMs <= date.valueOf() || nextClosureMs >= date.valueOf() + untilClosingMs)
+    return closingTime;
+
+  return PLACE_DATE_TIME_FORMAT.formatToParts(nextClosureMs)
+    .filter(({ type }) => type === 'hour' || type === 'minute')
+    .map(({ value }) => value)
+    .join(':');
 };
 
 export const isPlaceOpen = (openingHours: PlaceOpeningHours, date = new Date()): boolean =>

@@ -8,6 +8,7 @@ import HeadingActionSiteMap from '@/components/heading-actions/HeadingActionSite
 import HeadingActionContactReviews from '@/components/heading-actions/HeadingActionContactReviews.astro';
 
 import { PLACE_MARKER_IMAGES } from '@/components/places/marker-images';
+import PlaceClosures from '@/components/places/PlaceClosures.astro';
 import PlaceOpeningHours from '@/components/places/PlaceOpeningHours.astro';
 import PlacePreview from '@/components/places/PlacePreview.astro';
 import PlaceRelatedLinks from '@/components/places/PlaceRelatedLinks.astro';
@@ -57,6 +58,14 @@ const breadcrumbs = withHomeBreadcrumbs([
   { label: place.name },
 ]);
 const related = selectPlaceRelatedMaterials(place, await loadStatusData());
+const { closures, closureSnapshot } = place;
+const closureNotices =
+  closures?.length && closureSnapshot
+    ? { closures, buildMs: closureSnapshot.buildMs }
+    : undefined;
+const openingHours = place.manualClosure
+  ? undefined
+  : (place.openingHours ?? closureSnapshot?.runtimeOpeningHours);
 const search = {
   scope: 'manual',
   title: place.name,
@@ -125,13 +134,20 @@ const schema = {
         <PlaceStatusAlerts items={related.priority} />
 
         <article class="place-details" aria-label="О месте">
-          {place.availability === 'closed' && (
-            <p class="place-availability">Закрыто</p>
-          )}
-          {place.openingHours && (
-            <dl class="place-facts">
-              <PlaceOpeningHours openingHours={place.openingHours} />
-            </dl>
+          {place.manualClosure && <p class="place-availability">Закрыто</p>}
+          {(openingHours || closureNotices) && (
+            <place-availability>
+              {closureNotices && <PlaceClosures {...closureNotices} />}
+              {openingHours && (
+                <dl
+                  class="place-facts"
+                  data-place-hours
+                  hidden={!place.openingHours}
+                >
+                  <PlaceOpeningHours {openingHours} managed />
+                </dl>
+              )}
+            </place-availability>
           )}
 
           {bodyHtml ? (
@@ -215,7 +231,17 @@ const schema = {
   </main>
 </BaseLayout>
 
+<script>
+  import { definePlaceAvailabilityElement } from '@/components/places/place-availability';
+
+  definePlaceAvailabilityElement('place-availability');
+</script>
+
 <style>
+  place-availability {
+    display: block;
+  }
+
   .place-availability {
     margin: 0 0 1rem;
     color: var(--color-danger-text);
