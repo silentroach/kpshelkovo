@@ -1834,14 +1834,12 @@
 
 <style>
   .place-map {
-    --map-copyright-offset: 0px;
     --map-credit-height: 1.5rem;
     --map-controls-top: 4.5rem;
     --parcel-map-boundary: oklch(55.4% 0.041 257.4);
     --parcel-map-selection: oklch(46.9% 0.067 241.9);
     --parcel-map-set: #7c3aed;
     position: relative;
-    container-type: inline-size;
     /* Keep SDK control layers below site navigation. */
     isolation: isolate;
     width: 100%;
@@ -1899,7 +1897,7 @@
   .road-map-credit {
     position: absolute;
     z-index: 3;
-    bottom: calc(var(--map-copyright-offset) + 2.25rem);
+    bottom: 10px;
     left: 10px;
     display: grid;
     align-items: center;
@@ -2312,14 +2310,15 @@
   }
 
   .place-map__canvas :global(.ymaps3--map-copyrights_bottom) {
-    bottom: var(--map-copyright-offset);
+    /* Leave room on the right for the native button; wrap the credits in their own corner. */
+    max-inline-size: calc(100% - 9rem);
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    row-gap: 2px;
   }
 
-  @container (max-width: 32rem) {
-    .place-map__canvas,
-    .road-map-credit {
-      --map-copyright-offset: 3.5rem;
-    }
+  .place-map:has(.road-map-credit) .place-map__canvas :global(.ymaps3--map-copyrights_bottom) {
+    bottom: var(--map-credit-height);
   }
 
   .map-placeholder {
