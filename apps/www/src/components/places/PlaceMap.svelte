@@ -1949,7 +1949,7 @@
   .road-map-credit {
     position: absolute;
     z-index: 3;
-    /* Without anchor positioning, leave room for both wrapped SDK rows and their inset. */
+    /* Without anchor positioning, leave room for both SDK rows and their inset. */
     bottom: 56px;
     bottom: anchor(--place-map-yandex-credit top, 56px);
     left: 10px;
@@ -2365,10 +2365,10 @@
 
   .place-map__canvas :global(.ymaps3--map-copyrights_bottom) {
     anchor-name: --place-map-yandex-credit;
-    /* Leave room on the right for the native button; wrap the credits in their own corner. */
+    /* Leave room on the right for the native button. */
     max-inline-size: calc(100% - 9rem);
-    flex-wrap: wrap;
-    justify-content: flex-start;
+    flex-direction: column;
+    align-items: flex-start;
     row-gap: 2px;
   }
 
