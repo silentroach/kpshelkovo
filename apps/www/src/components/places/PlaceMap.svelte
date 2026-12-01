@@ -1834,7 +1834,7 @@
 
 <style>
   .place-map {
-    --map-credit-height: 1.5rem;
+    anchor-scope: --place-map-yandex-credit;
     --map-controls-top: 4.5rem;
     --parcel-map-boundary: oklch(55.4% 0.041 257.4);
     --parcel-map-selection: oklch(46.9% 0.067 241.9);
@@ -1897,11 +1897,13 @@
   .road-map-credit {
     position: absolute;
     z-index: 3;
-    bottom: 10px;
+    /* Without anchor positioning, leave room for both wrapped SDK rows and their inset. */
+    bottom: 56px;
+    bottom: anchor(--place-map-yandex-credit top, 56px);
     left: 10px;
     display: grid;
     align-items: center;
-    min-block-size: var(--map-credit-height);
+    min-block-size: 1.5rem;
     color: #000;
     font:
       0.6875rem / 0.875rem Verdana,
@@ -2310,15 +2312,12 @@
   }
 
   .place-map__canvas :global(.ymaps3--map-copyrights_bottom) {
+    anchor-name: --place-map-yandex-credit;
     /* Leave room on the right for the native button; wrap the credits in their own corner. */
     max-inline-size: calc(100% - 9rem);
     flex-wrap: wrap;
     justify-content: flex-start;
     row-gap: 2px;
-  }
-
-  .place-map:has(.road-map-credit) .place-map__canvas :global(.ymaps3--map-copyrights_bottom) {
-    bottom: var(--map-credit-height);
   }
 
   .map-placeholder {

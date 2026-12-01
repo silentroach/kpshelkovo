@@ -13,19 +13,25 @@ for (const width of [320, 390, 512, 1024]) {
     const map = page.getByTestId('place-map');
     const button = map.getByRole('button', { name: 'Яндекс Карты' });
     const terms = map.getByRole('link', { name: /^Условия/ });
+    const copyrights = map.locator('.ymaps3--map-copyrights');
     const logo = map.locator('.ymaps3--map-copyrights__logo');
     const osm = map.getByRole('link', { name: 'OpenStreetMap' });
     const layers = map.getByRole('button', { name: 'Слои' });
     const infrastructure = map.getByRole('checkbox', { name: 'Инфраструктура' });
 
     await expect(button).toBeVisible();
+    await expect(map.getByText(/©\s*Яндекс/)).toBeInViewport({ ratio: 1 });
     await expect(osm).toHaveCount(0);
+    const initialBounds = await bounds(copyrights);
+    expect((await bounds(map)).bottom - initialBounds.bottom).toBeLessThanOrEqual(20);
     for (const showRoads of [false, true]) {
       if (showRoads) {
         await layers.click();
         await infrastructure.check();
         await layers.click();
         await expect(osm).toHaveAttribute('href', 'https://www.openstreetmap.org/copyright');
+        expect(await bounds(copyrights)).toEqual(initialBounds);
+        expect((await bounds(osm)).bottom).toBeLessThanOrEqual(initialBounds.top);
       }
       const targets = showRoads ? [button, terms, logo, osm] : [button, terms, logo];
       await expect(map.getByText(/©\s*Яндекс/)).toBeInViewport({ ratio: 1 });
@@ -37,14 +43,11 @@ for (const width of [320, 390, 512, 1024]) {
       for (const link of links) {
         expect(link.right <= action.left || link.bottom <= action.top).toBe(true);
       }
-      // Allow the native edge inset plus one credit line when roads are visible.
-      expect((await bounds(map)).bottom - (await bounds(logo)).bottom).toBeLessThanOrEqual(
-        showRoads ? 48 : 20
-      );
     }
 
     await layers.click();
     await infrastructure.uncheck();
     await expect(osm).toHaveCount(0);
+    expect(await bounds(copyrights)).toEqual(initialBounds);
   });
 }
