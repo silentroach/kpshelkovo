@@ -14,6 +14,10 @@ vcf:
   note: Производство и установка заборов, ворот и калиток. Контакт — Сергей.
 reviews:
   - sentiment: positive
+    summary: 'Ограждение установили быстро. Качеством работы довольны.'
+    published_at: 2026-12-01
+    url: https://t.me/shelkovoecoclub/15263/60715
+  - sentiment: positive
     summary: 'Забор установили быстро. По словам автора отзыва, заказ обошёлся примерно на 20% дешевле, чем у управляющей компании.'
     published_at: 2026-11-30
     url: https://t.me/shelkovoecoclub/15263/60698
