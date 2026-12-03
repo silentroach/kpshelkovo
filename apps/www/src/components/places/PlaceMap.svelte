@@ -42,6 +42,7 @@
   import {
     createMapFeatures,
     fromPublicEditorialGeometry,
+    getInitialPlaceLocation,
     getMarkerScale,
     getPaddedBounds,
     getPlaceBounds
@@ -118,8 +119,12 @@
     if (!response.ok) throw new Error('Не удалось загрузить данные карты');
     return response.json();
   };
-  const getCurrentPlaceBounds = (): ymaps3.LngLatBounds =>
-    initialBounds ?? getPlaceBounds(places.filter((place) => isPlaceLayerVisible(place)));
+  let useFixedInitialZoom = false;
+  const getCurrentPlaceLocation = (): ymaps3.YMapLocationRequest => {
+    const bounds =
+      initialBounds ?? getPlaceBounds(places.filter((place) => isPlaceLayerVisible(place)));
+    return useFixedInitialZoom ? getInitialPlaceLocation(bounds) : { bounds, duration: 0 };
+  };
   const getMapZoomDuration = (): number =>
     window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : CLUSTER_ZOOM_DURATION_MS;
   const getViewMargin = (): ymaps3.Margin =>
@@ -546,7 +551,7 @@
 
   const fitPlaces = (): void => {
     map?.update?.({
-      location: { bounds: getCurrentPlaceBounds(), duration: 0 },
+      location: getCurrentPlaceLocation(),
       margin: getViewMargin()
     });
   };
@@ -607,6 +612,11 @@
     let pointerMoved = false;
     const initialUrl = new URL(window.location.href);
     const initialLayers = getInitialMapLayers(initialUrl.searchParams);
+    useFixedInitialZoom =
+      initialLayers.length === 0 &&
+      !initialUrl.searchParams.has(PARCEL_QUERY_PARAM) &&
+      !initialUrl.searchParams.has(PLACE_HIGHLIGHT_QUERY_PARAM) &&
+      !initialUrl.searchParams.has(SELECTION_SET_QUERY_PARAM);
     enabledPlaceLayers = PLACE_MAP_LAYERS.filter((layer) => initialLayers.includes(layer));
     requestedSet = initialUrl.searchParams.get(SELECTION_SET_QUERY_PARAM) || undefined;
     // Even an invalid p/h owns the initial focus; the set never becomes a fallback target.
@@ -1399,7 +1409,7 @@
           map = new ymaps3.YMap(
             mapContainer,
             {
-              location: { bounds: getCurrentPlaceBounds() },
+              location: getCurrentPlaceLocation(),
               margin: getViewMargin(),
               behaviors: mapBehaviors(),
               mode: 'vector',

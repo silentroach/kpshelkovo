@@ -7,7 +7,11 @@ import type { PlaceMapPublicItemDto } from '@/lib/places/map-public-dto';
 import type { PlaceMapItem } from '@/lib/places/map-types';
 import type { RoadMapPublicDto } from '@/lib/roads/map-public-schema';
 
-import { getPlaceBounds, getSelectionSetBounds } from '../place-map-geometry';
+import {
+  getInitialPlaceLocation,
+  getPlaceBounds,
+  getSelectionSetBounds
+} from '../place-map-geometry';
 import PlaceMap from '../PlaceMap.svelte';
 import {
   areaFeatures,
@@ -208,7 +212,7 @@ describe('PlaceMap infrastructure layer', () => {
     const checkbox = await ready();
     expect((checkbox as HTMLInputElement).checked).toBe(false);
     expect(clustererProps[0]?.features.map(({ id }) => id)).toEqual([place.slug]);
-    expect(mapProps[0]?.location.bounds).toEqual(getPlaceBounds([place]));
+    expect(mapProps[0]?.location).toEqual(getInitialPlaceLocation(getPlaceBounds([place])));
     const cameraCalls = map.update.mock.calls.length;
     await fireEvent.click(checkbox);
     expect(clusterIds()).toEqual([place.slug, infrastructure.slug]);

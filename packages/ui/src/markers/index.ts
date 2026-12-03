@@ -1,6 +1,7 @@
 import animalsMarkerUrl from './Animals.webp?url';
 import appleMarkerUrl from './Apple.webp?url';
 import beachMarkerUrl from './Beach.webp?url';
+import christmasTreeMarkerUrl from './ChristmasTree.webp?url';
 import constructionMarkerUrl from './Construction.webp?url';
 import damMarkerUrl from './Dam.webp?url';
 import fishMarkerUrl from './Fish.webp?url';
@@ -26,6 +27,12 @@ export const ANIMALS_MARKER = {
 
 export const BEACH_MARKER = {
   src: beachMarkerUrl,
+  width: 144,
+  height: 144
+} as const;
+
+export const CHRISTMAS_TREE_MARKER = {
+  src: christmasTreeMarkerUrl,
   width: 144,
   height: 144
 } as const;

@@ -1,5 +1,5 @@
 import type { Feature } from '@yandex/ymaps3-clusterer';
-import type { LngLat, LngLatBounds } from '@yandex/ymaps3-types';
+import type { LngLat, LngLatBounds, YMapLocationRequest } from '@yandex/ymaps3-types';
 
 import { getEditorialMapBounds } from '@/components/maps/editorial-map';
 import type { EditorialPublicGeometry } from '@/lib/geometry/editorial-public-schema';
@@ -31,6 +31,7 @@ const SETTLEMENT_BOUNDS: LngLatBounds = [
   [PLACE_MAP_BOUNDS.maxLng, PLACE_MAP_BOUNDS.maxLat]
 ];
 const BOUNDS_PADDING_RATIO = 0.3;
+const INITIAL_MAP_ZOOM = 15;
 const MARKER_MIN_SCALE = 20 / 32;
 const MARKER_MIN_ZOOM = 13.5;
 const MARKER_MAX_ZOOM = 16;
@@ -67,6 +68,15 @@ export const getPlaceBounds = (
   places: readonly Pick<PlaceMapItem, 'coordinates'>[]
 ): LngLatBounds =>
   getPaddedBounds(places.map((place): LngLat => [place.coordinates.lng, place.coordinates.lat]));
+
+export const getInitialPlaceLocation = (bounds: LngLatBounds): YMapLocationRequest => ({
+  center: [
+    roundCoordinate((bounds[0][0] + bounds[1][0]) / 2),
+    roundCoordinate((bounds[0][1] + bounds[1][1]) / 2)
+  ],
+  zoom: INITIAL_MAP_ZOOM,
+  duration: 0
+});
 
 export const getMarkerScale = (zoom: number): number => {
   if (zoom > MARKER_MAX_ZOOM) {

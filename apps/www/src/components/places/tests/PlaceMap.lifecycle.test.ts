@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { waitForStableLayout } from '@/lib/yandex-maps/runtime';
 
-import { getPlaceBounds } from '../place-map-geometry';
+import { getInitialPlaceLocation, getPlaceBounds } from '../place-map-geometry';
 import PlaceMap from '../PlaceMap.svelte';
 import {
   clustererProps,
@@ -91,7 +91,9 @@ describe('PlaceMap', () => {
           }
         `);
       } else {
-        expect(map.update.mock.lastCall?.[0].location.bounds).toEqual(getPlaceBounds([place]));
+        expect(map.update.mock.lastCall?.[0].location).toEqual(
+          getInitialPlaceLocation(getPlaceBounds([place]))
+        );
       }
       expect(document.activeElement).toBe(focused);
       expect(observer).toHaveBeenCalledOnce();
@@ -227,16 +229,18 @@ describe('PlaceMap', () => {
       render(PlaceMap, { props: { dataUrl: '/map/data/places.json', initialBounds } });
       await waitFor(() => expect(mapElements).toHaveLength(1));
       expect(mapProps[0]).toMatchObject({
-        location: { bounds: initialBounds },
+        location: getInitialPlaceLocation(initialBounds),
         margin: [112, 80, 32, 80]
       });
       expect(markerElements).toHaveLength(0);
       expect(screen.getByRole('button', { name: 'Слои' }).hasAttribute('disabled')).toBe(true);
 
-      // A real resize during the data gap still fits the build-time collection.
+      // A real resize during the data gap keeps the initial zoom and build-time center.
       document.dispatchEvent(new Event('astro:page-load'));
       await waitFor(() => expect(map.update).toHaveBeenCalled());
-      expect(map.update.mock.lastCall?.[0].location.bounds).toEqual(initialBounds);
+      expect(map.update.mock.lastCall?.[0].location).toEqual(
+        getInitialPlaceLocation(initialBounds)
+      );
       map.zoom = 17; // SDK state after the user's zoom, before a listener exists.
       map.update({ location: { center: [37.8, 55.1], zoom: 17 } });
       const cameraUpdates = map.update.mock.calls.length;
@@ -267,6 +271,7 @@ describe('PlaceMap', () => {
         props: { dataUrl: '/map/data/places.json', initialBounds: getPlaceBounds([place]) }
       });
       await waitFor(() => expect(mapElements).toHaveLength(1));
+      expect(mapProps[0]?.location.bounds).toEqual(getPlaceBounds([place]));
       expect(map.update).not.toHaveBeenCalled();
       expect(timeout.mock.calls.some(([, delay]) => delay === 5_000)).toBe(false);
       expect(window.location.search).toBe(`?${query}`);

@@ -168,10 +168,16 @@ describe('PlaceMap', () => {
       expect(areaFeatures.some(({ props }) => props.id === 'parcel-SHR-L43')).toBe(true)
     );
     expect(parcelFetch.mock.calls.map(([url]) => url)).toEqual(['/map/data/parcels/shr.json']);
-    expect(mapProps[0]?.location.bounds).toEqual([
-      [37.715242, 55.059526],
-      [37.717242, 55.061526]
-    ]);
+    expect(mapProps[0]?.location).toMatchInlineSnapshot(`
+      {
+        "center": [
+          37.716242,
+          55.060526,
+        ],
+        "duration": 0,
+        "zoom": 15,
+      }
+    `);
 
     const feature = areaFeatures.find(({ props }) => props.id === 'parcel-SHR-L43');
     expect(toggle.checked).toBe(true);

@@ -5,6 +5,7 @@ import type { PlaceMapItem } from '@/lib/places/map-types';
 import {
   createMapFeatures,
   fromPublicEditorialGeometry,
+  getInitialPlaceLocation,
   getMarkerScale,
   getPaddedBounds,
   getPlaceBounds,
@@ -134,6 +135,24 @@ it('frames canonical places independently of editorial geometry', () => {
         },
       ]
     `);
+});
+
+it('starts at a fixed zoom around the center of the visible places', () => {
+  expect(
+    getInitialPlaceLocation([
+      [36, 54],
+      [38, 56]
+    ])
+  ).toMatchInlineSnapshot(`
+    {
+      "center": [
+        37,
+        55,
+      ],
+      "duration": 0,
+      "zoom": 15,
+    }
+  `);
 });
 
 it('keeps existing padded cluster extent and marker scale', () => {

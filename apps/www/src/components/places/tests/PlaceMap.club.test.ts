@@ -6,7 +6,11 @@ import { ParcelMapPublicSchema } from '@/lib/parcels/map-public-schema';
 import type { PlaceMapPublicItemDto } from '@/lib/places/map-public-dto';
 import type { PlaceMapItem } from '@/lib/places/map-types';
 
-import { getPlaceBounds, getSelectionSetBounds } from '../place-map-geometry';
+import {
+  getInitialPlaceLocation,
+  getPlaceBounds,
+  getSelectionSetBounds
+} from '../place-map-geometry';
 import PlaceMap from '../PlaceMap.svelte';
 import {
   clustererProps,
@@ -155,7 +159,7 @@ describe('club place layer', () => {
     const checkbox = await ready();
     expect(checkbox.checked).toBe(false);
     expect(clustererProps[0]?.features.map(({ id }) => id)).toEqual([place.slug]);
-    expect(mapProps[0]?.location.bounds).toEqual(getPlaceBounds([place]));
+    expect(mapProps[0]?.location).toEqual(getInitialPlaceLocation(getPlaceBounds([place])));
     const calls = map.update.mock.calls.length;
     await fireEvent.click(checkbox);
     expect(clusterIds()).toEqual([place.slug, club.slug]);
