@@ -68,67 +68,40 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test.describe('compact infrastructure statuses', () => {
-  test.use({ hasTouch: true });
+for (const width of [320, 390, 639, 640, 1440]) {
+  test(`keeps settlement table statuses static and accessible at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/815/compare/settlements/artemovo-izhs/');
 
-  test('shows only symbols and reveals the value of the selected cell', async ({ page }) => {
-    await page.setViewportSize(mobileViewports[0]);
-    await page.goto('/815/compare/settlements/belaya-ruza/');
-    const table = page.getByTestId('infrastructure-section').getByRole('table');
-
-    for (const [label, column, symbol, value] of [
-      ['Дороги', 1, '●', 'Асфальт'],
-      ['Дороги', 2, '◐', 'Частично асфальт'],
-      ['Видеонаблюдение', 2, '◐', 'Только на КПП'],
-      ['Видеонаблюдение', 1, '?', 'Неизвестно']
+    for (const [section, property, column, symbol, value] of [
+      ['infrastructure-section', 'Дороги', 1, '◐', 'Частично асфальт'],
+      ['infrastructure-section', 'Видеонаблюдение', 2, '◐', 'Только на КПП'],
+      ['infrastructure-section', 'Подземная электросеть', 1, '✗', 'По столбам'],
+      ['infrastructure-section', 'Ливневка', 2, '◐', 'Открытая'],
+      ['common-spaces-section', 'Маршруты для прогулок', 1, '◐', 'Частично'],
+      ['common-spaces-section', 'Маршруты для прогулок', 2, '✗', 'Нет'],
+      ['services-section', 'Вывоз мусора', 1, '?', 'Неизвестно'],
+      ['services-section', 'Вывоз мусора', 2, '✓', 'Есть']
     ] as const) {
+      const table = page.getByTestId(section).getByRole('table');
       const row = table
         .getByRole('row')
-        .filter({ has: page.getByRole('cell', { name: label, exact: true }) });
+        .filter({ has: page.getByRole('cell', { name: property, exact: true }) });
       const cell = row.getByRole('cell').nth(column);
-      await expect(cell).toHaveText(symbol, { useInnerText: true });
-      const trigger = cell.getByLabel(value, { exact: true });
-      await expect(trigger).toHaveAccessibleName(value);
-      await trigger.tap();
-      await expect(cell).toHaveText(`${symbol} ${value}`, { useInnerText: true });
-      await trigger.press('Enter');
-      await expect(cell).toHaveText(symbol, { useInnerText: true });
+      await expect(cell).toHaveAccessibleName(value);
+      const visible = width < 640 ? symbol : `${symbol} ${value}`;
+      await expect(cell).toHaveText(visible, { useInnerText: true });
+      await cell.click();
+      await expect(cell).toHaveText(visible, { useInnerText: true });
     }
 
-    expect(await table.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
-      true
-    );
-  });
-});
-
-for (const viewport of [...mobileViewports, desktopViewport]) {
-  test(`preserves distinct settlement status meanings at ${viewport.width}px`, async ({ page }) => {
-    await page.setViewportSize(viewport);
-    await page.goto('/815/compare/settlements/artemovo-izhs/');
-    const table = page.getByTestId('infrastructure-section').getByRole('table');
-    for (const status of [
-      'Частично асфальт',
-      'Частично',
-      'Открытая',
-      'Только на КПП',
-      'По столбам',
-      'Неизвестно',
-      'Нет',
-      'Есть'
-    ]) {
-      if (viewport.width === desktopViewport.width) {
-        const cell = table.getByRole('cell', { name: status, exact: true }).first();
-        await expect(cell).toContainText(status, { useInnerText: true });
-      } else {
-        const trigger = table.getByLabel(status, { exact: true }).first();
-        await expect(trigger).toBeVisible();
-        await expect(trigger).toHaveAccessibleName(status);
-      }
+    for (const { section } of deferredSettlementTables) {
+      const table = page.getByTestId(section).getByRole('table');
+      await expect(table.locator('td :is(details, button, [title], [tabindex])')).toHaveCount(0);
+      expect(await table.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
+        true
+      );
     }
-
-    expect(await table.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
-      true
-    );
   });
 }
 

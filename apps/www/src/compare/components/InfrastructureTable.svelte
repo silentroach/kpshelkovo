@@ -135,7 +135,6 @@
 <ComparisonTable
   {title}
   itemHeading="Инфраструктура"
-  compactStatuses
   {rows}
   showShelkovo={shelkovoInfra !== undefined}
 />
