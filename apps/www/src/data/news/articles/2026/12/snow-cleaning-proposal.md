@@ -6,6 +6,7 @@ author: editorial
 tags:
   - снег
   - дороги
+  - инициативы
 source_url: https://t.me/shelkovoecoclub/20423/60832
 ---
 

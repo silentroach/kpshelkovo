@@ -8,6 +8,7 @@ pinned_until: 14.09.2026
 tags:
   - интернет
   - опрос
+  - инициативы
 source_url: https://t.me/shelkovoecoclub/1/55034
 ---
 
