@@ -78,31 +78,6 @@ describe('getStatusIncidentPeriod', () => {
     });
   });
 
-  it('shows full date range without labels when both dates are present', () => {
-    expect(
-      getStatusIncidentPeriod(
-        period({
-          isActive: false,
-          startedIso: `${currentYear}-05-01T00:00:00+03:00`,
-          startedHasTime: false,
-          endedIso: `${currentYear}-05-02T00:00:00+03:00`,
-          endedHasTime: false,
-          duration: { totalMinutes: 24 * 60 }
-        })
-      )
-    ).toEqual({
-      start: {
-        iso: `${currentYear}-05-01T00:00:00+03:00`,
-        text: '1 мая'
-      },
-      end: {
-        iso: `${currentYear}-05-02T00:00:00+03:00`,
-        text: '2 мая'
-      },
-      duration: '1 дн.'
-    });
-  });
-
   it('compresses same-day ranges with time into one date and two times', () => {
     expect(
       getStatusIncidentPeriod(
@@ -194,6 +169,24 @@ describe('formatStatusDate', () => {
 });
 
 describe('formatStatusIncidentPeriodText', () => {
+  it.each([
+    { endDay: '06-01', endHasTime: false, days: 1, expected: '31 мая' },
+    { endDay: '06-01', endHasTime: true, days: 1, expected: '31 мая — 1 июня, 00:00 (1 дн.)' },
+    { endDay: '06-02', endHasTime: false, days: 2, expected: '31 мая — 2 июня (2 дн.)' }
+  ])(
+    'formats a period ending at midnight as "$expected"',
+    ({ endDay, endHasTime, days, expected }) => {
+      expect(
+        formatStatusIncidentPeriodText({
+          phase: 'resolved',
+          started: { iso: `${currentYear}-05-31T00:00:00+03:00`, hasTime: false },
+          ended: { iso: `${currentYear}-${endDay}T00:00:00+03:00`, hasTime: endHasTime },
+          duration: { totalMinutes: days * 24 * 60 }
+        })
+      ).toBe(expected);
+    }
+  );
+
   it('uses the same active wording as meta and timeline', () => {
     expect(
       formatStatusIncidentPeriodText(
@@ -299,7 +292,7 @@ describe('buildStatusTimelineTooltipData', () => {
       kindLabel: 'Плановые работы',
       title: 'Плановая профилактика сети',
       phaseLabel: 'запланировано',
-      periodLabel: `3${NBSP}мая ${nextYear}${NBSP}— 4${NBSP}мая ${nextYear}`
+      periodLabel: `3${NBSP}мая ${nextYear}`
     });
   });
 
