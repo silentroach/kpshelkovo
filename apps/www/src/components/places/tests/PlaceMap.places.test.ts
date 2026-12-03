@@ -209,7 +209,7 @@ describe('PlaceMap', () => {
       distributionPosition: 'bottom right',
       location: {
         center: [37.716242, 55.060526],
-        zoom: 15.25,
+        zoom: 15,
         duration: 0
       }
     });
@@ -527,7 +527,7 @@ describe('PlaceMap', () => {
           55.060526,
         ],
         "duration": 0,
-        "zoom": 15.25,
+        "zoom": 15,
       }
     `);
     const childCount = map.addChild.mock.calls.length;

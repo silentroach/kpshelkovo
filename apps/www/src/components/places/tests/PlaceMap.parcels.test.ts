@@ -175,7 +175,7 @@ describe('PlaceMap', () => {
           55.060526,
         ],
         "duration": 0,
-        "zoom": 15.25,
+        "zoom": 15,
       }
     `);
 

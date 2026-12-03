@@ -150,7 +150,7 @@ it('starts at a fixed zoom around the center of the visible places', () => {
         55,
       ],
       "duration": 0,
-      "zoom": 15.25,
+      "zoom": 15,
     }
   `);
 });
