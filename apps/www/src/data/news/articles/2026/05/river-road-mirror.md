@@ -7,6 +7,7 @@ tags:
   - дамба
   - дороги
   - безопасность
+  - инициативы
 source_url: https://okkomfort.domyland.app/news?targetId=113359&entityName=news&t=okkomfort
 ---
 

@@ -8,6 +8,7 @@ date: 29.04.2026
 author: ig
 tags:
   - тариф
+  - инициативы
 source_url: https://t.me/shelkovoecoclub/36496/44753
 ---
 
