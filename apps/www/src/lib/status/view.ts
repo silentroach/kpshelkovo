@@ -219,31 +219,18 @@ export const getStatusIncidentPeriod = (
     };
   }
 
-  const hasSameDayDateRange =
-    !incident.started.hasTime && !ended.hasTime && isSameStatusDay(incident.started.iso, ended.iso);
-
-  if (hasSameDayDateRange) {
-    return {
-      start: {
-        iso: incident.started.iso,
-        text: formatStatusCalendarDate(incident.started.iso, opts)
-      }
-    };
+  if (!incident.started.hasTime && !ended.hasTime) {
+    const nextDay = dateTimeFromISO(incident.started.iso).plus({ days: 1 });
+    if (dateTimeFromISO(ended.iso) <= nextDay) {
+      return { start };
+    }
   }
 
   const hasSameDayTimeRange =
     incident.started.hasTime && ended.hasTime && isSameStatusDay(incident.started.iso, ended.iso);
 
   return {
-    start: hasSameDayTimeRange
-      ? {
-          iso: incident.started.iso,
-          text: formatStatusDate(incident.started.iso, {
-            hasTime: true,
-            nonBreaking: opts?.nonBreaking
-          })
-        }
-      : start,
+    start,
     end: {
       iso: ended.iso,
       text: hasSameDayTimeRange
