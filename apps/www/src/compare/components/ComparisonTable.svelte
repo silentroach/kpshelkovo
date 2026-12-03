@@ -1,13 +1,7 @@
 <script lang="ts">
   import type { ComparisonStatus, ComparisonTableProps } from './comparison-table.types';
 
-  let {
-    title = '',
-    itemHeading,
-    rows,
-    showShelkovo,
-    compactStatuses
-  }: ComparisonTableProps = $props();
+  let { title = '', itemHeading, rows, showShelkovo }: ComparisonTableProps = $props();
   let showOnlyDifferences = $state(false);
 
   const visibleRows = $derived(
@@ -52,23 +46,11 @@
   {/if}
 
   {#snippet badge(status: ComparisonStatus)}
-    <span class={['ui-badge', status.tone, { 'wide-status': compactStatuses }]}>
+    <span class="ui-badge {status.tone}">
       <span class="status-icon" aria-hidden="true">{status.icon}</span>
       <span class="status-text">{status.text}</span>
     </span>
-    {#if compactStatuses}
-      <details class="compact-status">
-        <summary class="ui-badge {status.tone}" aria-label={status.text}>
-          <span aria-hidden="true">{status.icon}</span>
-        </summary>
-        <span class="status-text" aria-hidden="true">{status.text}</span>
-      </details>
-    {/if}
   {/snippet}
-
-  {#if compactStatuses}
-    <p class="status-hint">Нажмите на значок, чтобы узнать его значение.</p>
-  {/if}
 
   <!-- Фокус нужен, чтобы стрелками прокручивать таблицу. -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -103,11 +85,11 @@
               <td class="ui-table-cell item-cell">
                 {row.label}
               </td>
-              <td class="ui-table-cell ui-table-cell-center">
+              <td class="ui-table-cell ui-table-cell-center" aria-label={row.status.text}>
                 {@render badge(row.status)}
               </td>
               {#if showShelkovo}
-                <td class="ui-table-cell ui-table-cell-center">
+                <td class="ui-table-cell ui-table-cell-center" aria-label={row.shelkovoStatus.text}>
                   {@render badge(row.shelkovoStatus)}
                 </td>
               {/if}
@@ -174,11 +156,6 @@
     overflow-wrap: anywhere;
   }
 
-  .compact-status,
-  .status-hint {
-    display: none;
-  }
-
   .comparison-grid {
     table-layout: fixed;
   }
@@ -206,54 +183,26 @@
     line-height: 1.25rem;
   }
 
-  @media (width < 40rem) {
+  @media screen and (width < 40rem) {
     .ui-table-cell-center {
       padding-inline: 0.25rem;
     }
 
     .ui-badge {
-      flex-direction: column;
-      max-width: 100%;
-      padding-inline: 0.125rem;
-      line-height: 1.25;
+      width: 2rem;
+      height: 2rem;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .status-text {
+      display: none;
     }
   }
 
   @media (min-width: 40rem) {
     .status-column {
       width: 12rem;
-    }
-  }
-
-  @media screen and (width < 40rem) {
-    .compact-status,
-    .status-hint {
-      display: block;
-      font-size: 0.875rem;
-    }
-
-    .status-hint {
-      margin-bottom: 0.5rem;
-      color: var(--color-text-muted);
-    }
-
-    .wide-status {
-      display: none;
-    }
-
-    .compact-status summary {
-      width: 2rem;
-      height: 2rem;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .compact-status summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .compact-status .status-text {
-      display: block;
     }
   }
 </style>

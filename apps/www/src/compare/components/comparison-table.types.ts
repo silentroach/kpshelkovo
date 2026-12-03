@@ -18,5 +18,4 @@ export interface ComparisonTableProps {
   readonly itemHeading: string;
   readonly rows: readonly ComparisonTableRow[];
   readonly showShelkovo: boolean;
-  readonly compactStatuses?: boolean;
 }
