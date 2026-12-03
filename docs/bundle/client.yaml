@@ -64,13 +64,13 @@ static/PlaceMap.XXXXXXXX.js:
   apps/www/src/components/places/marker-images.ts:
     rendered: 412
   apps/www/src/components/places/place-map-geometry.ts:
-    rendered: 2999
+    rendered: 3144
   apps/www/src/components/places/place-map-url.ts:
     rendered: 1387
   apps/www/src/components/places/place-marker-badge.css:
     rendered: 0
   apps/www/src/components/places/PlaceMap.svelte:
-    rendered: 67731
+    rendered: 67714
   apps/www/src/components/places/PlaceMap.svelte?svelte&type=style&lang.css:
     rendered: 0
   apps/www/src/lib/parcels/parcel-url.ts:

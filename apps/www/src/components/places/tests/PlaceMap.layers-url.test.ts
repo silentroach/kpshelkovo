@@ -5,7 +5,11 @@ import type { MapSelectionSetPublicDto } from '@/lib/map-selection-sets/public-t
 import { ParcelMapPublicSchema } from '@/lib/parcels/map-public-schema';
 import type { PlaceMapItem } from '@/lib/places/map-types';
 
-import { getPlaceBounds, getSelectionSetBounds } from '../place-map-geometry';
+import {
+  getInitialPlaceLocation,
+  getPlaceBounds,
+  getSelectionSetBounds
+} from '../place-map-geometry';
 import PlaceMap from '../PlaceMap.svelte';
 import {
   areaFeatures,
@@ -92,7 +96,7 @@ describe('PlaceMap initial layers from URL', () => {
         place.slug,
         infrastructure.slug
       ]);
-      expect(mapProps[0]?.location.bounds).toEqual(getPlaceBounds([place]));
+      expect(mapProps[0]?.location).toEqual(getInitialPlaceLocation(getPlaceBounds([place])));
       expect(map.update).not.toHaveBeenCalled();
       expect(window.location.search).toBe(query);
     }

@@ -42,6 +42,7 @@
   import {
     createMapFeatures,
     fromPublicEditorialGeometry,
+    getInitialPlaceLocation,
     getMarkerScale,
     getPaddedBounds,
     getPlaceBounds
@@ -118,8 +119,10 @@
     if (!response.ok) throw new Error('Не удалось загрузить данные карты');
     return response.json();
   };
-  const getCurrentPlaceBounds = (): ymaps3.LngLatBounds =>
-    initialBounds ?? getPlaceBounds(places.filter((place) => isPlaceLayerVisible(place)));
+  const getCurrentPlaceLocation = (): ymaps3.YMapLocationRequest =>
+    getInitialPlaceLocation(
+      initialBounds ?? getPlaceBounds(places.filter((place) => isPlaceLayerVisible(place)))
+    );
   const getMapZoomDuration = (): number =>
     window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : CLUSTER_ZOOM_DURATION_MS;
   const getViewMargin = (): ymaps3.Margin =>
@@ -546,7 +549,7 @@
 
   const fitPlaces = (): void => {
     map?.update?.({
-      location: { bounds: getCurrentPlaceBounds(), duration: 0 },
+      location: getCurrentPlaceLocation(),
       margin: getViewMargin()
     });
   };
@@ -1399,7 +1402,7 @@
           map = new ymaps3.YMap(
             mapContainer,
             {
-              location: { bounds: getCurrentPlaceBounds() },
+              location: getCurrentPlaceLocation(),
               margin: getViewMargin(),
               behaviors: mapBehaviors(),
               mode: 'vector',

@@ -171,7 +171,7 @@ describe('PlaceMap', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('renders the place as an accessible detail link and fits its coordinates', async () => {
+  it('renders the place as an accessible detail link and centers its coordinates at the initial zoom', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
 
     render(PlaceMap, { props: { places: [place] } });
@@ -208,10 +208,9 @@ describe('PlaceMap', () => {
       copyrightsPosition: 'bottom left',
       distributionPosition: 'bottom right',
       location: {
-        bounds: [
-          [37.715242, 55.059526],
-          [37.717242, 55.061526]
-        ]
+        center: [37.716242, 55.060526],
+        zoom: 15.25,
+        duration: 0
       }
     });
     expect(schemeLayerProps[0]).toEqual({
@@ -521,10 +520,16 @@ describe('PlaceMap', () => {
     ]);
     expect(areaFeatures.every(({ props }) => !props.onClick && !props.properties)).toBe(true);
     expect(clustererProps[0]?.features).toHaveLength(1);
-    expect(mapProps[0]?.location.bounds).toEqual([
-      [37.715242, 55.059526],
-      [37.717242, 55.061526]
-    ]);
+    expect(mapProps[0]?.location).toMatchInlineSnapshot(`
+      {
+        "center": [
+          37.716242,
+          55.060526,
+        ],
+        "duration": 0,
+        "zoom": 15.25,
+      }
+    `);
     const childCount = map.addChild.mock.calls.length;
     await fireEvent.mouseEnter(link);
     const shown = map.addChild.mock.calls.slice(childCount).map(([child]) => child);
