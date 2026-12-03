@@ -315,7 +315,7 @@ describe('club place layer', () => {
           : [place.slug, club.slug]
       );
       expect(fetch).not.toHaveBeenCalled();
-      expect(mapProps[0]?.location).toEqual(getInitialPlaceLocation(getPlaceBounds([place])));
+      expect(mapProps[0]?.location.bounds).toEqual(getPlaceBounds([place]));
       expect(map.update.mock.calls.some(([update]) => update.location)).toBe(false);
     }
   );

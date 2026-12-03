@@ -307,14 +307,10 @@ describe('PlaceMap infrastructure layer', () => {
     const calls = map.update.mock.calls.length;
     await fireEvent.click(checkbox);
     document.dispatchEvent(new Event('astro:page-load'));
-    await waitFor(() =>
-      expect(map.update.mock.lastCall?.[0].location).toEqual(
-        getInitialPlaceLocation(getPlaceBounds([place]))
-      )
+    await waitFor(() => expect(map.update.mock.lastCall?.[0].location?.center).toBeUndefined());
+    expect(map.update.mock.calls.slice(calls).some(([update]) => update.location?.center)).toBe(
+      false
     );
-    expect(
-      map.update.mock.calls.slice(calls).some(([update]) => update.location?.zoom === 16)
-    ).toBe(false);
   });
 
   it('waits for the base index, then opens and focuses only the requested infrastructure layer', async () => {

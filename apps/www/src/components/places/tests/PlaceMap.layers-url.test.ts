@@ -96,7 +96,7 @@ describe('PlaceMap initial layers from URL', () => {
         place.slug,
         infrastructure.slug
       ]);
-      expect(mapProps[0]?.location).toEqual(getInitialPlaceLocation(getPlaceBounds([place])));
+      expect(mapProps[0]?.location.bounds).toEqual(getPlaceBounds([place]));
       expect(map.update).not.toHaveBeenCalled();
       expect(window.location.search).toBe(query);
     }
@@ -114,6 +114,7 @@ describe('PlaceMap initial layers from URL', () => {
       expect(screen.queryByRole('alert')).toBeFalsy();
       expect(checkbox('Инфраструктура').checked || checkbox('Участки').checked).toBe(false);
       expect(clustererProps[0]?.features.map(({ id }) => id)).toEqual([place.slug]);
+      expect(mapProps[0]?.location).toEqual(getInitialPlaceLocation(getPlaceBounds([place])));
       expect(window.location.search).toBe(query);
     }
   );

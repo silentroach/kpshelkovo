@@ -271,6 +271,7 @@ describe('PlaceMap', () => {
         props: { dataUrl: '/map/data/places.json', initialBounds: getPlaceBounds([place]) }
       });
       await waitFor(() => expect(mapElements).toHaveLength(1));
+      expect(mapProps[0]?.location.bounds).toEqual(getPlaceBounds([place]));
       expect(map.update).not.toHaveBeenCalled();
       expect(timeout.mock.calls.some(([, delay]) => delay === 5_000)).toBe(false);
       expect(window.location.search).toBe(`?${query}`);
