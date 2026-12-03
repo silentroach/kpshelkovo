@@ -68,11 +68,43 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+test.describe('compact infrastructure statuses', () => {
+  test.use({ hasTouch: true });
+
+  test('shows only symbols and reveals the value of the selected cell', async ({ page }) => {
+    await page.setViewportSize(mobileViewports[0]);
+    await page.goto('/815/compare/settlements/belaya-ruza/');
+    const table = page.getByTestId('infrastructure-section').getByRole('table');
+
+    for (const [label, column, symbol, value] of [
+      ['Дороги', 1, '●', 'Асфальт'],
+      ['Дороги', 2, '◐', 'Частично асфальт'],
+      ['Видеонаблюдение', 2, '◐', 'Только на КПП'],
+      ['Видеонаблюдение', 1, '?', 'Неизвестно']
+    ] as const) {
+      const row = table
+        .getByRole('row')
+        .filter({ has: page.getByRole('cell', { name: label, exact: true }) });
+      const cell = row.getByRole('cell').nth(column);
+      await expect(cell).toHaveText(symbol, { useInnerText: true });
+      const trigger = cell.getByLabel(value, { exact: true });
+      await expect(trigger).toHaveAccessibleName(value);
+      await trigger.tap();
+      await expect(cell).toHaveText(`${symbol} ${value}`, { useInnerText: true });
+      await trigger.press('Enter');
+      await expect(cell).toHaveText(symbol, { useInnerText: true });
+    }
+
+    expect(await table.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
+      true
+    );
+  });
+});
+
 for (const viewport of [...mobileViewports, desktopViewport]) {
   test(`preserves distinct settlement status meanings at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('/815/compare/settlements/artemovo-izhs/');
-
     const table = page.getByTestId('infrastructure-section').getByRole('table');
     for (const status of [
       'Частично асфальт',
@@ -84,9 +116,14 @@ for (const viewport of [...mobileViewports, desktopViewport]) {
       'Нет',
       'Есть'
     ]) {
-      const cell = table.getByRole('cell', { name: status, exact: true }).first();
-      await expect(cell).toBeVisible();
-      await expect(cell.getByText(status, { exact: true })).toBeVisible();
+      if (viewport.width === desktopViewport.width) {
+        const cell = table.getByRole('cell', { name: status, exact: true }).first();
+        await expect(cell).toContainText(status, { useInnerText: true });
+      } else {
+        const trigger = table.getByLabel(status, { exact: true }).first();
+        await expect(trigger).toBeVisible();
+        await expect(trigger).toHaveAccessibleName(status);
+      }
     }
 
     expect(await table.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
