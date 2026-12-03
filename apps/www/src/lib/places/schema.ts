@@ -15,6 +15,7 @@ export const PLACE_MARKERS = [
   'apple',
   'animals',
   'beach',
+  'christmas-tree',
   'foodtruck',
   'titanic',
   'construction',

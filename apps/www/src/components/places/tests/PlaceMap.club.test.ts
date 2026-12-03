@@ -48,6 +48,13 @@ const infrastructure: PlaceMapItem = {
   mapLayer: 'infra',
   url: '/map/ktp/'
 };
+const clubFitBounds = getSelectionSetBounds(
+  [],
+  [
+    { ...place, geometry: undefined },
+    { ...club, geometry: undefined }
+  ]
+);
 const definition = {
   id: 'mixed',
   places: [club.slug, infrastructure.slug],
@@ -160,7 +167,7 @@ describe('club place layer', () => {
     await fireEvent.click(checkbox);
     expect(clusterIds()).toEqual([place.slug, club.slug]);
     expect(map.update.mock.lastCall?.[0]).toEqual({
-      location: { bounds: getPlaceBounds([place, club]), duration: 0 },
+      location: { bounds: clubFitBounds, duration: 0 },
       margin: [112, 80, 32, 80]
     });
     await fireEvent.click(screen.getByRole('checkbox', { name: 'Инфраструктура' }));
@@ -194,7 +201,14 @@ describe('club place layer', () => {
     await fireEvent.click(screen.getByRole('checkbox', { name: 'Инфраструктура' }));
     await fireEvent.click(checkbox);
     expect(map.update.mock.lastCall?.[0].location.bounds).toEqual(
-      getPlaceBounds([place, club, infrastructure])
+      getSelectionSetBounds(
+        [],
+        [
+          { ...place, geometry: undefined },
+          { ...club, geometry: undefined },
+          { ...infrastructure, geometry: undefined }
+        ]
+      )
     );
   });
 
@@ -257,7 +271,7 @@ describe('club place layer', () => {
     render(PlaceMap, { props: { places: [place, club] } });
     const checkbox = await ready();
     await fireEvent.click(checkbox);
-    expect(map.update.mock.lastCall?.[0].location.bounds).toEqual(getPlaceBounds([place, club]));
+    expect(map.update.mock.lastCall?.[0].location.bounds).toEqual(clubFitBounds);
     const calls = map.update.mock.calls.length;
     pending.resolve(Response.json([parcel]));
     await waitFor(() =>
@@ -347,7 +361,7 @@ describe('club place layer', () => {
       expect(fetch).toHaveBeenCalledTimes(2);
       expect(interval).toHaveBeenCalledWith(expect.any(Function), 60_000);
       expect(map.update.mock.calls.map(([update]) => update.location)).toEqual([
-        { bounds: getPlaceBounds([place, club]), duration: 0 }
+        { bounds: clubFitBounds, duration: 0 }
       ]);
     }
   );
@@ -458,7 +472,7 @@ describe('club place layer', () => {
       clubLayerUrl,
       clubLayerUrl
     ]);
-    expect(map.update.mock.lastCall?.[0].location.bounds).toEqual(getPlaceBounds([place, club]));
+    expect(map.update.mock.lastCall?.[0].location.bounds).toEqual(clubFitBounds);
   });
 
   it.each(['fit', 'highlight', 'disable'])(

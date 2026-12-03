@@ -31,6 +31,7 @@ const SETTLEMENT_BOUNDS: LngLatBounds = [
   [PLACE_MAP_BOUNDS.maxLng, PLACE_MAP_BOUNDS.maxLat]
 ];
 const BOUNDS_PADDING_RATIO = 0.3;
+const PLACE_BOUNDS_PADDING_RATIO = 0.05;
 const MARKER_MIN_SCALE = 20 / 32;
 const MARKER_MIN_ZOOM = 13.5;
 const MARKER_MAX_ZOOM = 16;
@@ -39,7 +40,10 @@ const MARKER_CLOSEUP_MAX_SCALE = 1.3;
 
 const roundCoordinate = (value: number): number => Number(value.toFixed(6));
 
-export const getPaddedBounds = (coordinates: readonly LngLat[]): LngLatBounds => {
+export const getPaddedBounds = (
+  coordinates: readonly LngLat[],
+  paddingRatio = BOUNDS_PADDING_RATIO
+): LngLatBounds => {
   if (coordinates.length === 0) return SETTLEMENT_BOUNDS;
 
   const longitudes = coordinates.map(([lng]) => lng);
@@ -48,8 +52,8 @@ export const getPaddedBounds = (coordinates: readonly LngLat[]): LngLatBounds =>
   const maxLng = Math.max(...longitudes);
   const minLat = Math.min(...latitudes);
   const maxLat = Math.max(...latitudes);
-  const lngPadding = (maxLng - minLng) * BOUNDS_PADDING_RATIO || 0.001;
-  const latPadding = (maxLat - minLat) * BOUNDS_PADDING_RATIO || 0.001;
+  const lngPadding = (maxLng - minLng) * paddingRatio || 0.001;
+  const latPadding = (maxLat - minLat) * paddingRatio || 0.001;
 
   return [
     [
@@ -66,7 +70,10 @@ export const getPaddedBounds = (coordinates: readonly LngLat[]): LngLatBounds =>
 export const getPlaceBounds = (
   places: readonly Pick<PlaceMapItem, 'coordinates'>[]
 ): LngLatBounds =>
-  getPaddedBounds(places.map((place): LngLat => [place.coordinates.lng, place.coordinates.lat]));
+  getPaddedBounds(
+    places.map((place): LngLat => [place.coordinates.lng, place.coordinates.lat]),
+    PLACE_BOUNDS_PADDING_RATIO
+  );
 
 export const getMarkerScale = (zoom: number): number => {
   if (zoom > MARKER_MAX_ZOOM) {
