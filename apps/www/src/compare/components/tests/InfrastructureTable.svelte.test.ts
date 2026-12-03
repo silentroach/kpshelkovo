@@ -26,9 +26,11 @@ describe('InfrastructureTable', () => {
       props: { infra: infrastructure }
     });
 
-    const renderedRows = Array.from(container.querySelectorAll('tbody tr')).map((row) =>
-      row.textContent?.replace(/\s+/g, ' ').trim()
-    );
+    const renderedRows = Array.from(container.querySelectorAll('tbody tr'), (row) => {
+      const property = row.querySelector('td')?.textContent?.trim();
+      const status = row.querySelector('summary');
+      return `${property}${status?.textContent?.trim()} ${status?.getAttribute('aria-label')}`;
+    });
 
     expect(renderedRows).toMatchInlineSnapshot(`
       [
