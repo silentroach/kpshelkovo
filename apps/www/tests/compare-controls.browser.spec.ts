@@ -68,11 +68,9 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-for (const viewport of [...mobileViewports, desktopViewport]) {
-  test(`keeps settlement table statuses static and accessible at ${viewport.width}px`, async ({
-    page
-  }) => {
-    await page.setViewportSize(viewport);
+for (const width of [320, 390, 639, 640, 1440]) {
+  test(`keeps settlement table statuses static and accessible at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
     await page.goto('/815/compare/settlements/artemovo-izhs/');
 
     for (const [section, property, column, symbol, value] of [
@@ -91,7 +89,7 @@ for (const viewport of [...mobileViewports, desktopViewport]) {
         .filter({ has: page.getByRole('cell', { name: property, exact: true }) });
       const cell = row.getByRole('cell').nth(column);
       await expect(cell).toHaveAccessibleName(value);
-      const visible = viewport.width === desktopViewport.width ? `${symbol} ${value}` : symbol;
+      const visible = width < 640 ? symbol : `${symbol} ${value}`;
       await expect(cell).toHaveText(visible, { useInnerText: true });
       await cell.click();
       await expect(cell).toHaveText(visible, { useInnerText: true });
