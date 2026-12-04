@@ -14,6 +14,7 @@ import type { SchemaDoc } from '@shelkovo/seo';
 import SiteFooter from '@shelkovo/ui/SiteFooter.astro';
 import SearchDialog from '@/components/search/SearchDialog.svelte';
 import SiteHeader from '@/components/site/SiteHeader.astro';
+import TelegramWidgetScript from '@/components/site/TelegramWidgetScript.astro';
 import { analytics } from '@/config/analytics';
 import { browserColor, themeColor } from '@/lib/browser-colors';
 import { llmsPathForPage } from '@/lib/public-surface';
@@ -102,6 +103,8 @@ const searchMetadata = search
       .filter(Boolean)
       .join(', ')
   : undefined;
+const pageContent = await Astro.slots.render('default');
+const hasTelegramEmbed = pageContent?.includes('<div class="telegram-embed"');
 ---
 
 <!doctype html>
@@ -225,9 +228,10 @@ const searchMetadata = search
         data-search-tags={search?.tags?.join(', ')}
         data-search-aliases={search?.aliases?.join(', ')}
       >
-        <slot />
+        <Fragment set:html={pageContent} />
       </div>
     </div>
+    {hasTelegramEmbed && <TelegramWidgetScript />}
     <div data-search-dialog-root>
       <SearchDialog />
     </div>

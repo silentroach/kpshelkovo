@@ -1,9 +1,6 @@
-import {
-  createMarkdownDocument,
-  md,
-  parseMarkdownFragment,
-  serializeMarkdownDocument
-} from '@shelkovo/markdown';
+import { createMarkdownDocument, md, serializeMarkdownDocument } from '@shelkovo/markdown';
+
+import { parseTelegramCompanionFragment } from '@/lib/markdown/telegram-embeds-companion';
 
 import { toPublicEventCoordinates } from './public-coordinates';
 import type { EventDay, EventMonth, EventRecord } from './types';
@@ -122,7 +119,7 @@ export const buildEventMarkdown = (event: EventRecord, siteUrl: string): string 
         ? [linkRow(event.icsUrl, 'Скачать ICS', siteUrl)]
         : [])
     ]),
-    ...parseMarkdownFragment(event.body),
+    ...parseTelegramCompanionFragment(event.body, `event "${event.id}" body`),
     discovery(siteUrl)
   ]);
 };

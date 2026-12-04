@@ -10,6 +10,7 @@ import {
 import { contactMethods } from '@/lib/contact-methods/view';
 import { transformContentEmphasis } from '@/lib/markdown/content-emphasis';
 import { renderMarkdownWithMetadata } from '@/lib/markdown/render';
+import { transformTelegramEmbeds } from '@/lib/markdown/telegram-embeds-companion';
 import { absoluteUrl } from '@/lib/site';
 
 import type { InventoryMarkdownBodyNode, InventoryMarkdownNode } from './markdown.types';
@@ -68,7 +69,7 @@ const bodyNodes = (body: InventoryBody, canonical: string): readonly InventoryMa
   scopeBodyNodes(document, canonical, localIds);
   // Expand the authored TOC before adding generated page headings; its targets
   // must match the independently rendered canonical HTML body.
-  return document.children;
+  return transformTelegramEmbeds(document.children, canonical);
 };
 
 const ownerFacts = (owner: InventoryOwner): readonly InventoryMarkdownNode[] => [

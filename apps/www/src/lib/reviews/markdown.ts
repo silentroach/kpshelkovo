@@ -5,6 +5,7 @@ import {
   serializeMarkdownDocument
 } from '@shelkovo/markdown';
 
+import { parseTelegramCompanionFragment } from '@/lib/markdown/telegram-embeds-companion';
 import { absoluteUrl } from '@/lib/site';
 
 import { reviewsRulesMarkdownPath } from './routes';
@@ -45,9 +46,9 @@ const reviewLine = (review: Review): MarkdownListItem =>
       : [])
   ]);
 
-const aspectNodes = (aspect: ReviewAspect): readonly MarkdownNode[] => [
+const aspectNodes = (aspect: ReviewAspect, source: string): readonly MarkdownNode[] => [
   md.heading(3, formatReviewAspectType(aspect.type)),
-  ...(aspect.body ? parseMarkdownFragment(aspect.body.trim()) : [])
+  ...(aspect.body ? parseTelegramCompanionFragment(aspect.body, source) : [])
 ];
 
 const reviewRatings = (review: Review): Readonly<Record<string, number>> =>
@@ -96,17 +97,17 @@ export const buildReviewMarkdown = (review: Review): string =>
         md.paragraph(
           `${formatReviewDate(review)}; ${formatReviewAuthor(review)}; ${formatReviewArea(review.area)}.`
         ),
-        ...parseMarkdownFragment(review.body.trim()),
+        ...parseTelegramCompanionFragment(review.body, review.url),
         ...(review.aspects.some((aspect) => aspect.body)
           ? [
               md.heading(2, 'Комментарии по темам'),
               ...sortReviewAspects(review.aspects)
                 .filter((aspect) => aspect.body)
-                .flatMap(aspectNodes)
+                .flatMap((aspect) => aspectNodes(aspect, `${review.url} (${aspect.type})`))
             ]
           : []),
         md.heading(2, REVIEW_RULES.disclaimer.heading),
-        ...parseMarkdownFragment(REVIEW_RULES.disclaimer.bodyMarkdown)
+        ...parseTelegramCompanionFragment(REVIEW_RULES.disclaimer.bodyMarkdown, 'review-rules.md')
       ]
     })
   );

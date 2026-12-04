@@ -5,6 +5,7 @@ import {
 } from '@shelkovo/markdown';
 
 import reviewRulesSource from '@/data/review-rules.md?raw';
+import { transformTelegramEmbeds } from '@/lib/markdown/telegram-embeds-companion';
 
 type MarkdownNode = ReturnType<typeof parseMarkdownFragment>[number];
 
@@ -51,7 +52,7 @@ if (disclaimerNodes.length === 0) {
 
 export const REVIEW_RULES = {
   title: headingText(titleNode),
-  markdown: serialize(nodes),
+  markdown: serialize(transformTelegramEmbeds(nodes, 'review-rules.md')),
   bodyMarkdown: serialize(nodes.slice(1)),
   disclaimer: {
     heading: DISCLAIMER_HEADING,

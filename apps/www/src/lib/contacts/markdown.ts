@@ -8,6 +8,7 @@ import {
 
 import { formatContactPhone } from '@/lib/contact-methods/phone';
 import { normalizeCoordinate } from '@/lib/geometry/coordinate-precision';
+import { parseTelegramCompanionFragment } from '@/lib/markdown/telegram-embeds-companion';
 import { absoluteUrl } from '@/lib/site';
 
 import type { Contact, ContactCategoryPage, ContactsDataset } from './types';
@@ -216,6 +217,9 @@ export const buildContactMarkdown = (contact: Contact): string =>
   serializeMarkdownDocument(
     createMarkdownDocument({
       frontmatter: contactFrontmatter(contact),
-      children: [md.heading(1, contact.title), ...parseMarkdownFragment(contact.body.trim())]
+      children: [
+        md.heading(1, contact.title),
+        ...parseTelegramCompanionFragment(contact.body, contact.canonical)
+      ]
     })
   );

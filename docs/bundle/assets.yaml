@@ -3,9 +3,9 @@
   brotli: 619
   gzip: 720
 - file: static/BaseLayout.XXXXXXXX.css
-  bytes: 59430
-  brotli: 9395
-  gzip: 10538
+  bytes: 59971
+  brotli: 9503
+  gzip: 10659
 - file: static/BaseLayout.astro_astro_type_script_index_0_lang.XXXXXXXX.js
   bytes: 11277
   brotli: 3566
@@ -153,6 +153,10 @@
   bytes: 1016
   brotli: 424
   gzip: 499
+- file: static/TelegramWidgetScript.astro_astro_type_script_index_0_lang.XXXXXXXX.js
+  bytes: 660
+  brotli: 354
+  gzip: 410
 - file: static/_..XXXXXXXX.css
   bytes: 12524
   brotli: 1953

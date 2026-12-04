@@ -10,6 +10,7 @@ import { transformAdaptive } from '@/lib/markdown/adaptive';
 import { transformContentEmphasis } from '@/lib/markdown/content-emphasis';
 import { appendEditorialMapCaptions } from '@/lib/markdown/editorial-maps-companion';
 import type { EditorialMapSelectionResolver } from '@/lib/markdown/editorial-maps.types';
+import { transformTelegramEmbeds } from '@/lib/markdown/telegram-embeds-companion';
 import { absoluteUrl } from '@/lib/site';
 
 import { kbDetailMarkdownUrl, kbMarkdownUrl } from './routes';
@@ -63,7 +64,7 @@ const kbMarkdownBody = (
     rewriteKbLinkNode(node);
   }
 
-  return nodes;
+  return transformTelegramEmbeds(nodes, source);
 };
 
 const kbFrontmatter = (page: KbPage): { readonly title: string; flags?: readonly KbPageFlag[] } => {

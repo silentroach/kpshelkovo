@@ -6,6 +6,7 @@ import {
 
 import { transformContentEmphasis } from '@/lib/markdown/content-emphasis';
 import { preprocessSiteMarkdownContent } from '@/lib/markdown/render';
+import { transformTelegramEmbeds } from '@/lib/markdown/telegram-embeds-companion';
 import type { SiteMentionRegistry } from '@/lib/mentions';
 
 import { TARIFF_TLDR } from './content';
@@ -30,5 +31,7 @@ export const buildTariffTldrMarkdown = (registry: SiteMentionRegistry): string =
     resolvePublicResources(node);
   }
 
-  return serializeMarkdownDocument(createMarkdownDocument({ children }));
+  return serializeMarkdownDocument(
+    createMarkdownDocument({ children: transformTelegramEmbeds(children, tariffTldrPath()) })
+  );
 };

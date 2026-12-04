@@ -910,6 +910,45 @@
     padding: 0;
   }
 
+  .telegram-embed {
+    min-width: 0;
+    margin-block: 1.5rem;
+  }
+
+  .telegram-embed__widget {
+    overflow-x: auto;
+  }
+
+  .telegram-embed__widget > .telegram-post {
+    display: none;
+  }
+
+  .telegram-embed__widget > iframe {
+    display: block;
+    max-width: 100%;
+    /* Telegram sets 320px inline; the message document itself needs at least 300px. */
+    min-width: 300px !important;
+    /* Match Telegram's root scheme so WebKit keeps the field around the card transparent. */
+    color-scheme: light dark;
+  }
+
+  .telegram-embed > .telegram-embed__fallback > pre {
+    margin: 0;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    font: inherit;
+  }
+
+  @media screen {
+    .telegram-embed__widget:has(> iframe) + .telegram-embed__fallback {
+      display: none;
+    }
+  }
+
   @media (min-width: 48rem) {
     .ui-prose {
       font-size: 1.0625rem;
