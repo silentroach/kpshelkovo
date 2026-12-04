@@ -88,7 +88,7 @@ export const buildKbPageMarkdown = (
       frontmatter: kbFrontmatter(page),
       children: [
         md.heading(1, page.title),
-        ...kbMarkdownBody(page.body.trim(), page.canonical, editorialMapResolver)
+        ...kbMarkdownBody(page.body, page.canonical, editorialMapResolver)
       ]
     })
   );
