@@ -1,7 +1,7 @@
 {
   "part": "shv",
   "page": "https://genplan.zmotech.ru/shelkovo-village/",
-  "capturedAt": "2026-12-02T19:07:09.235Z",
+  "capturedAt": "2026-12-04T19:05:32.741Z",
   "plots": [
     {
       "id": "A3",
@@ -1632,7 +1632,7 @@
       "cadastralReference": "50:33:0010101:1711",
       "status": "Забронирован",
       "location": "с видом на лес",
-      "objectprice": 2858900
+      "objectprice": 3958900
     },
     {
       "id": "D31",
@@ -1646,7 +1646,7 @@
       "cadastralReference": "50:33:0010101:1708",
       "status": "Забронирован",
       "location": "с видом на лес",
-      "objectprice": 2599000
+      "objectprice": 3599000
     },
     {
       "id": "D33",
