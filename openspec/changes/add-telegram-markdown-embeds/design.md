@@ -67,7 +67,7 @@ Zod проверяет URL. Небольшой разбор адреса выд�
 
 Общий парсер и HTML-transform находятся в `apps/www/src/lib/markdown` и подключаются в app-wrapper без флага `news`/`kb`. Пакет `@shelkovo/markdown` остаётся универсальным.
 
-Один текстовый AST-transform подключается к существующим адаптерам публичных редакционных body. В том числе к [новостям](/apps/www/src/lib/news/markdown.ts) и [KB](/apps/www/src/lib/kb/markdown.ts); остальные подключения выбираются по использованию общего renderer, а не только по двум первым страницам. Не заменяем исходный текст в loaders: иначе изменятся JSON и существующая модель упоминаний.
+Один текстовый AST-transform подключается к публичным Markdown-адаптерам тех body, которые в HTML проходят через общий wrapper. Это разные точки подключения: HTML-renderer сам по себе не меняет companion. Проверяем адаптеры news, kb, status, events, people, places, meetings, reviews, contacts, inventory и tariff-tldr; первые примеры находятся в [новостях](/apps/www/src/lib/news/markdown.ts) и [KB](/apps/www/src/lib/kb/markdown.ts). Не заменяем исходный текст в loaders: иначе изменятся JSON и существующая модель упоминаний.
 
 HTML сохраняет два соседних элемента: место виджета и локальную текстовую версию со ссылкой «Сообщение в Telegram». Последняя остаётся в DOM:
 
