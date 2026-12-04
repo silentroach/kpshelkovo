@@ -13,6 +13,6 @@ export const selectHomeNews = (articles: readonly NewsArticle[]): HomeNewsSelect
 
   return {
     lead,
-    secondary: latest.filter((article) => article.id !== lead?.id).slice(0, 2)
+    secondary: latest.filter((article) => article.id !== lead?.id).slice(0, 3)
   };
 };
