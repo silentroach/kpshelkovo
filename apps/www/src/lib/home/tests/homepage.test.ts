@@ -145,12 +145,13 @@ describe('homepage server HTML', () => {
     `);
   });
 
-  it('renders the selected lead before two secondary articles with dates, attribution and a pin', async () => {
+  it('renders the selected lead before three secondary articles with dates, attribution and a pin', async () => {
     const lead = article('lead', 'official', true);
     vi.mocked(loadNewsArticles).mockResolvedValue([
       article('a-editorial'),
       article('b-community', 'community'),
-      article('c-omitted'),
+      article('c-official', 'official'),
+      article('d-omitted'),
       {
         ...lead,
         publishedAt: new Date('2026-10-01T21:30:00Z'),
@@ -193,6 +194,14 @@ describe('homepage server HTML', () => {
           "href": "/news/2026/10/b-community/",
           "pinned": false,
           "summary": "Подробности b-community.",
+        },
+        {
+          "author": "Автор official",
+          "date": "2 октября",
+          "datetime": "2026-10-02T00:00:00+03:00",
+          "href": "/news/2026/10/c-official/",
+          "pinned": false,
+          "summary": "Подробности c-official.",
         },
       ]
     `);

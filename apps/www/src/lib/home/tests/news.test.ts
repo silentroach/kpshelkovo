@@ -33,7 +33,7 @@ const selectionIds = (articles: readonly NewsArticle[]) => {
 };
 
 describe('selectHomeNews', () => {
-  it('leads with the oldest active pin and takes two freshest articles regardless of pinning', () => {
+  it('leads with the oldest active pin and takes three freshest articles regardless of pinning', () => {
     const data = buildNews(
       authors,
       [
@@ -52,6 +52,7 @@ describe('selectHomeNews', () => {
         "secondary": [
           "latest",
           "new-pin",
+          "other-regular",
         ],
       }
     `);
@@ -81,7 +82,7 @@ describe('selectHomeNews', () => {
     expect(selectionIds(data.articles)).toEqual({ lead, secondary: [secondary] });
   });
 
-  it('selects the three freshest articles when there are no pins', () => {
+  it('selects the four freshest articles when there are no pins', () => {
     const data = buildNews(authors, [
       article('oldest', '01.05.2026'),
       article('latest', '05.05.2026 12:00'),
@@ -95,6 +96,7 @@ describe('selectHomeNews', () => {
         "secondary": [
           "morning",
           "date-only",
+          "oldest",
         ],
       }
     `);
