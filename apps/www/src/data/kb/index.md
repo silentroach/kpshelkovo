@@ -17,6 +17,7 @@ title: База знаний
 
 ## Коммунальные услуги
 
+- [Анализы питьевой воды](/kb/services/water-tests/)
 - [Сельский тариф на электроэнергию](/kb/services/rural-electricity-tariff/)
 - [Как подключить газ через Мособлгаз](/kb/services/gas/)
 
