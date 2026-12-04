@@ -6,6 +6,7 @@ import {
   serializeMarkdownDocument
 } from '@shelkovo/markdown';
 
+import { parseTelegramCompanionFragment } from '@/lib/markdown/telegram-embeds-companion';
 import { absoluteUrl } from '@/lib/site';
 
 import {
@@ -43,9 +44,6 @@ const abs = (path: string): string => absoluteUrl(path);
 const isBlockContent = (node: MarkdownNode): node is MarkdownBlockContent =>
   node.type !== 'definition' && node.type !== 'footnoteDefinition';
 
-const segmentTextBlocks = (text: string): readonly MarkdownBlockContent[] =>
-  parseMarkdownFragment(text).filter(isBlockContent);
-
 const linkedItem = (label: string, url: string): MarkdownListItem =>
   md.listItem([md.paragraph([md.link(url, label), md.text('.')])]);
 
@@ -79,7 +77,7 @@ const meetingLine = (meeting: Meeting): MarkdownListItem =>
         ` — ${formatMeetingDate(meeting.date)}; ${partsCount(meeting)}, ${segmentCount(meeting)}.`
       )
     ]),
-    ...parseMarkdownFragment(meeting.context).filter(isBlockContent)
+    ...parseTelegramCompanionFragment(meeting.context, meeting.url).filter(isBlockContent)
   ]);
 
 const speakerLine = (speaker: MeetingSpeaker): MarkdownListItem => {
@@ -112,7 +110,10 @@ const segmentLead = (meeting: Meeting, segment: MeetingTranscriptSegment): Markd
 
 const segmentLine = (meeting: Meeting, segment: MeetingTranscriptSegment): MarkdownListItem => {
   const lead = segmentLead(meeting, segment);
-  const blocks = segmentTextBlocks(segment.textMarkdown);
+  const blocks = parseTelegramCompanionFragment(
+    segment.textMarkdown,
+    `${meeting.url}#${segment.anchor}`
+  ).filter(isBlockContent);
   const [first, ...rest] = blocks;
 
   if (first?.type === 'paragraph') {
@@ -217,7 +218,7 @@ export const buildMeetingsIndexMarkdown = (meetings: readonly Meeting[]): string
 export const buildMeetingMarkdown = (meeting: Meeting): string =>
   serialize([
     md.heading(1, meeting.title),
-    ...parseMarkdownFragment(meeting.context),
+    ...parseTelegramCompanionFragment(meeting.context, meeting.url),
     md.heading(2, 'Ссылки'),
     md.list([
       linkedItem('HTML-страница встречи', abs(meeting.url)),

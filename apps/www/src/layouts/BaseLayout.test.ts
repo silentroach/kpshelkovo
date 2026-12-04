@@ -42,6 +42,23 @@ describe('BaseLayout site header', () => {
   });
 });
 
+describe('BaseLayout Telegram delivery', () => {
+  it('only includes the Telegram client script for a real embed in the slot', async () => {
+    const container = await createAstroContainer();
+    const embed = '<div class="telegram-embed"></div>';
+    const renderContent = (content: string) =>
+      container.renderToString(BaseLayout, {
+        slots: { default: content }
+      });
+
+    const withEmbed = await renderContent(embed);
+    const exampleOnly = await renderContent('&lt;div class="telegram-embed"&gt;');
+    expect(withEmbed.match(/<div class="telegram-embed">/gu)).toHaveLength(1);
+    expect(withEmbed).toContain('TelegramWidgetScript.astro');
+    expect(exampleOnly).not.toContain('TelegramWidgetScript.astro');
+  });
+});
+
 describe('BaseLayout markdown discovery', () => {
   it.each([
     ['/news/', '/news/llms.txt'],

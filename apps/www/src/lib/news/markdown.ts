@@ -10,6 +10,10 @@ import {
 import { transformContentEmphasis } from '@/lib/markdown/content-emphasis';
 import { appendEditorialMapCaptions } from '@/lib/markdown/editorial-maps-companion';
 import type { EditorialMapSelectionResolver } from '@/lib/markdown/editorial-maps.types';
+import {
+  parseTelegramCompanionFragment,
+  transformTelegramEmbeds
+} from '@/lib/markdown/telegram-embeds-companion';
 
 import { absoluteUrl } from '../site';
 import { NEWS_LATEST_LIMIT } from './config';
@@ -69,7 +73,7 @@ const when = (iso: string, time?: string): string =>
 
 const machineDate = (iso: string, time?: string): string => (time ? iso : iso.slice(0, 10));
 
-const photoLine = (label: string, photo: NewsPhoto): MarkdownListItem => {
+const photoLine = (label: string, photo: NewsPhoto, source: string): MarkdownListItem => {
   const lead = md.paragraph(
     `${label}: ${pick([
       abs(photo.url),
@@ -78,9 +82,9 @@ const photoLine = (label: string, photo: NewsPhoto): MarkdownListItem => {
     ]).join(' — ')}`
   );
   const blocks = photo.caption
-    ? resolveMarkdownResourceReferences(parseMarkdownFragment(photo.caption.trim())).filter(
-        isBlockContent
-      )
+    ? resolveMarkdownResourceReferences(
+        parseTelegramCompanionFragment(photo.caption, source)
+      ).filter(isBlockContent)
     : [];
   const [first, ...rest] = blocks;
 
@@ -101,7 +105,9 @@ const photoLine = (label: string, photo: NewsPhoto): MarkdownListItem => {
 };
 
 function photoSection(article: NewsArticle): readonly MarkdownNode[] {
-  const rows = article.photos.map((photo, index) => photoLine(`Фото ${index + 1}`, photo));
+  const rows = article.photos.map((photo, index) =>
+    photoLine(`Фото ${index + 1}`, photo, `news article "${article.id}" photo ${index + 1}`)
+  );
 
   return rows.length > 0 ? section('Фото', rows) : [];
 }
@@ -212,7 +218,7 @@ export function buildNewsYearMarkdown(input: { readonly archive: NewsYearArchive
 
   return serialize([
     md.heading(1, `Новости Шелково за ${archive.year} год`),
-    ...parseMarkdownFragment(archive.summary.body),
+    ...parseTelegramCompanionFragment(archive.summary.body, `news year "${archive.year}" summary`),
     md.list(
       months.length > 0 ? months.map(monthLine) : [md.listItem('В этом году пока нет публикаций.')]
     )
@@ -225,7 +231,7 @@ export function buildNewsMonthMarkdown(input: { readonly archive: NewsMonthArchi
 
   return serialize([
     md.heading(1, `Новости Шелково за ${monthLabel}`),
-    ...parseMarkdownFragment(archive.summary.body),
+    ...parseTelegramCompanionFragment(archive.summary.body, `news month "${archive.id}" summary`),
     ...articleBlock({
       items: archive.articles,
       empty: 'В этом месяце пока нет публикаций.'
@@ -237,18 +243,20 @@ export function buildNewsArticleMarkdown(
   article: NewsArticle,
   editorialMapResolver?: EditorialMapSelectionResolver
 ): string {
+  const source = `news article "${article.id}" body`;
+  const body = article.body
+    ? appendEditorialMapCaptions(
+        transformContentEmphasis(parseMarkdownFragment(article.body), 'markdown'),
+        source,
+        editorialMapResolver
+      )
+    : [];
   return serializeMarkdownDocument(
     createMarkdownDocument({
       frontmatter: articleFrontmatter(article),
       children: [
         md.heading(1, article.title),
-        ...(article.body
-          ? appendEditorialMapCaptions(
-              transformContentEmphasis(parseMarkdownFragment(article.body.trim()), 'markdown'),
-              `news article "${article.id}" body`,
-              editorialMapResolver
-            )
-          : []),
+        ...transformTelegramEmbeds(body, source),
         ...photoSection(article),
         ...attachmentSection(article.attachments)
       ]

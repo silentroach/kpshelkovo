@@ -23,7 +23,7 @@ type ContentDiffModePreference = ContentDiffMode | 'auto';
 
 const CHANGE_BLOCK =
   /<pre><code class="language-(change(?:-(inline|block))?)"(?: data-meta="([^"]*)")?>([\s\S]*?)<\/code><\/pre>/gu;
-const CHANGE_FENCE_INFO = /^(```|~~~)change\s+(inline|block)\s*$/gmu;
+const CHANGE_FENCE_INFO = /^(?:```|~~~)change[ \t]+(inline|block)[ \t]*$/u;
 const BLOCK_MIN_TEXT_WEIGHT = 140;
 const BLOCK_CHANGED_RATIO = 0.5;
 const BLOCK_CHANGED_RUNS = 10;
@@ -483,8 +483,10 @@ const resolvedContentDiffMode = (
 
 const renderFullSideText = (value: string): string => formatTextHtml(value);
 
-export const normalizeContentDiffMarkdown = (markdown: string): string =>
-  markdown.replace(CHANGE_FENCE_INFO, '$1change-$2');
+export const contentDiffFenceLanguage = (openingLine: string): string => {
+  const mode = CHANGE_FENCE_INFO.exec(openingLine)?.[1];
+  return mode ? `change-${mode}` : 'change';
+};
 
 const renderContentDiff = (
   source: ContentDiffSource,

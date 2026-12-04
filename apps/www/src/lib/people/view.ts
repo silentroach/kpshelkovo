@@ -7,6 +7,8 @@ import {
   type MarkdownPhrasingInput
 } from '@shelkovo/markdown';
 
+import { parseTelegramCompanionFragment } from '@/lib/markdown/telegram-embeds-companion';
+
 import { formatNewsDate, NEWS_PROSE } from '../news/view';
 import { formatReviewDate } from '../reviews/view';
 import { absoluteUrl } from '../site';
@@ -195,7 +197,10 @@ export const buildPersonMarkdown = (profile: PersonProfile): string => {
         : [md.listItem('Контакты пока не опубликованы.')]
     ),
     ...(profile.body
-      ? [md.heading(2, 'Профиль'), ...parseMarkdownFragment(profile.body.trim())]
+      ? [
+          md.heading(2, 'Профиль'),
+          ...parseTelegramCompanionFragment(profile.body, profile.canonical)
+        ]
       : []),
     ...backlinksSection(profile.backlinks)
   ]);

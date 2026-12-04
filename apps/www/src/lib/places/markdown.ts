@@ -1,10 +1,6 @@
-import {
-  createMarkdownDocument,
-  md,
-  parseMarkdownFragment,
-  serializeMarkdownDocument
-} from '@shelkovo/markdown';
+import { createMarkdownDocument, md, serializeMarkdownDocument } from '@shelkovo/markdown';
 
+import { parseTelegramCompanionFragment } from '@/lib/markdown/telegram-embeds-companion';
 import { absoluteUrl } from '@/lib/site';
 import type { StatusDataset } from '@/lib/status/types';
 
@@ -91,7 +87,7 @@ export const buildPlaceMarkdown = (
       children: [
         md.heading(1, place.name),
         md.paragraph(place.summary),
-        ...(place.body ? parseMarkdownFragment(place.body) : []),
+        ...(place.body ? parseTelegramCompanionFragment(place.body, place.canonical) : []),
         ...backlinksSection(place, status)
       ]
     })

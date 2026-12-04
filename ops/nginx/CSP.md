@@ -54,7 +54,7 @@ Workflow доставляет include рядом с site-файлом в `/tmp` 
 
 ## Скрипты сайта
 
-`script-src 'self' 'unsafe-inline' 'unsafe-eval' https://mc.yandex.ru https://mc.yandex.com https://api-maps.yandex.ru https://*.api-maps.yandex.ru https://yastatic.net`
+`script-src 'self' 'unsafe-inline' 'unsafe-eval' https://mc.yandex.ru https://mc.yandex.com https://api-maps.yandex.ru https://*.api-maps.yandex.ru https://yastatic.net https://telegram.org/js/telegram-widget.js`
 
 - `'self'` нужен для собранных Astro-ассетов в `/static/` и runtime Pagefind в `/search/`.
 - `'unsafe-inline'` сейчас нужен, потому что Astro генерирует inline bootstrap-скрипты и загрузчики islands прямо в HTML.
@@ -62,6 +62,7 @@ Workflow доставляет include рядом с site-файлом в `/tmp` 
 - `https://api-maps.yandex.ru` нужен для JS API Яндекс Карт v3.
 - `https://*.api-maps.yandex.ru` нужен для ресурсов JS API Яндекс Карт v3 на служебных поддоменах.
 - `https://yastatic.net` нужен для рантайм-бандлов Яндекс Карт, которые загружает API.
+- `https://telegram.org/js/telegram-widget.js` нужен для загрузчика [Telegram Post Widget](https://core.telegram.org/widgets/post). Разрешён только путь загрузчика; версия `?24` задаётся в клиентском модуле.
 - `'unsafe-eval'` нужен Яндекс Картам для работы векторного движка при парсинге тайлов. Без него возможны ошибки вида `vector: internal error`. Это же существующее разрешение покрывает компиляцию WebAssembly в Pagefind 1.5.2; отдельное исключение для поиска не добавлено.
 
 ## Сетевые запросы
@@ -106,11 +107,12 @@ Workflow доставляет include рядом с site-файлом в `/tmp` 
 
 ## Фреймы
 
-`frame-src 'self' https://mc.yandex.ru https://mc.yandex.com`
+`frame-src 'self' https://mc.yandex.ru https://mc.yandex.com https://t.me`
 
 - Same-origin фреймы разрешены для внутренних сценариев.
 - Встроенные карты используют общий JS API v3. После удаления iframe из `NewsEventCard` потребителей `frame-src https://yandex.ru` в исходниках нет, поэтому это разрешение удалено. Обычным ссылкам на Яндекс Карты `frame-src` не нужен.
 - `https://mc.yandex.ru` и `https://mc.yandex.com` нужны для служебного скрытого фрейма Яндекс Метрики `/metrika/match.html`. Метрика использует оба хоста; разрешения в `script-src` и `connect-src` не разрешают загрузку iframe.
+- `https://t.me` нужен для iframe Telegram с путём `/<канал>/<сообщение>?embed=1`. Стили, медиа и OAuth внутри документа Telegram подчиняются политике самого iframe и не требуют дополнительных источников в CSP сайта.
 
 JS API Яндекс Карт v3 не является iframe. Для него нужны `script-src`, `connect-src`, `img-src`, `style-src`, `font-src` и `worker-src`.
 

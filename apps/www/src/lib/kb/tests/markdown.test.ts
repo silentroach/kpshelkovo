@@ -40,6 +40,13 @@ const page = (input: {
 });
 
 describe('kb markdown companions', () => {
+  it('keeps an indented Telegram example at the beginning of the body as code', () => {
+    const body = '    ```telegram not-a-url';
+    const companion = buildKbPageMarkdown(page({ title: 'Пример', body }));
+
+    expect(companion).toContain('```telegram not-a-url');
+  });
+
   it('keeps manual alternatives through mentions, HTML and companion without duplicate backlinks', () => {
     const [entry] = buildKbPages(
       [

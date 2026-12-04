@@ -1,7 +1,11 @@
-/* ADR-037: print the existing content, scoped to /kb/ and /news/.
+/* ADR-037: print the existing content. The page layout is scoped to /kb/ and /news/.
    Important declarations override unlayered component screen styles. */
 @layer integration {
   @media print {
+    .telegram-embed__widget {
+      display: none;
+    }
+
     @page site-content {
       margin: 15mm;
     }

@@ -7,6 +7,8 @@ import {
   type MarkdownPhrasingInput
 } from '@shelkovo/markdown';
 
+import { parseTelegramCompanionFragment } from '@/lib/markdown/telegram-embeds-companion';
+
 import { absoluteUrl } from '../site';
 import type { StatusCalendarMonthGrid, StatusCalendarYearGrid } from './calendar.types';
 import type { StatusMonthJournal } from './journal.types';
@@ -274,7 +276,7 @@ export function buildStatusIncidentMarkdown(incident: StatusIncidentWithDetail):
       frontmatter: incidentFrontmatter(incident),
       children: [
         md.heading(1, incident.title),
-        ...(incident.body ? parseMarkdownFragment(incident.body.trim()) : [])
+        ...(incident.body ? parseTelegramCompanionFragment(incident.body, incident.url) : [])
       ]
     })
   );
