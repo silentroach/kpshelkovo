@@ -1,6 +1,8 @@
 # Аудит инструкций агентов, 5 декабря 2026 года
 
-[Задача #1525](https://github.com/silentroach/kpshelkovo/issues/1525). База для размеров, цитат и номеров строк — [`f7532adf`](https://github.com/silentroach/kpshelkovo/tree/f7532adfba4311a361d6e8aa69109d4ec2bd3283). Для навыков база другая: владелец выбрал фактическую локальную установку. Снимок из 1 907 файлов имеет SHA-256 `5f23fc4fbceb5e35a1f4755325db8bdf03aacdf866b6c7b1feeb7daa00e04bba`. Штатная установка из Git восстанавливает 23 внешних навыка, а в снимке их 52. Смешивать результаты этих установок нельзя.
+[Задача #1525](https://github.com/silentroach/kpshelkovo/issues/1525). База для размеров, цитат и номеров строк — [`f7532adf`](https://github.com/silentroach/kpshelkovo/tree/f7532adfba4311a361d6e8aa69109d4ec2bd3283). Для навыков база другая: владелец выбрал фактическую локальную установку. Снимок из 1 907 файлов имеет SHA-256 `5f23fc4fbceb5e35a1f4755325db8bdf03aacdf866b6c7b1feeb7daa00e04bba`. Штатная установка из `f7532adf` восстановила 23 внешних навыка, а в снимке их 52.
+
+После эксперимента в `master` появился другой `skills-lock.json`, версии 2 с 51 записью. [Установка в `master`](https://github.com/silentroach/kpshelkovo/actions/runs/47518667245) и [проверка слияния в PR](https://github.com/silentroach/kpshelkovo/actions/runs/47518929678) остановились на чтении этого формата. Исправление отслеживается в [#1537](https://github.com/silentroach/kpshelkovo/issues/1537). Ни одна из девяти попыток этот файл не использовала.
 
 ## Что входит в инвентарь
 
