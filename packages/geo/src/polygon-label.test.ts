@@ -93,6 +93,36 @@ describe('polygon label position', () => {
     );
   });
 
+  it('keeps the label on a parcel when the group surrounds a central hole', () => {
+    const rectangle = (
+      west: number,
+      south: number,
+      east: number,
+      north: number
+    ): PolygonGeometry => ({
+      type: 'Polygon',
+      coordinates: [
+        [
+          [west, south],
+          [east, south],
+          [east, north],
+          [west, north],
+          [west, south]
+        ]
+      ]
+    });
+    const frame = [
+      rectangle(0, 0, 3, 1),
+      rectangle(0, 1, 1, 2),
+      rectangle(2, 1, 3, 2),
+      rectangle(0, 2, 3, 3)
+    ];
+    const [lng, lat] = polygonLabelCoordinates(frame);
+
+    expect(0 < lng && lng < 3 && 0 < lat && lat < 3).toBe(true);
+    expect(lng < 1 || lng > 2 || lat < 1 || lat > 2).toBe(true);
+  });
+
   it('avoids holes and leaves the source geometry untouched', () => {
     const geometry: PolygonGeometry = {
       type: 'Polygon',
