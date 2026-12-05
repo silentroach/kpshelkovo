@@ -11,6 +11,7 @@ import { parseTelegramCompanionFragment } from '@/lib/markdown/telegram-embeds-c
 
 import { absoluteUrl } from '../site';
 import type { StatusCalendarMonthGrid, StatusCalendarYearGrid } from './calendar.types';
+import { INTERNET_STATUS } from './internet';
 import type { StatusMonthJournal } from './journal.types';
 import { isActiveOrScheduledMaintenance } from './lifecycle';
 import { statusCalendarDayUrl, statusServiceMarkdownUrl } from './routes';
@@ -232,6 +233,7 @@ export function buildStatusServiceMarkdown(summary: StatusServiceSummary): strin
   const latest = summary.incidents[0];
   const plannedWorks = summary.incidents.filter(isActiveOrScheduledMaintenance);
   const serviceLabel = formatStatusService(summary.service);
+  const internet = summary.service === 'internet' ? INTERNET_STATUS : undefined;
 
   return serialize([
     md.heading(1, `${serviceLabel} — статус Шелково`),
@@ -240,7 +242,10 @@ export function buildStatusServiceMarkdown(summary: StatusServiceSummary): strin
       pick([
         row('Сервис', serviceLabel),
         row('Текущий статус', formatStatusServiceState(summary.serviceStatus)),
-        row('Последняя запись', latest ? incidentMarkdownLabel(latest) : [md.text('нет записей')])
+        row('Последняя запись', latest ? incidentMarkdownLabel(latest) : [md.text('нет записей')]),
+        internet
+          ? row(internet.supportLabel, [md.link(internet.phoneHref, internet.phone)])
+          : undefined
       ])
     ),
     ...(summary.activeIncidents.length > 0

@@ -515,7 +515,7 @@ test('status, #224 events, #372 KB and news archive indexing policy in the produ
       ).toBe(html.includes('data-pagefind-root'));
     }
     expect(urls).toContain('/kb/services/internet/fiber/');
-    expect(urls).not.toContain('/kb/services/internet/');
+    expect(urls).not.toContain('/kb/ok/');
     expect(urls).not.toContain('/kb/sos/');
   } finally {
     await page.close();

@@ -12,7 +12,7 @@ title: База знаний
 
 ## Связь
 
-- [Интернет](/kb/services/internet/)
+- [Оптоволоконный интернет](/kb/services/internet/fiber/)
 - [Общение](/kb/communication/)
 
 ## Коммунальные услуги
