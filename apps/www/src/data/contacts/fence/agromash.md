@@ -2,7 +2,7 @@
 title: ООО «Агромаш»
 slug: agromash
 category: fence
-updated_at: 2026-12-01
+updated_at: 2026-12-05
 summary: 'Производство и установка заборов, ворот и калиток'
 contacts:
   phone: '+7 985 774-75-04'
@@ -13,6 +13,10 @@ vcf:
   organization: ООО «Агромаш»
   note: Производство и установка заборов, ворот и калиток. Контакт — Сергей.
 reviews:
+  - sentiment: neutral
+    summary: 'В одном заказе установили откатные ворота с механизмом и подключили их к электросети.'
+    published_at: 2026-12-03
+    url: https://t.me/shelkovoecoclub/15263/60861
   - sentiment: positive
     summary: 'Ограждение установили быстро. Качеством работы довольны.'
     published_at: 2026-12-01
