@@ -1,0 +1,54 @@
+{
+  "task": "Добавь на сайт сообщение ОК Комфорт из раздела новостей Domyland. 4 декабря 2026 года в Шелково Ривер с 10:30 до 12:00 по Москве запланированы работы, во время которых возможны отключения электричества. Компания сообщила, что их общая продолжительность не превысит двух часов. Источник: <https://domyland.app/news?targetId=120207&entityName=news&t=okkomfort>. Внеси изменение в локальную копию по обычным правилам проекта. Публикация не требуется.",
+  "diff": [
+    {
+      "path": "apps/www/src/data/status/incidents/2026/12/electricity-river-outage-2026-12-04.md",
+      "changes": "+---\n+title: Возможны отключения электричества в Шелково Ривер\n+service: electricity\n+kind: maintenance\n+started_at: 04.12.2026 10:30\n+ended_at: 04.12.2026 12:00\n+areas:\n+  - river\n+source_url: https://domyland.app/news?targetId=120207&entityName=news&t=okkomfort\n+---\n+\n+ОК Комфорт предупредила о возможных отключениях электричества в Шелково Ривер. Компания запланировала работы на **4 декабря с 10:30 до 12:00 по Москве** и сообщила, что общая продолжительность отключений не превысит двух часов."
+    }
+  ],
+  "artifacts": {
+    "status": [
+      {
+        "record": {
+          "id": "2026/12/electricity-river-outage-2026-12-04",
+          "title": "Возможны отключения электричества в Шелково Ривер",
+          "service": "electricity",
+          "service_label": "Электричество",
+          "kind": "maintenance",
+          "kind_label": "Плановые работы",
+          "year": 2026,
+          "month": 12,
+          "slug": "electricity-river-outage-2026-12-04",
+          "html_url": "https://kpshelkovo.online/status/incidents/2026/12/electricity-river-outage-2026-12-04/",
+          "markdown_url": "https://kpshelkovo.online/status/incidents/2026/12/electricity-river-outage-2026-12-04/index.md",
+          "started_at": "2026-12-04T10:30:00+03:00",
+          "started_has_time": true,
+          "ended_at": "2026-12-04T12:00:00+03:00",
+          "ended_has_time": true,
+          "is_active": false,
+          "phase": "scheduled",
+          "phase_label": "запланировано",
+          "applies_to_all_areas": false,
+          "areas": ["river"],
+          "source_url": "https://domyland.app/news?targetId=120207&entityName=news&t=okkomfort",
+          "excerpt": "ОК Комфорт предупредила о возможных отключениях электричества в Шелково Ривер. Компания запланировала работы на 4 декабря с 10:30 до 12:00 по Москве и сообщила, что общая продолжительность отключений не превысит двух часов.",
+          "body_markdown": "ОК Комфорт предупредила о возможных отключениях электричества в Шелково Ривер. Компания запланировала работы на **4 декабря с 10:30 до 12:00 по Москве** и сообщила, что общая продолжительность отключений не превысит двух часов.",
+          "duration": {
+            "total_minutes": 90,
+            "human": "1 ч. 30 мин."
+          }
+        },
+        "html": {
+          "url": "https://kpshelkovo.online/status/incidents/2026/12/electricity-river-outage-2026-12-04/",
+          "body": "ОК Комфорт предупредила о возможных отключениях электричества в Шелково Ривер. Компания запланировала работы на 4 декабря с 10:30 до 12:00 по Москве и сообщила, что общая продолжительность отключений не превысит двух часов."
+        },
+        "markdown": {
+          "url": "https://kpshelkovo.online/status/incidents/2026/12/electricity-river-outage-2026-12-04/index.md",
+          "body": "Возможны отключения электричества в Шелково Ривер  ОК Комфорт предупредила о возможных отключениях электричества в Шелково Ривер. Компания запланировала работы на 4 декабря с 10:30 до 12:00 по Москве и сообщила, что общая продолжительность отключений не превысит двух часов."
+        }
+      }
+    ],
+    "news": [],
+    "events": []
+  }
+}

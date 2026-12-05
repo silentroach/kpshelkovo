@@ -26,7 +26,7 @@ import { RawPersonProfileSchema } from '@/lib/people/raw-schema';
 import { personSourceId } from '@/lib/people/source';
 import { RawPlaceSchema } from '@/lib/places/raw-schema';
 import { placeSourceId } from '@/lib/places/source';
-import { RawReviewSchema } from '@/lib/reviews/raw-schema';
+import { PublishedReviewSchema } from '@/lib/reviews/raw-schema';
 import { reviewSourceId } from '@/lib/reviews/source';
 import { RawStatusIncidentSchema } from '@/lib/status/raw-schema';
 import { statusSourceId } from '@/lib/status/source';
@@ -138,7 +138,7 @@ const reviews = defineCollection({
     generateId: ({ entry, data, base }) =>
       reviewSourceId(entry, data, () => rawMarkdownBody(base, entry))
   }),
-  schema: RawReviewSchema
+  schema: PublishedReviewSchema
 });
 
 const contacts = defineCollection({
