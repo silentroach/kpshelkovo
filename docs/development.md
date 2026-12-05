@@ -47,7 +47,7 @@ pnpm agents:setup
 Если старая глобальная версия pnpm выдаёт `Failed to switch pnpm` с `ENOEXEC`, запусти закреплённую версию через npm: `npx --yes "$(node -p 'require("./package.json").packageManager')" agents:setup`.
 
 - Собственные skills хранятся в Git под `.agents/skills/`.
-- Внешние skills восстанавливаются в тот же каталог из `skills-lock.json` в исходном upstream-виде. Их версии задаются полными Git SHA в `ref`, содержимое — `computedHash`.
+- Внешние skills восстанавливаются в тот же каталог из `skills-lock.json` версии 2 в исходном upstream-виде. Полный Git SHA в `commit` закрепляет ревизию, `computedHash` позволяет сверить установленные файлы.
 - OpenSpec устанавливает файлы в `.agents/skills/openspec-*/` и регистрирует цель `agents` в `.agents/skills/.openspec-target`. Git игнорирует и скиллы релиза, и маркер.
 - Личные глобальные skills и их lock-файлы не участвуют в восстановлении. Установщик запускается с временным домашним каталогом, а генератор OpenSpec — с временным профилем.
 
@@ -219,7 +219,7 @@ pnpm openspec:generate
 
 ### Внешние skills
 
-Обновляй выбранный upstream в отдельном временном проекте штатным `skills` CLI из локально закреплённого пакета. В качестве источника используй `<owner>/<repo>#<full-git-sha>`, указывай `--agent opencode --skill <name> --yes`. Проверь совместимость метода с проектной политикой, сверь полученные `ref`, `skillPath` и `computedHash` и перенеси нужные записи в проектный lock. Затем выполни `pnpm skills:install` и `pnpm skills:check`.
+Обновляй выбранный upstream в отдельном временном проекте штатным `skills` CLI из локально закреплённого пакета. В качестве источника используй `<owner>/<repo>#<full-git-sha>`, указывай `--agent opencode --skill <name> --yes`. Проверь совместимость метода с проектной политикой, сверь `commit`, `skillPath` и `computedHash` и перенеси нужные записи в проектный lock. Затем выполни `pnpm skills:install` и `pnpm skills:check`.
 
 Несовместимый метод исключай из набора по согласованию с владельцем. Для обновления установщика `skills` также сохраняй точную версию и проверяй совместимость lock-формата и алгоритма хеша. Глобальный набор этим способом не обновляется.
 

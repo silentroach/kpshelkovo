@@ -21,13 +21,14 @@ import { generatedSkillNames, verifyGeneratedSkills } from './openspec.mjs';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const skillName = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const lockSchema = z.strictObject({
-  version: z.literal(1),
+  version: z.literal(2),
   skills: z.record(
     skillName,
     z.strictObject({
       source: z.string().regex(/^[\w.-]+\/[\w.-]+$/),
       sourceType: z.literal('github'),
-      ref: z.string().regex(/^[a-f0-9]{40}$/),
+      ref: z.string().min(1).optional(),
+      commit: z.string().regex(/^[a-f0-9]{40}$/),
       skillPath: z
         .string()
         .regex(/^(?:[\w.-]+\/)*SKILL\.md$/)
@@ -37,22 +38,33 @@ const lockSchema = z.strictObject({
   )
 });
 
-// Match skills@1.5.24: sorted relative paths + bytes, excluding runtime Python caches.
+// Match the skills lock v2 hash for installed regular files.
 export function hashSkill(directory) {
   const files = [];
   const collect = (path) => {
     for (const entry of readdirSync(path, { withFileTypes: true })) {
-      if (['.git', 'node_modules', '__pycache__'].includes(entry.name)) continue;
       const file = join(path, entry.name);
       if (entry.isSymbolicLink()) throw new Error(`Unexpected skill symlink: ${file}`);
+      if (entry.name === 'metadata.json') continue;
+      if (entry.isDirectory() && ['.git', '__pycache__', '__pypackages__'].includes(entry.name))
+        continue;
       if (entry.isDirectory()) collect(file);
-      else if (entry.isFile()) files.push(relative(directory, file).replaceAll('\\', '/'));
+      else if (entry.isFile()) {
+        files.push({
+          path: Buffer.from(relative(directory, file).replaceAll('\\', '/')),
+          content: readFileSync(file)
+        });
+      }
     }
   };
   collect(directory);
   const hash = createHash('sha256');
-  for (const file of files.sort((a, b) => a.localeCompare(b)))
-    hash.update(file).update(readFileSync(join(directory, file)));
+  for (const file of files.sort((a, b) => Buffer.compare(a.path, b.path))) {
+    let content = file.content;
+    if (!content.includes(0) && content.includes('\r\n'))
+      content = Buffer.from(content.toString('latin1').replaceAll('\r\n', '\n'), 'latin1');
+    hash.update(file.path).update('\0').update(String(content.length)).update('\0').update(content);
+  }
   return hash.digest('hex');
 }
 
@@ -113,7 +125,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       const staged = join(temp, '.agents/skills');
       const groups = Map.groupBy(
         Object.entries(lock.skills),
-        ([, entry]) => `${entry.source}#${entry.ref}`
+        ([, entry]) => `${entry.source}#${entry.commit}`
       );
       const cli = join(root, 'node_modules/skills/bin/cli.mjs');
       for (const [source, entries] of groups) {
