@@ -311,6 +311,10 @@
         inset-block-start: 0.5em;
         translate: 0 -50%;
       }
+
+      > .ui-markdown-telegram-icon {
+        inset-block-start: calc(0.5em + 2px);
+      }
     }
   }
 
