@@ -20,10 +20,8 @@ opening_hours:
       closes_at: '21:00'
 ---
 
-**Завтраки ежедневно до 12:00.**
+Канал ресторана: [@gd_restaurant](https://t.me/gd_restaurant)\
+Доставка и бронь: [написать в Telegram](https://t.me/gd_assistant) или [позвонить по номеру +7 (903) 687-87-87](tel:+79036878787)
 
-**Доставка и бронь:** [+7 (903) 687-87-87](tel:+79036878787) или [@gd_assistant](https://t.me/gd_assistant).
-
-[Меню Green Dreams от 9 ноября](https://t.me/gd_restaurant/769)
-
-Канал ресторана в Telegram: [@gd_restaurant](https://t.me/gd_restaurant).
+[Меню от 9 ноября](https://t.me/gd_restaurant/769)\
+Завтраки ежедневно до 12:00
