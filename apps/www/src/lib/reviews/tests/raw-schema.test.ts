@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { RawReviewSchema } from '../raw-schema';
+import { PublishedReviewSchema, RawReviewSchema } from '../raw-schema';
+
+const minimalReview = {
+  published_at: '2026-06-25',
+  slug: 'life-in-shelkovo-forest',
+  area: 'forest'
+};
 
 describe('RawReviewSchema', () => {
   it('accepts a selected plain-text excerpt without parsing its punctuation as Markdown', () => {
@@ -15,17 +21,7 @@ describe('RawReviewSchema', () => {
   });
 
   it('accepts a minimal review frontmatter', () => {
-    expect(
-      RawReviewSchema.parse({
-        published_at: '2026-06-25',
-        slug: 'life-in-shelkovo-forest',
-        area: 'forest'
-      })
-    ).toEqual({
-      published_at: '2026-06-25',
-      slug: 'life-in-shelkovo-forest',
-      area: 'forest'
-    });
+    expect(RawReviewSchema.parse(minimalReview)).toEqual(minimalReview);
   });
 
   it('accepts optional author, title, and aspect blocks', () => {
@@ -98,4 +94,24 @@ describe('RawReviewSchema', () => {
       }).success
     ).toBe(false);
   });
+});
+
+describe('PublishedReviewSchema', () => {
+  it('accepts a nonblank editorial SEO description', () => {
+    const review = PublishedReviewSchema.parse({
+      ...minimalReview,
+      seo: { description: '  A resident describes winters in Shelkovo Forest.  ' }
+    });
+
+    expect(review.seo?.description).toBe('A resident describes winters in Shelkovo Forest.');
+  });
+
+  it.each([{}, { seo: {} }, { seo: { description: ' \t ' } }])(
+    'reports a missing or blank description at seo.description for %j',
+    (fields) => {
+      const result = PublishedReviewSchema.safeParse({ ...minimalReview, ...fields });
+
+      expect(result.error?.issues.map((issue) => issue.path)).toEqual([['seo', 'description']]);
+    }
+  );
 });

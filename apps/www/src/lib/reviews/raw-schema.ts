@@ -92,4 +92,12 @@ export const RawReviewSchema = z
   .strict()
   .superRefine((data, ctx) => validateUniqueAspectTypes(data.aspects, ctx));
 
+export const PublishedReviewSchema = RawReviewSchema.refine(
+  (review) => Boolean(review.seo?.description),
+  {
+    path: ['seo', 'description'],
+    message: 'A published review needs an editorial SEO description'
+  }
+);
+
 export type RawReview = z.output<typeof RawReviewSchema>;
