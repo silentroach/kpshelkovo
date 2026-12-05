@@ -2,25 +2,6 @@
 
 Локальные инструкции для корневого сайта `kpshelkovo.online`.
 
-## Команды
-
-```bash
-pnpm dev
-pnpm build
-pnpm typecheck
-```
-
-## Local dev
-
-- `pnpm dev` внутри app поднимает root-site на `http://localhost:4321`.
-- Если порт `4321` занят, команда должна завершиться ошибкой, а не тихо перейти на другой порт.
-
-## Стек
-
-- Astro 7 (static output)
-- Svelte 5 с runes для интерактивных compare-компонентов
-- Нативный CSS с app-owned foundation в `src/styles/global.css`
-
 ## Дизайн
 
 - За визуальными решениями, палитрой и компонентными правилами идти в [дизайн-гайд](/docs/design/design-code-shelkovo.md).
@@ -29,7 +10,6 @@ pnpm typecheck
 
 ## Правила
 
-- Compare данные живут в `src/data/compare`, logic/components — в `src/compare`, routes — в `src/pages/815/compare`.
 - При изменении поискового кода и UI, разметки индексирования, metadata, правил корпуса, весов, настроек или версии Pagefind, поисковых тестов и `search_aliases` подключать skill `site-search`; он задаёт ручную проверку релевантности до/после по запросам задачи и проверку пользы алиасов. Обычное пополнение материалов по действующим правилам само по себе не требует поисковой приёмки.
 - Compare URL/base задается в `src/compare/lib/url.ts`; не завязывать его на Astro `base`.
 - Для CSS-владения следовать [ADR-034](/docs/decisions/034-native-css-architecture.md): глобальные tokens, reset, site-level `ui-*` и generated-content styles принадлежат `apps/www`, а reusable package-компоненты владеют scoped CSS и документируют нужные semantic properties.
@@ -50,7 +30,7 @@ pnpm typecheck
 
 ## Типографика
 
-- Строковые `formatText`, `formatTextHtml`, `formatDynamicHtml` импортировать из корня `@shelkovo/typography` и на сервере, и в клиентском коде. Перед выбором text/HTML-входа или изменением CSS hooks сверять контракты безопасности и разметки с [README типографики](/packages/typography/README.md).
+- Перед выбором text/HTML-входа или изменением CSS hooks сверять контракты безопасности и разметки с [README типографики](/packages/typography/README.md).
 - Динамические текстовые блоки, которые рендерятся в HTML из markdown, CMS или других данных, прогонять через типограф на этапе рендера.
 - Типограф применять точечно к самому динамическому контенту, а не к целому layout или полной HTML-странице.
 - Правила типографики менять в `@shelkovo/typography`; app-wrapper выбирает место применения и не держит собственный набор правил. CSS сгенерированных обёрток принадлежит приложению.
@@ -59,11 +39,9 @@ pnpm typecheck
 
 - Перед добавлением или правкой редакционного Markdown сверяй авторскую разметку с [README Markdown-пакета](/packages/markdown/README.md).
 - При изменении рендера, AST-адаптеров или генератора сверять API с [README Markdown-пакета](/packages/markdown/README.md). Причины разделения слоёв — в [ADR-003](/docs/decisions/003-markdown-pipeline-layering.md), выбора AST — в [ADR-008](/docs/decisions/008-markdown-ast-generation.md).
-- Для body markdown в `apps/www` использовать `@/lib/markdown/render`, а не пакетный `render` напрямую: app-wrapper подключает общий app-level слой mentions.
-- У отдельного Markdown-изображения непустой `title` рендерится видимой подписью: `![alt](url "Подпись")`. У изображения внутри текстового абзаца `title` остается обычной всплывающей подсказкой.
+- Рендери body Markdown сайта через `@/lib/markdown/render`: обёртка обрабатывает упоминания. Пакетный рендер допустим внутри обёртки, в низкоуровневых тестах и конфигурациях, которые не рендерят body сайта.
 - Если loader хранит уже подготовленный body markdown, он должен получать его через helper из `@/lib/markdown/render`, чтобы mentions/backlinks и HTML-render использовали один app-level pipeline.
 - Для публичных `.md` и `llms.txt` следовать [корневым правилам AST-генерации](/AGENTS.md#локальные-инструкции).
-- Низкоуровневые helpers `@shelkovo/markdown` можно импортировать напрямую по назначению из README: извлечение текста, обработка AST и генерация Markdown. Его плагины `rehypeTypograf` и `satteriTypograf` использовать в конфигурации соответствующего Markdown pipeline. Прямой пакетный `render` допустим в app-wrapper и низкоуровневых тестах или конфигурациях, где не рендерится body markdown сайта.
 - Новые Markdown preprocessors, специфичные для сайта, добавлять в `@/lib/markdown/render` и его options, а не в `@shelkovo/markdown` и не в параллельный pipeline.
 - Общий Markdown-пакет не должен импортировать данные и route-утилиты сайта; доменные реестры, ошибки и backlinks принадлежат приложению.
 - Новые редакционные mention-enabled body surfaces должны подключать общий `SiteMentionRegistry` из `@/lib/mentions`; не добавлять отдельный people-only preprocessor.
@@ -77,22 +55,9 @@ pnpm typecheck
 ## Entity Mentions
 
 - При редактуре упоминаний, подключении нового контекста или изменении backlinks сверяй [entity-mentions](/openspec/specs/entity-mentions/spec.md); причины общего app-level слоя — в [ADR-001](/docs/decisions/001-markdown-slug-mentions.md) и [ADR-012](/docs/decisions/012-entity-mention-graph.md).
-- Люди и места входят в единый `SiteMentionRegistry`; их короткие slug не должны пересекаться.
-- В `src/data/people/*.md` живут профили людей для раздела `/people/`; canonical slug человека равен имени файла без `.md`, например `kschemelinin`.
-- Если человек из `people` упоминается в `news`, `status` или другом редакционном Markdown body, в source markdown нужно писать `@slug`, `@slug:case` или `[видимый текст](@slug)`, а не plain text имя и не ручную ссылку на `/people/.../`.
-- `@slug` использовать, когда в тексте нужно показать каноническое имя человека в именительном падеже.
-- `@slug:case` использовать, когда в тексте нужно показать имя человека в другом падеже.
-- `[видимый текст](@slug)` использовать, когда видимым текстом должна остаться авторская фраза: роль, описание, ссылка-атрибуция или другая грамматическая конструкция.
-- Поддерживаемые падежи mention: `nom`, `gen`, `dat`, `acc`, `ins`, `prep`; без модификатора используется `nom`.
-- Если нужен не `nom`, сначала добавь форму в `name_cases` профиля человека, например `name_cases.gen`, затем используй `@kschemelinin:gen`.
-- При рендере canonical mention автоматически раскрывается в имя нужного падежа и ссылку на профиль; labelled mention сохраняет авторский видимый текст и заменяет `@slug` на ссылку профиля.
-- Не использовать `[текст](@slug:case)`: этот формат не поддерживается, потому что падеж в labelled mention должен быть написан в самом видимом тексте.
-- Неизвестный `@slug` или отсутствующий `name_cases.case` должен падать на билде и исправляться до merge.
-- Каноническое упоминание места раскрывается в название и ссылку `/map/[slug]/`; нужные падежные формы хранятся в `name_cases` места.
-- Профиль человека и место не могут упоминать сами себя в собственном Markdown body.
-- Если у профиля есть `position` и/или `company`, они должны попадать в title markdown-ссылки mention как контекст человека.
+- В редакционном Markdown отмечай людей из `people`: `@slug` для канонического имени, `@slug:case` для падежной формы, `[видимый текст](@slug)` для авторской фразы. Недостающую форму сначала добавь в `name_cases` профиля.
 - Для атрибуции к внешнему источнику ссылку ставь на вводную фразу, например `[По словам](https://t.me/...) @kschemelinin, ...`.
-- Source refs публикуют адаптеры источников, подключённые в [composition root](/apps/www/src/lib/site-mention-graph.ts); общий graph не импортирует доменные datasets. Для статуса различай явную затронутость `affected_places` и обычное упоминание; KB публикует обратные ссылки только на места. Компактные HTML-подборки не усекают полный граф и Markdown-карточку. Структурные связи мероприятий определяет [news-event-places](/openspec/specs/news-event-places/spec.md), формат Markdown-карточки места — [place-markdown-card](/openspec/specs/place-markdown-card/spec.md).
+- Адаптер нового источника подключай в [composition root](/apps/www/src/lib/site-mention-graph.ts). Для статуса различай явную затронутость `affected_places` и обычное упоминание. Структурные связи мероприятий определяет [news-event-places](/openspec/specs/news-event-places/spec.md), формат Markdown-карточки места — [place-markdown-card](/openspec/specs/place-markdown-card/spec.md).
 
 ## Data Boundaries
 
