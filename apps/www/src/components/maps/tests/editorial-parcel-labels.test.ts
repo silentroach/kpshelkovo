@@ -29,11 +29,13 @@ it('adds noninteractive label markers only at the shared zoom threshold and clea
   layer.update(15.99);
   expect(map.addChild).not.toHaveBeenCalled();
   layer.update(16);
+  expect(map.container.classList.contains('parcel-labels--compact')).toBe(true);
   expect(map.addChild).toHaveBeenCalledOnce();
   expect(markers[0]?.element.tagName).toBe('SPAN');
   expect(markers[0]?.element.textContent).toBe('A8/A9');
   expect(markers[0]?.element.hasAttribute('tabindex')).toBe(false);
   layer.update(18);
+  expect(map.container.classList.contains('parcel-labels--compact')).toBe(false);
   expect(map.addChild).toHaveBeenCalledOnce();
   layer.update(15.99);
   expect(map.removeChild).toHaveBeenCalledOnce();

@@ -1,7 +1,8 @@
-import { union } from 'polyclip-ts';
 import polylabel from 'polylabel';
 
+import { isStrictlyInsidePolygon } from './line-clip.ts';
 import { fromWebMercator, toWebMercator } from './mercator.ts';
+import { unionPolygonGeometries } from './polygon-union.ts';
 import type { PolygonGeometry, PolygonPosition } from './types.ts';
 
 const PRECISION_M = 0.1;
@@ -10,33 +11,40 @@ const isGeometryArray = (
   geometry: PolygonGeometry | readonly PolygonGeometry[]
 ): geometry is readonly PolygonGeometry[] => Array.isArray(geometry);
 
-/** Finds one label position in WGS84; arrays are unioned before comparing clearance in Mercator. */
+const boundingBoxCenter = (ring: readonly PolygonPosition[]): PolygonPosition => {
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const [x, y] of ring) {
+    minX = Math.min(minX, x);
+    maxX = Math.max(maxX, x);
+    minY = Math.min(minY, y);
+    maxY = Math.max(maxY, y);
+  }
+  return [(minX + maxX) / 2, (minY + maxY) / 2];
+};
+
+/** Prefer the interior bounding-box centre of a connected group; otherwise maximise clearance. */
 export const polygonLabelCoordinates = (
   geometry: PolygonGeometry | readonly PolygonGeometry[]
 ): PolygonPosition => {
   const merge = isGeometryArray(geometry);
-  let polygons = (merge ? geometry : [geometry]).flatMap((part) =>
-    part.type === 'Polygon' ? [part.coordinates] : part.coordinates
-  );
-  if (merge && polygons.length) {
-    polygons = union(
-      polygons.map((polygon) =>
-        polygon.map((ring) => ring.map(([lng, lat]): [number, number] => [lng, lat]))
-      )
-    );
-  }
+  const shape = merge ? unionPolygonGeometries(geometry) : geometry;
+  const polygons = shape.type === 'Polygon' ? [shape.coordinates] : shape.coordinates;
+  const isConnectedGroup = merge && geometry.length > 1 && polygons.length === 1;
   let best: ReturnType<typeof polylabel> | undefined;
 
   for (const polygon of polygons) {
-    const candidate = polylabel(
-      polygon.map((ring) =>
-        ring.map((position): [number, number] => {
-          const [x, y] = toWebMercator(position);
-          return [x, y];
-        })
-      ),
-      PRECISION_M
+    const projected = polygon.map((ring) =>
+      ring.map((position): [number, number] => [...toWebMercator(position)])
     );
+    if (isConnectedGroup) {
+      const center = boundingBoxCenter(projected[0]!);
+      if (isStrictlyInsidePolygon(projected, center)) return fromWebMercator(center);
+    }
+
+    const candidate = polylabel(projected, PRECISION_M);
     if (!best || candidate.distance > best.distance) best = candidate;
   }
 

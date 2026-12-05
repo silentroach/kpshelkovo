@@ -80,6 +80,7 @@ describe('PlaceMap', () => {
     const selectionCalls = areaFeatures[0]?.update.mock.calls.length;
     for (const zoom of [18, 17, 16, 17.999, 18.001, 18, 17]) {
       updateZoom(zoom);
+      expect(canvas.classList.contains('parcel-labels--compact')).toBe(zoom < 17);
       expect(document.activeElement).toBe(label);
       expect(label.hasAttribute('title')).toBe(false);
       expect(

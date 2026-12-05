@@ -77,6 +77,22 @@ describe('polygon label position', () => {
     expect(lat < 0.0003 || lng < 0.0003 || lng > 0.0006).toBe(true);
   });
 
+  it('falls back to the interior label when the merged bounding-box centre lies on an outer edge', () => {
+    const west = [37, 55.002] as const;
+    const north = [37.001, 55.002] as const;
+    const east = [37.002, 55.002] as const;
+    const south = [37.002, 55] as const;
+    // The projected bounding box is bisected by the diagonal from west to south.
+    const label = polygonLabelCoordinates([
+      { type: 'Polygon', coordinates: [[west, south, north, west]] },
+      { type: 'Polygon', coordinates: [[north, south, east, north]] }
+    ]);
+
+    expect(label).toEqual(
+      polygonLabelCoordinates({ type: 'Polygon', coordinates: [[west, south, east, west]] })
+    );
+  });
+
   it('avoids holes and leaves the source geometry untouched', () => {
     const geometry: PolygonGeometry = {
       type: 'Polygon',
