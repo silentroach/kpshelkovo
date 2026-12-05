@@ -67,7 +67,9 @@ describe('PlaceMap', () => {
         mapInAction: false
       });
     updateZoom(17);
-    const label = markerElements.find((element) => element.title === 'SHR-L43 / SHR-L44');
+    const label = markerElements.find(
+      (element) => element.firstElementChild?.textContent === 'L43/L44'
+    );
     const canvas = mapElements[0];
     if (!label || !canvas) throw new Error('Parcel label missing');
     canvas.append(label);
@@ -76,10 +78,16 @@ describe('PlaceMap', () => {
     const marker = map.addChild.mock.lastCall?.[0];
     await fireEvent.click(label, { detail: 1 });
     const selectionCalls = areaFeatures[0]?.update.mock.calls.length;
-    for (const zoom of [18, 17, 17.999, 18.001, 18, 17]) {
+    for (const zoom of [18, 17, 16, 17.999, 18.001, 18, 17]) {
       updateZoom(zoom);
       expect(document.activeElement).toBe(label);
-      expect(markerElements.filter((element) => element.title === label.title)).toHaveLength(1);
+      expect(label.hasAttribute('title')).toBe(false);
+      expect(
+        markerElements.filter(
+          (element) =>
+            element.firstElementChild?.textContent === label.firstElementChild?.textContent
+        )
+      ).toHaveLength(1);
       expect(map.removeChild).not.toHaveBeenCalledWith(marker);
       expect(window.location.search).toBe('?p=SHR-L43');
       expect(areaFeatures[0]?.update).toHaveBeenCalledTimes(selectionCalls!);
@@ -137,7 +145,9 @@ describe('PlaceMap', () => {
       await fireEvent.click(screen.getByRole('button', { name: 'Слои' }));
       await fireEvent.click(screen.getByRole('checkbox', { name: 'Ривер' }));
       await waitFor(() => expect(areaFeatures).toHaveLength(1));
-      const label = markerElements.find((element) => element.title === parcel.code);
+      const label = markerElements.find(
+        (element) => element.firstElementChild?.textContent === parcel.code.split('-')[1]
+      );
       if (!label) throw new Error('Parcel label missing');
       expect(
         Array.from(label.children, (row) => row.textContent?.replaceAll('\u00a0', '·'))
@@ -594,7 +604,7 @@ describe('PlaceMap', () => {
     parcel.geometry,
     { type: 'MultiPolygon', coordinates: [parcelContours[0], parcelContours[2]] }
   ])(
-    'shows only the primary label from zoom 17 for one cadastral $type with an alias',
+    'shows only the primary label from compact zoom for one cadastral $type with an alias',
     async (geometry) => {
       vi.stubGlobal(
         'fetch',
@@ -614,7 +624,7 @@ describe('PlaceMap', () => {
         type: 'update',
         location: {
           center: [37.715, 55.065],
-          zoom: 17,
+          zoom: 16,
           bounds: [
             [37.7, 55.08],
             [37.8, 55.04]
@@ -629,13 +639,11 @@ describe('PlaceMap', () => {
       if (!label) throw new Error('Parcel label missing');
       expect({
         text: label.textContent,
-        title: label.title,
         name: label.getAttribute('aria-label')
       }).toMatchInlineSnapshot(`
         {
           "name": "Выбрать участок SHR-L43",
           "text": "L43",
-          "title": "SHR-L43",
         }
       `);
       expect(
@@ -654,7 +662,7 @@ describe('PlaceMap', () => {
 
       update({
         type: 'update',
-        location: { center: [37.715, 55.065], zoom: 16, bounds: map.bounds },
+        location: { center: [37.715, 55.065], zoom: 15.99, bounds: map.bounds },
         camera: {},
         mapInAction: false
       });
@@ -700,18 +708,18 @@ describe('PlaceMap', () => {
       mapInAction: false
     });
     const label = markerElements.find(
-      (element) => element.classList.contains('parcel-map-label') && element.title === 'SHR-E35'
+      (element) =>
+        element.classList.contains('parcel-map-label') &&
+        element.firstElementChild?.textContent === 'E35'
     );
     if (!label) throw new Error('group label missing');
     expect({
       text: label.textContent,
-      title: label.title,
       name: label.getAttribute('aria-label')
     }).toMatchInlineSnapshot(`
       {
         "name": "Выбрать участок SHR-E35",
         "text": "E35",
-        "title": "SHR-E35",
       }
     `);
     await fireEvent.click(label);
@@ -780,7 +788,6 @@ describe('PlaceMap', () => {
         labels.map((label) => ({
           tag: label.tagName,
           text: label.textContent,
-          title: label.title,
           name: label.getAttribute('aria-label')
         }))
       ).toMatchInlineSnapshot(`
@@ -789,13 +796,11 @@ describe('PlaceMap', () => {
             "name": "Выбрать участок SHR-K41 / SHR-K40",
             "tag": "BUTTON",
             "text": "K41/K40",
-            "title": "SHR-K41 / SHR-K40",
           },
           {
             "name": "Выбрать участок SHR-K19 / SHR-K2 / SHR-K10",
             "tag": "BUTTON",
             "text": "K19/K2/K10",
-            "title": "SHR-K19 / SHR-K2 / SHR-K10",
           },
         ]
       `);
@@ -895,8 +900,12 @@ describe('PlaceMap', () => {
       camera: {},
       mapInAction: false
     });
-    const unavailable = markerElements.find((element) => element.title === 'SHR-L45');
-    const available = markerElements.find((element) => element.title === 'SHR-L43');
+    const unavailable = markerElements.find(
+      (element) => element.firstElementChild?.textContent === 'L45'
+    );
+    const available = markerElements.find(
+      (element) => element.firstElementChild?.textContent === 'L43'
+    );
     if (!unavailable || !available) throw new Error('Parcel labels missing');
     expect(unavailable.classList.contains('parcel-map-label--unavailable')).toBe(true);
     expect(unavailable.getAttribute('aria-label')).toBe('Выбрать участок SHR-L45');
@@ -968,8 +977,12 @@ describe('PlaceMap', () => {
       mapInAction: false
     });
 
-    const firstLabel = markerElements.find((element) => element.title === parcel.code);
-    const secondLabel = markerElements.find((element) => element.title === secondParcel.code);
+    const firstLabel = markerElements.find(
+      (element) => element.firstElementChild?.textContent === parcel.code.split('-')[1]
+    );
+    const secondLabel = markerElements.find(
+      (element) => element.firstElementChild?.textContent === secondParcel.code.split('-')[1]
+    );
     if (!firstLabel || !secondLabel) throw new Error('Parcel labels missing');
     await fireEvent.click(firstLabel);
     await fireEvent.click(secondLabel);
@@ -1090,7 +1103,9 @@ describe('PlaceMap', () => {
       camera: {},
       mapInAction: false
     });
-    const label = markerElements.find((element) => element.title === 'SHR-L46');
+    const label = markerElements.find(
+      (element) => element.firstElementChild?.textContent === 'L46'
+    );
     if (!label) throw new Error('Second parcel label missing');
     await fireEvent.click(label);
 

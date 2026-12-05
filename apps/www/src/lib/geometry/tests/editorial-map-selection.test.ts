@@ -173,6 +173,7 @@ describe('editorial map selection resolver', () => {
             37.005,
             55.005,
           ],
+          "multipleCadastralParcels": true,
           "text": "A1/A2",
         },
       ]

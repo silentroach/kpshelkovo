@@ -127,8 +127,13 @@
   };
   const getMapZoomDuration = (): number =>
     window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : CLUSTER_ZOOM_DURATION_MS;
-  const getViewMargin = (): ymaps3.Margin =>
-    window.matchMedia?.('(max-width: 40rem)').matches ? MOBILE_VIEW_MARGIN : VIEW_MARGIN;
+  let cameraMargin = VIEW_MARGIN;
+  const updateCameraMargin = (): ymaps3.Margin => {
+    cameraMargin = window.matchMedia?.('(max-width: 40rem)').matches
+      ? MOBILE_VIEW_MARGIN
+      : VIEW_MARGIN;
+    return cameraMargin;
+  };
   const removeHighlightQuery = (expectedSlug?: string): void => {
     const url = getUrlWithoutPlaceHighlight(window.location.href, expectedSlug);
 
@@ -165,6 +170,15 @@
   let mapReady = $state(false);
   let error: string | undefined = $state(undefined);
   let selectedParts = $state<ParcelPart[]>([]);
+  let hasParcelParts = $derived(selectedParts.length > 0);
+  let schemeLayer = $state.raw<ymaps3.YMapDefaultSchemeLayer>();
+  $effect(() => {
+    schemeLayer?.update({
+      customization: hasParcelParts
+        ? [{ tags: { any: ['address', 'poi'] }, elements: 'label', stylers: { visibility: 'off' } }]
+        : []
+    });
+  });
   let enabledPlaceLayers = $state<readonly PlaceMapLayer[]>([]);
   const roadFeatures = new SvelteMap<PlaceMapLayer, readonly ymaps3.YMapFeature[]>();
   let roadsShown = $derived(roadFeatures.size > 0);
@@ -461,7 +475,7 @@
         duration: getMapZoomDuration(),
         easing: 'ease-in-out'
       },
-      margin: getViewMargin()
+      margin: updateCameraMargin()
     });
   };
 
@@ -552,7 +566,7 @@
   const fitPlaces = (): void => {
     map?.update?.({
       location: getCurrentPlaceLocation(),
-      margin: getViewMargin()
+      margin: updateCameraMargin()
     });
   };
 
@@ -594,6 +608,7 @@
     visibleGeometry.clear();
     mapContainer?.style.removeProperty('--place-map-marker-scale');
     map = undefined;
+    schemeLayer = undefined;
     mapReady = false;
   };
 
@@ -612,11 +627,15 @@
     let pointerMoved = false;
     const initialUrl = new URL(window.location.href);
     const initialLayers = getInitialMapLayers(initialUrl.searchParams);
-    useFixedInitialZoom =
-      initialLayers.length === 0 &&
-      !initialUrl.searchParams.has(PARCEL_QUERY_PARAM) &&
-      !initialUrl.searchParams.has(PLACE_HIGHLIGHT_QUERY_PARAM) &&
-      !initialUrl.searchParams.has(SELECTION_SET_QUERY_PARAM);
+    const hasDirectTarget =
+      initialUrl.searchParams.has(PARCEL_QUERY_PARAM) ||
+      initialUrl.searchParams.has(PLACE_HIGHLIGHT_QUERY_PARAM) ||
+      initialUrl.searchParams.has(SELECTION_SET_QUERY_PARAM);
+    useFixedInitialZoom = initialLayers.length === 0 && !hasDirectTarget;
+    let pendingPartFit =
+      initialLayers.length === 1 && !hasDirectTarget
+        ? PARCEL_PARTS.find((part) => part === initialLayers[0])
+        : undefined;
     enabledPlaceLayers = PLACE_MAP_LAYERS.filter((layer) => initialLayers.includes(layer));
     requestedSet = initialUrl.searchParams.get(SELECTION_SET_QUERY_PARAM) || undefined;
     // Even an invalid p/h owns the initial focus; the set never becomes a fallback target.
@@ -643,7 +662,8 @@
     const getIndexedLayer = (slug: string): PlaceMapLayer | undefined =>
       placeLayersBySlug.get(slug) ?? places.find((place) => place.slug === slug)?.mapLayer;
     const readyParcelParts = new Set<ParcelPart>();
-    const cancelSetFit = (): void => {
+    const cancelInitialFit = (): void => {
+      pendingPartFit = undefined;
       pendingSetFit = false;
     };
     const syncSetPlaces = (): void => {
@@ -725,7 +745,7 @@
       pendingSetFit = false;
       map.update({
         location: { bounds, duration: getMapZoomDuration(), easing: 'ease-in-out' },
-        margin: getViewMargin()
+        margin: updateCameraMargin()
       });
     };
     clearSet = (): void => {
@@ -909,7 +929,7 @@
         return;
       }
       selectedThisGesture = true;
-      if (!focusingDirectLink) cancelSetFit();
+      if (!focusingDirectLink) cancelInitialFit();
       if (!focusingDirectLink && pendingParcelCode) {
         pendingParcelCode = undefined;
         pendingParcelPart = undefined;
@@ -966,7 +986,7 @@
       else mapContainer?.focus({ preventScroll: true });
     };
     clearSelectedParcel = () => {
-      cancelSetFit();
+      cancelInitialFit();
       if (pendingParcelCode) {
         removeParcelQuery(pendingParcelCode);
         pendingParcelCode = undefined;
@@ -975,7 +995,7 @@
       parcelLayer?.clearSelection();
     };
     const onPointerDown = (event: PointerEvent): void => {
-      cancelSetFit();
+      cancelInitialFit();
       pointerStart = { x: event.clientX, y: event.clientY };
       pointerMoved = false;
       selectedThisGesture = false;
@@ -989,11 +1009,11 @@
     };
     mapContainer?.addEventListener('pointerdown', onPointerDown, { signal: markerEvents.signal });
     mapContainer?.addEventListener('pointermove', onPointerMove, { signal: markerEvents.signal });
-    mapContainer?.addEventListener('wheel', cancelSetFit, {
+    mapContainer?.addEventListener('wheel', cancelInitialFit, {
       signal: markerEvents.signal,
       passive: true
     });
-    mapContainer?.addEventListener('keydown', cancelSetFit, { signal: markerEvents.signal });
+    mapContainer?.addEventListener('keydown', cancelInitialFit, { signal: markerEvents.signal });
     const closeLayersOutside = (event: PointerEvent): void => {
       if (!layersControl?.contains(event.target as Node)) layersOpen = false;
     };
@@ -1131,6 +1151,7 @@
               mapContainer,
               onParcelSelection,
               getMapZoomDuration,
+              () => cameraMargin,
               (failed) => {
                 if (requestedSet && activeSet) outlineError = failed;
               }
@@ -1140,6 +1161,14 @@
         parcelLayer.enable(part, data);
         readyParcelParts.add(part);
         parcelLayer.updateViewport(map.zoom, map.bounds);
+        if (part === pendingPartFit) {
+          pendingPartFit = undefined;
+          const bounds = getSelectionSetBounds(data, []);
+          if (bounds) {
+            preserveLayerCamera = true;
+            map.update({ location: { bounds, duration: 0 }, margin: updateCameraMargin() });
+          }
+        }
         fitSelectionSet();
         if (canonical && pendingParcelCode) {
           if (
@@ -1168,8 +1197,9 @@
       }
     };
     toggleParcelPart = (part: ParcelPart, checked: boolean): void => {
+      pendingPartFit = undefined;
       if (!checked) {
-        cancelSetFit();
+        pendingSetFit = false;
         disabledSetParts.add(part);
         readyParcelParts.delete(part);
         parcelRevisions.set(part, (parcelRevisions.get(part) ?? 0) + 1);
@@ -1244,7 +1274,7 @@
       if (!bounds) return;
       cancelClusterFocus();
       preserveLayerCamera = true;
-      map.update({ location: { bounds, duration: 0 }, margin: getViewMargin() });
+      map.update({ location: { bounds, duration: 0 }, margin: updateCameraMargin() });
     };
 
     const startPlaceHighlight = (place: PlaceMapItem): void => {
@@ -1341,6 +1371,7 @@
     };
 
     togglePlaceLayer = (layer, checked): void => {
+      pendingPartFit = undefined;
       if (checked) {
         if (enabledPlaceLayers.includes(layer)) return;
         disabledPlaceLayers.delete(layer);
@@ -1352,7 +1383,7 @@
       setPlaceLayer(layer, false);
       disabledPlaceLayers.add(layer);
       pendingLayerFits.delete(layer);
-      cancelSetFit();
+      pendingSetFit = false;
       cancelClusterFocus();
       if (layer === highlightLayer) resolvePlaceHighlight();
       if (highlightedPlace?.mapLayer === layer) clearPlaceHighlight();
@@ -1406,27 +1437,25 @@
           await waitForStableLayout();
           if (destroyed || setupFailed || !mapContainer) return;
 
+          schemeLayer = new ymaps3.YMapDefaultSchemeLayer({
+            layers: {
+              ground: { zIndex: 0 },
+              buildings: { zIndex: 1 },
+              icons: { visible: false, zIndex: 2 },
+              labels: { zIndex: 3 }
+            }
+          });
           map = new ymaps3.YMap(
             mapContainer,
             {
               location: getCurrentPlaceLocation(),
-              margin: getViewMargin(),
+              margin: updateCameraMargin(),
               behaviors: mapBehaviors(),
               mode: 'vector',
               copyrightsPosition: 'bottom left',
               distributionPosition: 'bottom right'
             },
-            [
-              new ymaps3.YMapDefaultSchemeLayer({
-                layers: {
-                  ground: { zIndex: 0 },
-                  buildings: { zIndex: 1 },
-                  icons: { visible: false, zIndex: 2 },
-                  labels: { zIndex: 3 }
-                }
-              }),
-              new ymaps3.YMapDefaultFeaturesLayer()
-            ]
+            [schemeLayer, new ymaps3.YMapDefaultFeaturesLayer()]
           );
         })();
         // Observe both branches immediately, including failures before SDK/layout readiness.
@@ -1460,7 +1489,10 @@
             parcelLayer?.updateViewport(location.zoom, location.bounds);
             schedulePopupPosition();
           },
-          onResize: schedulePopupPosition,
+          onResize: () => {
+            if (map) parcelLayer?.updateViewport(map.zoom, map.bounds);
+            schedulePopupPosition();
+          },
           onClick: (object) => {
             if (!object && !pointerMoved && !selectedThisGesture) clearSelectedParcel?.();
             pointerStart = undefined;
@@ -2187,6 +2219,26 @@
     font-size: 13px;
     font-weight: 600;
     line-height: 1.25;
+  }
+
+  :global(.parcel-labels--compact .parcel-map-label) {
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0;
+  }
+
+  :global(.parcel-labels--compact .parcel-map-label__number) {
+    font-size: 10px;
+  }
+
+  :global(.parcel-labels--compact .parcel-map-label__number:not(.parcel-map-label__number--group)) {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    text-shadow:
+      0 0 2px var(--color-surface),
+      0 0 4px var(--color-surface);
   }
 
   :global(.parcel-map-label__detail) {

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createParcelLayer } from '../parcel-layer';
 import type { ParcelMapItem } from '../parcel-layer-types';
+import { testProjection } from './support';
 
 const bounds: LngLatBounds = [
   [37, 55],
@@ -47,6 +48,8 @@ describe('parcel layer selection', () => {
   const map = {
     zoom: 17,
     bounds,
+    size: { x: 800, y: 600 },
+    projection: testProjection,
     addChild: vi.fn(),
     removeChild: vi.fn(),
     update: vi.fn()
@@ -90,7 +93,8 @@ describe('parcel layer selection', () => {
       sdk,
       document.createElement('div'),
       onSelectionChange,
-      () => 0
+      () => 0,
+      () => [0, 0, 0, 0]
     );
   };
 
