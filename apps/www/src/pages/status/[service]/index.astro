@@ -14,6 +14,7 @@ import {
 } from '@/lib/breadcrumbs';
 import { collectionPageSchema } from '@/lib/json-ld';
 import { SEARCH_SECTIONS } from '@/lib/search/sections';
+import { INTERNET_STATUS } from '@/lib/status/internet';
 import { loadStatusService } from '@/lib/status/load';
 import { STATUS_SERVICES, type StatusService } from '@/lib/status/schema';
 import {
@@ -63,7 +64,7 @@ const description = {
   water:
     'Отключения воды, перебои водоснабжения и плановые работы в КП Шелково. Если воды нет или напор слабый, здесь можно посмотреть известные сбои и ход восстановления.',
   internet:
-    'Сбои связи и плановые работы в КП Шелково. Если не работает интернет, здесь можно посмотреть известные отключения и ход восстановления.',
+    'Если в Шелково пропал интернет, проверьте сообщения о сбоях и плановых работах. Здесь же можно позвонить в техподдержку МКС Телеком.',
   dam: 'Проезд через дамбу в КП Шелково. Здесь видно, открыта ли дамба, какие ограничения действуют и когда запланированы работы.',
 }[service];
 const breadcrumbs = withHomeBreadcrumbs([
@@ -117,6 +118,17 @@ const schema = collectionPageSchema({
           timelineDays={90}
         />
         <StatusTimelineLegend />
+        {service === 'internet' && (
+          <p class="status-service-support">
+            {INTERNET_STATUS.supportLabel}:{' '}
+            <a
+              class="site-text-link status-support-phone"
+              href={INTERNET_STATUS.phoneHref}
+            >
+              {INTERNET_STATUS.phone}
+            </a>
+          </p>
+        )}
       </div>
     </section>
 
@@ -138,7 +150,7 @@ const schema = collectionPageSchema({
           </p>
         )}
         <p>
-          <a class="ui-link" href={statusHistoryUrl()}>
+          <a class="site-text-link" href={statusHistoryUrl()}>
             Вся история статусов
           </a>
         </p>
@@ -180,6 +192,14 @@ const schema = collectionPageSchema({
   .status-service-state :global([data-status-service-state-label]) {
     font-size: 1rem;
     font-weight: 600;
+  }
+
+  .status-service-support {
+    margin-block-start: 1.5rem;
+  }
+
+  .status-support-phone {
+    white-space: nowrap;
   }
 
   .status-service-history {
