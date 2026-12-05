@@ -138,7 +138,10 @@ const reviews = defineCollection({
     generateId: ({ entry, data, base }) =>
       reviewSourceId(entry, data, () => rawMarkdownBody(base, entry))
   }),
-  schema: RawReviewSchema
+  schema: RawReviewSchema.refine((review) => Boolean(review.seo?.description), {
+    path: ['seo', 'description'],
+    message: 'A published review needs an editorial SEO description'
+  })
 });
 
 const contacts = defineCollection({
