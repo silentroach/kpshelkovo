@@ -67,7 +67,7 @@
     "astro": "^7.4.13",
     "diff": "^9.0.0",
     "parse5": "^8.1.1",
-    "svelte": "^5.59.1",
+    "svelte": "^5.59.2",
     "vcard-creator": "^1.1.0",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
@@ -84,11 +84,11 @@
     "pagefind": "1.6.0",
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
-    "rollup-plugin-visualizer": "^7.1.3",
-    "sharp": "^0.35.5",
+    "rollup-plugin-visualizer": "^7.3.0",
+    "sharp": "^0.35.6",
     "typescript": "^7.0.2",
     "unified": "^11.0.5",
-    "vite": "^8.3.8",
+    "vite": "^8.4.0",
     "vitest": "^5.1.1"
   }
 }
