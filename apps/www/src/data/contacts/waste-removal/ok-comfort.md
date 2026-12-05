@@ -3,7 +3,7 @@ title: ОК Комфорт
 slug: ok-comfort
 category: waste-removal
 updated_at: 2026-12-06
-summary: 'Вывоз грунта и строительного мусора с участков в Шелково.'
+summary: 'Вывоз грунта и строительного мусора с участков.'
 contacts:
   phone: '+7 495 150-02-08'
   email: info@ok-komfort.ru
