@@ -77,6 +77,52 @@ describe('polygon label position', () => {
     expect(lat < 0.0003 || lng < 0.0003 || lng > 0.0006).toBe(true);
   });
 
+  it('falls back to the interior label when the merged bounding-box centre lies on an outer edge', () => {
+    const west = [37, 55.002] as const;
+    const north = [37.001, 55.002] as const;
+    const east = [37.002, 55.002] as const;
+    const south = [37.002, 55] as const;
+    // The projected bounding box is bisected by the diagonal from west to south.
+    const label = polygonLabelCoordinates([
+      { type: 'Polygon', coordinates: [[west, south, north, west]] },
+      { type: 'Polygon', coordinates: [[north, south, east, north]] }
+    ]);
+
+    expect(label).toEqual(
+      polygonLabelCoordinates({ type: 'Polygon', coordinates: [[west, south, east, west]] })
+    );
+  });
+
+  it('keeps the label on a parcel when the group surrounds a central hole', () => {
+    const rectangle = (
+      west: number,
+      south: number,
+      east: number,
+      north: number
+    ): PolygonGeometry => ({
+      type: 'Polygon',
+      coordinates: [
+        [
+          [west, south],
+          [east, south],
+          [east, north],
+          [west, north],
+          [west, south]
+        ]
+      ]
+    });
+    const frame = [
+      rectangle(0, 0, 3, 1),
+      rectangle(0, 1, 1, 2),
+      rectangle(2, 1, 3, 2),
+      rectangle(0, 2, 3, 3)
+    ];
+    const [lng, lat] = polygonLabelCoordinates(frame);
+
+    expect(0 < lng && lng < 3 && 0 < lat && lat < 3).toBe(true);
+    expect(lng < 1 || lng > 2 || lat < 1 || lat > 2).toBe(true);
+  });
+
   it('avoids holes and leaves the source geometry untouched', () => {
     const geometry: PolygonGeometry = {
       type: 'Polygon',

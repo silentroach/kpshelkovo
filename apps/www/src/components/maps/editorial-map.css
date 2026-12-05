@@ -75,6 +75,19 @@
   transform: translate(-50%, -50%);
 }
 
+.parcel-labels--compact .editorial-parcel-label {
+  font-size: 10px;
+}
+
+.parcel-labels--compact .editorial-parcel-label:not(.editorial-parcel-label--group) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-shadow:
+    0 0 2px var(--color-surface),
+    0 0 4px var(--color-surface);
+}
+
 .ui-prose .ui-editorial-map {
   margin-block: 1.25rem;
 }

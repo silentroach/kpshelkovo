@@ -109,6 +109,7 @@ export const createEditorialMapSelectionResolver = (
         parcelLabels: EditorialParcelLabelsSchema.parse(
           [...parcels.values()].map((parcel) => ({
             text: formatParcelLabel(parcel),
+            multipleCadastralParcels: parcel.multipleCadastralParcels,
             coordinates: parcel.labelCoordinates
           }))
         )

@@ -168,6 +168,25 @@ describe('parcel public payloads', () => {
     }
   );
 
+  it('centers the common label across three stacked parcels even when the top one is wider', () => {
+    const polygons = [
+      rectangle(0.00005, 0, 0.00095, 0.001),
+      rectangle(0.00005, 0.001, 0.00095, 0.002),
+      rectangle(0, 0.002, 0.001, 0.003)
+    ];
+    const stacked: Parcel = {
+      ...parcel,
+      cadastralParts: polygons.map((coordinates, index) => ({
+        cadastralNumber: `50:33:0000000:${43 + index}`,
+        geometry: { type: 'Polygon', coordinates }
+      }))
+    };
+    const [result] = buildParcelMapPayload([stacked], { offset_east_m: 0, offset_north_m: 0 });
+
+    expect(result?.labelCoordinates[0]).toBeCloseTo(0.0005, 4);
+    expect(result?.labelCoordinates[1]).toBeCloseTo(0.0015, 4);
+  });
+
   it('keeps the per-polygon label for one cadastral MultiPolygon with an alias', () => {
     const geometry = { type: 'MultiPolygon' as const, coordinates: adjacentPolygons };
     const [result] = buildParcelMapPayload(

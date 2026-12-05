@@ -69,7 +69,9 @@ describe('PlaceMap', () => {
         });
       for (const zoom of [17, 18, 17, 18]) updateZoom(zoom);
       expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/map/data/parcels/shr.json']);
-      const label = markerElements.find((element) => element.title === parcel.code);
+      const label = markerElements.find(
+        (element) => element.firstElementChild?.textContent === parcel.code.split('-')[1]
+      );
       const canvas = mapElements[0];
       const row = label?.children[rowIndex];
       if (!label || !canvas || !row) throw new Error('Parcel label missing');
@@ -403,7 +405,9 @@ describe('PlaceMap', () => {
       camera: {},
       mapInAction: false
     });
-    const label = markerElements.find((element) => element.title === parcel.code);
+    const label = markerElements.find(
+      (element) => element.firstElementChild?.textContent === parcel.code.split('-')[1]
+    );
     const canvas = mapElements[0];
     if (!label || !canvas) throw new Error('Parcel label missing');
     canvas.append(label);

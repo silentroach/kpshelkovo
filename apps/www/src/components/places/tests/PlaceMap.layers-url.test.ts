@@ -18,14 +18,17 @@ import {
   clustererUpdates,
   infrastructureLayerUrl,
   map,
+  mapElements,
   mapProps,
   markerElements,
   nativeControl,
   parcel,
+  parcelContours,
   place,
   publicPlace,
   registerPlaceMapSetup,
-  roads
+  roads,
+  updateSchemeLayer
 } from './support';
 
 vi.mock(import('@/lib/yandex-maps/runtime'), async (importOriginal) => ({
@@ -65,6 +68,68 @@ const fetchParts = () =>
 
 describe('PlaceMap initial layers from URL', () => {
   registerPlaceMapSetup();
+
+  it('restores base map labels only after the last parcel part is disabled', async () => {
+    vi.stubGlobal('fetch', fetchParts());
+    window.history.replaceState({}, '', '/map/?l=shf,shr');
+    render(PlaceMap, { props: { places: [place] } });
+    await ready();
+    const hidden = {
+      customization: [
+        { tags: { any: ['address', 'poi'] }, elements: 'label', stylers: { visibility: 'off' } }
+      ]
+    };
+    expect(updateSchemeLayer).toHaveBeenLastCalledWith(hidden);
+    await fireEvent.click(checkbox('Форест'));
+    expect(updateSchemeLayer).toHaveBeenLastCalledWith(hidden);
+    await fireEvent.click(checkbox('Ривер'));
+    expect(updateSchemeLayer).toHaveBeenLastCalledWith({ customization: [] });
+  });
+
+  it('frames all contours of the single requested part only on initial load', async () => {
+    const items = [
+      parcel,
+      {
+        ...parcel,
+        code: 'SHR-L45',
+        geometry: { type: 'MultiPolygon', coordinates: parcelContours }
+      }
+    ];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json(items))
+    );
+    window.history.replaceState({}, '', '/map/?l=shr,unknown&l=shr');
+    render(PlaceMap, { props: { places: [place] } });
+    await ready();
+    await waitFor(() => expect(areaFeatures).toHaveLength(2));
+    expect(map.update).toHaveBeenCalledExactlyOnceWith({
+      location: {
+        bounds: getSelectionSetBounds(ParcelMapPublicSchema.parse(items), []),
+        duration: 0
+      },
+      margin: mapProps[0]?.margin
+    });
+    await fireEvent.click(checkbox('Ривер'));
+    await fireEvent.click(checkbox('Ривер'));
+    await waitFor(() => expect(areaFeatures).toHaveLength(4));
+    expect(map.update).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the user’s view if they move the map before the part loads', async () => {
+    const pending = Promise.withResolvers<Response>();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => pending.promise)
+    );
+    window.history.replaceState({}, '', '/map/?l=shr');
+    render(PlaceMap, { props: { places: [place] } });
+    await ready();
+    await fireEvent.pointerDown(mapElements[0]!);
+    pending.resolve(Response.json([parcel]));
+    await waitFor(() => expect(areaFeatures).toHaveLength(1));
+    expect(map.update).not.toHaveBeenCalled();
+  });
 
   it.each([false, true])(
     'opens all requested layers without moving the camera (mobile=%s)',

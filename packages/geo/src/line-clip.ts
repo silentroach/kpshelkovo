@@ -20,12 +20,12 @@ const getRingEdges = (ring: readonly PolygonPosition[]): PlanarEdge[] =>
 const sideOf = ([x, y]: PolygonPosition, edge: PlanarEdge): number =>
   cross(x - edge.start[0], y - edge.start[1], edge.dx, edge.dy);
 
-const onEdge = (point: PolygonPosition, edge: PlanarEdge): boolean => {
+const onEdge = (point: PolygonPosition, edge: PlanarEdge, tolerance = epsilon): boolean => {
   const [x, y] = point;
   return (
-    Math.abs(sideOf(point, edge)) <= epsilon * edge.length &&
+    Math.abs(sideOf(point, edge)) <= tolerance * edge.length &&
     (x - edge.start[0]) * (x - edge.end[0]) + (y - edge.start[1]) * (y - edge.end[1]) <=
-      epsilon * epsilon
+      tolerance * tolerance
   );
 };
 
@@ -62,15 +62,32 @@ export const isSimpleClosedRing = (ring: readonly PolygonPosition[]): boolean =>
   return true;
 };
 
-const contains = (edges: readonly PlanarEdge[], point: PolygonPosition): boolean => {
+const locatePoint = (
+  edges: readonly PlanarEdge[],
+  point: PolygonPosition,
+  tolerance = epsilon
+): 'inside' | 'boundary' | 'outside' => {
   const [x, y] = point;
   let odd = false;
   for (const edge of edges) {
-    if (onEdge(point, edge)) return true;
+    if (onEdge(point, edge, tolerance)) return 'boundary';
     const [ax, ay] = edge.start;
     if (ay > y !== edge.end[1] > y && x < ax + ((y - ay) * edge.dx) / edge.dy) odd = !odd;
   }
-  return odd;
+  return odd ? 'inside' : 'outside';
+};
+
+/** Test all closed rings together so both the outer boundary and hole boundaries are excluded. */
+export const isStrictlyInsidePolygon = (
+  rings: PolygonCoordinates,
+  point: PolygonPosition
+): boolean => {
+  // Averaging projected bounds can round a point on a diagonal by one coordinate ULP.
+  const tolerance = Math.max(
+    epsilon,
+    Number.EPSILON * Math.max(Math.abs(point[0]), Math.abs(point[1]))
+  );
+  return locatePoint(rings.flatMap(getRingEdges), point, tolerance) === 'inside';
 };
 
 /** Split planar polylines at the boundary of the union of the closed-ring polygons. */
@@ -116,7 +133,7 @@ export const createLineSplitter = (polygons: readonly PolygonCoordinates[]) => {
       for (const end of cuts) {
         if (end - start <= epsilon) continue;
         const middle = point((start + end) / 2);
-        const inside = polygonEdges.some((polygon) => contains(polygon, middle));
+        const inside = polygonEdges.some((polygon) => locatePoint(polygon, middle) !== 'outside');
         if (active?.inside !== inside) {
           const from = point(start);
           if (start) active?.line.push(from);

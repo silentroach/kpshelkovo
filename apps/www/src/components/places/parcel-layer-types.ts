@@ -10,7 +10,7 @@ export type ParcelSelectionChange = (item?: ParcelMapItem, source?: HTMLButtonEl
 export interface ParcelLabel {
   readonly marker: YMapMarker;
   readonly button: HTMLButtonElement;
-  expanded: boolean;
+  expanded?: boolean;
 }
 
 export interface ParcelLayer {

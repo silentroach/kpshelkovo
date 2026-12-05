@@ -2,6 +2,7 @@ import { cleanup } from '@testing-library/svelte';
 import type { YMapClustererProps } from '@yandex/ymaps3-clusterer';
 import type {
   MapEventUpdateHandler,
+  Projection,
   YMapControlsProps,
   YMapFeatureProps
 } from '@yandex/ymaps3-types';
@@ -15,6 +16,10 @@ import type { RoadMapPublicDto } from '@/lib/roads/map-public-schema';
 export const clustererProps: YMapClustererProps[] = [];
 export const clustererImport = vi.fn<() => Promise<void>>();
 export const clustererUpdates = vi.fn();
+export const testProjection: Projection = {
+  toWorldCoordinates: ([x, y]) => ({ x, y }),
+  fromWorldCoordinates: ({ x, y }) => [x, y]
+};
 
 export const map = {
   addChild: vi.fn(),
@@ -22,6 +27,8 @@ export const map = {
   update: vi.fn(),
   destroy: vi.fn(),
   zoom: 15,
+  size: { x: 800, y: 600 },
+  projection: testProjection,
   bounds: [
     [37.7, 55.04],
     [37.8, 55.08]
@@ -47,6 +54,7 @@ export const areaFeatures: Array<{
   readonly update: ReturnType<typeof vi.fn>;
 }> = [];
 export const schemeLayerProps: unknown[] = [];
+export const updateSchemeLayer = vi.fn();
 export const mapProps: {
   readonly behaviors?: readonly string[];
   readonly margin?: readonly number[];
@@ -289,7 +297,7 @@ const installYandexMaps = (): void => {
       }),
       YMapDefaultSchemeLayer: vi.fn(function YMapDefaultSchemeLayer(props: unknown) {
         schemeLayerProps.push(props);
-        return {};
+        return { update: updateSchemeLayer };
       }),
       YMapDefaultFeaturesLayer: vi.fn(function YMapDefaultFeaturesLayer() {
         return {};

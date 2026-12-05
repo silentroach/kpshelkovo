@@ -1,6 +1,7 @@
 import type {
   DrawingStyle,
   LngLatBounds,
+  Margin,
   MultiPolygonGeometry,
   PolygonGeometry,
   YMap,
@@ -9,13 +10,19 @@ import type {
 
 import type { ParcelPart } from '@/lib/parcels/schema';
 
-import { formatParcelLabel, getParcelLabelCodes, PARCEL_LABEL_MIN_ZOOM } from './parcel-label';
+import {
+  formatParcelLabel,
+  getParcelLabelCodes,
+  PARCEL_LABEL_MIN_ZOOM,
+  PARCEL_LABEL_NORMAL_ZOOM
+} from './parcel-label';
 import type {
   ParcelLabel,
   ParcelLayer,
   ParcelMapItem,
   ParcelSelectionChange
 } from './parcel-layer-types';
+import { getFullMapBounds } from './parcel-viewport';
 
 const DETAILS_MIN_ZOOM = 18;
 const priceFormatter = new Intl.NumberFormat('ru-RU', {
@@ -53,7 +60,7 @@ const updateLabel = (label: ParcelLabel, item: ParcelMapItem, zoom: number): voi
   }
   label.button.setAttribute(
     'aria-label',
-    [`Выбрать участок ${label.button.title}`, ...details].join(', ')
+    [`Выбрать участок ${getParcelLabelCodes(item).join(' / ')}`, ...details].join(', ')
   );
 };
 
@@ -78,6 +85,7 @@ export const createParcelLayer = (
   container: HTMLElement,
   onSelectionChange: ParcelSelectionChange,
   getDuration: () => number,
+  getCameraMargin: () => Margin,
   onOutlineError?: (failed: boolean) => void
 ): ParcelLayer => {
   const itemsByPart = new Map<ParcelPart, readonly ParcelMapItem[]>();
@@ -188,41 +196,40 @@ export const createParcelLayer = (
     viewportBounds = bounds;
     if (!itemsByPart.size || destroyed) return;
 
+    container.classList.toggle('parcel-labels--compact', zoom < PARCEL_LABEL_NORMAL_ZOOM);
     const visible = new Set<string>();
     if (zoom >= PARCEL_LABEL_MIN_ZOOM) {
+      const [[west, north], [east, south]] = getFullMapBounds(
+        bounds,
+        map.size,
+        getCameraMargin(),
+        map.projection
+      );
       for (const items of itemsByPart.values())
         for (const item of items) {
           const [lng, lat] = item.labelCoordinates;
-          if (
-            lng < Math.min(bounds[0][0], bounds[1][0]) ||
-            lng > Math.max(bounds[0][0], bounds[1][0]) ||
-            lat < Math.min(bounds[0][1], bounds[1][1]) ||
-            lat > Math.max(bounds[0][1], bounds[1][1])
-          )
-            continue;
+          if (lng < west || lng > east || lat < south || lat > north) continue;
           visible.add(item.code);
           const existing = labels.get(item.code);
           if (existing) {
             updateLabel(existing, item, zoom);
             continue;
           }
-          const codes = getParcelLabelCodes(item);
           const button = document.createElement('button');
           button.type = 'button';
           button.className = 'parcel-map-label';
           if (item.status === 'unavailable') button.classList.add('parcel-map-label--unavailable');
           const text = document.createElement('span');
           text.className = 'parcel-map-label__number';
+          if (item.multipleCadastralParcels) text.classList.add('parcel-map-label__number--group');
           text.textContent = formatParcelLabel(item);
           button.append(text);
-          button.title = codes.join(' / ');
-          button.setAttribute('aria-label', `Выбрать участок ${button.title}`);
           button.addEventListener('click', (event) => {
             event.stopPropagation();
             select(item, event.detail === 0 ? button : undefined);
           });
           const marker = new sdk.YMapMarker({ coordinates: [lng, lat], zIndex: -1 }, button);
-          const label = { marker, button, expanded: false };
+          const label: ParcelLabel = { marker, button };
           labels.set(item.code, label);
           updateLabel(label, item, zoom);
           map.addChild(marker);
@@ -301,7 +308,7 @@ export const createParcelLayer = (
       map.update({
         location: {
           center: item.labelCoordinates,
-          zoom: PARCEL_LABEL_MIN_ZOOM,
+          zoom: PARCEL_LABEL_NORMAL_ZOOM,
           duration: getDuration(),
           easing: 'ease-in-out'
         }
