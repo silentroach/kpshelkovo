@@ -21,7 +21,7 @@ opening_hours:
 ---
 
 Канал ресторана: [@gd_restaurant](https://t.me/gd_restaurant)\
-Доставка и бронь: [написать в Telegram](https://t.me/gd_assistant) или [позвонить по номеру +7 (903) 687-87-87](tel:+79036878787)
+Доставка и бронь: [@gd_assistant](https://t.me/gd_assistant) или [+7 903 687-87-87](tel:+79036878787)
 
 [Меню от 9 ноября](https://t.me/gd_restaurant/769)\
 Завтраки ежедневно до 12:00
