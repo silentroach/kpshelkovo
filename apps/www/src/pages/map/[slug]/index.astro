@@ -71,10 +71,9 @@ const search = {
   title: place.name,
   description: place.summary,
   section: SEARCH_SECTIONS.places,
-  aliases: [
-    formatPlaceCategory(place.category),
-    ...(place.searchAliases ?? []),
-  ],
+  aliases: place.category
+    ? [formatPlaceCategory(place.category), ...(place.searchAliases ?? [])]
+    : place.searchAliases,
 } satisfies SearchDocument;
 const schema = {
   '@context': 'https://schema.org',

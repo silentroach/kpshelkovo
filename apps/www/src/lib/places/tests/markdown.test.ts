@@ -18,17 +18,19 @@ afterEach(() => vi.useRealTimers());
 
 const frontmatterSchema = z.strictObject({
   title: z.string().min(1),
-  category: z.enum([
-    'entrance',
-    'children',
-    'sport',
-    'walking',
-    'food',
-    'services',
-    'nature',
-    'water',
-    'infrastructure'
-  ]),
+  category: z
+    .enum([
+      'entrance',
+      'children',
+      'sport',
+      'walking',
+      'food',
+      'services',
+      'nature',
+      'water',
+      'infrastructure'
+    ])
+    .optional(),
   status: z.enum(['existing', 'planned', 'underConstruction']),
   availability: z.literal('closed').optional(),
   closures: z
@@ -400,6 +402,7 @@ describe('places Markdown', () => {
     (status) => {
       const { frontmatter, body } = readCard({
         ...place,
+        category: undefined,
         address: undefined,
         contact: undefined,
         openingHours: undefined,
@@ -408,7 +411,6 @@ describe('places Markdown', () => {
       expect(frontmatter.status).toBe(status);
       expect(Object.keys(frontmatter).sort()).toMatchInlineSnapshot(`
         [
-          "category",
           "html_url",
           "index_url",
           "map",

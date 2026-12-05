@@ -1,6 +1,5 @@
 ---
 title: Поворот с А-108 на Горки и Шелково
-category: infrastructure
 status: existing
 summary: По этой дороге с трассы едут в Шелково Вилладж и Шелково Форест.
 location:

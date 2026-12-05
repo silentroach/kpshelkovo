@@ -90,7 +90,7 @@ export interface Place {
   readonly slug: string;
   readonly name: string;
   readonly nameCases?: PlaceNameCaseForms;
-  readonly category: PlaceCategory;
+  readonly category?: PlaceCategory;
   readonly marker?: PlaceMarker;
   readonly status: PlaceStatus;
   /** Editorial access closure at build time, independent of lifecycle; absence does not mean “open”. */

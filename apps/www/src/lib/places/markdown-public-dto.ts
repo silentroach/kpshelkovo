@@ -4,7 +4,7 @@ import type { PlaceCategory, PlaceStatus } from './schema';
 
 export type PlaceMarkdownPublicDto = {
   readonly title: string;
-  readonly category: PlaceCategory;
+  readonly category?: PlaceCategory;
   readonly status: PlaceStatus;
   readonly availability?: 'closed';
   readonly closures?: readonly {

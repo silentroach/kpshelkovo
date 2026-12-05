@@ -134,7 +134,7 @@ export const RawPlaceSchema = z
   .object({
     title: nonBlankText,
     name_cases: nameCases.optional(),
-    category: z.enum(PLACE_CATEGORIES),
+    category: z.enum(PLACE_CATEGORIES).optional(),
     marker: z.enum(PLACE_MARKERS).optional(),
     status: z.enum(PLACE_STATUSES),
     availability: z.literal('closed').optional(),
