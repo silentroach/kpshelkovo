@@ -218,13 +218,15 @@ describe('RawPlaceSchema', () => {
     `);
   });
 
-  it('accepts a place with coordinates only', () => {
-    expect(
-      RawPlaceSchema.parse({
-        ...place,
-        location: { coordinates: place.location.coordinates }
-      }).location
-    ).toMatchInlineSnapshot(`
+  it('maps a place without a category and with coordinates only', () => {
+    const data = RawPlaceSchema.parse({
+      title: place.title,
+      status: place.status,
+      summary: place.summary,
+      location: { coordinates: place.location.coordinates }
+    });
+    expect(mapRawPlace({ id: 'uncategorized', body: '', data }).category).toBeUndefined();
+    expect(data.location).toMatchInlineSnapshot(`
       {
         "coordinates": {
           "lat": 55.060526,
