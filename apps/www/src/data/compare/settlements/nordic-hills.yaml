@@ -13,6 +13,7 @@ location:
   map_url: https://genplan.kp-nordic.ru/hills/
   district: Истринский район
 tariff:
+  date: '2026-04-16'
   value: 457
   unit: rub_per_sotka
   period: month

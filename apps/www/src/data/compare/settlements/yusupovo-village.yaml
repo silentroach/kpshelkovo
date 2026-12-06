@@ -11,6 +11,7 @@ location:
   map_url: https://yandex.ru/maps/org/yusupovo_village/137991111690/
   district: Домодедовский район
 tariff:
+  date: '2026-04-07'
   value: 13000
   unit: rub_per_lot
   period: month

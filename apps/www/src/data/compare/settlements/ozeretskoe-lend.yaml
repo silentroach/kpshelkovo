@@ -16,6 +16,7 @@ location:
   district: Дмитровский район
 
 tariff:
+  date: '2026-04-24'
   value: 50832
   unit: rub_per_lot
   period: year

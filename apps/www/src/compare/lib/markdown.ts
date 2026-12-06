@@ -1,5 +1,6 @@
 import {
   compareRuText,
+  dateTimeFromISO,
   formatCurrency,
   formatDate,
   formatDistance,
@@ -506,6 +507,9 @@ export function buildSettlementMd({ settlement, comparison, baseline, rating }: 
         md.listItem(`Район: ${settlement.location.district}`),
         md.listItem(`Адрес: ${settlement.location.addressText}`),
         md.listItem(`Тариф: ${formatTariffOriginal(settlement.tariff)}`),
+        md.listItem(
+          `Дата сведений о тарифе: ${dateTimeFromISO(settlement.tariff.date).toFormat('LLLL yyyy')} (по источнику или по дате записи суммы в сравнении).`
+        ),
         ...(hasNonSotkaUnit(settlement.tariff)
           ? [md.listItem(`Для сравнения за сотку: ${formatTariffAuto(settlement.tariff)} в месяц`)]
           : []),

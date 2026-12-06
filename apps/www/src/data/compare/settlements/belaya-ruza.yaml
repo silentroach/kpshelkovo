@@ -9,10 +9,11 @@ location:
   lng: 36.386143
   district: Рузский район
 tariff:
+  date: '2026-05-01'
   value: 440
   unit: rub_per_sotka
   period: month
-  note: Данные дружественного сайта, актуальны на 01.05.2026
+  note: По данным дружественного сайта.
 lots:
   count: 238
   average_sotka: 12.45

@@ -10,10 +10,11 @@ location:
   map_url: https://yandex.ru/maps/geo/territoriya_kp_red/4268324119/
   district: Домодедовский район
 tariff:
+  date: '2026-05-01'
   value: 100
   unit: rub_per_sotka
   period: month
-  note: Данные дружественного сайта, актуальны на 01.05.2026
+  note: По данным дружественного сайта.
 lots:
   count: 437
 infrastructure:

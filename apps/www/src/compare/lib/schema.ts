@@ -41,24 +41,25 @@ const TariffPartSchema = z.object({
     .optional()
 });
 
-export const TariffSchema = z
-  .union([TariffPartSchema, z.array(TariffPartSchema).min(1)])
-  .transform((raw) => {
-    const list = Array.isArray(raw) ? raw : [raw];
-    const first = list[0];
-    const notes = list.flatMap((item) => (item.note ? [item.note] : []));
-    const note = notes.length ? [...new Set(notes)].join('; ') : undefined;
+const tariffDate = z.union([
+  z.iso.date(),
+  z.date().transform((date) => date.toISOString().slice(0, 10))
+]);
 
-    const base: z.output<typeof TariffPartSchema> = {
-      value: first.value,
-      unit: first.unit,
-      period: first.period,
-      note
-    };
-
-    if (list.length === 1) return base;
-    return { ...base, parts: list };
-  });
+export const TariffSchema = z.union([
+  TariffPartSchema.extend({ date: tariffDate, parts: z.never().optional() }),
+  z
+    .object({ date: tariffDate, parts: z.array(TariffPartSchema).min(1) })
+    .transform(({ date, parts }) => {
+      const notes = parts.flatMap((part) => (part.note ? [part.note] : []));
+      return {
+        ...parts[0],
+        date,
+        parts: parts.length > 1 ? parts : undefined,
+        note: [...new Set(notes)].join('; ') || undefined
+      };
+    })
+]);
 
 export const LotsSchema = z
   .object({

@@ -80,6 +80,7 @@ export function toFull(
         period: item.tariff.period,
         normalized_per_sotka_month: item.tariff.normalizedPerSotkaMonth,
         normalized_is_estimate: item.tariff.normalizedIsEstimate,
+        date: item.tariff.date,
         note: item.tariff.note,
         parts: item.tariff.parts?.map((part) => ({
           value: part.value,

@@ -44,6 +44,7 @@ describe('Format Module', () => {
     it('should format tariff per sotka', () => {
       expect(
         formatTariffBase({
+          date: '2026-05-01',
           value: 500,
           unit: 'perSotka',
           period: 'month',
@@ -56,6 +57,7 @@ describe('Format Module', () => {
     it('should format tariff per lot', () => {
       expect(
         formatTariffBase({
+          date: '2026-05-01',
           value: 4000,
           unit: 'perLot',
           period: 'month',
@@ -68,6 +70,7 @@ describe('Format Module', () => {
     it('should format fixed tariff as per lot', () => {
       expect(
         formatTariffBase({
+          date: '2026-05-01',
           value: 12000,
           unit: 'fixed',
           period: 'year',
@@ -80,6 +83,7 @@ describe('Format Module', () => {
     it('should format multi-part tariff as combined formula', () => {
       expect(
         formatTariffBase({
+          date: '2026-05-01',
           value: 5813,
           unit: 'perLot',
           period: 'month',
@@ -107,6 +111,7 @@ describe('Format Module', () => {
       expect(
         visibleWhitespace([
           formatTariffSummary({
+            date: '2026-05-01',
             value: 815,
             unit: 'perSotka',
             period: 'month',
@@ -114,6 +119,7 @@ describe('Format Module', () => {
             normalizedIsEstimate: false
           }),
           formatTariffSummary({
+            date: '2026-05-01',
             value: 5813,
             unit: 'perLot',
             period: 'month',
@@ -125,6 +131,7 @@ describe('Format Module', () => {
             ]
           }),
           formatTariffSummary({
+            date: '2026-05-01',
             value: 9780,
             unit: 'perSotka',
             period: 'year',
@@ -145,6 +152,7 @@ describe('Format Module', () => {
   describe('getTariffCalc', () => {
     it('derives the explanation total from its parts even if a stored total is stale', () => {
       const stale: Tariff = {
+        date: '2026-05-01',
         value: 9000,
         unit: 'fixed',
         period: 'quarter',

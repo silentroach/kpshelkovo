@@ -11,6 +11,7 @@ location:
   map_url: https://yandex.ru/maps/org/garmoniya/15271861429/
   district: Ступинский район
 tariff:
+  date: '2026-04-07'
   value: 3000
   unit: rub_per_lot
   period: month

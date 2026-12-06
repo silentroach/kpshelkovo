@@ -10,10 +10,11 @@ location:
   map_url: https://yandex.ru/maps/geo/kp_vympel/1624948449/
   district: Красногорский район
 tariff:
+  date: '2025-06-25'
   value: 500
   unit: rub_per_sotka
   period: month
-  note: Данные дружественного сайта, актуальны на 25.06.2025
+  note: По данным дружественного сайта.
 lots:
   count: 72
   area_ha: 17

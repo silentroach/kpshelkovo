@@ -10,10 +10,11 @@ location:
   map_url: https://yandex.ru/maps/geo/kp_artyomovo/5604590927/
   district: Домодедовский район
 tariff:
+  date: '2026-03-01'
   value: 100
   unit: rub_per_sotka
   period: month
-  note: Данные дружественного сайта, актуальны на 01.03.2026; поселковые инженерные сети не подключены
+  note: По данным дружественного сайта. Поселковые инженерные сети не подключены.
 lots:
   area_ha: 33
 infrastructure:

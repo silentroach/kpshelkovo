@@ -11,6 +11,7 @@ location:
   map_url: https://yandex.ru/maps/?ll=38.150067%2C55.379935&z=16
   district: Раменский район
 tariff:
+  date: '2026-04-11'
   value: 1500
   unit: rub_fixed
   period: month

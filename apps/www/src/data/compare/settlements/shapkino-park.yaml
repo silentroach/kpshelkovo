@@ -11,10 +11,11 @@ location:
   map_url: https://yandex.ru/maps/1/moscow-and-moscow-oblast/search/%D1%88%D0%B0%D0%BF%D0%BA%D0%B8%D0%BD%D0%BE%20%D0%BF%D0%B0%D1%80%D0%BA/
   district: Наро-Фоминский район
 tariff:
+  date: '2025-03-14'
   value: 210
   unit: rub_per_sotka
   period: month
-  note: Данные дружественного сайта, актуальны на 14.03.2025
+  note: По данным дружественного сайта.
 lots:
   count: 177
 infrastructure:

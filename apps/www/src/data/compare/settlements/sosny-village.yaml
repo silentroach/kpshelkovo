@@ -18,6 +18,7 @@ location:
   district: Ступинский район
 
 tariff:
+  date: '2026-04-14'
   value: 857.26
   unit: rub_per_sotka
   period: month

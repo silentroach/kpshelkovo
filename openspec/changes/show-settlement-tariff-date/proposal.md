@@ -13,7 +13,7 @@
 
 ### Modified Capabilities
 
-- `compare-tariff-presentation`: дата подтверждения суммы в паспорте посёлка.
+- `compare-tariff-presentation`: дата сведений о сумме в паспорте посёлка.
 
 ## Impact
 

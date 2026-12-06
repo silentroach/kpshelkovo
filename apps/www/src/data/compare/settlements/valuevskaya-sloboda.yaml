@@ -11,10 +11,11 @@ location:
   map_url: https://yandex.ru/maps/org/valuyevskaya_sloboda/145636139099/
   district: Филимонковский район
 tariff:
+  date: '2025-02-10'
   value: 13500
   unit: rub_per_lot
   period: month
-  note: Данные дружественного сайта, актуальны на 10.02.2025
+  note: По данным дружественного сайта.
 lots:
   count: 65
   average_sotka: 17.52

@@ -11,6 +11,7 @@ location:
   map_url: https://yandex.ru/maps/org/sokolinaya_gora/132933571487/
   district: Чеховский район
 tariff:
+  date: '2026-04-07'
   value: 2250
   unit: rub_per_lot
   period: month

@@ -17,6 +17,7 @@ const rawSettlement: RawSettlement = {
     district: 'Тестовый район'
   },
   tariff: {
+    date: '2026-05-01',
     value: 12_000,
     unit: 'rub_per_lot',
     period: 'month'

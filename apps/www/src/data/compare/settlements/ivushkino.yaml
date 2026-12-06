@@ -15,13 +15,15 @@ location:
   map_url: https://yandex.ru/maps/org/ivushkino/206780786655/
   district: Домодедовский район
 tariff:
-  - value: 5813
-    unit: rub_per_lot
-    period: month
-    note: тариф взят с сайта
-  - value: 100
-    unit: rub_per_sotka
-    period: month
+  date: '2026-04-07'
+  parts:
+    - value: 5813
+      unit: rub_per_lot
+      period: month
+      note: тариф взят с сайта
+    - value: 100
+      unit: rub_per_sotka
+      period: month
 infrastructure:
   gas: yes
   water: yes

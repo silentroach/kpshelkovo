@@ -13,6 +13,7 @@ location:
   map_url: https://yandex.ru/maps/geo/kp_olimp_2/3425284474/?ll=37.969927%2C55.153781&z=15
   district: Ступинский район
 tariff:
+  date: '2026-04-13'
   value: 542.48
   unit: rub_per_sotka
   period: month

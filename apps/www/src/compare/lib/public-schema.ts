@@ -66,6 +66,7 @@ const TariffSchema = z
     period: TariffPeriodSchema,
     normalized_per_sotka_month: z.number().nonnegative(),
     normalized_is_estimate: z.boolean(),
+    date: z.iso.date(),
     note: NonEmptyTextSchema.optional(),
     parts: z.array(TariffPartSchema).min(1).optional()
   })

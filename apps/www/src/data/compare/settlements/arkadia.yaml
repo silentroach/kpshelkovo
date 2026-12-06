@@ -13,10 +13,11 @@ location:
   map_url: https://yandex.ru/maps/org/arkadiya/146852355941/
   district: Истринский район
 tariff:
+  date: '2026-05-20'
   value: 1250
   unit: rub_per_sotka
   period: month
-  note: Данные дружественного сайта, актуальны на 20.05.2026; тариф указан для участков площадью 10–15 соток
+  note: По данным дружественного сайта. Тариф указан для участков площадью 10–15 соток.
 lots:
   count: 147
   area_ha: 30

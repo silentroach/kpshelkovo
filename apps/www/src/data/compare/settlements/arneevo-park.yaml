@@ -11,6 +11,7 @@ location:
   map_url: https://yandex.ru/maps/?um=constructor%3A74e3a5e67f501636995700e03f6ba8bcdfae27eb0018fbfd06b0ff8e92cf1187&source=constructorLink
   district: Серпуховский район
 tariff:
+  date: '2026-04-09'
   value: 900
   unit: rub_per_sotka
   period: month
