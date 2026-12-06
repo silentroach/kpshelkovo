@@ -24,6 +24,7 @@ location:
   district: Чеховский район
 
 tariff:
+  date: '2026-01-01' # Дата сведений об указанном тарифе
   value: 0
   unit: rub_per_sotka # rub_per_sotka | rub_per_lot | rub_fixed
   period: month # month | quarter | year
@@ -52,13 +53,15 @@ tariff:
 
 # Alternative for multi-part tariff:
 # tariff:
-#   - value: 5813
-#     unit: rub_per_lot
-#     period: month
-#     note: Комментарий к тарифу
-#   - value: 100
-#     unit: rub_per_sotka
-#     period: month
+#   date: '2026-01-01'
+#   parts:
+#     - value: 5813
+#       unit: rub_per_lot
+#       period: month
+#       note: Комментарий к тарифу
+#     - value: 100
+#       unit: rub_per_sotka
+#       period: month
 
 # Infrastructure - all fields are optional
 # Use only valid enum values:

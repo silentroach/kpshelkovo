@@ -12,6 +12,7 @@ location:
   map_url: https://yandex.ru/maps/org/zakharkino_park/68020559215/
   district: Серпуховский район
 tariff:
+  date: '2026-04-06'
   value: 4000
   unit: rub_fixed
   period: month

@@ -29,6 +29,7 @@ vi.mock('./data', () => ({
           district: 'Истринский район'
         },
         tariff: {
+          date: '2026-05-01',
           value: 100,
           unit: 'rub_per_sotka',
           period: 'month'
@@ -58,6 +59,7 @@ vi.mock('./data', () => ({
           district: 'Истринский район'
         },
         tariff: {
+          date: '2026-05-01',
           value: 90,
           unit: 'rub_per_sotka',
           period: 'month'
@@ -116,6 +118,7 @@ const settlement = toDomain({
     district: 'Истринский район'
   },
   tariff: {
+    date: '2026-05-01',
     value: 900,
     unit: 'rub_per_sotka',
     period: 'month',
@@ -164,6 +167,7 @@ describe('compare markdown navigation', () => {
       ...settlement,
       lots: undefined,
       tariff: {
+        date: '2026-05-01',
         value: 6000,
         unit: 'perLot' as const,
         period: 'month' as const,
@@ -308,6 +312,7 @@ describe('compare markdown navigation', () => {
       - Район: Истринский район
       - Адрес: Истринский район, деревня Тестовая
       - Тариф: 900·₽/сотка в месяц
+      - Дата сведений о тарифе: май 2026 (по источнику или по дате записи суммы в сравнении).
       - Примечание к тарифу: по данным УК
       - Количество участков/домовладений: 120
       - Площадь поселка: 18 га

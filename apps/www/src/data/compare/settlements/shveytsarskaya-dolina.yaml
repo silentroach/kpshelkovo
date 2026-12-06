@@ -13,10 +13,11 @@ location:
   map_url: https://yandex.ru/maps/org/shveytsarskaya_dolina/191456296739/
   district: Чеховский район
 tariff:
+  date: '2026-05-01'
   value: 5400
   unit: rub_per_lot
   period: month
-  note: Данные дружественного сайта, актуальны на 01.05.2026
+  note: По данным дружественного сайта.
 lots:
   count: 247
   area_ha: 35.1

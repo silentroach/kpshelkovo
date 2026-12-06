@@ -15,6 +15,7 @@ location:
   district: Серпуховский район
 
 tariff:
+  date: '2026-04-16'
   value: 3500
   unit: rub_per_lot
   period: month

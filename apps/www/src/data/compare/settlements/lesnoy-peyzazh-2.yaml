@@ -14,6 +14,7 @@ location:
   district: Краснопахорский район
 
 tariff:
+  date: '2026-04-12'
   value: 6000
   unit: rub_per_lot
   period: month

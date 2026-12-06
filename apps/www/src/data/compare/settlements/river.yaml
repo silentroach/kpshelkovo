@@ -14,6 +14,7 @@ location:
   lng: 37.820726
   district: Ступинский район
 tariff:
+  date: '2026-04-08'
   value: 815
   unit: rub_per_sotka
   period: month

@@ -27,6 +27,7 @@ const rawSettlement: RawSettlement = {
     district: 'Тестовый район'
   },
   tariff: {
+    date: '2026-05-01',
     value: 12000,
     unit: 'rub_per_lot',
     period: 'month',
@@ -119,7 +120,10 @@ describe('mapRawSettlement', () => {
     const settlement = mapRawSettlement({
       ...rawSettlement,
       lots: { average_sotka: 20 },
-      tariff: TariffSchema.parse([part, { value: 100, unit: 'rub_per_sotka', period: 'month' }])
+      tariff: TariffSchema.parse({
+        date: '2026-05-01',
+        parts: [part, { value: 100, unit: 'rub_per_sotka', period: 'month' }]
+      })
     });
     const calc = getTariffCalc(settlement.tariff, settlement.lots);
 
@@ -144,10 +148,13 @@ describe('mapRawSettlement', () => {
   it('sums unrounded parts before formatting the total', () => {
     const settlement = mapRawSettlement({
       ...rawSettlement,
-      tariff: TariffSchema.parse([
-        { value: 1, unit: 'rub_per_sotka', period: 'year' },
-        { value: 1, unit: 'rub_per_sotka', period: 'year' }
-      ])
+      tariff: TariffSchema.parse({
+        date: '2026-05-01',
+        parts: [
+          { value: 1, unit: 'rub_per_sotka', period: 'year' },
+          { value: 1, unit: 'rub_per_sotka', period: 'year' }
+        ]
+      })
     });
     const calc = getTariffCalc(settlement.tariff, settlement.lots);
 
@@ -245,6 +252,7 @@ describe('mapRawSettlement', () => {
           },
         ],
         "tariff": {
+          "date": "2026-05-01",
           "normalizedIsEstimate": true,
           "normalizedPerSotkaMonth": 688.2352941176471,
           "note": "тариф взят с сайта",

@@ -12,6 +12,7 @@ location:
   lng: 37.505121
   district: Заокский район
 tariff:
+  date: '2026-04-21'
   value: 6610
   unit: rub_per_lot
   period: month

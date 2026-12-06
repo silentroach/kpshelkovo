@@ -18,6 +18,7 @@ location:
   district: Одинцовский район
 
 tariff:
+  date: '2026-09-15'
   value: 51500
   unit: rub_per_lot
   period: month

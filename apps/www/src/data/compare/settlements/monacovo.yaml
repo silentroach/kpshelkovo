@@ -12,6 +12,7 @@ location:
   district: Мытищинский район
 
 tariff:
+  date: '2026-04-11'
   value: 35000
   unit: rub_fixed
   period: month

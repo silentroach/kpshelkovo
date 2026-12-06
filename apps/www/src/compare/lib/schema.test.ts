@@ -24,6 +24,7 @@ describe('Schema Validation', () => {
           district: 'Тестовый район'
         },
         tariff: {
+          date: '2026-05-01',
           value: 3000,
           unit: 'rub_per_sotka',
           period: 'month',
@@ -111,6 +112,7 @@ describe('Schema Validation', () => {
           district: 'Тестовый район'
         },
         tariff: {
+          date: '2026-05-01',
           value: 3000,
           unit: 'rub_per_sotka',
           period: 'month'
@@ -153,6 +155,7 @@ describe('Schema Validation', () => {
           district: 'Тестовый район'
         },
         tariff: {
+          date: '2026-05-01',
           value: 3000,
           unit: 'rub_per_sotka',
           period: 'month'
@@ -189,6 +192,7 @@ describe('Schema Validation', () => {
           district: 'Тестовый район'
         },
         tariff: {
+          date: '2026-05-01',
           value: 12000,
           unit: 'rub_per_lot',
           period: 'month'
@@ -227,6 +231,7 @@ describe('Schema Validation', () => {
           district: 'Тестовый район'
         },
         tariff: {
+          date: '2026-05-01',
           value: 12000,
           unit: 'rub_per_lot',
           period: 'month'
@@ -270,6 +275,7 @@ describe('Schema Validation', () => {
           district: 'Тестовый район'
         },
         tariff: {
+          date: '2026-05-01',
           value: 12100,
           unit: 'rub_per_lot',
           period: 'month'
@@ -326,19 +332,22 @@ describe('Schema Validation', () => {
           lng: 37.6173,
           district: 'Тестовый район'
         },
-        tariff: [
-          {
-            value: 5813,
-            unit: 'rub_per_lot',
-            period: 'month',
-            note: '  тариф взят с сайта  '
-          },
-          {
-            value: 100,
-            unit: 'rub_per_sotka',
-            period: 'month'
-          }
-        ],
+        tariff: {
+          date: '2026-05-01',
+          parts: [
+            {
+              value: 5813,
+              unit: 'rub_per_lot',
+              period: 'month',
+              note: '  тариф взят с сайта  '
+            },
+            {
+              value: 100,
+              unit: 'rub_per_sotka',
+              period: 'month'
+            }
+          ]
+        },
         sources: [
           {
             title: 'Тестовый источник',
@@ -357,19 +366,19 @@ describe('Schema Validation', () => {
         expect(settlement.tariff.normalizedPerSotkaMonth).toBeCloseTo(681.3, 6);
         expect(settlement.tariff.normalizedIsEstimate).toBe(true);
         expect(result.data.tariff.note).toBe('  тариф взят с сайта  ');
-        expect('parts' in result.data.tariff).toBe(true);
-        if ('parts' in result.data.tariff) {
-          expect(result.data.tariff.parts).toHaveLength(2);
-          expect(result.data.tariff.parts[0]?.note).toBe('  тариф взят с сайта  ');
-        }
+        expect(result.data.tariff.parts).toHaveLength(2);
+        expect(result.data.tariff.parts?.[0]?.note).toBe('  тариф взят с сайта  ');
       }
 
       for (const note of ['', ' \t\n']) {
         const invalid = {
           ...validSettlement,
-          tariff: validSettlement.tariff.map((part, index) =>
-            index === 0 ? { ...part, note } : part
-          )
+          tariff: {
+            ...validSettlement.tariff,
+            parts: validSettlement.tariff.parts.map((part, index) =>
+              index === 0 ? { ...part, note } : part
+            )
+          }
         };
 
         expect(SettlementSchema.safeParse(invalid).success).toBe(false);
@@ -394,6 +403,7 @@ describe('Schema Validation', () => {
           district: 'Тестовый район'
         },
         tariff: {
+          date: '2026-05-01',
           value: 3000,
           unit: 'rub_per_sotka',
           period: 'month',
@@ -433,6 +443,7 @@ describe('Schema Validation', () => {
           district: 'Тестовый район'
         },
         tariff: {
+          date: '2026-05-01',
           value: 3000,
           unit: 'rub_per_sotka',
           period: 'month',

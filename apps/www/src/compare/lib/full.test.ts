@@ -20,6 +20,7 @@ const base = mapRawSettlement({
     district: 'Истринский район'
   },
   tariff: {
+    date: '2026-05-01',
     value: 100,
     unit: 'rub_per_sotka',
     period: 'month'
@@ -57,6 +58,7 @@ const row = mapRawSettlement({
     district: 'Истринский район'
   },
   tariff: {
+    date: '2026-05-01',
     value: 120,
     unit: 'rub_per_sotka',
     period: 'month',

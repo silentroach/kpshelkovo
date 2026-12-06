@@ -12,6 +12,7 @@ import HeadingActionWebsite from '@/components/heading-actions/HeadingActionWebs
 import HeadingActionTelegram from '@/components/heading-actions/HeadingActionTelegram.astro';
 import HeadingActionMap from '@/components/heading-actions/HeadingActionMap.astro';
 import {
+  dateTimeFromISO,
   formatCurrency,
   formatDistance,
   formatPercentage,
@@ -75,6 +76,10 @@ interface Props {
 }
 
 const { settlement, comparison, baseline, distanceFromMkad } = Astro.props;
+const tariffDate = settlement.tariff.date;
+const tariffMonth = dateTimeFromISO(tariffDate).toFormat('LLLL yyyy');
+const tariffDateHint =
+  'Возле тарифа указан месяц из источника или месяц, когда эту сумму внесли в сравнение.';
 const isBaseline = settlement.slug === baseline.slug;
 
 // Calculate distance from Shelkovo
@@ -274,7 +279,12 @@ const assumption = tariffCalc?.assumption;
             ]}
           >
             <div class="settlement-hero-glass-card settlement-tariff-card">
-              <p class="settlement-fact-label">Тариф</p>
+              <p class="settlement-fact-label settlement-tariff-heading">
+                Тариф
+                <time datetime={tariffDate} title={tariffDateHint}>
+                  {tariffMonth}
+                </time>
+              </p>
               <div class="settlement-tariff-group">
                 <span
                   class:list={[
@@ -398,7 +408,12 @@ const assumption = tariffCalc?.assumption;
       <h2 class="ui-visually-hidden">Паспорт поселка</h2>
 
       <div class="settlement-passport-content">
-        <p class="settlement-passport-label">Тариф на обслуживание</p>
+        <p class="settlement-passport-label settlement-tariff-heading">
+          Тариф на обслуживание
+          <time datetime={tariffDate} title={tariffDateHint}>
+            {tariffMonth}
+          </time>
+        </p>
         <div class="settlement-passport-tariff">
           <div class="ui-num settlement-passport-tariff-group">
             <span
@@ -544,6 +559,7 @@ const assumption = tariffCalc?.assumption;
     {settlement.sources.length > 0 && (
       <section class="settlement-sources-section" data-testid="sources-section">
         <h2 class="settlement-sources-title">Источники</h2>
+        <p>{tariffDateHint}</p>
         <SourcesList sources={settlement.sources} />
       </section>
     )}
@@ -894,6 +910,28 @@ const assumption = tariffCalc?.assumption;
   .settlement-passport-label {
     font-family: var(--font-body);
     letter-spacing: 0.06em;
+  }
+
+  .settlement-tariff-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .settlement-tariff-heading time {
+    margin-inline-start: auto;
+    color: color-mix(in srgb, var(--color-text-muted) 98%, transparent);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+  }
+
+  .settlement-passport-label time {
+    color: color-mix(in srgb, var(--color-text-muted) 93%, transparent);
   }
 
   .settlement-passport-tariff {

@@ -13,10 +13,11 @@ location:
   map_url: https://yandex.ru/maps/org/smartville_dmitrovka/14683749615/
   district: Дмитровский район
 tariff:
+  date: '2026-05-01'
   value: 4000
   unit: rub_per_lot
   period: month
-  note: Данные дружественного сайта, актуальны на 01.05.2026
+  note: По данным дружественного сайта.
 lots:
   count: 224
   area_ha: 31.3

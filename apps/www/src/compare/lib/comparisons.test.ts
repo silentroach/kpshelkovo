@@ -19,6 +19,7 @@ describe('Comparisons Module', () => {
       district: 'Test'
     },
     tariff: {
+      date: '2026-05-01',
       value: 120,
       unit: 'rub_per_sotka',
       period: 'month',
@@ -109,6 +110,7 @@ describe('Comparisons Module', () => {
         name: 'Lesnoe',
         isBaseline: false,
         tariff: {
+          date: '2026-05-01',
           value: 80,
           unit: 'perSotka' as const,
           period: 'month' as const,

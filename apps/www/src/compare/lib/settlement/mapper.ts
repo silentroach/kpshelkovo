@@ -55,7 +55,7 @@ const mapTariffPart = (tariff: {
 
 const mapTariff = (tariff: RawTariff, averageLot?: number): Tariff => {
   const first = mapTariffPart(tariff);
-  const parts = 'parts' in tariff ? tariff.parts.map(mapTariffPart) : undefined;
+  const parts = tariff.parts?.map(mapTariffPart);
   const calculation = calculateTariff(parts ?? [first], averageLot);
 
   return {
@@ -63,6 +63,7 @@ const mapTariff = (tariff: RawTariff, averageLot?: number): Tariff => {
     unit: first.unit,
     period: first.period,
     note: first.note,
+    date: tariff.date,
     normalizedPerSotkaMonth: calculation.normalizedPerSotkaMonth,
     normalizedIsEstimate: calculation.normalizedIsEstimate,
     parts

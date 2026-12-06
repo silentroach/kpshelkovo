@@ -10,6 +10,7 @@ location:
   map_url: https://yandex.ru/maps/org/losinoostrovskiye_usadby/52908685621/
   district: Щёлковский район
 tariff:
+  date: '2026-09-17'
   value: 614
   unit: rub_per_sotka
   period: month

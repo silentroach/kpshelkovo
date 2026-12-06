@@ -30,6 +30,7 @@ function mk(
       district: 'Истринский район'
     },
     tariff: {
+      date: '2026-05-01',
       value: 100,
       unit: 'rub_per_sotka',
       period: 'month'

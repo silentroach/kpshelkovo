@@ -11,10 +11,11 @@ location:
   map_url: https://yandex.ru/maps/org/petrukhino_2/217227919044/
   district: Серпуховский район
 tariff:
+  date: '2026-05-01'
   value: 4700
   unit: rub_per_lot
   period: month
-  note: Данные дружественного сайта, актуальны на 01.05.2026
+  note: По данным дружественного сайта.
 infrastructure:
   retail_or_services: yes
 common_spaces:

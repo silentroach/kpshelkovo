@@ -28,6 +28,8 @@ export interface TariffSource extends TariffPart {
 }
 
 export interface Tariff extends TariffSource {
+  /** Дата сведений об исходном платеже. */
+  readonly date: string;
   /** Месячная стоимость, нормализованная на одну сотку для сравнения поселков. */
   readonly normalizedPerSotkaMonth: number;
   /** Значение true, если нормализация использовала допущения по участку или фиксированному тарифу. */

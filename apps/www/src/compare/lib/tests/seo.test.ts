@@ -12,6 +12,7 @@ it('describes the normalized monthly tariff without repeating the settlement nam
     isBaseline: false,
     location: { addressText: 'Тестовый адрес', lat: 55, lng: 37, district: 'Тестовый район' },
     tariff: {
+      date: '2026-05-01',
       value: 2400,
       unit: 'perSotka',
       period: 'year',

@@ -13,6 +13,7 @@ location:
   map_url: https://yandex.ru/maps/org/beketovo_park/217596878923/
   district: Ступинский район
 tariff:
+  date: '2026-04-08'
   value: 770
   unit: rub_per_sotka
   period: month

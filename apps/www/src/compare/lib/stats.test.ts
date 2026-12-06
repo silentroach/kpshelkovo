@@ -56,6 +56,7 @@ describe('Stats Module', () => {
             district: 'Test'
           },
           tariff: {
+            date: '2026-05-01',
             value: 200,
             unit: 'rub_per_sotka',
             period: 'month'
@@ -86,6 +87,7 @@ describe('Stats Module', () => {
             district: 'Test'
           },
           tariff: {
+            date: '2026-05-01',
             value: 100,
             unit: 'rub_per_sotka',
             period: 'month'
@@ -116,6 +118,7 @@ describe('Stats Module', () => {
             district: 'Test'
           },
           tariff: {
+            date: '2026-05-01',
             value: 100,
             unit: 'rub_per_sotka',
             period: 'month'
@@ -180,6 +183,7 @@ describe('Stats Module', () => {
           district: 'Test'
         },
         tariff: {
+          date: '2026-05-01',
           value: 4500,
           unit: 'rub_per_sotka',
           period: 'month',
@@ -249,6 +253,7 @@ describe('Stats Module', () => {
           district: 'Test'
         },
         tariff: {
+          date: '2026-05-01',
           value: 3500,
           unit: 'rub_per_sotka',
           period: 'month',
@@ -318,6 +323,7 @@ describe('Stats Module', () => {
           district: 'Test'
         },
         tariff: {
+          date: '2026-05-01',
           value: 5500,
           unit: 'rub_per_sotka',
           period: 'month',

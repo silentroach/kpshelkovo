@@ -10,10 +10,11 @@ location:
   map_url: https://yandex.ru/maps/geo/kp_kuzminskiy/4511298961/
   district: Домодедовский район
 tariff:
+  date: '2026-05-01'
   value: 600
   unit: rub_per_sotka
   period: month
-  note: Данные дружественного сайта, актуальны на 01.05.2026
+  note: По данным дружественного сайта.
 lots:
   count: 303
   area_ha: 22

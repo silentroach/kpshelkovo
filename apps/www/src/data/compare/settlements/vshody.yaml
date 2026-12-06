@@ -11,10 +11,11 @@ location:
   map_url: https://yandex.ru/maps/?ll=37.546273%2C54.974835&mode=whatshere&whatshere%5Bpoint%5D=37.546273%2C54.974835&z=17
   district: Серпуховский район
 tariff:
+  date: '2026-05-01'
   value: 4700
   unit: rub_per_lot
   period: month
-  note: Данные дружественного сайта, актуальны на 01.05.2026
+  note: По данным дружественного сайта.
 infrastructure:
   roads: asphalt
   fencing: partial
