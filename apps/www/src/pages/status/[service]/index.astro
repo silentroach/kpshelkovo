@@ -13,6 +13,7 @@ import {
   withHomeSchemaBreadcrumbs,
 } from '@/lib/breadcrumbs';
 import { collectionPageSchema } from '@/lib/json-ld';
+import { kbDetailUrl } from '@/lib/kb/routes';
 import { SEARCH_SECTIONS } from '@/lib/search/sections';
 import { INTERNET_STATUS } from '@/lib/status/internet';
 import { loadStatusService } from '@/lib/status/load';
@@ -118,6 +119,16 @@ const schema = collectionPageSchema({
           timelineDays={90}
         />
         <StatusTimelineLegend />
+        {service === 'electricity' && (
+          <p class="status-service-support">
+            <a
+              class="site-text-link"
+              href={kbDetailUrl('services/electricity')}
+            >
+              Куда и когда передавать показания электросчётчика
+            </a>
+          </p>
+        )}
         {service === 'internet' && (
           <p class="status-service-support">
             {INTERNET_STATUS.supportLabel}:{' '}
