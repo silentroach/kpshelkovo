@@ -306,11 +306,9 @@ const ServiceIcon = serviceIcons[summary.service];
   @media (min-width: 64rem) {
     .status-service-row__layout {
       display: grid;
-      grid-template-columns:
-        minmax(0, 15rem) minmax(0, 1fr) minmax(0, 11rem)
-        minmax(0, 21rem);
+      grid-template-columns: var(--status-columns);
       align-items: center;
-      gap: 1.25rem;
+      column-gap: var(--status-column-gap);
     }
 
     .status-service-row__service-link {
