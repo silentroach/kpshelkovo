@@ -7,6 +7,7 @@ import {
   type MarkdownPhrasingInput
 } from '@shelkovo/markdown';
 
+import { kbDetailMarkdownUrl } from '@/lib/kb/routes';
 import { parseTelegramCompanionFragment } from '@/lib/markdown/telegram-embeds-companion';
 
 import { absoluteUrl } from '../site';
@@ -243,6 +244,22 @@ export function buildStatusServiceMarkdown(summary: StatusServiceSummary): strin
         row('Сервис', serviceLabel),
         row('Текущий статус', formatStatusServiceState(summary.serviceStatus)),
         row('Последняя запись', latest ? incidentMarkdownLabel(latest) : [md.text('нет записей')]),
+        summary.service === 'electricity'
+          ? row('База знаний', [
+              md.link(
+                abs(kbDetailMarkdownUrl('services/electricity')),
+                'Куда и когда передавать показания электросчётчика'
+              )
+            ])
+          : undefined,
+        summary.service === 'water'
+          ? row('База знаний', [
+              md.link(
+                abs(kbDetailMarkdownUrl('services/water')),
+                'Водоснабжение и анализы питьевой воды'
+              )
+            ])
+          : undefined,
         internet
           ? row(internet.supportLabel, [md.link(internet.phoneHref, internet.phone)])
           : undefined

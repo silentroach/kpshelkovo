@@ -173,7 +173,9 @@ test('#154 search result highlighting', async () => {
   await page.goto(baseURL, { waitUntil: 'domcontentloaded' });
   await page.locator('[data-search-trigger]').first().click();
   const searchDialog = page.locator('dialog[data-search-state]');
-  await searchDialog.getByRole('searchbox', { name: 'Что найти на сайте' }).fill('тариф');
+  await searchDialog
+    .getByRole('searchbox', { name: 'Что найти на сайте' })
+    .fill('калькулятор тарифа');
   await expectPage(searchDialog).toHaveAttribute('data-search-state', 'results');
 
   const result = searchDialog.locator('[data-search-result][href^="/815/regulation/"]').first();
@@ -183,7 +185,7 @@ test('#154 search result highlighting', async () => {
   }
   const target = new URL(href, baseURL);
 
-  expect(target.searchParams.getAll(SEARCH_HIGHLIGHT_PARAM)).toEqual(['тариф']);
+  expect(target.searchParams.getAll(SEARCH_HIGHLIGHT_PARAM)).toEqual(['калькулятор', 'тарифа']);
   expect(target.hash).not.toBe('');
 
   await result.click();

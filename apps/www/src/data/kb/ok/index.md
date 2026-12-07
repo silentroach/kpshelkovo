@@ -1,5 +1,6 @@
 ---
 title: ОК Комфорт
+flags: [exclude-from-site-search]
 ---
 
 ## Справочная информация

@@ -157,7 +157,6 @@ describe('Navigator links in site Markdown', () => {
       url: '/kb/route/',
       canonical: 'https://example.com/kb/route/',
       routeSlug: 'route',
-      isSection: false,
       body: prepared,
       mentions: []
     });

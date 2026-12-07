@@ -53,18 +53,16 @@ describe('buildKbPages', () => {
     expect(pages[0]).toMatchObject({
       url: '/kb/',
       canonical: 'https://example.com/kb/',
-      routeSlug: undefined,
-      isSection: true
+      routeSlug: undefined
     });
     const internetPage = pages[1];
 
     expect(internetPage).toMatchObject({
       url: '/kb/services/internet/',
       canonical: 'https://example.com/kb/services/internet/',
-      routeSlug: 'services/internet',
-      isSection: true
+      routeSlug: 'services/internet'
     });
-    expect(pages[2]?.isSection).toBe(false);
+    expect(pages[2]?.url).toBe('/kb/services/internet/fiber/');
     expect(internetPage).not.toHaveProperty('id');
     expect(internetPage).not.toHaveProperty('sourceId');
     expect(internetPage).not.toHaveProperty('description');
@@ -103,7 +101,7 @@ describe('buildKbPages', () => {
     ).toThrow('kb page "foo/index" conflicts with "foo" for public URL "/kb/foo/"');
   });
 
-  it('does not infer section role from an index source name', () => {
+  it('maps a nested index source to its directory URL', () => {
     const pages = buildKbPages([
       page({
         id: 'sos/index',
@@ -111,7 +109,7 @@ describe('buildKbPages', () => {
       })
     ]);
 
-    expect(pages[0]?.isSection).toBe(false);
+    expect(pages[0]?.url).toBe('/kb/sos/');
   });
 
   it('rejects invalid URL segments', () => {

@@ -3,28 +3,23 @@ import { describe, expect, it } from 'vitest';
 import { isKbPageSearchable } from '../search';
 
 describe('isKbPageSearchable', () => {
-  it('includes articles and excludes sections, noindex, and opted-out pages', () => {
+  it('uses only explicit visibility flags', () => {
     const cases = [
       {
-        label: 'article',
-        flags: [] as const,
-        isSection: false
-      },
-      { label: 'root', flags: [] as const, isSection: true },
-      {
-        label: 'section',
-        flags: [] as const,
-        isSection: true
+        label: 'visible',
+        flags: [] as const
       },
       {
         label: 'noindex',
-        flags: ['noindex'] as const,
-        isSection: false
+        flags: ['noindex'] as const
       },
       {
         label: 'excluded',
-        flags: ['exclude-from-site-search'] as const,
-        isSection: false
+        flags: ['exclude-from-site-search'] as const
+      },
+      {
+        label: 'both-flags',
+        flags: ['noindex', 'exclude-from-site-search'] as const
       }
     ].map((page) => ({
       label: page.label,
@@ -34,16 +29,8 @@ describe('isKbPageSearchable', () => {
     expect(cases).toMatchInlineSnapshot(`
       [
         {
-          "label": "article",
+          "label": "visible",
           "searchable": true,
-        },
-        {
-          "label": "root",
-          "searchable": false,
-        },
-        {
-          "label": "section",
-          "searchable": false,
         },
         {
           "label": "noindex",
@@ -51,6 +38,10 @@ describe('isKbPageSearchable', () => {
         },
         {
           "label": "excluded",
+          "searchable": false,
+        },
+        {
+          "label": "both-flags",
           "searchable": false,
         },
       ]
