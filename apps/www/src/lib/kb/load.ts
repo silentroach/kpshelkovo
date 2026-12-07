@@ -66,8 +66,7 @@ const entryRouteSlug = (entryId: string): string | undefined => {
 const mapEntry = (
   entry: KbPageEntry,
   mentionRegistry: SiteMentionRegistry,
-  routeSlug: string | undefined,
-  isSection: boolean
+  routeSlug: string | undefined
 ): KbPage => {
   const flags = entry.data.flags ?? [];
   extractEditorialMaps(entry.body ?? '', `kb page "${entry.id}" body`);
@@ -85,17 +84,10 @@ const mapEntry = (
     url: routeSlug ? kbDetailUrl(routeSlug) : kbUrl(),
     canonical: routeSlug ? kbDetailCanonical(routeSlug) : kbCanonical(),
     routeSlug,
-    isSection,
     body: body.markdown,
     mentions: body.mentions
   } satisfies KbPage;
 };
-
-const isSectionRoute = (
-  routeSlug: string | undefined,
-  routeSlugs: readonly (string | undefined)[]
-): boolean =>
-  !routeSlug || routeSlugs.some((candidate) => candidate?.startsWith(`${routeSlug}/`) ?? false);
 
 export const buildKbPages = (
   entries: readonly KbPageEntry[],
@@ -110,7 +102,7 @@ export const buildKbPages = (
   return entries.map((entry, index) => {
     const entryId = entry.id;
     const routeSlug = routeSlugs[index];
-    const page = mapEntry(entry, mentionRegistry, routeSlug, isSectionRoute(routeSlug, routeSlugs));
+    const page = mapEntry(entry, mentionRegistry, routeSlug);
     const conflictingEntryId = entryIdByPublicUrl.get(page.url);
 
     if (conflictingEntryId) {

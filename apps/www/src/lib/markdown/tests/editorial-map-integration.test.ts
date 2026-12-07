@@ -78,7 +78,6 @@ describe('editorial map integration', () => {
       url: '/kb/example/',
       canonical: 'https://example.com/kb/example/',
       routeSlug: 'example',
-      isSection: false,
       body,
       mentions: []
     };

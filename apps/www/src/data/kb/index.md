@@ -1,5 +1,6 @@
 ---
 title: База знаний
+flags: [exclude-from-site-search]
 ---
 
 ## Основное

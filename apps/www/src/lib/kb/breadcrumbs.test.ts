@@ -21,7 +21,6 @@ const page = (input: { readonly title: string; readonly routeSlug?: string }): K
     ? `https://example.com/kb/${input.routeSlug}/`
     : 'https://example.com/kb/',
   routeSlug: input.routeSlug,
-  isSection: !input.routeSlug,
   body: '',
   mentions: []
 });

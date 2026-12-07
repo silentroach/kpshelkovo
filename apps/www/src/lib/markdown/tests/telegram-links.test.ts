@@ -207,7 +207,6 @@ Footnote[^note].
       url: '/kb/contact/',
       canonical: 'https://example.com/kb/contact/',
       routeSlug: 'contact',
-      isSection: false,
       body: prepared,
       mentions: []
     });

@@ -252,6 +252,14 @@ export function buildStatusServiceMarkdown(summary: StatusServiceSummary): strin
               )
             ])
           : undefined,
+        summary.service === 'water'
+          ? row('База знаний', [
+              md.link(
+                abs(kbDetailMarkdownUrl('services/water')),
+                'Водоснабжение и анализы питьевой воды'
+              )
+            ])
+          : undefined,
         internet
           ? row(internet.supportLabel, [md.link(internet.phoneHref, internet.phone)])
           : undefined

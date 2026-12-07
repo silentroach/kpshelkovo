@@ -32,7 +32,7 @@
 
 Правила корпуса, видимого текста, основного excerpt и canonical URL, соответствующего ему якоря, передачи поискового контекста и ленивой подсветки целевой страницы, клавиатурной доступности и доказанных алиасов находятся в [search](/openspec/specs/search/spec.md). Смежные владельцы:
 
-- [knowledge-base](/openspec/specs/knowledge-base/spec.md) — флаги KB и исключение страниц-разделов;
+- [knowledge-base](/openspec/specs/knowledge-base/spec.md) — флаги включения KB и явное исключение навигационных оглавлений;
 - [client-load-recovery](/openspec/specs/client-load-recovery/spec.md) — восстановление при отказе кода или запроса;
 - [status-lifecycle](/openspec/specs/status-lifecycle/spec.md) — фазы статуса и время расчёта представлений.
 
