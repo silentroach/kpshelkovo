@@ -18,7 +18,7 @@ title: База знаний
 ## Коммунальные услуги
 
 - [Анализы питьевой воды](/kb/services/water-tests/)
-- [Электричество в Шелково](/kb/services/electricity/)
+- [Электричество в поселке](/kb/services/electricity/)
 - [Сельский тариф на электроэнергию](/kb/services/rural-electricity-tariff/)
 - [Как подключить газ через Мособлгаз](/kb/services/gas/)
 
