@@ -19,7 +19,7 @@ title: База знаний
 
 - [Электричество](/kb/services/electricity/)
 - [Вода](/kb/services/water/)
-- [Как подключить газ через Мособлгаз](/kb/services/gas/)
+- [Газ](/kb/services/gas/)
 
 ## Транспорт
 
