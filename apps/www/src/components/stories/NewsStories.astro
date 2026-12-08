@@ -1,6 +1,7 @@
 ---
-import { formatTextHtml } from '@shelkovo/typography';
-import StoryStatus from './StoryStatus.astro';
+import { formatText, formatTextHtml } from '@shelkovo/typography';
+import { CheckCircleIcon } from '@shelkovo/ui/icons';
+import { storyStatusLabel } from '@/lib/stories/view';
 import type { NewsStoriesProps as Props } from './types';
 
 const { stories } = Astro.props;
@@ -12,18 +13,34 @@ const { stories } = Astro.props;
     aria-label="Истории этой новости"
     data-pagefind-ignore
   >
-    <span class="news-stories__label">
-      {stories.length === 1 ? 'История' : 'Истории'}
-    </span>
     <ul class="news-stories__list">
       {stories.map((story) => (
         <li>
           <a
-            class="ui-link"
+            class="news-stories__link"
             href={story.url}
-            set:html={formatTextHtml(story.title)}
-          />
-          <StoryStatus status={story.status} />
+            aria-label={`История: ${formatText(story.title)}. ${storyStatusLabel(story.status)}`}
+            title={storyStatusLabel(story.status)}
+          >
+            {story.status === 'completed' ? (
+              <CheckCircleIcon />
+            ) : (
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="8.25" />
+                <path d="M12 7.5V12l3 1.75" />
+              </svg>
+            )}
+            <span set:html={formatTextHtml(story.title)} />
+          </a>
         </li>
       ))}
     </ul>
@@ -31,30 +48,43 @@ const { stories } = Astro.props;
 )}
 
 <style>
-  .news-stories {
-    display: grid;
-    gap: 0.5rem;
-    padding-block-start: 0.25rem;
-  }
-
-  .news-stories__label {
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-  }
-
   .news-stories__list {
     display: grid;
-    gap: 0.75rem;
+    gap: 0.5rem;
   }
 
   .news-stories__list > li {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.375rem 0.75rem;
   }
 
-  .news-stories__list a {
+  .news-stories__link {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.375rem;
+    max-width: 100%;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.5rem;
     overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+
+  .news-stories__link > :global(svg) {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    margin-block-start: 0.25rem;
+  }
+
+  .news-stories__link:is(:hover, :focus-visible) {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .news-stories__link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
   }
 </style>
