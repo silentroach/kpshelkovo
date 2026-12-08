@@ -5,6 +5,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import NewsAttachments from '@/components/news/NewsAttachments.astro';
 import EventWidget from '@/components/events/EventWidget.astro';
 import NewsMeta from '@/components/news/NewsMeta.astro';
+import NewsStories from '@/components/stories/NewsStories.astro';
 import NewsPhotos from '@/components/news/NewsPhotos.astro';
 import EditorialMapScript from '@/components/maps/EditorialMapScript.astro';
 import '@/components/maps/editorial-map.css';
@@ -149,6 +150,7 @@ const schema = newsArticleSchema({
           appliesToAllAreas={article.appliesToAllAreas}
           sourceUrl={article.sourceUrl}
         />
+        <NewsStories stories={article.stories} />
       </header>
       {bodyHtml && (
         <div class="news-article-body">

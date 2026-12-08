@@ -5,6 +5,8 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { loadEventsData } from '@/lib/events/load';
 import type { EventRecord } from '@/lib/events/types';
 import { extractEditorialMaps } from '@/lib/markdown/editorial-maps';
+import { loadNewsStories } from '@/lib/stories/load';
+import type { NewsStory, NewsStoryRef } from '@/lib/stories/types';
 
 import { preprocessSiteMarkdownContent } from '../markdown/render';
 import type { SiteMentionRegistry } from '../mentions';
@@ -13,6 +15,7 @@ import { validateArchiveSummaryMarkdown } from './archive-summary';
 import { buildArchives, newsMonthKey } from './archives';
 import { NEWS_LATEST_LIMIT } from './config';
 import { mapRawNewsAuthor } from './mapper';
+import type { RawNewsStoryReference } from './raw-schema';
 import { articleCanonical, articleEventIcsUrl, articleMarkdownUrl, articleUrl } from './routes';
 import { NEWS_AREAS, normalizeTagKey, type NewsArea } from './schema';
 import { compareArticlesPublishedDesc } from './sort';
@@ -114,6 +117,26 @@ const attachments = (items: readonly AttachmentInput[] | undefined): readonly Ne
     size: item.size
   })) ?? [];
 
+const articleStories = (
+  entry: ArticleEntry,
+  storiesById: ReadonlyMap<string, NewsStory>
+): readonly NewsStoryRef[] =>
+  (entry.data.stories ?? []).map((ref: RawNewsStoryReference) => {
+    const story = storiesById.get(ref.id);
+    if (!story) {
+      throw new Error(`news article "${entry.id}" references missing story "${ref.id}"`);
+    }
+
+    return {
+      id: story.id,
+      title: story.title,
+      status: story.status,
+      asOf: story.asOf,
+      url: story.url,
+      markdownUrl: story.markdownUrl
+    };
+  });
+
 function normalizeEvent(
   input: EventData,
   route: {
@@ -181,7 +204,8 @@ function normalizeArticle(
   authors: ReadonlyMap<string, NewsAuthor>,
   mentionRegistry: SiteMentionRegistry,
   now: Date,
-  eventsByReferenceKey: ReadonlyMap<string, EventRecord>
+  eventsByReferenceKey: ReadonlyMap<string, EventRecord>,
+  storiesById: ReadonlyMap<string, NewsStory>
 ): NewsArticle {
   const parts = articleParts(entry);
   const published = entry.data.date;
@@ -227,6 +251,7 @@ function normalizeArticle(
     photos: mappedPhotos.map((item) => item.photo),
     attachments: attachments(entry.data.attachments),
     events,
+    stories: articleStories(entry, storiesById),
     summary: entry.data.summary,
     body: body.markdown,
     mentions: [...body.mentions, ...mappedPhotos.flatMap((item) => item.mentions)]
@@ -335,6 +360,7 @@ export function buildNewsDataset(
     readonly now?: Date;
     readonly mentionRegistry?: SiteMentionRegistry;
     readonly eventsById?: ReadonlyMap<string, EventRecord>;
+    readonly stories?: readonly NewsStory[];
   }
 ): NewsDataset {
   const now = opts?.now ?? new Date();
@@ -343,10 +369,12 @@ export function buildNewsDataset(
     [...(opts?.eventsById?.values() ?? [])].map((event) => [event.referenceKey, event])
   );
   const authors = authorMap(authorsData);
+  const stories = opts?.stories ?? [];
+  const storiesById = new Map(stories.map((story) => [story.id, story]));
 
   const articles: readonly NewsArticle[] = articlesData
     .map((item: ArticleEntry) =>
-      normalizeArticle(item, authors, mentionRegistry, now, eventsByReferenceKey)
+      normalizeArticle(item, authors, mentionRegistry, now, eventsByReferenceKey, storiesById)
     )
     .sort(compareArticlesPublishedDesc);
 
@@ -368,6 +396,7 @@ export function buildNewsDataset(
 
   return {
     articles,
+    stories,
     home,
     archives,
     tags,
@@ -377,18 +406,20 @@ export function buildNewsDataset(
 }
 
 async function buildNewsData(): Promise<NewsDataset> {
-  const [authorsData, articlesData, archiveSummariesData, mentionRegistry, events] =
+  const [authorsData, articlesData, archiveSummariesData, mentionRegistry, events, stories] =
     await Promise.all([
       getCollection('newsAuthors') as Promise<readonly NewsAuthorEntry[]>,
       getCollection('newsArticles') as Promise<readonly NewsArticleEntry[]>,
       getCollection('newsArchiveSummaries') as Promise<readonly NewsArchiveSummaryEntry[]>,
       loadSiteMentionRegistry(),
-      loadEventsData()
+      loadEventsData(),
+      loadNewsStories()
     ]);
 
   return buildNewsDataset(authorsData, articlesData, archiveSummariesData, {
     mentionRegistry,
-    eventsById: events.byId
+    eventsById: events.byId,
+    stories
   });
 }
 

@@ -44,6 +44,11 @@ const sectionLinks = () =>
       'публикации, полный архив и связанные мероприятия.'
     ),
     markdownLinkItem(
+      'Истории новостей',
+      registeredSurfaceUrl('stories:index-markdown'),
+      'редакционные сводки с текущим статусом и полной хронологией связанных публикаций.'
+    ),
+    markdownLinkItem(
       'События',
       registeredSurfaceUrl('events:index-markdown'),
       'выбранный месяц и ссылки на дни. Краткий Markdown дня ведёт на полные сведения мероприятий с условиями участия, состоянием и источником.'

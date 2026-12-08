@@ -14,6 +14,8 @@ import {
   parseTelegramCompanionFragment,
   transformTelegramEmbeds
 } from '@/lib/markdown/telegram-embeds-companion';
+import { storiesMarkdownUrl } from '@/lib/stories/routes';
+import { storyStatusLabel } from '@/lib/stories/view';
 
 import { absoluteUrl } from '../site';
 import { NEWS_LATEST_LIMIT } from './config';
@@ -191,6 +193,7 @@ export function buildNewsHomeMarkdown(data: NewsDataset): string {
   return serialize([
     md.heading(1, 'Новости Шелково'),
     md.paragraph('Свежие новости поселков Шелково и сервисов ОК Комфорт в текстовом формате.'),
+    md.paragraph([md.link(abs(storiesMarkdownUrl()), 'Истории новостей')]),
     ...articleBlock({
       title: 'Новости',
       items: latest,
@@ -256,6 +259,21 @@ export function buildNewsArticleMarkdown(
       frontmatter: articleFrontmatter(article),
       children: [
         md.heading(1, article.title),
+        ...(article.stories.length > 0
+          ? [
+              md.paragraph('Истории:'),
+              md.list(
+                article.stories.map((story) =>
+                  md.listItem([
+                    md.paragraph([
+                      md.link(abs(story.markdownUrl), story.title),
+                      md.text(`. ${storyStatusLabel(story.status)}.`)
+                    ])
+                  ])
+                )
+              )
+            ]
+          : []),
         ...transformTelegramEmbeds(body, source),
         ...photoSection(article),
         ...attachmentSection(article.attachments)

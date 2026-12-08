@@ -12,6 +12,7 @@ import {
   type NewsPublicEventOrganizer,
   type NewsPublicPayload,
   type NewsPublicPhoto,
+  type NewsPublicStoryRef,
   type NewsPublicTag,
   type NewsPublicTagPage
 } from './public-dto';
@@ -115,6 +116,21 @@ const areas = z
   .refine((items) => new Set(items).size === items.length)
   .meta({ uniqueItems: true });
 
+const storyRef = z
+  .strictObject({
+    id: text,
+    title: text,
+    status: z.enum(['ongoing', 'completed']),
+    asOf: z.iso.date(),
+    url: uri,
+    markdownUrl: uri
+  } satisfies PublicShape<NewsPublicStoryRef>)
+  .meta({
+    id: 'storyRef',
+    description:
+      'Связанная история: текущий редакционный статус, дата сведений в сводке asOf и ссылки на HTML и Markdown с полной хронологией.'
+  });
+
 const article = z
   .strictObject({
     id: z.string().regex(/^\d{4}\/\d{2}\/[^/]+$/),
@@ -133,6 +149,7 @@ const article = z
     areas,
     tags: z.array(tag),
     events: z.array(event).min(1).optional(),
+    stories: z.array(storyRef).min(1).optional(),
     photos: z.array(photo),
     attachments: z.array(attachment),
     body_markdown: z.string()
@@ -174,7 +191,7 @@ export const newsPublicPayloadSchema = z
   .meta({
     title: 'NewsArticlesPayload',
     description:
-      'Полная лента новостей только для чтения: метаданные ленты, канонический HTML URL, Markdown-версии, полный body_markdown и необязательные метаданные событий с ics_url внутри статьи.'
+      'Полная лента новостей только для чтения: метаданные ленты, канонический HTML URL, Markdown-версии, полный body_markdown, необязательные метаданные событий с ics_url и ссылки на истории в stories. updated_at обозначает дату последней публикации новости, stories[].asOf показывает дату сведений в сводке истории.'
   });
 
 export const buildNewsPublicJsonSchema = (id: string): Record<string, unknown> => ({

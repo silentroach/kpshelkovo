@@ -1,0 +1,132 @@
+---
+import { formatTextHtml } from '@shelkovo/typography';
+import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
+import PageHeading from '@/components/PageHeading.astro';
+import NewsList from '@/components/news/NewsList.astro';
+import StoryStatus from '@/components/stories/StoryStatus.astro';
+import type { StoryPageProps as Props } from '@/components/stories/types';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {
+  withHomeBreadcrumbs,
+  withHomeSchemaBreadcrumbs,
+} from '@/lib/breadcrumbs';
+import { collectionPageSchema } from '@/lib/json-ld';
+import { renderMarkdown } from '@/lib/markdown/render';
+import { loadNewsData } from '@/lib/news/load';
+import { newsUrl } from '@/lib/news/routes';
+import { formatNewsDate } from '@/lib/news/view';
+import { SEARCH_SECTIONS } from '@/lib/search/sections';
+import type { SearchDocument } from '@/lib/search/types';
+import { buildStoryPages } from '@/lib/stories/chronology';
+import { storiesUrl } from '@/lib/stories/routes';
+
+export const getStaticPaths = async () => {
+  const data = await loadNewsData();
+  return buildStoryPages(data.stories, data.articles).map((page) => ({
+    params: { id: page.story.id },
+    props: { page },
+  }));
+};
+
+const { page } = Astro.props;
+const { story, articles } = page;
+const bodyHtml = renderMarkdown(story.body);
+const breadcrumbs = withHomeBreadcrumbs([
+  { label: 'Новости', href: newsUrl() },
+  { label: 'Истории', href: storiesUrl() },
+  { label: story.title },
+]);
+const search = {
+  scope: 'manual',
+  title: story.title,
+  description: story.summary,
+  section: SEARCH_SECTIONS.stories,
+} satisfies SearchDocument;
+const schema = collectionPageSchema({
+  name: story.title,
+  description: story.summary,
+  url: story.url,
+  breadcrumbs: withHomeSchemaBreadcrumbs([
+    { name: 'Новости', url: newsUrl() },
+    { name: 'Истории', url: storiesUrl() },
+    { name: story.title, url: story.url },
+  ]),
+  items: articles.map((article) => ({ name: article.title, url: article.url })),
+});
+---
+
+<BaseLayout
+  title={`${story.title} — Истории — Шелково Онлайн`}
+  description={story.summary}
+  canonical={story.url}
+  schema={schema}
+  search={search}
+>
+  <main class="ui-page story-page">
+    <header class="ui-page-header ui-page-header-stack">
+      <Breadcrumbs items={breadcrumbs} />
+      <PageHeading
+        title={story.title}
+        headingAttributes={{ 'data-pagefind-body': true }}
+      >
+        <p
+          slot="subtitle"
+          data-pagefind-body
+          set:html={formatTextHtml(story.summary)}
+        />
+      </PageHeading>
+      <div>
+        <StoryStatus status={story.status} />
+      </div>
+    </header>
+
+    <section class="story-current" aria-labelledby="story-current-title">
+      <h2 id="story-current-title" class="ui-group-title">
+        Что известно
+      </h2>
+      <p class="story-current__date">
+        Сведения на{' '}
+        <time datetime={story.asOf}>{formatNewsDate(story.asOf)}</time>
+      </p>
+      <div class="ui-prose" data-pagefind-body set:html={bodyHtml} />
+    </section>
+
+    <section
+      class="story-timeline"
+      aria-labelledby="story-news-title"
+      data-pagefind-ignore
+    >
+      <h2 id="story-news-title" class="ui-group-title story-timeline__title">
+        Новости истории
+      </h2>
+      <NewsList articles={articles} hideFirstBorder />
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .story-page {
+    padding-block-end: 3rem;
+  }
+
+  .story-current {
+    max-width: 48rem;
+    margin-block-start: 2rem;
+    padding-inline: var(--page-content-inset);
+  }
+
+  .story-current__date {
+    margin-block: 0.5rem 1.25rem;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+  }
+
+  .story-timeline {
+    margin-block-start: 3rem;
+  }
+
+  .story-timeline__title {
+    padding-inline: var(--page-content-inset);
+  }
+</style>

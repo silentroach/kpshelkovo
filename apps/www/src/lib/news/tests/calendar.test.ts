@@ -37,6 +37,7 @@ const article: NewsArticle = {
   photos: [],
   attachments: [],
   events: [event],
+  stories: [],
   summary: 'Коротко о встрече',
   body: '',
   mentions: []

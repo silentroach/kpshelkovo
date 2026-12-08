@@ -118,6 +118,24 @@ export const RawNewsEventsSchema = z
   .min(1)
   .superRefine(validateEventSlugs);
 
+export const RawNewsStoriesSchema = z
+  .array(reference('newsStories'))
+  .superRefine((stories, ctx) => {
+    const seen = new Set<string>();
+    stories.forEach((story, index) => {
+      if (seen.has(story.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [index],
+          message: `duplicate news story reference "${story.id}"`
+        });
+      }
+      seen.add(story.id);
+    });
+  });
+
+export type RawNewsStoryReference = z.output<typeof RawNewsStoriesSchema>[number];
+
 function validateTags(tags: readonly string[] | undefined, ctx: z.RefinementCtx): void {
   if (!tags) {
     return;
@@ -169,6 +187,7 @@ export const RawNewsArticleSchema = z
     search_aliases: RawSearchAliasesSchema.optional(),
     source_url: absoluteUrl('source_url').optional(),
     events: RawNewsEventsSchema.optional(),
+    stories: RawNewsStoriesSchema.optional(),
     ...media(),
     seo: z
       .object({

@@ -466,6 +466,26 @@ test('status, #224 events, #372 KB and news archive indexing policy in the produ
     expect(urls.length).toBeGreaterThan(0);
     expect(urls).toContain('/815/tldr/');
     expect(urls.filter((url) => /^\/news\/\d{4}\/(?:\d{2}\/)?$/u.test(url))).toEqual([]);
+    const news = z
+      .object({
+        articles: z.array(
+          z.object({
+            stories: z.array(z.object({ url: z.url() })).optional()
+          })
+        )
+      })
+      .parse(await (await page.request.get(`${baseURL}/news/data/articles.json`)).json());
+    const expectedStoryUrls = [
+      ...new Set(
+        news.articles.flatMap((article) =>
+          (article.stories ?? []).map((story) => new URL(story.url).pathname)
+        )
+      )
+    ];
+    expect(urls.filter((url) => url.startsWith('/stories/')).sort()).toEqual(
+      expectedStoryUrls.sort()
+    );
+    expect(urls).not.toContain('/stories/');
     const eventUrls = urls.filter((url) => url.startsWith('/events/'));
     // Compare the filtered corpus: the root plus current/recent event details,
     // never one per day or monthly view.

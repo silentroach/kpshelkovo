@@ -1,6 +1,7 @@
 import { md } from '@shelkovo/markdown';
 
 import { llmsSection, markdownLinkItem, serializeLlmsDocument } from '@/lib/markdown/llms-document';
+import { storiesMarkdownUrl } from '@/lib/stories/routes';
 
 import { absoluteUrl } from '../site';
 import {
@@ -28,6 +29,15 @@ export const build = (): string =>
         ),
         md.link(absoluteUrl('/events/events.json'), [md.text('полной выдаче событий')]),
         md.text('; находите связи по опубликованным URL новостей.')
+      ]),
+      md.paragraph([
+        md.text('Истории связывают публикации об одном сюжете. В JSON новости поле '),
+        md.inlineCode('stories'),
+        md.text(' содержит ссылки на все её истории и их текущие статусы. Поле '),
+        md.inlineCode('asOf'),
+        md.text(' в каждой ссылке обозначает дату сведений в сводке; '),
+        md.inlineCode('updated_at'),
+        md.text(' ленты остаётся датой последней публикации новости.')
       ])
     ],
     sections: [
@@ -47,6 +57,11 @@ export const build = (): string =>
             'Темы новостей',
             absoluteUrl(tagsMarkdownUrl()),
             'ограниченные подборки по тегам; для полного охвата используйте архив.'
+          ),
+          markdownLinkItem(
+            'Истории новостей',
+            absoluteUrl(storiesMarkdownUrl()),
+            'редакционные сводки с текущим статусом и полной хронологией связанных публикаций.'
           ),
           markdownLinkItem('Новости в браузере', absoluteUrl(newsUrl()), 'HTML-интерфейс раздела.')
         ])

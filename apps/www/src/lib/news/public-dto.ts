@@ -1,5 +1,6 @@
 import { toPublicEventCoordinates } from '@/lib/events/public-coordinates';
 import { buildEventMapUrl } from '@/lib/events/view';
+import type { NewsStoryRef } from '@/lib/stories/types';
 
 import { absoluteUrl } from '../site';
 import type {
@@ -88,9 +89,19 @@ export interface NewsPublicArticle {
   readonly areas: readonly string[];
   readonly tags: readonly NewsPublicTag[];
   readonly events?: readonly NewsPublicEvent[];
+  readonly stories?: readonly NewsPublicStoryRef[];
   readonly photos: readonly NewsPublicPhoto[];
   readonly attachments: readonly NewsPublicAttachment[];
   readonly body_markdown: string;
+}
+
+export interface NewsPublicStoryRef {
+  readonly id: string;
+  readonly title: string;
+  readonly status: 'ongoing' | 'completed';
+  readonly asOf: string;
+  readonly url: string;
+  readonly markdownUrl: string;
 }
 
 export interface NewsPublicArchiveMonth {
@@ -205,6 +216,15 @@ function toPublicEvent(item: NewsEvent): NewsPublicEvent | undefined {
   };
 }
 
+const toPublicStoryRef = (story: NewsStoryRef): NewsPublicStoryRef => ({
+  id: story.id,
+  title: story.title,
+  status: story.status,
+  asOf: story.asOf,
+  url: fullUrl(story.url),
+  markdownUrl: fullUrl(story.markdownUrl)
+});
+
 function toPublicArticle(item: NewsArticle): NewsPublicArticle {
   const events = item.events.map(toPublicEvent).filter((event) => event !== undefined);
   return {
@@ -224,6 +244,7 @@ function toPublicArticle(item: NewsArticle): NewsPublicArticle {
     areas: [...item.areas],
     tags: item.tags.map(toPublicTag),
     events: events.length > 0 ? events : undefined,
+    stories: item.stories.length > 0 ? item.stories.map(toPublicStoryRef) : undefined,
     photos: item.photos.map(toPublicPhoto),
     attachments: item.attachments.map(toPublicAttachment),
     body_markdown: item.body

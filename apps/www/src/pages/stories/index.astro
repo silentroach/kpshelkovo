@@ -1,0 +1,116 @@
+---
+import { formatTextHtml } from '@shelkovo/typography';
+import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
+import PageHeading from '@/components/PageHeading.astro';
+import StoryStatus from '@/components/stories/StoryStatus.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {
+  withHomeBreadcrumbs,
+  withHomeSchemaBreadcrumbs,
+} from '@/lib/breadcrumbs';
+import { collectionPageSchema } from '@/lib/json-ld';
+import { loadNewsData } from '@/lib/news/load';
+import { newsUrl } from '@/lib/news/routes';
+import { formatNewsDate } from '@/lib/news/view';
+import { buildStoryPages } from '@/lib/stories/chronology';
+import { storiesUrl } from '@/lib/stories/routes';
+
+const data = await loadNewsData();
+const pages = buildStoryPages(data.stories, data.articles);
+const description =
+  'Истории новостей Шелково: что известно сейчас и как развивались события. Связанные публикации собраны по порядку.';
+const breadcrumbs = withHomeBreadcrumbs([
+  { label: 'Новости', href: newsUrl() },
+  { label: 'Истории' },
+]);
+const schema = collectionPageSchema({
+  name: 'Истории новостей',
+  description,
+  url: storiesUrl(),
+  breadcrumbs: withHomeSchemaBreadcrumbs([
+    { name: 'Новости', url: newsUrl() },
+    { name: 'Истории', url: storiesUrl() },
+  ]),
+  items: pages.map(({ story }) => ({ name: story.title, url: story.url })),
+});
+---
+
+<BaseLayout
+  title="Истории новостей — Шелково Онлайн"
+  description={description}
+  canonical={storiesUrl()}
+  schema={schema}
+>
+  <main class="ui-page stories-page">
+    <header class="ui-page-header ui-page-header-stack">
+      <Breadcrumbs items={breadcrumbs} />
+      <PageHeading title="Истории новостей">
+        <p slot="subtitle">Что известно сейчас и как развивались события.</p>
+      </PageHeading>
+    </header>
+
+    <section class="stories-list" aria-label="Истории новостей">
+      {pages.map(({ story, latestPublishedIso }) => (
+        <article class="story-entry">
+          <h2 class="ui-entry-title">
+            <a
+              class="ui-title-link"
+              href={story.url}
+              set:html={formatTextHtml(story.title)}
+            />
+          </h2>
+          <div class="story-entry__meta">
+            <StoryStatus status={story.status} />
+            <span>
+              Последняя новость:{' '}
+              <time datetime={latestPublishedIso}>
+                {formatNewsDate(latestPublishedIso)}
+              </time>
+            </span>
+          </div>
+          <p class="ui-copy" set:html={formatTextHtml(story.summary)} />
+        </article>
+      ))}
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .stories-page {
+    padding-block-end: 3rem;
+  }
+
+  .stories-list {
+    margin-block-start: 2rem;
+  }
+
+  .story-entry {
+    padding: 1.5rem var(--page-content-inset);
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .story-entry > :not(:last-child) {
+    margin-block-end: 0.75rem;
+  }
+
+  .story-entry h2 {
+    max-width: 45ch;
+    font-size: 1.5rem;
+    overflow-wrap: anywhere;
+  }
+
+  .story-entry__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1rem;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+  }
+
+  .story-entry p {
+    max-width: 65ch;
+    color: var(--color-text-muted);
+  }
+</style>
