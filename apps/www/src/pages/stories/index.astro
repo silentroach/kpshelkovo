@@ -18,25 +18,25 @@ import { storiesUrl } from '@/lib/stories/routes';
 const data = await loadNewsData();
 const pages = buildStoryPages(data.stories, data.articles);
 const description =
-  'Истории новостей Шелково: что известно сейчас и как развивались события. Связанные публикации собраны по порядку.';
+  'Ход событий в Шелково: что известно сейчас и как развивались события. Связанные публикации собраны от новых к старым.';
 const breadcrumbs = withHomeBreadcrumbs([
   { label: 'Новости', href: newsUrl() },
-  { label: 'Истории' },
+  { label: 'Ход событий' },
 ]);
 const schema = collectionPageSchema({
-  name: 'Истории новостей',
+  name: 'Ход событий',
   description,
   url: storiesUrl(),
   breadcrumbs: withHomeSchemaBreadcrumbs([
     { name: 'Новости', url: newsUrl() },
-    { name: 'Истории', url: storiesUrl() },
+    { name: 'Ход событий', url: storiesUrl() },
   ]),
   items: pages.map(({ story }) => ({ name: story.title, url: story.url })),
 });
 ---
 
 <BaseLayout
-  title="Истории новостей — Шелково Онлайн"
+  title="Ход событий — Шелково Онлайн"
   description={description}
   canonical={storiesUrl()}
   schema={schema}
@@ -44,12 +44,12 @@ const schema = collectionPageSchema({
   <main class="ui-page stories-page">
     <header class="ui-page-header ui-page-header-stack">
       <Breadcrumbs items={breadcrumbs} />
-      <PageHeading title="Истории новостей">
+      <PageHeading title="Ход событий">
         <p slot="subtitle">Что известно сейчас и как развивались события.</p>
       </PageHeading>
     </header>
 
-    <section class="stories-list" aria-label="Истории новостей">
+    <section class="stories-list" aria-label="Подборки публикаций">
       {pages.map(({ story, latestPublishedIso }) => (
         <article class="story-entry">
           <h2 class="ui-entry-title">
@@ -61,12 +61,9 @@ const schema = collectionPageSchema({
           </h2>
           <div class="story-entry__meta">
             <StoryStatus status={story.status} />
-            <span>
-              Последняя новость:{' '}
-              <time datetime={latestPublishedIso}>
-                {formatNewsDate(latestPublishedIso)}
-              </time>
-            </span>
+            <time datetime={latestPublishedIso}>
+              {formatNewsDate(latestPublishedIso)}
+            </time>
           </div>
           <p class="ui-copy" set:html={formatTextHtml(story.summary)} />
         </article>
@@ -102,8 +99,8 @@ const schema = collectionPageSchema({
   .story-entry__meta {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.5rem 1rem;
+    align-items: center;
+    gap: 0.375rem;
     color: var(--color-text-muted);
     font-size: 0.875rem;
     line-height: 1.5rem;

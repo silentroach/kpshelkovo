@@ -10,7 +10,6 @@ import {
 import { collectionPageSchema } from '@/lib/json-ld';
 import { loadNewsData } from '@/lib/news/load';
 import { newsArchiveUrl, newsUrl } from '@/lib/news/routes';
-import { storiesUrl } from '@/lib/stories/routes';
 
 const data = await loadNewsData();
 const articles = [...data.home.pinned, ...data.home.latest];
@@ -41,9 +40,6 @@ const schema = collectionPageSchema({
         <Breadcrumbs items={breadcrumbs} />
 
         <PageHeading title="Новости" />
-        <a class="ui-link news-stories-link" href={storiesUrl()}>
-          Истории новостей
-        </a>
       </div>
     </section>
 
@@ -73,10 +69,6 @@ const schema = collectionPageSchema({
 
   .news-feed {
     margin-block-start: 2rem;
-  }
-
-  .news-stories-link {
-    width: fit-content;
   }
 
   .news-archive {

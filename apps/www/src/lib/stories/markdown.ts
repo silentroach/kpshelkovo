@@ -18,7 +18,7 @@ const storyLine = ({ story, latestPublishedIso }: NewsStoryPage) =>
       md.text(`. ${storyStatusLabel(story.status)}.`)
     ]),
     md.paragraph(story.summary),
-    md.paragraph(`Последняя новость: ${formatNewsDate(latestPublishedIso)}.`)
+    md.paragraph(formatNewsDate(latestPublishedIso))
   ]);
 
 const articleLine = (article: NewsArticle) =>
@@ -36,15 +36,15 @@ export const buildStoriesMarkdown = (pages: readonly NewsStoryPage[]): string =>
   serializeMarkdownDocument(
     createMarkdownDocument({
       frontmatter: {
-        title: 'Истории новостей',
+        title: 'Ход событий',
         url: absoluteUrl(storiesUrl()),
         markdownUrl: absoluteUrl(storiesMarkdownUrl())
       },
       children: [
-        md.heading(1, 'Истории новостей'),
+        md.heading(1, 'Ход событий'),
         md.paragraph('Редакционные сводки и полная хронология связанных новостей.'),
         md.list(
-          pages.length > 0 ? pages.map(storyLine) : [md.listItem('Истории пока не опубликованы.')]
+          pages.length > 0 ? pages.map(storyLine) : [md.listItem('Подборки пока не опубликованы.')]
         ),
         md.paragraph([md.link(absoluteUrl(newsMarkdownUrl()), 'Новости')])
       ]
@@ -66,17 +66,15 @@ export const buildStoryMarkdown = ({ story, articles }: NewsStoryPage): string =
       children: [
         md.heading(1, story.title),
         md.paragraph(story.summary),
-        md.paragraph(`Статус: ${storyStatusLabel(story.status)}.`),
-        md.heading(2, 'Что известно'),
-        md.paragraph(`По состоянию на ${formatNewsDate(story.asOf)}.`),
+        md.heading(2, 'Вкратце'),
         ...transformContentEmphasis(
           parseTelegramCompanionFragment(story.body, `story "${story.id}" body`),
           'markdown'
         ),
-        md.heading(2, 'Новости истории'),
+        md.heading(2, 'Публикации'),
         md.list(articles.map(articleLine)),
         md.list([
-          md.listItem([md.paragraph([md.link(absoluteUrl(storiesMarkdownUrl()), 'Все истории')])]),
+          md.listItem([md.paragraph([md.link(absoluteUrl(storiesMarkdownUrl()), 'Ход событий')])]),
           md.listItem([md.paragraph([md.link(absoluteUrl(newsMarkdownUrl()), 'Новости')])])
         ])
       ]

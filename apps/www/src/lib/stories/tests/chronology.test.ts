@@ -53,14 +53,14 @@ describe('story chronology', () => {
     `);
   });
 
-  it('uses the full article set oldest-first, ignoring pinning and the home limit', () => {
+  it('uses the full article set newest-first, ignoring pinning and the home limit', () => {
     const entries = Array.from({ length: NEWS_LATEST_LIMIT + 3 }, (_, index) =>
       newsArticleEntry({
         id: `2026/05/update-${String(index + 1).padStart(2, '0')}`,
         title: `Этап ${index + 1}`,
         summary: 'Сведения о работах.',
         date: `${String(index + 1).padStart(2, '0')}.05.2026`,
-        pinned: index === NEWS_LATEST_LIMIT + 2,
+        pinned: index === 0,
         stories: ['road-works']
       })
     );
@@ -68,7 +68,7 @@ describe('story chronology', () => {
     const originalOrder = data.articles.map(({ id }) => id);
     const page = buildStoryPages(data.stories, data.articles)[0];
 
-    expect(page?.articles.map(({ id }) => id)).toEqual(entries.map(({ id }) => id));
+    expect(page?.articles.map(({ id }) => id)).toEqual(entries.toReversed().map(({ id }) => id));
     expect(data.home.latest).toHaveLength(NEWS_LATEST_LIMIT);
     expect(data.articles.map(({ id }) => id)).toEqual(originalOrder);
   });
@@ -111,9 +111,9 @@ describe('story chronology', () => {
       [
         {
           "articles": [
-            "2026/05/early",
             "2026/05/a-update",
             "2026/05/z-update",
+            "2026/05/early",
           ],
           "id": "a-story",
         },

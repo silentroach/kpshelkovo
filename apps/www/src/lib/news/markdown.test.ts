@@ -368,6 +368,6 @@ ignored: true
     expect(buildNewsHomeMarkdown(data)).toContain(
       '[Архив новостей](https://kpshelkovo.online/news/archive/index.md)'
     );
-    expect(buildNewsHomeMarkdown(data)).toContain('(https://kpshelkovo.online/stories/index.md)');
+    expect(buildNewsHomeMarkdown(data)).not.toContain('/stories/');
   });
 });

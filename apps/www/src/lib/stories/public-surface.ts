@@ -5,13 +5,13 @@ import { storiesMarkdownUrl, storiesUrl, storyMarkdownUrl, storyUrl } from './ro
 export const storiesPublicSurfaceSlice = {
   owner: {
     id: 'stories',
-    label: 'Истории',
+    label: 'Ход событий',
     entryPath: storiesUrl()
   },
   surfaces: [
     {
       id: 'stories:index',
-      label: 'Истории новостей',
+      label: 'Ход событий',
       path: storiesUrl(),
       mediaType: 'text/html',
       cacheClass: 'html',
@@ -20,7 +20,7 @@ export const storiesPublicSurfaceSlice = {
     },
     {
       id: 'stories:index-markdown',
-      label: 'Истории новостей в Markdown',
+      label: 'Ход событий в Markdown',
       path: storiesMarkdownUrl(),
       mediaType: 'text/markdown',
       cacheClass: 'markdown',
@@ -29,7 +29,7 @@ export const storiesPublicSurfaceSlice = {
     },
     {
       id: 'stories:detail',
-      label: 'История новостей',
+      label: 'Подборка публикаций',
       routePattern: storyUrl(':id'),
       mediaType: 'text/html',
       cacheClass: 'html',
@@ -37,7 +37,7 @@ export const storiesPublicSurfaceSlice = {
     },
     {
       id: 'stories:detail-markdown',
-      label: 'История новостей в Markdown',
+      label: 'Подборка публикаций в Markdown',
       routePattern: storyMarkdownUrl(':id'),
       mediaType: 'text/markdown',
       cacheClass: 'markdown',

@@ -3,7 +3,6 @@ import { formatTextHtml } from '@shelkovo/typography';
 import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
 import PageHeading from '@/components/PageHeading.astro';
 import NewsList from '@/components/news/NewsList.astro';
-import StoryStatus from '@/components/stories/StoryStatus.astro';
 import type { StoryPageProps as Props } from '@/components/stories/types';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import {
@@ -14,7 +13,6 @@ import { collectionPageSchema } from '@/lib/json-ld';
 import { renderMarkdown } from '@/lib/markdown/render';
 import { loadNewsData } from '@/lib/news/load';
 import { newsUrl } from '@/lib/news/routes';
-import { formatNewsDate } from '@/lib/news/view';
 import { SEARCH_SECTIONS } from '@/lib/search/sections';
 import type { SearchDocument } from '@/lib/search/types';
 import { buildStoryPages } from '@/lib/stories/chronology';
@@ -33,7 +31,7 @@ const { story, articles } = page;
 const bodyHtml = renderMarkdown(story.body);
 const breadcrumbs = withHomeBreadcrumbs([
   { label: 'Новости', href: newsUrl() },
-  { label: 'Истории', href: storiesUrl() },
+  { label: 'Ход событий', href: storiesUrl() },
   { label: story.title },
 ]);
 const search = {
@@ -48,7 +46,7 @@ const schema = collectionPageSchema({
   url: story.url,
   breadcrumbs: withHomeSchemaBreadcrumbs([
     { name: 'Новости', url: newsUrl() },
-    { name: 'Истории', url: storiesUrl() },
+    { name: 'Ход событий', url: storiesUrl() },
     { name: story.title, url: story.url },
   ]),
   items: articles.map((article) => ({ name: article.title, url: article.url })),
@@ -56,7 +54,7 @@ const schema = collectionPageSchema({
 ---
 
 <BaseLayout
-  title={`${story.title} — Истории — Шелково Онлайн`}
+  title={`${story.title} — Ход событий — Шелково Онлайн`}
   description={story.summary}
   canonical={story.url}
   schema={schema}
@@ -75,19 +73,12 @@ const schema = collectionPageSchema({
           set:html={formatTextHtml(story.summary)}
         />
       </PageHeading>
-      <div>
-        <StoryStatus status={story.status} />
-      </div>
     </header>
 
     <section class="story-current" aria-labelledby="story-current-title">
-      <h2 id="story-current-title" class="ui-group-title">
-        Что известно
+      <h2 id="story-current-title" class="ui-card-title">
+        Вкратце
       </h2>
-      <p class="story-current__date">
-        Сведения на{' '}
-        <time datetime={story.asOf}>{formatNewsDate(story.asOf)}</time>
-      </p>
       <div class="ui-prose" data-pagefind-body set:html={bodyHtml} />
     </section>
 
@@ -96,37 +87,44 @@ const schema = collectionPageSchema({
       aria-labelledby="story-news-title"
       data-pagefind-ignore
     >
-      <h2 id="story-news-title" class="ui-group-title story-timeline__title">
-        Новости истории
+      <h2 id="story-news-title" class="ui-visually-hidden">
+        Публикации
       </h2>
-      <NewsList articles={articles} hideFirstBorder />
+      <hr class="story-timeline__divider" />
+      <NewsList articles={articles} hideFirstBorder showPinned={false} />
     </section>
   </main>
 </BaseLayout>
 
 <style>
   .story-page {
+    --story-reading-width: 39.06rem;
     padding-block-end: 3rem;
   }
 
-  .story-current {
-    max-width: 48rem;
-    margin-block-start: 2rem;
-    padding-inline: var(--page-content-inset);
+  .story-current,
+  .story-timeline {
+    max-width: calc(var(--story-reading-width) + 2 * var(--page-content-inset));
   }
 
-  .story-current__date {
-    margin-block: 0.5rem 1.25rem;
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-    line-height: 1.5rem;
+  .story-current {
+    margin-block-start: 2rem;
+    padding-inline: var(--page-content-inset);
   }
 
   .story-timeline {
     margin-block-start: 3rem;
   }
 
-  .story-timeline__title {
-    padding-inline: var(--page-content-inset);
+  .story-timeline__divider {
+    margin: 0 var(--page-content-inset);
+    border: 0;
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  @media (min-width: 48rem) {
+    .story-page {
+      --story-reading-width: 41.50125rem;
+    }
   }
 </style>

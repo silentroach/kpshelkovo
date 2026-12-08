@@ -12,9 +12,9 @@ export const buildStoryPages = (
         .filter((article) => article.stories.some((ref) => ref.id === story.id))
         .sort(
           (a, b) =>
-            a.publishedAt.valueOf() - b.publishedAt.valueOf() || a.id.localeCompare(b.id, 'en')
+            b.publishedAt.valueOf() - a.publishedAt.valueOf() || a.id.localeCompare(b.id, 'en')
         );
-      const latest = chronology.at(-1);
+      const latest = chronology[0];
       if (!latest) {
         throw new Error(`news story "${story.id}" has no linked articles`);
       }

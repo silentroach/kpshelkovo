@@ -1,7 +1,7 @@
 ---
 import { formatText, formatTextHtml } from '@shelkovo/typography';
-import { CheckCircleIcon } from '@shelkovo/ui/icons';
 import { storyStatusLabel } from '@/lib/stories/view';
+import StoryStatus from './StoryStatus.astro';
 import type { NewsStoriesProps as Props } from './types';
 
 const { stories } = Astro.props;
@@ -10,7 +10,7 @@ const { stories } = Astro.props;
 {stories.length > 0 && (
   <nav
     class="news-stories"
-    aria-label="Истории этой новости"
+    aria-label="Ход событий по теме новости"
     data-pagefind-ignore
   >
     <ul class="news-stories__list">
@@ -19,26 +19,10 @@ const { stories } = Astro.props;
           <a
             class="news-stories__link"
             href={story.url}
-            aria-label={`История: ${formatText(story.title)}. ${storyStatusLabel(story.status)}`}
+            aria-label={`Ход событий: ${formatText(story.title)}. ${storyStatusLabel(story.status)}`}
             title={storyStatusLabel(story.status)}
           >
-            {story.status === 'completed' ? (
-              <CheckCircleIcon />
-            ) : (
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.9"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="8.25" />
-                <path d="M12 7.5V12l3 1.75" />
-              </svg>
-            )}
+            <StoryStatus status={story.status} />
             <span set:html={formatTextHtml(story.title)} />
           </a>
         </li>
@@ -70,10 +54,7 @@ const { stories } = Astro.props;
     text-decoration: none;
   }
 
-  .news-stories__link > :global(svg) {
-    flex-shrink: 0;
-    width: 1rem;
-    height: 1rem;
+  .news-stories__link > :global(.story-status) {
     margin-block-start: 0.25rem;
   }
 

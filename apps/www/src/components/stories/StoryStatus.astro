@@ -1,21 +1,37 @@
 ---
+import { CheckCircleIcon } from '@shelkovo/ui/icons';
 import { storyStatusLabel } from '@/lib/stories/view';
 import type { StoryStatusProps as Props } from './types';
 
 const { status } = Astro.props;
+const label = storyStatusLabel(status);
 ---
 
-<span class="story-status">{storyStatusLabel(status)}</span>
+<span class="story-status" role="img" aria-label={label} title={label}>
+  {status === 'completed' ? (
+    <CheckCircleIcon />
+  ) : (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.9"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="8.25" />
+      <path d="M12 7.5V12l3 1.75" />
+    </svg>
+  )}
+</span>
 
 <style>
   .story-status {
-    display: inline-block;
-    padding: 0.125rem 0.5rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-    font-weight: 400;
-    line-height: 1.5rem;
+    display: inline-flex;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
   }
 </style>

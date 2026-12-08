@@ -8,6 +8,8 @@ import { createAstroContainer } from '@/test/astro-container';
 import type { NewsListArticle } from '../../lib/news/types';
 // @ts-expect-error Astro component modules are resolved by Astro/Vitest at test time.
 import NewsCard from './NewsCard.astro';
+// @ts-expect-error Astro component modules are resolved by Astro/Vitest at test time.
+import NewsList from './NewsList.astro';
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
@@ -39,6 +41,20 @@ const baseArticle: NewsListArticle = {
 };
 
 describe('NewsCard', () => {
+  it('lets a list hide pinning without changing the default or source article', async () => {
+    const container = await createAstroContainer();
+    const states = [];
+    for (const props of [{}, { showPinned: false }]) {
+      document.body.innerHTML = await container.renderToString(NewsList, {
+        props: { articles: [baseArticle], ...props }
+      });
+      states.push(Boolean(document.querySelector('.news-card__pinned-label')));
+    }
+
+    expect(states).toEqual([true, false]);
+    expect(baseArticle.pinned).toBe(true);
+  });
+
   it('uses the Moscow day while preserving the machine datetime and article link', async () => {
     const publishedIso = '2026-05-13T22:00:00.123Z';
     const container = await createAstroContainer();

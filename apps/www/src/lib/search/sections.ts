@@ -11,7 +11,7 @@ export const SEARCH_SECTIONS = {
   },
   stories: {
     id: 'stories',
-    label: 'Истории'
+    label: 'Ход событий'
   },
   status: {
     id: 'status',
