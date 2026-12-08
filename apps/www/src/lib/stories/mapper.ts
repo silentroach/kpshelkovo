@@ -17,13 +17,11 @@ export const mapRawNewsStory = (
   }
 
   const data = entry.data;
-  const date = data.as_of;
   return {
     id,
     title: data.title,
     summary: data.summary,
     status: data.status,
-    asOf: `${date.year}-${date.month}-${date.day}`,
     body: body.markdown,
     url: storyUrl(id),
     markdownUrl: storyMarkdownUrl(id)

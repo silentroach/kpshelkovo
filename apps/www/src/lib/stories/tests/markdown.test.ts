@@ -18,7 +18,6 @@ const story: NewsStory = {
   title: 'Вода [Форест]',
   summary: 'Проверка воды и подключение нового источника.',
   status: 'ongoing',
-  asOf: '2024-06-10',
   body: 'Сводку **уточнил** [Житель](/people/resident/).\n\n[Протокол](https://example.com/report).',
   url: '/stories/water/',
   markdownUrl: '/stories/water/index.md'
@@ -41,7 +40,7 @@ const entries = Array.from({ length: NEWS_LATEST_LIMIT + 2 }, (_, index) =>
     date: `${String(index + 1).padStart(2, '0')}.05.2024 12:00`,
     body: 'Исходный текст новости.',
     pinned: index === 0,
-    stories: index === 0 ? [story.id, completed.id] : [story.id]
+    stories: index < 2 ? [story.id, completed.id] : [story.id]
   })
 );
 const data = buildNewsDataset(
@@ -61,14 +60,12 @@ describe('story Markdown companions', () => {
       .object({
         id: z.string(),
         status: z.string(),
-        asOf: z.iso.date(),
         url: z.url(),
         markdownUrl: z.url()
       })
       .parse(parse(markdown.slice(4, markdown.indexOf('\n---', 4))));
     expect(frontmatter).toMatchInlineSnapshot(`
       {
-        "asOf": "2024-06-10",
         "id": "water",
         "markdownUrl": "https://kpshelkovo.online/stories/water/index.md",
         "status": "ongoing",

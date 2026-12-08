@@ -121,14 +121,13 @@ const storyRef = z
     id: text,
     title: text,
     status: z.enum(['ongoing', 'completed']),
-    asOf: z.iso.date(),
     url: uri,
     markdownUrl: uri
   } satisfies PublicShape<NewsPublicStoryRef>)
   .meta({
     id: 'storyRef',
     description:
-      'Связанная история: текущий редакционный статус, дата сведений в сводке asOf и ссылки на HTML и Markdown с полной хронологией.'
+      'Опубликованная история с двумя или более связанными новостями: текущий редакционный статус и ссылки на HTML и Markdown с полной хронологией.'
   });
 
 const article = z
@@ -191,7 +190,7 @@ export const newsPublicPayloadSchema = z
   .meta({
     title: 'NewsArticlesPayload',
     description:
-      'Полная лента новостей только для чтения: метаданные ленты, канонический HTML URL, Markdown-версии, полный body_markdown, необязательные метаданные событий с ics_url и ссылки на подборки раздела «Ход событий» в stories. updated_at обозначает дату последней публикации новости, stories[].asOf показывает дату сведений в сводке подборки.'
+      'Полная лента новостей только для чтения: метаданные ленты, канонический HTML URL, Markdown-версии, полный body_markdown, необязательные метаданные событий с ics_url и ссылки на подборки раздела «Ход событий» в stories. updated_at обозначает дату последней публикации новости.'
   });
 
 export const buildNewsPublicJsonSchema = (id: string): Record<string, unknown> => ({

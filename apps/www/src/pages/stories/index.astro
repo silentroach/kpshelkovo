@@ -1,4 +1,5 @@
 ---
+import { count } from '@shelkovo/format';
 import { formatTextHtml } from '@shelkovo/typography';
 import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
 import PageHeading from '@/components/PageHeading.astro';
@@ -44,13 +45,11 @@ const schema = collectionPageSchema({
   <main class="ui-page stories-page">
     <header class="ui-page-header ui-page-header-stack">
       <Breadcrumbs items={breadcrumbs} />
-      <PageHeading title="Ход событий">
-        <p slot="subtitle">Что известно сейчас и как развивались события.</p>
-      </PageHeading>
+      <PageHeading title="Ход событий" />
     </header>
 
     <section class="stories-list" aria-label="Подборки публикаций">
-      {pages.map(({ story, latestPublishedIso }) => (
+      {pages.map(({ story, articles, latestPublishedIso }) => (
         <article class="story-entry">
           <h2 class="ui-entry-title">
             <a
@@ -64,6 +63,9 @@ const schema = collectionPageSchema({
             <time datetime={latestPublishedIso}>
               {formatNewsDate(latestPublishedIso)}
             </time>
+            <span class="story-entry__count">
+              {count(articles.length, ['новость', 'новости', 'новостей'])}
+            </span>
           </div>
           <p class="ui-copy" set:html={formatTextHtml(story.summary)} />
         </article>
@@ -83,6 +85,9 @@ const schema = collectionPageSchema({
 
   .story-entry {
     padding: 1.5rem var(--page-content-inset);
+  }
+
+  .story-entry + .story-entry {
     border-block-start: 1px solid var(--color-border);
   }
 
@@ -109,5 +114,9 @@ const schema = collectionPageSchema({
   .story-entry p {
     max-width: 65ch;
     color: var(--color-text-muted);
+  }
+
+  .story-entry__count {
+    margin-inline-start: 0.625rem;
   }
 </style>

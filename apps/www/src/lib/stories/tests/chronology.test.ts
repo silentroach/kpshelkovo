@@ -22,7 +22,7 @@ beforeAll(async () => {
 const authors = [newsAuthorEntry({ id: 'ig', name: 'Редакция' })];
 
 describe('story chronology', () => {
-  it('allows one article and keeps the summary date independent from publication', () => {
+  it('uses the latest news publication date for the story', () => {
     const data = buildNewsDataset(
       authors,
       [
@@ -32,6 +32,13 @@ describe('story chronology', () => {
           summary: 'Продолжение ожидается.',
           date: '04.05.2026',
           stories: ['road-works']
+        }),
+        newsArticleEntry({
+          id: '2026/05/second',
+          title: 'Продолжение',
+          summary: 'Новые сведения.',
+          date: '05.05.2026',
+          stories: ['road-works']
         })
       ],
       { stories: [newsStory()] }
@@ -40,15 +47,14 @@ describe('story chronology', () => {
 
     expect({
       articles: page?.articles.map(({ id }) => id),
-      asOf: page?.story.asOf,
       latestPublishedIso: page?.latestPublishedIso
     }).toMatchInlineSnapshot(`
       {
         "articles": [
+          "2026/05/second",
           "2026/05/first",
         ],
-        "asOf": "2026-12-08",
-        "latestPublishedIso": "2026-05-04T00:00:00+03:00",
+        "latestPublishedIso": "2026-05-05T00:00:00+03:00",
       }
     `);
   });
@@ -89,7 +95,7 @@ describe('story chronology', () => {
         title: 'Второе обновление',
         summary: 'Другие сведения о работах.',
         date: '05.05.2026 12:00',
-        stories: ['a-story']
+        stories: ['a-story', 'z-story']
       }),
       newsArticleEntry({
         id: '2026/05/early',
@@ -97,6 +103,13 @@ describe('story chronology', () => {
         summary: 'Первое сообщение.',
         date: '05.05.2026',
         stories: ['older-story', 'a-story']
+      }),
+      newsArticleEntry({
+        id: '2026/05/beginning',
+        title: 'Первое обращение',
+        summary: 'Обсуждение работ.',
+        date: '04.05.2026',
+        stories: ['older-story']
       })
     ];
     const data = buildNewsDataset(authors, entries, { stories });
@@ -119,6 +132,7 @@ describe('story chronology', () => {
         },
         {
           "articles": [
+            "2026/05/a-update",
             "2026/05/z-update",
           ],
           "id": "z-story",
@@ -126,6 +140,7 @@ describe('story chronology', () => {
         {
           "articles": [
             "2026/05/early",
+            "2026/05/beginning",
           ],
           "id": "older-story",
         },

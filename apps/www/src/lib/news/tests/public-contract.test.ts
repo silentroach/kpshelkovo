@@ -33,7 +33,6 @@ const story: NewsStory = {
   title: 'Contract story',
   summary: 'Story summary',
   status: 'ongoing',
-  asOf: '2026-05-03',
   body: 'Story body',
   url: '/stories/contract-story/',
   markdownUrl: '/stories/contract-story/index.md'
@@ -80,7 +79,7 @@ const dataset = (full = true): NewsDataset => {
         ]
       }
     }
-  ];
+  ].flatMap((article) => [article, { ...article, id: `${article.id}-previous` }]);
   return news.buildNewsDataset(
     [
       {
@@ -182,7 +181,7 @@ describe('serialized news contracts', () => {
 
   it('validates a fully populated article through the real feed, schema and OpenAPI routes', async () => {
     const payload = await serializedFeed(dataset());
-    expect(payload.total_count).toBe(1);
+    expect(payload.total_count).toBe(2);
     expectValid(payload);
     expect(payload.articles[0]).not.toHaveProperty('cover');
     expect(standalone.$defs?.article.properties).not.toHaveProperty('cover');
@@ -203,6 +202,16 @@ describe('serialized news contracts', () => {
         "$.articles[0].stories[0]",
         "$.articles[0].photos[0]",
         "$.articles[0].attachments[0]",
+        "$.articles[1]",
+        "$.articles[1].author",
+        "$.articles[1].tags[0]",
+        "$.articles[1].events[0]",
+        "$.articles[1].events[0].coordinates",
+        "$.articles[1].events[0].organizer",
+        "$.articles[1].events[0].performer[0]",
+        "$.articles[1].stories[0]",
+        "$.articles[1].photos[0]",
+        "$.articles[1].attachments[0]",
         "$.archives",
         "$.archives.years[0]",
         "$.archives.years[0].months[0]",
@@ -311,7 +320,6 @@ describe('serialized news contracts', () => {
     ['$.articles[0].events[0].organizer', 'type', 'unknown'],
     ['$.articles[0].events[0].performer[0]', 'name', ''],
     ['$.articles[0].stories[0]', 'status', 'unknown'],
-    ['$.articles[0].stories[0]', 'asOf', '2026-02-30'],
     ['$.articles[0].stories[0]', 'url', '/stories/contract-story/'],
     ['$.articles[0].stories[0]', 'markdownUrl', '/stories/contract-story/index.md'],
     ['$.archives.years[0]', 'year', 3000],

@@ -1,3 +1,4 @@
+import { count } from '@shelkovo/format';
 import { createMarkdownDocument, md, serializeMarkdownDocument } from '@shelkovo/markdown';
 
 import { transformContentEmphasis } from '@/lib/markdown/content-emphasis';
@@ -11,14 +12,16 @@ import { storiesMarkdownUrl, storiesUrl } from './routes';
 import type { NewsStoryPage } from './types';
 import { storyStatusLabel } from './view';
 
-const storyLine = ({ story, latestPublishedIso }: NewsStoryPage) =>
+const storyLine = ({ story, articles, latestPublishedIso }: NewsStoryPage) =>
   md.listItem([
     md.paragraph([
       md.link(absoluteUrl(story.markdownUrl), story.title),
       md.text(`. ${storyStatusLabel(story.status)}.`)
     ]),
     md.paragraph(story.summary),
-    md.paragraph(formatNewsDate(latestPublishedIso))
+    md.paragraph(
+      `${formatNewsDate(latestPublishedIso)}. ${count(articles.length, ['новость', 'новости', 'новостей'])}.`
+    )
   ]);
 
 const articleLine = (article: NewsArticle) =>
@@ -42,7 +45,6 @@ export const buildStoriesMarkdown = (pages: readonly NewsStoryPage[]): string =>
       },
       children: [
         md.heading(1, 'Ход событий'),
-        md.paragraph('Редакционные сводки и полная хронология связанных новостей.'),
         md.list(
           pages.length > 0 ? pages.map(storyLine) : [md.listItem('Подборки пока не опубликованы.')]
         ),
@@ -59,7 +61,6 @@ export const buildStoryMarkdown = ({ story, articles }: NewsStoryPage): string =
         title: story.title,
         summary: story.summary,
         status: story.status,
-        asOf: story.asOf,
         url: absoluteUrl(story.url),
         markdownUrl: absoluteUrl(story.markdownUrl)
       },

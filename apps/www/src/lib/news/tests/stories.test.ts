@@ -39,14 +39,21 @@ describe('news story references', () => {
     const stories = [newsStory('road-works'), newsStory('meeting', 'completed')];
     const data = buildNewsDataset(
       authors,
-      [newsArticleEntry({ ...articleInput, stories: ['road-works', 'meeting'] })],
+      [
+        newsArticleEntry({ ...articleInput, stories: ['road-works', 'meeting'] }),
+        newsArticleEntry({
+          ...articleInput,
+          id: '2026/05/road-update',
+          date: '05.05.2026',
+          stories: ['road-works', 'meeting']
+        })
+      ],
       { stories }
     );
 
     expect(data.articles[0]?.stories).toMatchInlineSnapshot(`
       [
         {
-          "asOf": "2026-12-08",
           "id": "road-works",
           "markdownUrl": "/stories/road-works/index.md",
           "status": "ongoing",
@@ -54,7 +61,6 @@ describe('news story references', () => {
           "url": "/stories/road-works/",
         },
         {
-          "asOf": "2026-12-08",
           "id": "meeting",
           "markdownUrl": "/stories/meeting/index.md",
           "status": "completed",
@@ -63,16 +69,22 @@ describe('news story references', () => {
         },
       ]
     `);
-    expect(data.stories).toBe(stories);
+    expect(data.stories).toEqual(stories);
     expect(
       buildStoryPages(data.stories, data.articles).map((page) => page.articles.map(({ id }) => id))
-    ).toEqual([['2026/05/road'], ['2026/05/road']]);
+    ).toEqual([
+      ['2026/05/road-update', '2026/05/road'],
+      ['2026/05/road-update', '2026/05/road']
+    ]);
   });
 
   it('updates links in old news when the editorial story status changes', () => {
-    const article = newsArticleEntry({ ...articleInput, stories: ['road-works'] });
-    const before = buildNewsDataset(authors, [article], { stories: [newsStory()] });
-    const after = buildNewsDataset(authors, [article], {
+    const articles = [
+      newsArticleEntry({ ...articleInput, stories: ['road-works'] }),
+      newsArticleEntry({ ...articleInput, id: '2026/05/update', stories: ['road-works'] })
+    ];
+    const before = buildNewsDataset(authors, articles, { stories: [newsStory()] });
+    const after = buildNewsDataset(authors, articles, {
       stories: [newsStory('road-works', 'completed')]
     });
 
@@ -80,6 +92,110 @@ describe('news story references', () => {
       ['ongoing', 'completed']
     );
     expect(after.articles[0]?.publishedIso).toBe(before.articles[0]?.publishedIso);
+  });
+
+  it('publishes a draft on the second linked article and hides it again when only one remains', () => {
+    const stories = [newsStory()];
+    const first = newsArticleEntry({ ...articleInput, stories: ['road-works'] });
+    const second = newsArticleEntry({
+      ...articleInput,
+      id: '2026/05/update',
+      stories: ['road-works']
+    });
+    const originalReferences = structuredClone(first.data.stories);
+
+    const stages = [[first], [first, second], [first]].map((entries) => {
+      const data = buildNewsDataset(authors, entries, { stories });
+      return {
+        stories: data.stories.map(({ id }) => id),
+        articles: data.articles.map(({ id, stories: refs }) => ({
+          id,
+          stories: refs.map((ref) => ref.id)
+        })),
+        pages: buildStoryPages(data.stories, data.articles).map(({ story }) => story.id)
+      };
+    });
+
+    expect(stages).toMatchInlineSnapshot(`
+      [
+        {
+          "articles": [
+            {
+              "id": "2026/05/road",
+              "stories": [],
+            },
+          ],
+          "pages": [],
+          "stories": [],
+        },
+        {
+          "articles": [
+            {
+              "id": "2026/05/road",
+              "stories": [
+                "road-works",
+              ],
+            },
+            {
+              "id": "2026/05/update",
+              "stories": [
+                "road-works",
+              ],
+            },
+          ],
+          "pages": [
+            "road-works",
+          ],
+          "stories": [
+            "road-works",
+          ],
+        },
+        {
+          "articles": [
+            {
+              "id": "2026/05/road",
+              "stories": [],
+            },
+          ],
+          "pages": [],
+          "stories": [],
+        },
+      ]
+    `);
+    expect(first.data.stories).toEqual(originalReferences);
+  });
+
+  it('keeps published story links when the same article also belongs to a draft', () => {
+    const data = buildNewsDataset(
+      authors,
+      [
+        newsArticleEntry({ ...articleInput, stories: ['road-works', 'draft'] }),
+        newsArticleEntry({ ...articleInput, id: '2026/05/update', stories: ['road-works'] })
+      ],
+      { stories: [newsStory(), newsStory('draft')] }
+    );
+
+    expect({
+      stories: data.stories.map(({ id }) => id),
+      articleStories: data.byId.get(articleInput.id)?.stories.map(({ id }) => id)
+    }).toMatchInlineSnapshot(`
+      {
+        "articleStories": [
+          "road-works",
+        ],
+        "stories": [
+          "road-works",
+        ],
+      }
+    `);
+  });
+
+  it('rejects stories with no linked articles before filtering publication', () => {
+    expect(() =>
+      buildNewsDataset(authors, [], { stories: [newsStory('empty-story')] })
+    ).toThrowErrorMatchingInlineSnapshot(
+      `[Error: news story "empty-story" has no linked articles]`
+    );
   });
 
   it('rejects unknown story IDs eagerly with the article and story in the error', () => {

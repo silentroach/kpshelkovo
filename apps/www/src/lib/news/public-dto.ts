@@ -99,7 +99,6 @@ export interface NewsPublicStoryRef {
   readonly id: string;
   readonly title: string;
   readonly status: 'ongoing' | 'completed';
-  readonly asOf: string;
   readonly url: string;
   readonly markdownUrl: string;
 }
@@ -220,7 +219,6 @@ const toPublicStoryRef = (story: NewsStoryRef): NewsPublicStoryRef => ({
   id: story.id,
   title: story.title,
   status: story.status,
-  asOf: story.asOf,
   url: fullUrl(story.url),
   markdownUrl: fullUrl(story.markdownUrl)
 });

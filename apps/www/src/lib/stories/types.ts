@@ -8,8 +8,6 @@ export interface NewsStory {
   readonly title: string;
   readonly summary: string;
   readonly status: NewsStoryStatus;
-  /** Date of the latest information in the editorial summary, in YYYY-MM-DD format. */
-  readonly asOf: string;
   readonly body: PreprocessedSiteMarkdownBody;
   readonly url: string;
   readonly markdownUrl: string;
@@ -19,7 +17,6 @@ export interface NewsStoryRef {
   readonly id: string;
   readonly title: string;
   readonly status: NewsStoryStatus;
-  readonly asOf: string;
   readonly url: string;
   readonly markdownUrl: string;
 }

@@ -5,6 +5,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { loadEventsData } from '@/lib/events/load';
 import type { EventRecord } from '@/lib/events/types';
 import { extractEditorialMaps } from '@/lib/markdown/editorial-maps';
+import { buildStoryPages } from '@/lib/stories/chronology';
 import { loadNewsStories } from '@/lib/stories/load';
 import type { NewsStory, NewsStoryRef } from '@/lib/stories/types';
 
@@ -131,7 +132,6 @@ const articleStories = (
       id: story.id,
       title: story.title,
       status: story.status,
-      asOf: story.asOf,
       url: story.url,
       markdownUrl: story.markdownUrl
     };
@@ -372,14 +372,24 @@ export function buildNewsDataset(
   const stories = opts?.stories ?? [];
   const storiesById = new Map(stories.map((story) => [story.id, story]));
 
-  const articles: readonly NewsArticle[] = articlesData
+  const normalizedArticles: readonly NewsArticle[] = articlesData
     .map((item: ArticleEntry) =>
       normalizeArticle(item, authors, mentionRegistry, now, eventsByReferenceKey, storiesById)
     )
     .sort(compareArticlesPublishedDesc);
 
-  validateUniqueIds(articles);
-  validateDayKeyConflicts(articles);
+  validateUniqueIds(normalizedArticles);
+  validateDayKeyConflicts(normalizedArticles);
+
+  const publishedStoryIds = new Set(
+    buildStoryPages(stories, normalizedArticles)
+      .filter((page) => page.articles.length >= 2)
+      .map((page) => page.story.id)
+  );
+  const articles: readonly NewsArticle[] = normalizedArticles.map((article) => ({
+    ...article,
+    stories: article.stories.filter((story) => publishedStoryIds.has(story.id))
+  }));
 
   const list: readonly NewsListArticle[] = articles.map(toListArticle);
   const archiveSummaries = archiveSummaryMap(
@@ -396,7 +406,7 @@ export function buildNewsDataset(
 
   return {
     articles,
-    stories,
+    stories: stories.filter((story) => publishedStoryIds.has(story.id)),
     home,
     archives,
     tags,

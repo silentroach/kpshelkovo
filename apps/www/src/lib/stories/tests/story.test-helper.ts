@@ -11,8 +11,7 @@ export const newsStoryEntry = (
   data: RawNewsStorySchema.parse({
     title: 'Ремонт дороги',
     summary: 'Ход ремонта и сроки работ.',
-    status,
-    as_of: '08.12.2026'
+    status
   }),
   body: 'Работы продолжаются. [Первое сообщение](/news/2026/05/road/).'
 });

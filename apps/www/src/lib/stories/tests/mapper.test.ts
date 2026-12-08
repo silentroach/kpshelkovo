@@ -13,7 +13,6 @@ describe('news story mapping', () => {
     expect(mapRawNewsStory(newsStoryEntry('road-works', 'completed'), new Map()))
       .toMatchInlineSnapshot(`
         {
-          "asOf": "2026-12-08",
           "body": "Работы продолжаются. [Первое сообщение](/news/2026/05/road/).",
           "id": "road-works",
           "markdownUrl": "/stories/road-works/index.md",

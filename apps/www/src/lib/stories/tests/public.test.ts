@@ -22,7 +22,6 @@ const story: NewsStory = {
   title: 'Водоснабжение',
   summary: 'Проверка нового источника.',
   status: 'ongoing',
-  asOf: '2024-06-10',
   body: 'Проверка продолжается.',
   url: '/stories/water/',
   markdownUrl: '/stories/water/index.md'
@@ -33,6 +32,13 @@ const entries = [
     title: 'Начало проверки',
     summary: 'Взяли пробы воды.',
     date: '01.05.2024 12:00',
+    stories: [story.id]
+  }),
+  newsArticleEntry({
+    id: '2024/05/update',
+    title: 'Продолжение проверки',
+    summary: 'Получили результаты.',
+    date: '02.05.2024 10:00',
     stories: [story.id]
   }),
   newsArticleEntry({
@@ -52,6 +58,24 @@ const data = news.buildNewsDataset(
 afterEach(() => vi.restoreAllMocks());
 
 describe('stories public contract', () => {
+  it('omits a single-article draft from the feed and Markdown routes', async () => {
+    const draftEntries = entries.slice(0, 1);
+    const draft = news.buildNewsDataset(
+      [{ id: 'ig', data: { name: 'Редакция', kind: 'editorial' } }],
+      draftEntries,
+      newsArchiveSummaryEntries(draftEntries),
+      { stories: [story] }
+    );
+    vi.spyOn(news, 'loadNewsData').mockResolvedValue(draft);
+
+    expect(await getStaticPaths()).toEqual([]);
+    expect(await (await getStoriesMarkdown({} as never)).text()).not.toContain(story.markdownUrl);
+    const payload = newsPublicPayloadSchema.parse(
+      JSON.parse(JSON.stringify(toNewsPublicPayload(draft)))
+    );
+    expect(payload.articles[0]).not.toHaveProperty('stories');
+  });
+
   it('publishes compact absolute refs, omits absent refs and keeps news publication freshness', () => {
     const payload = newsPublicPayloadSchema.parse(
       JSON.parse(JSON.stringify(toNewsPublicPayload(data)))
@@ -63,7 +87,6 @@ describe('stories public contract', () => {
       {
         "stories": [
           {
-            "asOf": "2024-06-10",
             "id": "water",
             "markdownUrl": "https://kpshelkovo.online/stories/water/index.md",
             "status": "ongoing",
@@ -96,7 +119,6 @@ describe('stories public contract', () => {
           required: z.array(z.string()),
           properties: z
             .object({
-              asOf: z.object({ format: z.literal('date') }),
               status: z.object({ enum: z.array(z.string()) }),
               url: z.object({ format: z.literal('uri') }),
               markdownUrl: z.object({ format: z.literal('uri') })
@@ -125,7 +147,6 @@ describe('stories public contract', () => {
       'id',
       'title',
       'status',
-      'asOf',
       'url',
       'markdownUrl'
     ]);
