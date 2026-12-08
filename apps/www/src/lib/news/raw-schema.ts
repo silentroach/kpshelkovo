@@ -120,6 +120,7 @@ export const RawNewsEventsSchema = z
 
 export const RawNewsStoriesSchema = z
   .array(reference('newsStories'))
+  .min(1)
   .superRefine((stories, ctx) => {
     const seen = new Set<string>();
     stories.forEach((story, index) => {
