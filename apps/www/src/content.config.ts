@@ -30,6 +30,8 @@ import { RawReviewSchema } from '@/lib/reviews/raw-schema';
 import { reviewSourceId } from '@/lib/reviews/source';
 import { RawStatusIncidentSchema } from '@/lib/status/raw-schema';
 import { statusSourceId } from '@/lib/status/source';
+import { RawNewsStorySchema } from '@/lib/stories/raw-schema';
+import { storySourceId } from '@/lib/stories/source';
 
 const events = defineCollection({
   loader: glob({
@@ -56,6 +58,15 @@ const newsArticles = defineCollection({
     generateId: ({ entry, data }) => articleSourceId(entry, data)
   }),
   schema: RawNewsArticleSchema
+});
+
+const newsStories = defineCollection({
+  loader: glob({
+    pattern: ['**/*.md', '!AGENTS.md', '!**/AGENTS.md'],
+    base: './src/data/news/stories',
+    generateId: ({ entry }) => storySourceId(entry)
+  }),
+  schema: RawNewsStorySchema
 });
 
 const newsArchiveSummaries = defineCollection({
@@ -189,6 +200,7 @@ export const collections = {
   events,
   newsAuthors,
   newsArticles,
+  newsStories,
   newsArchiveSummaries,
   settlements,
   statusIncidents,

@@ -1,4 +1,5 @@
 import type { EventRecord } from '@/lib/events/types';
+import type { NewsStory, NewsStoryRef } from '@/lib/stories/types';
 
 import type { PreprocessedSiteMarkdownBody } from '../markdown/render';
 import type { EntityMentionTarget } from '../mentions';
@@ -68,6 +69,7 @@ export interface NewsArticle {
   readonly photos: readonly NewsPhoto[];
   readonly attachments: readonly NewsAttachment[];
   readonly events: readonly NewsEvent[];
+  readonly stories: readonly NewsStoryRef[];
   readonly summary: string;
   readonly body: PreprocessedSiteMarkdownBody;
   readonly mentions: readonly EntityMentionTarget[];
@@ -136,6 +138,7 @@ export interface NewsHomeData {
 
 export interface NewsDataset {
   readonly articles: readonly NewsArticle[];
+  readonly stories: readonly NewsStory[];
   readonly home: NewsHomeData;
   readonly archives: NewsArchives;
   readonly tags: readonly NewsTagPage[];

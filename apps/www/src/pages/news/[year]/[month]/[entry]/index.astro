@@ -5,6 +5,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import NewsAttachments from '@/components/news/NewsAttachments.astro';
 import EventWidget from '@/components/events/EventWidget.astro';
 import NewsMeta from '@/components/news/NewsMeta.astro';
+import NewsStories from '@/components/stories/NewsStories.astro';
 import NewsPhotos from '@/components/news/NewsPhotos.astro';
 import EditorialMapScript from '@/components/maps/EditorialMapScript.astro';
 import '@/components/maps/editorial-map.css';
@@ -123,8 +124,18 @@ const schema = newsArticleSchema({
         <Breadcrumbs items={breadcrumbs} linkLast />
       </div>
       <header class="news-article-header__content">
-        <div class="news-article-heading">
-          <PageHeading title={article.title} />
+        <PageHeading title={article.title} />
+        <div class="news-article-meta">
+          <NewsStories stories={article.stories} />
+          <NewsMeta
+            publishedIso={article.publishedIso}
+            author={article.author}
+            fullAuthorName
+            areas={article.areas}
+            appliesToAllAreas={article.appliesToAllAreas}
+            sourceUrl={article.sourceUrl}
+            className="news-meta--inline"
+          />
           {article.tags.length > 0 && (
             <ul class="news-article-tags">
               {article.tags.map((item) => (
@@ -141,14 +152,6 @@ const schema = newsArticleSchema({
             </ul>
           )}
         </div>
-        <NewsMeta
-          publishedIso={article.publishedIso}
-          author={article.author}
-          fullAuthorName
-          areas={article.areas}
-          appliesToAllAreas={article.appliesToAllAreas}
-          sourceUrl={article.sourceUrl}
-        />
       </header>
       {bodyHtml && (
         <div class="news-article-body">
@@ -186,8 +189,14 @@ const schema = newsArticleSchema({
     margin-block-end: 1rem;
   }
 
-  .news-article-heading > :global(:not(:last-child)) {
-    margin-block-end: 0.875rem;
+  .news-article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.375rem 1rem;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    line-height: 1.5rem;
   }
 
   .news-article-tags {
@@ -196,9 +205,9 @@ const schema = newsArticleSchema({
     column-gap: 0.75rem;
     row-gap: 0.375rem;
     color: var(--color-text-muted);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 400;
-    line-height: 1.25rem;
+    line-height: 1.5rem;
   }
 
   .news-tag-inline-link {

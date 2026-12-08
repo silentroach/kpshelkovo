@@ -9,6 +9,10 @@ export const SEARCH_SECTIONS = {
     id: 'news',
     label: 'Новости'
   },
+  stories: {
+    id: 'stories',
+    label: 'Ход событий'
+  },
   status: {
     id: 'status',
     label: 'Статус'

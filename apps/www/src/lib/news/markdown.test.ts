@@ -49,6 +49,7 @@ const article = (input?: Partial<NewsArticle>): NewsArticle => ({
   photos: [],
   attachments: [],
   events: [],
+  stories: [],
   summary: 'Краткое описание новости.',
   body: 'Текст новости.',
   mentions: [],
@@ -352,6 +353,7 @@ ignored: true
     const year = yearArchive(2026, [month]);
     const data: NewsDataset = {
       articles: [latestArticle],
+      stories: [],
       home: { pinned: [], latest: [latestArticle] },
       archives: {
         years: [year],
@@ -366,5 +368,6 @@ ignored: true
     expect(buildNewsHomeMarkdown(data)).toContain(
       '[Архив новостей](https://kpshelkovo.online/news/archive/index.md)'
     );
+    expect(buildNewsHomeMarkdown(data)).not.toContain('/stories/');
   });
 });

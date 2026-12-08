@@ -31,7 +31,9 @@ const getCurrent = (href: string): 'page' | 'location' | undefined => {
 
   return currentPathname.startsWith(href) ? 'location' : undefined;
 };
-const newsCurrent = getCurrent('/news/');
+const newsCurrent = currentPathname.startsWith('/stories/')
+  ? 'location'
+  : getCurrent('/news/');
 // Temporarily hidden until the events section is ready for the main menu.
 // const eventsCurrent = getCurrent('/events/');
 const placesCurrent = getCurrent('/map/');

@@ -1,6 +1,6 @@
 import { contentDateSchema } from '../content-date';
 import type { NewsArchiveSummaryEntry, NewsArticleEntry, NewsAuthorEntry } from './load';
-import { RawNewsEventsSchema, type RawNewsEventInput } from './raw-schema';
+import { RawNewsEventsSchema, RawNewsStoriesSchema, type RawNewsEventInput } from './raw-schema';
 
 const testDate = contentDateSchema('test date');
 
@@ -49,6 +49,7 @@ export const newsArticleEntry = (input: {
   readonly pinned?: boolean;
   readonly pinned_until?: string;
   readonly events?: readonly RawNewsEventInput[];
+  readonly stories?: readonly string[];
   readonly photos?: ReadonlyArray<NonNullable<NewsArticleEntry['data']['photos']>[number]>;
   readonly searchAliases?: readonly string[];
   readonly tags?: readonly string[];
@@ -63,6 +64,7 @@ export const newsArticleEntry = (input: {
     pinned: input.pinned,
     pinned_until: input.pinned_until ? testDate.parse(input.pinned_until) : undefined,
     events: input.events ? RawNewsEventsSchema.parse(input.events) : undefined,
+    stories: input.stories ? RawNewsStoriesSchema.parse(input.stories) : undefined,
     photos: input.photos,
     search_aliases: input.searchAliases,
     tags: input.tags?.slice()

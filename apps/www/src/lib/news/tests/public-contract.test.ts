@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { testPlace } from '@/lib/places/tests/place.test-helper';
+import type { NewsStory } from '@/lib/stories/types';
 
 import { newsArticleEntry, newsArchiveSummaryEntries } from '../load.test-helper';
 import type { NewsPublicPayload } from '../public-dto';
@@ -27,6 +28,16 @@ beforeAll(async () => {
 
 afterEach(() => vi.restoreAllMocks());
 
+const story: NewsStory = {
+  id: 'contract-story',
+  title: 'Contract story',
+  summary: 'Story summary',
+  status: 'ongoing',
+  body: 'Story body',
+  url: '/stories/contract-story/',
+  markdownUrl: '/stories/contract-story/index.md'
+};
+
 const dataset = (full = true): NewsDataset => {
   const entry = newsArticleEntry({
     id: '2026/05/contract',
@@ -34,6 +45,7 @@ const dataset = (full = true): NewsDataset => {
     summary: 'Contract summary',
     date: '01.05.2026 09:00',
     body: 'Article body',
+    stories: full ? [story.id] : undefined,
     events: [
       {
         slug: 'meeting',
@@ -67,7 +79,7 @@ const dataset = (full = true): NewsDataset => {
         ]
       }
     }
-  ];
+  ].flatMap((article) => [article, { ...article, id: `${article.id}-previous` }]);
   return news.buildNewsDataset(
     [
       {
@@ -82,6 +94,7 @@ const dataset = (full = true): NewsDataset => {
     articles,
     newsArchiveSummaryEntries(articles),
     {
+      stories: full ? [story] : [],
       eventsById: new Map([
         [
           'meeting',
@@ -168,7 +181,7 @@ describe('serialized news contracts', () => {
 
   it('validates a fully populated article through the real feed, schema and OpenAPI routes', async () => {
     const payload = await serializedFeed(dataset());
-    expect(payload.total_count).toBe(1);
+    expect(payload.total_count).toBe(2);
     expectValid(payload);
     expect(payload.articles[0]).not.toHaveProperty('cover');
     expect(standalone.$defs?.article.properties).not.toHaveProperty('cover');
@@ -186,8 +199,19 @@ describe('serialized news contracts', () => {
         "$.articles[0].events[0].coordinates",
         "$.articles[0].events[0].organizer",
         "$.articles[0].events[0].performer[0]",
+        "$.articles[0].stories[0]",
         "$.articles[0].photos[0]",
         "$.articles[0].attachments[0]",
+        "$.articles[1]",
+        "$.articles[1].author",
+        "$.articles[1].tags[0]",
+        "$.articles[1].events[0]",
+        "$.articles[1].events[0].coordinates",
+        "$.articles[1].events[0].organizer",
+        "$.articles[1].events[0].performer[0]",
+        "$.articles[1].stories[0]",
+        "$.articles[1].photos[0]",
+        "$.articles[1].attachments[0]",
         "$.archives",
         "$.archives.years[0]",
         "$.archives.years[0].months[0]",
@@ -281,6 +305,7 @@ describe('serialized news contracts', () => {
     ['$.articles[0]', 'areas', ['river', 'river']],
     ['$.articles[0]', 'areas', ['unknown']],
     ['$.articles[0]', 'events', []],
+    ['$.articles[0]', 'stories', []],
     ['$.articles[0].author', 'kind', 'unknown'],
     ['$.articles[0].author', 'url', 'relative'],
     ['$.articles[0].photos[0]', 'height', 1.5],
@@ -294,6 +319,9 @@ describe('serialized news contracts', () => {
     ['$.articles[0].events[0].coordinates', 'lng', 181],
     ['$.articles[0].events[0].organizer', 'type', 'unknown'],
     ['$.articles[0].events[0].performer[0]', 'name', ''],
+    ['$.articles[0].stories[0]', 'status', 'unknown'],
+    ['$.articles[0].stories[0]', 'url', '/stories/contract-story/'],
+    ['$.articles[0].stories[0]', 'markdownUrl', '/stories/contract-story/index.md'],
     ['$.archives.years[0]', 'year', 3000],
     ['$.archives.years[0].months[0]', 'month', 13],
     ['$.archives.years[0].months[0]', 'count', -1],

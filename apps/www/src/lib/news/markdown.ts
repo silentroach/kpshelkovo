@@ -14,6 +14,7 @@ import {
   parseTelegramCompanionFragment,
   transformTelegramEmbeds
 } from '@/lib/markdown/telegram-embeds-companion';
+import { storyStatusLabel } from '@/lib/stories/view';
 
 import { absoluteUrl } from '../site';
 import { NEWS_LATEST_LIMIT } from './config';
@@ -256,6 +257,21 @@ export function buildNewsArticleMarkdown(
       frontmatter: articleFrontmatter(article),
       children: [
         md.heading(1, article.title),
+        ...(article.stories.length > 0
+          ? [
+              md.paragraph('Ход событий:'),
+              md.list(
+                article.stories.map((story) =>
+                  md.listItem([
+                    md.paragraph([
+                      md.link(abs(story.markdownUrl), story.title),
+                      md.text(`. ${storyStatusLabel(story.status)}.`)
+                    ])
+                  ])
+                )
+              )
+            ]
+          : []),
         ...transformTelegramEmbeds(body, source),
         ...photoSection(article),
         ...attachmentSection(article.attachments)

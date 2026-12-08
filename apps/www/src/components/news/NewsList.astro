@@ -7,12 +7,14 @@ interface Props {
   readonly featured?: boolean;
   readonly empty?: string;
   readonly hideFirstBorder?: boolean;
+  readonly showPinned?: boolean;
 }
 
 const {
   articles,
   featured = false,
   empty,
+  showPinned = true,
   hideFirstBorder = false,
 } = Astro.props;
 const flushFirstBorder = !featured && hideFirstBorder;
@@ -28,7 +30,11 @@ const flushFirstBorder = !featured && hideFirstBorder;
   >
     {articles.map((article) => (
       <li>
-        <NewsCard article={article} featured={featured} />
+        <NewsCard
+          article={article}
+          featured={featured}
+          showPinned={showPinned}
+        />
       </li>
     ))}
   </ul>

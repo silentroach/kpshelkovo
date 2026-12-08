@@ -1,0 +1,71 @@
+---
+import { formatText, formatTextHtml } from '@shelkovo/typography';
+import { storyStatusLabel } from '@/lib/stories/view';
+import StoryStatus from './StoryStatus.astro';
+import type { NewsStoriesProps as Props } from './types';
+
+const { stories } = Astro.props;
+---
+
+{stories.length > 0 && (
+  <nav
+    class="news-stories"
+    aria-label="Ход событий по теме новости"
+    data-pagefind-ignore
+  >
+    <ul class="news-stories__list">
+      {stories.map((story) => (
+        <li>
+          <a
+            class="news-stories__link"
+            href={story.url}
+            aria-label={`Ход событий: ${formatText(story.title)}. ${storyStatusLabel(story.status)}`}
+            title={storyStatusLabel(story.status)}
+          >
+            <StoryStatus status={story.status} />
+            <span set:html={formatTextHtml(story.title)} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}
+
+<style>
+  .news-stories__list {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .news-stories__list > li {
+    display: flex;
+  }
+
+  .news-stories__link {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.375rem;
+    max-width: 100%;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.5rem;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+
+  .news-stories__link > :global(.story-status) {
+    margin-block-start: 0.25rem;
+  }
+
+  .news-stories__link:is(:hover, :focus-visible) {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .news-stories__link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+</style>

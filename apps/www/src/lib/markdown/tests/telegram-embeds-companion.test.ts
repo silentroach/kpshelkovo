@@ -95,6 +95,7 @@ describe('Telegram Markdown companion', () => {
       photos: [],
       attachments: [],
       events: [],
+      stories: [],
       summary: 'Описание новости.',
       body: original,
       mentions: []
@@ -103,6 +104,7 @@ describe('Telegram Markdown companion', () => {
     const markdown = buildNewsArticleMarkdown(article);
     const payload = toNewsPublicPayload({
       articles: [article],
+      stories: [],
       home: { pinned: [], latest: [] },
       archives: { years: [], byYear: new Map(), byMonth: new Map() },
       tags: [],

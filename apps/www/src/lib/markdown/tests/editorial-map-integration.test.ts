@@ -67,6 +67,7 @@ describe('editorial map integration', () => {
       photos: [],
       attachments: [],
       events: [],
+      stories: [],
       summary: 'Summary',
       body,
       mentions: []

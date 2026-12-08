@@ -49,6 +49,7 @@ const articleWithEvent = (
   pinned: false,
   photos: [],
   attachments: [],
+  stories: [],
   events: [
     {
       ...newsEventRecord({ place: 'club' }, undefined, new Map([['club', testPlace()]])),
@@ -83,6 +84,7 @@ const articleWithEvent = (
 
 const dataset = (articles: readonly NewsArticle[]): NewsDataset => ({
   articles,
+  stories: [],
   home: {
     pinned: [],
     latest: []
