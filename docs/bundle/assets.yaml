@@ -357,9 +357,9 @@
   bytes: 120
   brotli: 104
 - file: static/index.astro_astro_type_script_index_0_lang-2.XXXXXXXX.js
-  bytes: 7516
-  brotli: 3275
-  gzip: 3645
+  bytes: 7465
+  brotli: 3263
+  gzip: 3623
 - file: static/index.astro_astro_type_script_index_0_lang-3.XXXXXXXX.js
   bytes: 1429
   brotli: 640

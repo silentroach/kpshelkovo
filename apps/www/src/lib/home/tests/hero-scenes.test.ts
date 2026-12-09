@@ -1,6 +1,22 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { pickHeroScene } from '../hero-scenes';
+import { installHomeHeroScenes, pickHeroScene } from '../hero-scenes';
+
+it('handles later Astro page loads once after repeated installation', () => {
+  const document = Object.assign(new EventTarget(), { querySelector: vi.fn() });
+  vi.stubGlobal('document', document);
+  try {
+    installHomeHeroScenes();
+    installHomeHeroScenes();
+    document.querySelector.mockClear();
+
+    document.dispatchEvent(new Event('astro:page-load'));
+
+    expect(document.querySelector).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
 
 describe('home hero scene choice', () => {
   it.each([

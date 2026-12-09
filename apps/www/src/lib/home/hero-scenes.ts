@@ -38,61 +38,64 @@ export const mountHeroScene = (
 
   syncImage();
   resize();
-  svg.dataset.homeHeroPlaying = template.dataset.homeHeroScene;
   host.append(contents);
 };
 
+const considered = new WeakSet<HTMLElement>();
+
+const hydrate = async (): Promise<void> => {
+  const hero = document.querySelector<HTMLElement>('[data-home-hero-mode="night"]');
+  if (!hero) return;
+
+  const host = hero.querySelector<HTMLElement>('[data-home-hero-scenes]');
+  if (!host || considered.has(host)) return;
+  considered.add(host);
+
+  const image = hero.querySelector<HTMLImageElement>('[data-home-hero-image]');
+  const summary = hero.querySelector<HTMLElement>('[data-home-service-summary]');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!image || !summary || motion.matches) return;
+
+  try {
+    await image.decode();
+  } catch {
+    return;
+  }
+
+  if (
+    !host.isConnected ||
+    hero.dataset.homeHeroMode !== 'night' ||
+    !summary.hidden ||
+    motion.matches
+  )
+    return;
+
+  const templates = [
+    ...host.querySelectorAll<HTMLTemplateElement>('template[data-home-hero-scene]')
+  ];
+  const weights = templates.map((template) => Number(template.dataset.weight));
+  const index = pickHeroScene(weights, Number(host.dataset.homeHeroScenes), Math.random());
+  const template = templates[index];
+  if (!template) return;
+
+  const controller = new AbortController();
+  const { signal } = controller;
+  const stop = (): void => {
+    if (motion.matches || !summary.hidden) controller.abort();
+  };
+  const watcher = new MutationObserver(stop);
+  watcher.observe(summary, { attributeFilter: ['hidden'] });
+  signal.addEventListener('abort', () => watcher.disconnect(), { once: true });
+  document.addEventListener('astro:before-swap', () => controller.abort(), { signal });
+  motion.addEventListener('change', stop, { signal });
+  mountHeroScene(host, template, image, signal);
+};
+
+const run = (): void => {
+  void hydrate();
+};
+
 export const installHomeHeroScenes = (): void => {
-  const considered = new WeakSet<HTMLElement>();
-  const hydrate = async (): Promise<void> => {
-    const hero = document.querySelector<HTMLElement>('[data-home-hero-mode="night"]');
-    const host = hero?.querySelector<HTMLElement>('[data-home-hero-scenes]');
-    if (!host || considered.has(host)) return;
-    considered.add(host);
-
-    const image = hero?.querySelector<HTMLImageElement>('[data-home-hero-image]');
-    const summary = hero?.querySelector<HTMLElement>('[data-home-service-summary]');
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    if (!image || !summary || motion.matches) return;
-
-    try {
-      await image.decode();
-    } catch {
-      return;
-    }
-
-    if (
-      !host.isConnected ||
-      hero?.dataset.homeHeroMode !== 'night' ||
-      !summary.hidden ||
-      motion.matches
-    )
-      return;
-
-    const templates = [
-      ...host.querySelectorAll<HTMLTemplateElement>('template[data-home-hero-scene]')
-    ];
-    const weights = templates.map((template) => Number(template.dataset.weight));
-    const index = pickHeroScene(weights, Number(host.dataset.homeHeroScenes), Math.random());
-    const template = templates[index];
-    if (!template) return;
-
-    const controller = new AbortController();
-    const { signal } = controller;
-    const stop = (): void => {
-      if (motion.matches || !summary.hidden) controller.abort();
-    };
-    const watcher = new MutationObserver(stop);
-    watcher.observe(summary, { attributeFilter: ['hidden'] });
-    signal.addEventListener('abort', () => watcher.disconnect(), { once: true });
-    document.addEventListener('astro:before-swap', () => controller.abort(), { signal });
-    motion.addEventListener('change', stop, { signal });
-    mountHeroScene(host, template, image, signal);
-  };
-  const run = (): void => {
-    void hydrate();
-  };
-
   document.addEventListener('astro:page-load', run);
   run();
 };
