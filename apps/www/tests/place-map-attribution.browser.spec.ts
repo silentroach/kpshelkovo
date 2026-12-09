@@ -35,6 +35,11 @@ for (const width of [320, 390, 512, 1024]) {
         expect((await bounds(osm)).bottom).toBeLessThanOrEqual(initialBounds.top);
       }
       const targets = showRoads ? [button, terms, logo, osm] : [button, terms, logo];
+      await expect(logo).toHaveAccessibleName('Яндекс Карты');
+      await terms.focus();
+      // WebKit on macOS includes links in keyboard navigation with Option+Tab.
+      await page.keyboard.press(process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
+      await expect(logo).toBeFocused();
       await expect(yandex).toBeInViewport({ ratio: 1 });
       const logoTop = (await bounds(logo)).top;
       expect((await bounds(yandex)).bottom).toBeLessThanOrEqual(logoTop);
