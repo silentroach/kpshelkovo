@@ -2,57 +2,74 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import type { ImageMetadata } from 'astro';
+import Firework from './Firework.astro';
 import Headlights from './Headlights.astro';
 import Porch from './Porch.astro';
 
 interface Props {
   readonly panorama: ImageMetadata & { readonly fsPath?: string };
-  readonly labels?: boolean;
+  readonly preview?: boolean;
 }
 
-const { panorama, labels = false } = Astro.props;
-const winterNight = {
-  width: 2048,
-  height: 682,
-  sha256: 'fbdc2fcd038aaf8a671189a3b91e55e0d8543a229e458eeb3e69dc636f90df82',
+const { panorama, preview = false } = Astro.props;
+const nightScenes = {
+  viewBox: { width: 2048, height: 682 },
   staticChance: 0.7,
+  sources: [
+    {
+      width: 2048,
+      height: 682,
+      sha256:
+        'fbdc2fcd038aaf8a671189a3b91e55e0d8543a229e458eeb3e69dc636f90df82',
+    },
+    {
+      width: 2172,
+      height: 724,
+      sha256:
+        '27c25a9ae858ccd50e7bc99a0ca95f2657d65a90d02587c97cc566b94569a402',
+    },
+  ],
   scenes: [
-    { id: 'headlights', label: 'Машина', weight: 1, Scene: Headlights },
-    { id: 'porch', label: 'Крыльцо', weight: 1, Scene: Porch },
+    { id: 'headlights', label: 'Машина', weight: 5, Scene: Headlights },
+    { id: 'porch', label: 'Крыльцо', weight: 5, Scene: Porch },
+    { id: 'firework', label: 'Фейерверк', weight: 2, Scene: Firework },
   ],
 };
+const source = nightScenes.sources.find(
+  ({ width, height }) => width === panorama.width && height === panorama.height,
+);
+const { width, height } = nightScenes.viewBox;
 const matches =
-  panorama.width === winterNight.width &&
-  panorama.height === winterNight.height &&
+  source &&
   panorama.fsPath &&
   createHash('sha256')
     .update(await readFile(panorama.fsPath))
-    .digest('hex') === winterNight.sha256;
+    .digest('hex') === source.sha256;
 ---
 
 {matches && (
   <div
     class="hero-scenes"
-    data-home-hero-scenes={winterNight.staticChance}
+    data-home-hero-scenes={nightScenes.staticChance}
     aria-hidden="true"
   >
-    {winterNight.scenes.map(({ id, label, weight, Scene }) => (
+    {nightScenes.scenes.map(({ id, label, weight, Scene }) => (
       <template
         data-home-hero-scene={id}
         data-weight={weight}
-        data-label={labels ? label : undefined}
+        data-label={preview ? label : undefined}
       >
         <svg
           class="hero-scene"
-          viewBox={`0 0 ${winterNight.width} ${winterNight.height}`}
+          viewBox={`0 0 ${width} ${height}`}
           preserveAspectRatio="xMinYMid slice"
         >
           <defs>
             <image
               id="home-hero-scene-image"
               data-scene-image
-              width={winterNight.width}
-              height={winterNight.height}
+              width={width}
+              height={height}
               preserveAspectRatio="none"
             />
           </defs>

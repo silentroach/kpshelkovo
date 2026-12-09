@@ -104,7 +104,14 @@ describe('home hero markup', () => {
     }
     expect(fallback).toContain(`home-hero-night${suffix}.png`);
     expect(fallback).toContain(` ${width}w"`);
-    expect(html.includes('data-home-hero-scene="headlights"')).toBe(suffix === '-winter');
+    expect([...html.matchAll(/data-home-hero-scene="([^"]+)"/gu)].map((match) => match[1]))
+      .toMatchInlineSnapshot(`
+        [
+          "headlights",
+          "porch",
+          "firework",
+        ]
+      `);
     expect(html).toMatch(
       new RegExp(`property="og:image" content="[^"]*/home-social${suffix}\\.jpg`)
     );

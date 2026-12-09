@@ -23,11 +23,13 @@ describe('home hero scene choice', () => {
     [0, -1],
     [0.699999, -1],
     [0.7, 0],
-    [0.849999, 0],
-    [0.85, 1],
-    [0.999999, 1]
+    [0.824999, 0],
+    [0.825, 1],
+    [0.949999, 1],
+    [0.95, 2],
+    [0.999999, 2]
   ])('maps a draw of %s to scene index %s', (roll, expected) => {
-    expect(pickHeroScene([1, 1], 0.7, roll)).toBe(expected);
+    expect(pickHeroScene([5, 5, 2], 0.7, roll)).toBe(expected);
   });
 
   it('shares the animation chance by weight when a third scene is added', () => {
