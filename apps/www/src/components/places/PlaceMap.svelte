@@ -1457,6 +1457,12 @@
             },
             [schemeLayer, new ymaps3.YMapDefaultFeaturesLayer()]
           );
+          // The SDK creates the logo link with a background image and no text.
+          mapContainer
+            .querySelector(
+              'a.ymaps3--map-copyrights__logo:empty:not([aria-label], [aria-labelledby], [title])'
+            )
+            ?.setAttribute('aria-label', 'Яндекс Карты');
         })();
         // Observe both branches immediately, including failures before SDK/layout readiness.
         const [, [base, clusterer]] = await Promise.all([basemapRequest, objectsRequest]);
