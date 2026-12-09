@@ -31,9 +31,11 @@ const period = month ? formatEventMonth(month) : undefined;
 const title = root
   ? 'События — Шелково Онлайн'
   : `${period} — События — Шелково Онлайн`;
-const description = month
-  ? eventPageDescription(formatEventMonth(month), month.events)
-  : 'Календарь мероприятий для жителей Шелково и соседних посёлков. Опубликованных событий пока нет.';
+const description = root
+  ? 'Календарь мероприятий для жителей Шелково и соседних посёлков: даты, места, условия участия и сообщения организаторов. Архив событий по месяцам.'
+  : month
+    ? eventPageDescription(formatEventMonth(month), month.events)
+    : 'Календарь мероприятий для жителей Шелково и соседних посёлков. Опубликованных событий пока нет.';
 const navigation = month
   ? eventMonthNavigation(calendar, month.id, view)
   : undefined;
