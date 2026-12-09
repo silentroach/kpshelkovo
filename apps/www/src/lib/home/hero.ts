@@ -28,8 +28,8 @@ export const hydrateHomeHero = (root: ParentNode = document, date = new Date()):
   }
 
   if (src && srcset) {
-    image.srcset = srcset;
-    image.src = src;
+    if (image.srcset !== srcset) image.srcset = srcset;
+    if (image.getAttribute('src') !== src) image.src = src;
     image.hidden = false;
   }
 };

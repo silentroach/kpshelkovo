@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest';
+
+import { pickHeroScene } from '../hero-scenes';
+
+describe('home hero scene choice', () => {
+  it.each([
+    [0, -1],
+    [0.699999, -1],
+    [0.7, 0],
+    [0.849999, 0],
+    [0.85, 1],
+    [0.999999, 1]
+  ])('maps a draw of %s to scene index %s', (roll, expected) => {
+    expect(pickHeroScene([1, 1], 0.7, roll)).toBe(expected);
+  });
+
+  it('shares the animation chance by weight when a third scene is added', () => {
+    const rolls = [0.699999, 0.71, 0.81, 0.915, 0.949999, 0.96, 0.999999];
+    expect(rolls.map((roll) => pickHeroScene([2, 3, 1], 0.7, roll))).toMatchInlineSnapshot(`
+      [
+        -1,
+        0,
+        1,
+        1,
+        1,
+        2,
+        2,
+      ]
+    `);
+  });
+});
