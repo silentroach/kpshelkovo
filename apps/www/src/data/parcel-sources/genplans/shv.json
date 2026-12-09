@@ -1,7 +1,7 @@
 {
   "part": "shv",
   "page": "https://genplan.zmotech.ru/shelkovo-village/",
-  "capturedAt": "2026-12-06T18:41:44.343Z",
+  "capturedAt": "2026-12-09T19:05:42.473Z",
   "plots": [
     {
       "id": "A3",
@@ -2402,7 +2402,7 @@
       "cadastralReference": "50:33:0010101:1583",
       "status": "Свободен",
       "location": "деревья на участке",
-      "objectprice": 5048900
+      "objectprice": 4799000
     },
     {
       "id": "F10",
