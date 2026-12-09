@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Зимняя панорама · Примерка для Шелково</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, sans-serif;
+      color: #242f2b;
+      background: #f7f7f2;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+    }
+    main {
+      max-width: 1540px;
+      margin: auto;
+      padding: clamp(16px, 3vw, 48px);
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.65rem;
+      margin-bottom: 1.15rem;
+    }
+    h1 {
+      margin: 0;
+      font:
+        bold clamp(1.7rem, 3vw, 2.8rem)/1.1 Georgia,
+        serif;
+    }
+    header span {
+      font-size: 0.9rem;
+      color: #56625b;
+    }
+    figure {
+      margin: 0 auto;
+      overflow: hidden;
+      background: #192d44;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      height: clamp(20rem, 37vw, 36rem);
+    }
+    figure.phone {
+      max-width: 390px;
+    }
+    figure.phone svg {
+      height: 320px;
+    }
+    .tools {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem 1rem;
+      margin-top: 1.2rem;
+    }
+    .stories {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    .stories a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: #254f3d;
+      text-underline-offset: 0.3em;
+    }
+    .stories a[aria-current='page'] {
+      font-weight: 650;
+      text-decoration-thickness: 2px;
+    }
+    #scene:not([data-story='car']) #car,
+    #scene:not([data-story='porch']) #porch {
+      display: none;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    button {
+      font: inherit;
+      min-height: 44px;
+      padding: 0.5rem 1rem;
+      color: #254f3d;
+      background: transparent;
+      border: 1px solid #87978b;
+      border-radius: 0.4rem;
+      cursor: pointer;
+    }
+    #replay,
+    button[aria-pressed='true'] {
+      background: #244c3c;
+      border-color: #244c3c;
+      color: white;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-height: 44px;
+    }
+    input {
+      accent-color: #365b48;
+      width: clamp(8rem, 18vw, 18rem);
+    }
+    output {
+      font-variant-numeric: tabular-nums;
+      min-width: 3.2em;
+    }
+    :focus-visible {
+      outline: 3px solid #946318;
+      outline-offset: 3px;
+    }
+    @media (max-width: 767px) {
+      main {
+        padding-inline: 0;
+      }
+      header,
+      .tools {
+        padding-inline: 1rem;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h1>Зимняя панорама</h1>
+      <span>Шелково · Зимняя ночь · Эскиз</span>
+    </header>
+    <figure>
+      <svg
+        id="scene"
+        data-story="none"
+        viewBox="0 0 2048 682"
+        preserveAspectRatio="xMidYMid slice"
+        role="img"
+        aria-label="Зимняя ночная панорама Шелково"
+      >
+        <defs>
+          <radialGradient id="beam">
+            <stop stop-color="white" stop-opacity=".8" />
+            <stop offset=".4" stop-color="white" stop-opacity=".48" />
+            <stop offset="1" stop-color="white" stop-opacity="0" />
+          </radialGradient>
+          <!-- Snow between the houses and the first row of trees, in source-image pixels. -->
+          <clipPath id="village-street">
+            <path
+              d="M324 505 Q303 508 295 516 Q286 525 324 530 Q347 534 370 537
+                     L370 533 Q347 530 325 526 Q301 522 305 517 Q310 510 325 507 Z"
+            />
+          </clipPath>
+          <filter
+            id="headlights"
+            filterUnits="userSpaceOnUse"
+            x="286"
+            y="500"
+            width="90"
+            height="40"
+            color-interpolation-filters="sRGB"
+          >
+            <feComponentTransfer>
+              <feFuncR type="linear" slope="1.65" intercept=".31" />
+              <feFuncG type="linear" slope="1.55" intercept=".27" />
+              <feFuncB type="linear" slope="1.15" intercept=".16" />
+            </feComponentTransfer>
+          </filter>
+          <mask id="moving-light" maskUnits="userSpaceOnUse" x="286" y="500" width="90" height="40">
+            <g>
+              <!-- Вершина поворота — примерно 27% пути. Торможение начинается на подходе. -->
+              <animateMotion
+                dur="15s"
+                fill="freeze"
+                rotate="auto"
+                calcMode="linear"
+                keyTimes="0;.10;.18;.25;.37;.44;.55;.72;1"
+                keyPoints="0;.125;.200;.245;.320;.373;.472;.650;1"
+                path="M322 506.5 C312 509 299 515 299.8 519.1 S316 526.1 329 528.7 S353 533 367 534.8"
+              />
+              <animate
+                attributeName="opacity"
+                dur="15s"
+                fill="freeze"
+                keyTimes="0;.08;.29;.45;.60;.91;1"
+                values="0;.62;.8;1;.76;.76;0"
+              />
+              <ellipse cx="3.5" rx="7.5" ry="1.9" fill="url(#beam)" />
+              <ellipse rx="1.25" ry=".95" fill="white" opacity=".8" />
+            </g>
+          </mask>
+          <radialGradient id="warm-pool">
+            <stop stop-color="#ffe4ab" />
+            <stop offset=".35" stop-color="#ffc783" stop-opacity=".75" />
+            <stop offset=".73" stop-color="#eaa15e" stop-opacity=".3" />
+            <stop offset="1" stop-color="#dc995a" stop-opacity="0" />
+          </radialGradient>
+          <!-- Локальное освещение снега под навесом, до ствола справа от входа. -->
+          <mask id="porch-snow" maskUnits="userSpaceOnUse" x="502" y="550" width="32" height="9">
+            <ellipse
+              cx="517.5"
+              cy="552.8"
+              rx="13"
+              ry="2.8"
+              transform="rotate(5 517.5 552.8)"
+              fill="url(#warm-pool)"
+            />
+          </mask>
+          <filter
+            id="snow-in-lamplight"
+            filterUnits="userSpaceOnUse"
+            x="502"
+            y="550"
+            width="32"
+            height="9"
+            color-interpolation-filters="sRGB"
+          >
+            <feComponentTransfer>
+              <feFuncR type="linear" slope="1.32" intercept=".30" />
+              <feFuncG type="linear" slope="1.12" intercept=".17" />
+              <feFuncB type="linear" slope=".88" intercept=".06" />
+            </feComponentTransfer>
+          </filter>
+        </defs>
+        <image
+          id="panorama"
+          href="../../../../apps/www/src/assets/home/home-hero-night-winter.png"
+          width="2048"
+          height="682"
+        />
+        <g id="car" clip-path="url(#village-street)">
+          <use href="#panorama" filter="url(#headlights)" mask="url(#moving-light)" />
+        </g>
+        <g id="porch">
+          <g opacity="0">
+            <animate
+              attributeName="opacity"
+              begin=".8s"
+              dur="6.4s"
+              fill="freeze"
+              keyTimes="0;.035;.09;.91;.94;1"
+              values="0;.86;1;1;.18;0"
+            />
+            <use href="#panorama" filter="url(#snow-in-lamplight)" mask="url(#porch-snow)" />
+            <ellipse cx="514.2" cy="547.4" rx="3.1" ry="2.4" fill="url(#warm-pool)" opacity=".72" />
+            <ellipse cx="514.2" cy="547.1" rx=".8" ry=".55" fill="#ffeac1" />
+          </g>
+          <g transform="translate(508 541.3)" opacity="0">
+            <animate
+              attributeName="opacity"
+              begin="3.8s"
+              dur=".45s"
+              fill="freeze"
+              values="0;.78;1"
+            />
+            <ellipse rx="4.3" ry="1.95" fill="url(#warm-pool)" opacity=".48" />
+            <path d="M-1.95 -1h1.6v2h-1.6z M.18 -1h1.6v2H.18z" fill="#f3bd7a" />
+          </g>
+        </g>
+      </svg>
+    </figure>
+    <div class="tools">
+      <nav class="stories" aria-label="Выбор сцены">
+        <a href="./preview.html" data-choice="random">Случайный выбор</a>
+        <a href="?scene=car" data-choice="car">Машина</a>
+        <a href="?scene=porch" data-choice="porch">Крыльцо</a>
+      </nav>
+      <button id="replay" type="button">Смотреть сначала</button>
+      <button id="phone" type="button" aria-pressed="false">Вид с телефона</button>
+      <label>Кадр <input id="time" type="range" min="0" max="15" step=".1" value="0" /></label>
+      <output for="time" id="clock" aria-live="off">0,0 с</output>
+    </div>
+  </main>
+  <script>
+    const scene = document.querySelector('#scene');
+    const time = document.querySelector('#time');
+    const clock = document.querySelector('#clock');
+    const phone = document.querySelector('#phone');
+    const narrow = matchMedia('(max-width: 767px)');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    function drawStory() {
+      if (reduced.matches) return 'none';
+      const roll = Math.random();
+      if (roll < 0.7) return 'none';
+      return roll < 0.85 ? 'car' : 'porch';
+    }
+
+    const requested = new URLSearchParams(location.search).get('scene');
+    const choice = requested === 'car' || requested === 'porch' ? requested : 'random';
+    const story = choice === 'random' ? drawStory() : choice;
+    scene.dataset.story = story;
+    document.querySelector(`[data-choice="${choice}"]`).setAttribute('aria-current', 'page');
+    if (story === 'none') {
+      document.querySelector('#replay').hidden = true;
+      time.closest('label').hidden = true;
+      clock.hidden = true;
+    } else if (story === 'car') {
+      document.querySelector('h1').textContent = 'Кто-то едет домой';
+      scene.setAttribute(
+        'aria-label',
+        'Вдалеке под освещёнными домами фары скользят по изгибу улицы и скрываются за деревьями.'
+      );
+    } else {
+      document.querySelector('h1').textContent = 'Свет на крыльце';
+      scene.setAttribute(
+        'aria-label',
+        'У дальнего дома загорается свет над входом и освещает снег. Когда свет снаружи гаснет, окно остаётся тёплым.'
+      );
+      time.max = '8';
+    }
+    document.title = `${document.querySelector('h1').textContent} · Примерка для Шелково`;
+    const end = Number(time.max);
+    let frame;
+
+    scene.pauseAnimations();
+    scene.setCurrentTime(0);
+
+    function showTime(seconds) {
+      time.value = seconds;
+      clock.textContent = `${seconds.toFixed(1).replace('.', ',')} с`;
+    }
+
+    function tick() {
+      const current = Math.min(end, scene.getCurrentTime());
+      showTime(current);
+      if (current < end) frame = requestAnimationFrame(tick);
+      else scene.pauseAnimations();
+    }
+
+    function seek(seconds) {
+      cancelAnimationFrame(frame);
+      scene.pauseAnimations();
+      scene.setCurrentTime(seconds);
+      showTime(seconds);
+    }
+
+    function replay() {
+      seek(0);
+      scene.unpauseAnimations();
+      frame = requestAnimationFrame(tick);
+    }
+
+    function crop() {
+      const phoneView = phone.getAttribute('aria-pressed') === 'true';
+      scene.closest('figure').classList.toggle('phone', phoneView);
+      scene.setAttribute(
+        'preserveAspectRatio',
+        phoneView || narrow.matches ? 'xMinYMid slice' : 'xMidYMid slice'
+      );
+    }
+
+    crop();
+    narrow.addEventListener('change', crop);
+    reduced.addEventListener('change', () => {
+      if (reduced.matches) seek(end);
+    });
+    document.querySelector('#replay').addEventListener('click', replay);
+    time.addEventListener('input', () => seek(Number(time.value)));
+    phone.addEventListener('click', () => {
+      phone.setAttribute('aria-pressed', String(phone.getAttribute('aria-pressed') !== 'true'));
+      crop();
+    });
+    if (story !== 'none') {
+      window.addEventListener('load', () => (reduced.matches ? seek(end) : replay()));
+    }
+  </script>
+</html>

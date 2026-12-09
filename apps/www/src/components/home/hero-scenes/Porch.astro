@@ -1,0 +1,75 @@
+<defs>
+  <radialGradient id="home-warm-pool">
+    <stop stop-color="#ffe4ab" />
+    <stop offset=".35" stop-color="#ffc783" stop-opacity=".75" />
+    <stop offset=".73" stop-color="#eaa15e" stop-opacity=".3" />
+    <stop offset="1" stop-color="#dc995a" stop-opacity="0" />
+  </radialGradient>
+  <mask
+    id="home-porch-snow"
+    maskUnits="userSpaceOnUse"
+    x="502"
+    y="550"
+    width="32"
+    height="9"
+  >
+    <ellipse
+      cx="517.5"
+      cy="552.8"
+      rx="13"
+      ry="2.8"
+      transform="rotate(5 517.5 552.8)"
+      fill="url(#home-warm-pool)"
+    />
+  </mask>
+  <filter
+    id="home-snow-in-lamplight"
+    filterUnits="userSpaceOnUse"
+    x="502"
+    y="550"
+    width="32"
+    height="9"
+    color-interpolation-filters="sRGB"
+  >
+    <feComponentTransfer>
+      <feFuncR type="linear" slope="1.32" intercept=".30" />
+      <feFuncG type="linear" slope="1.12" intercept=".17" />
+      <feFuncB type="linear" slope=".88" intercept=".06" />
+    </feComponentTransfer>
+  </filter>
+</defs>
+<g opacity="0">
+  <animate
+    attributeName="opacity"
+    begin=".8s"
+    dur="6.4s"
+    fill="freeze"
+    keyTimes="0;.035;.09;.91;.94;1"
+    values="0;.86;1;1;.18;0"
+  />
+  <use
+    href="#home-hero-scene-image"
+    filter="url(#home-snow-in-lamplight)"
+    mask="url(#home-porch-snow)"
+  />
+  <ellipse
+    cx="514.2"
+    cy="547.4"
+    rx="3.1"
+    ry="2.4"
+    fill="url(#home-warm-pool)"
+    opacity=".72"
+  />
+  <ellipse cx="514.2" cy="547.1" rx=".8" ry=".55" fill="#ffeac1" />
+</g>
+<g transform="translate(508 541.3)" opacity="0">
+  <animate
+    attributeName="opacity"
+    begin="3.8s"
+    dur=".45s"
+    fill="freeze"
+    values="0;.78;1"
+  />
+  <ellipse rx="4.3" ry="1.95" fill="url(#home-warm-pool)" opacity=".48" />
+  <path d="M-1.95 -1h1.6v2h-1.6z M.18 -1h1.6v2H.18z" fill="#f3bd7a" />
+</g>

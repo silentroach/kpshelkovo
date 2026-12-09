@@ -1,7 +1,12 @@
 /// <reference types="astro/client" />
 
+import { fileURLToPath } from 'node:url';
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import winterNight from '@/assets/home/home-hero-night-winter.png';
+// @ts-expect-error Astro components are resolved by Astro/Vitest at test time.
+import HomeHeroScenes from '@/components/home/hero-scenes/HomeHeroScenes.astro';
 // @ts-expect-error Astro page modules are resolved by Astro/Vitest at test time.
 import HomePage from '@/pages/index.astro';
 import { createAstroContainer } from '@/test/astro-container';
@@ -99,8 +104,33 @@ describe('home hero markup', () => {
     }
     expect(fallback).toContain(`home-hero-night${suffix}.png`);
     expect(fallback).toContain(` ${width}w"`);
+    expect([...html.matchAll(/data-home-hero-scene="([^"]+)"/gu)].map((match) => match[1]))
+      .toMatchInlineSnapshot(`
+        [
+          "headlights",
+          "porch",
+          "firework",
+        ]
+      `);
     expect(html).toMatch(
       new RegExp(`property="og:image" content="[^"]*/home-social${suffix}\\.jpg`)
     );
+  });
+
+  it('omits the scenes when the marked photo is replaced at the same dimensions', async () => {
+    const container = await createAstroContainer();
+    const html = await container.renderToString(HomeHeroScenes, {
+      props: {
+        panorama: {
+          width: winterNight.width,
+          height: winterNight.height,
+          fsPath: fileURLToPath(
+            new URL('../../../assets/home/home-hero-day-winter.png', import.meta.url)
+          )
+        }
+      }
+    });
+
+    expect(html).not.toContain('data-home-hero-scene=');
   });
 });

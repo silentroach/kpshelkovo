@@ -1,0 +1,64 @@
+<defs>
+  <radialGradient id="home-beam">
+    <stop stop-color="white" stop-opacity=".8" />
+    <stop offset=".4" stop-color="white" stop-opacity=".48" />
+    <stop offset="1" stop-color="white" stop-opacity="0" />
+  </radialGradient>
+  <clipPath id="home-village-street">
+    <path
+      d="M324 505 Q303 508 295 516 Q286 525 324 530 Q347 534 370 537
+             L370 533 Q347 530 325 526 Q301 522 305 517 Q310 510 325 507 Z"
+    />
+  </clipPath>
+  <filter
+    id="home-headlights"
+    filterUnits="userSpaceOnUse"
+    x="286"
+    y="500"
+    width="90"
+    height="40"
+    color-interpolation-filters="sRGB"
+  >
+    <feComponentTransfer>
+      <feFuncR type="linear" slope="1.65" intercept=".31" />
+      <feFuncG type="linear" slope="1.55" intercept=".27" />
+      <feFuncB type="linear" slope="1.15" intercept=".16" />
+    </feComponentTransfer>
+  </filter>
+  <mask
+    id="home-moving-light"
+    maskUnits="userSpaceOnUse"
+    x="286"
+    y="500"
+    width="90"
+    height="40"
+  >
+    <g>
+      <animateMotion
+        dur="15s"
+        fill="freeze"
+        rotate="auto"
+        calcMode="linear"
+        keyTimes="0;.10;.18;.25;.37;.44;.55;.72;1"
+        keyPoints="0;.125;.200;.245;.320;.373;.472;.650;1"
+        path="M322 506.5 C312 509 299 515 299.8 519.1 S316 526.1 329 528.7 S353 533 367 534.8"
+      />
+      <animate
+        attributeName="opacity"
+        dur="15s"
+        fill="freeze"
+        keyTimes="0;.08;.29;.45;.60;.91;1"
+        values="0;.62;.8;1;.76;.76;0"
+      />
+      <ellipse cx="3.5" rx="7.5" ry="1.9" fill="url(#home-beam)" />
+      <ellipse rx="1.25" ry=".95" fill="white" opacity=".8" />
+    </g>
+  </mask>
+</defs>
+<g clip-path="url(#home-village-street)">
+  <use
+    href="#home-hero-scene-image"
+    filter="url(#home-headlights)"
+    mask="url(#home-moving-light)"
+  />
+</g>
