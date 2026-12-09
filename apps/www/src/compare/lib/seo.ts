@@ -1,4 +1,4 @@
-import { formatCurrency } from '@shelkovo/format';
+import { count, formatCurrency } from '@shelkovo/format';
 import { BRAND_KEYWORDS, collectKeywords } from '@shelkovo/seo';
 
 import { formatTariffAuto, formatTariffSummary } from './format';
@@ -82,7 +82,7 @@ export const settlementSearchDescription = (
 
 export const compareHomeMeta = (totalSettlements: number) => ({
   title: compareTitle('Сравнение тарифов поселков'),
-  description: `Сравните ${totalSettlements} поселков по тарифам, инфраструктуре и сервисам: карточки, карта и разница с Шелково в одном месте.`,
+  description: `Сравните ${count(totalSettlements, ['поселок', 'поселка', 'поселков'])} по тарифам, инфраструктуре и сервисам. Карточки поселков, карта и разница в тарифах с Шелково.`,
   keywords: collectKeywords(COMPARE_KEYWORDS)
 });
 
