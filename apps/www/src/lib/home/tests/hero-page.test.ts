@@ -11,6 +11,8 @@ import HomeHeroScenes from '@/components/home/hero-scenes/HomeHeroScenes.astro';
 import HomePage from '@/pages/index.astro';
 import { createAstroContainer } from '@/test/astro-container';
 
+import { pickHeroScene } from '../hero-scenes';
+
 // Hero markup does not depend on news or Astro's generated content store.
 vi.mock('@/lib/news/load', () => ({ loadNewsArticles: async () => [] }));
 
@@ -110,11 +112,52 @@ describe('home hero markup', () => {
           "headlights",
           "porch",
           "firework",
+          "ufo",
         ]
       `);
     expect(html).toMatch(
       new RegExp(`property="og:image" content="[^"]*/home-social${suffix}\\.jpg`)
     );
+  });
+
+  it('reserves half of visits for the photo and the last percent for the UFO', async () => {
+    const container = await createAstroContainer();
+    const html = await container.renderToString(HomeHeroScenes, {
+      props: { panorama: winterNight }
+    });
+    const staticChance = Number(html.match(/data-home-hero-scenes="([^"]+)"/u)?.[1]);
+    const scenes = [...html.matchAll(/data-home-hero-scene="([^"]+)" data-weight="([^"]+)"/gu)];
+    const weights = scenes.map((scene) => Number(scene[2]));
+    const porchStart = 0.5 + 0.49 / 3;
+    const fireworkStart = 0.5 + 0.98 / 3;
+    const rolls = [
+      0,
+      0.499999,
+      0.5,
+      porchStart - 1e-6,
+      porchStart,
+      fireworkStart - 1e-6,
+      fireworkStart,
+      0.989999,
+      0.99,
+      0.999999
+    ];
+
+    expect(rolls.map((roll) => scenes[pickHeroScene(weights, staticChance, roll)]?.[1] ?? 'static'))
+      .toMatchInlineSnapshot(`
+        [
+          "static",
+          "static",
+          "headlights",
+          "headlights",
+          "porch",
+          "porch",
+          "firework",
+          "firework",
+          "ufo",
+          "ufo",
+        ]
+      `);
   });
 
   it('omits the scenes when the marked photo is replaced at the same dimensions', async () => {
