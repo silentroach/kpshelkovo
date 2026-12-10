@@ -1,6 +1,7 @@
 ---
 import HomeHeroScenes from '@/components/home/hero-scenes/HomeHeroScenes.astro';
 import { homePanoramas } from '@/lib/home/panoramas';
+import UfoPrototype from '../components/UfoPrototype.astro';
 
 const photos = [
   { label: 'Зима, ночь', image: homePanoramas.winter.night },
@@ -48,6 +49,8 @@ const photos = [
           alt="Панорама Шелково"
         />
         <HomeHeroScenes panorama={image} preview />
+        {(image === homePanoramas.winter.night ||
+          image === homePanoramas.summer.night) && <UfoPrototype />}
       </template>
     ))}
   </body>

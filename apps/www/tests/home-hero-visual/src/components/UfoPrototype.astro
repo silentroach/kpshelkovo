@@ -1,0 +1,217 @@
+<template data-home-hero-scene="ufo" data-label="НЛО и корова">
+  <svg viewBox="0 0 2048 682" preserveAspectRatio="xMinYMid slice">
+    <defs>
+      <radialGradient id="ufo-pool">
+        <stop stop-color="#dbf6ed" stop-opacity=".6" />
+        <stop offset="1" stop-color="#c1efeb" stop-opacity="0" />
+      </radialGradient>
+      <linearGradient id="ufo-beam">
+        <stop stop-color="#b3deda" stop-opacity="0" />
+        <stop offset=".18" stop-color="#bfebe6" stop-opacity=".16" />
+        <stop offset=".5" stop-color="#d8f6ed" stop-opacity=".34" />
+        <stop offset=".82" stop-color="#bfebe6" stop-opacity=".16" />
+        <stop offset="1" stop-color="#b3deda" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id="ufo-hull" x2="0" y2="1">
+        <stop stop-color="#c2d6d5" />
+        <stop offset=".48" stop-color="#566779" />
+        <stop offset=".56" stop-color="#263542" />
+        <stop offset="1" stop-color="#111e2e" />
+      </linearGradient>
+      <mask id="ufo-lit-road">
+        <ellipse
+          cx="330"
+          cy="530"
+          rx="10"
+          ry="2"
+          transform="rotate(10 330 530)"
+          fill="url(#ufo-pool)"
+        />
+      </mask>
+    </defs>
+
+    <!-- The lane between the houses, on the same bend as the headlights. -->
+    <g opacity="0">
+      <animate
+        attributeName="opacity"
+        begin="2s"
+        dur="1.2s"
+        from="0"
+        to="1"
+        calcMode="spline"
+        keyTimes="0;1"
+        keySplines=".42 0 .58 1"
+        fill="freeze"
+      />
+      <animate
+        attributeName="opacity"
+        begin="5.8s"
+        dur=".9s"
+        from="1"
+        to="0"
+        calcMode="spline"
+        keyTimes="0;1"
+        keySplines=".42 0 .58 1"
+        fill="freeze"
+      />
+      <path
+        d="M328.5 468 H331.5 L340 531.5 Q330 532 320 528.5 Z"
+        fill="url(#ufo-beam)"
+      />
+      <g mask="url(#ufo-lit-road)">
+        <image
+          data-scene-image
+          width="2048"
+          height="682"
+          preserveAspectRatio="none"
+          filter="brightness(1.8)"
+        />
+        <ellipse
+          cx="330"
+          cy="530"
+          rx="10"
+          ry="2"
+          transform="rotate(10 330 530)"
+          fill="#dbf6ed"
+          opacity=".3"
+        />
+      </g>
+    </g>
+
+    <g transform="translate(330 530)">
+      <g opacity="0">
+        <animate
+          attributeName="opacity"
+          dur="1.5s"
+          from="0"
+          to="1"
+          calcMode="spline"
+          keyTimes="0;1"
+          keySplines=".42 0 .58 1"
+          fill="freeze"
+        />
+        <animate
+          attributeName="opacity"
+          begin="5.75s"
+          dur=".35s"
+          from="1"
+          to="0"
+          fill="freeze"
+        />
+        <animateTransform
+          attributeName="transform"
+          type="translate"
+          begin="3s"
+          dur="3.1s"
+          values="0 0;-.55 -21.5;0 -60"
+          keyTimes="0;.48;1"
+          calcMode="spline"
+          keySplines=".4 0 .7 .8;.3 .2 .7 1"
+          fill="freeze"
+        />
+        <g transform="scale(.32)">
+          <animateTransform
+            attributeName="transform"
+            type="rotate"
+            begin="3s"
+            dur="3.1s"
+            values="0;-9;-4"
+            additive="sum"
+            fill="freeze"
+          />
+          <g fill="#28343c">
+            <path d="M-8 -8 L-7 -.5 H-5 L-4 -8 M3 -8 L4 -.5 H6 L7 -9" />
+            <path
+              d="M-11 -11 Q-13 -10 -12 -6 L-13 -4"
+              fill="none"
+              stroke="#424c50"
+              stroke-width="1.2"
+            />
+          </g>
+          <path
+            fill="#515b60"
+            d="M-11 -12 Q-8 -15 0 -13.5 Q4 -13 7 -14.5 L10 -15
+            L12 -13.5 L14 -11 L13 -9 L10 -9 L7 -10 L5 -6 L3 -5 L2 0 H0 L.3 -5
+            Q-4 -4 -7 -6 L-8 0 H-10 L-9.5 -6 Q-12 -8 -11 -12Z"
+          >
+            <animate
+              attributeName="fill"
+              begin="2s"
+              dur="1.2s"
+              from="#515b60"
+              to="#8e9897"
+              calcMode="spline"
+              keyTimes="0;1"
+              keySplines=".42 0 .58 1"
+              fill="freeze"
+            />
+          </path>
+          <path
+            fill="#36424a"
+            d="M-9 -12.7 Q-7 -14 -3 -13.7 Q-2 -10 -5 -9.5 T-9 -12.7Z
+            M1 -13 Q4 -13 6 -14 Q7 -11 4 -10 T1 -13Z M9 -14 L7 -16 L10 -15 L12 -16 L11 -14Z"
+          />
+        </g>
+      </g>
+    </g>
+
+    <g transform="translate(330 465) scale(.5)">
+      <g opacity="0">
+        <animate
+          attributeName="opacity"
+          dur="1s"
+          from="0"
+          to="1"
+          fill="freeze"
+        />
+        <animate
+          attributeName="opacity"
+          begin="7.5s"
+          dur=".7s"
+          from="1"
+          to="0"
+          fill="freeze"
+        />
+        <animateMotion
+          dur="2s"
+          path="M-198 -60 C-112 -52 -57 0 0 0"
+          calcMode="spline"
+          keyTimes="0;1"
+          keyPoints="0;1"
+          keySplines=".2 .65 .3 1"
+          fill="freeze"
+        />
+        <animateMotion
+          begin="6.7s"
+          dur="1.5s"
+          path="M0 0 Q65 4 238 -115"
+          calcMode="spline"
+          keyTimes="0;1"
+          keyPoints="0;1"
+          keySplines=".55 0 .8 .6"
+          fill="freeze"
+        />
+        <path d="M-11 -1 Q-7 -12 1 -11 Q8 -11 12 -1" fill="url(#ufo-hull)" />
+        <path
+          d="M-23 0 Q-16 -5 0 -5 T23 0 Q19 5 0 6 Q-17 5 -23 0Z"
+          fill="url(#ufo-hull)"
+        />
+        <path
+          d="M-20 1 Q0 5 20 1"
+          fill="none"
+          stroke="#a9c5cb"
+          stroke-width=".9"
+        />
+        <ellipse cy="5" rx="5" ry="1.2" fill="#dbf6ed" />
+      </g>
+    </g>
+  </svg>
+</template>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
