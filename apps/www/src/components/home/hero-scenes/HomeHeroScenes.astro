@@ -5,6 +5,7 @@ import type { ImageMetadata } from 'astro';
 import Firework from './Firework.astro';
 import Headlights from './Headlights.astro';
 import Porch from './Porch.astro';
+import Ufo from './Ufo.astro';
 
 interface Props {
   readonly panorama: ImageMetadata & { readonly fsPath?: string };
@@ -14,7 +15,7 @@ interface Props {
 const { panorama, preview = false } = Astro.props;
 const nightScenes = {
   viewBox: { width: 2048, height: 682 },
-  staticChance: 0.7,
+  staticChance: 0.5,
   sources: [
     {
       width: 2048,
@@ -30,9 +31,10 @@ const nightScenes = {
     },
   ],
   scenes: [
-    { id: 'headlights', label: 'Машина', weight: 5, Scene: Headlights },
-    { id: 'porch', label: 'Крыльцо', weight: 5, Scene: Porch },
-    { id: 'firework', label: 'Фейерверк', weight: 2, Scene: Firework },
+    { id: 'headlights', label: 'Машина', weight: 49, Scene: Headlights },
+    { id: 'porch', label: 'Крыльцо', weight: 49, Scene: Porch },
+    { id: 'firework', label: 'Фейерверк', weight: 49, Scene: Firework },
+    { id: 'ufo', label: 'НЛО и корова', weight: 3, Scene: Ufo },
   ],
 };
 const source = nightScenes.sources.find(
