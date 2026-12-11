@@ -37,6 +37,7 @@ interface Props {
   bodyClass?: string;
   markdownAlternate?: string;
   showSiteHeader?: boolean;
+  buildNow?: number;
   showSiteFooter?: boolean;
   overlaySiteHeader?: boolean;
   search?: SearchDocument;
@@ -58,6 +59,7 @@ const {
   bodyClass,
   markdownAlternate: markdownAlternatePath,
   showSiteHeader = true,
+  buildNow,
   showSiteFooter = false,
   overlaySiteHeader = false,
   search,
@@ -208,7 +210,7 @@ const hasTelegramEmbed = pageContent?.includes('<div class="telegram-embed"');
         overlaySiteHeader && 'site-page-shell--overlay-header',
       ]}
     >
-      {showSiteHeader && <SiteHeader />}
+      {showSiteHeader && <SiteHeader buildNow={buildNow} />}
       <div
         class="site-page-content"
         data-pagefind-root={search ? true : undefined}

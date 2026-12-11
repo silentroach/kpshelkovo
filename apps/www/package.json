@@ -48,7 +48,10 @@
     "test:visual:place-opening-hours:serve": "node ../../scripts/visual-fixture-launcher.mjs tests/place-opening-hours-visual 4335",
     "test:visual:sticky-table": "playwright test -c playwright.sticky-table-visual.local.config.ts",
     "test:visual:sticky-table:update": "playwright test -c playwright.sticky-table-visual.local.config.ts --update-snapshots",
-    "test:visual:sticky-table:serve": "node ../../scripts/visual-fixture-launcher.mjs tests/sticky-table-visual 4329"
+    "test:visual:sticky-table:serve": "node ../../scripts/visual-fixture-launcher.mjs tests/sticky-table-visual 4329",
+    "test:visual:winter-header": "playwright test -c playwright.winter-header-visual.local.config.ts",
+    "test:visual:winter-header:update": "playwright test -c playwright.winter-header-visual.local.config.ts --update-snapshots",
+    "test:visual:winter-header:serve": "node ../../scripts/visual-fixture-launcher.mjs tests/winter-header-visual 4340"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",

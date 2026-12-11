@@ -6,21 +6,49 @@ import {
   getHomeStatusState,
   getHomeStatusWindows,
 } from '@/lib/home/status';
+import { isWinterSeason } from '@/lib/site-season';
 import { loadStatusData } from '@/lib/status/load';
 
+interface Props {
+  buildNow?: number;
+}
+
+const { buildNow = Date.now() } = Astro.props;
 const status = await loadStatusData();
-const buildNow = Date.now();
+const winter = isWinterSeason(new Date(buildNow));
 const statusState = getHomeStatusState(status.incidents, buildNow);
 const statusAriaLabel = getHomeStatusAriaLabel(statusState);
 const statusWindows = getHomeStatusWindows(status.incidents, buildNow);
 ---
 
-<header class="site-header">
+<header class="site-header" data-winter-header={winter ? '' : undefined}>
   <div class="site-header-inner ui-page">
-    <a href="/" class="site-header-brand">
-      {' '}
-      Шелково Онлайн{' '}
-    </a>
+    <div class="site-header-brand-area">
+      <a href="/" class="site-header-brand">
+        <span class="site-header-brand-name">
+          Шелково Онлайн
+          {winter && (
+            <svg
+              class="site-header-brand-snow"
+              aria-hidden="true"
+              viewBox="0 0 166 15"
+              preserveAspectRatio="none"
+            >
+              <path
+                fill="#9ab9d0"
+                opacity=".48"
+                d="M0 12Q8 3 20 7T54 9T90 10T166 12Q123 14 48 13T0 12Z"
+              />
+              <path
+                fill="white"
+                d="M0 12Q3 6 8 7Q13 1 22 7Q29 10 41 9T69 10T105 9T136 10Q149 7 166 13Q116 14 72 13T0 12Z"
+              />
+            </svg>
+          )}
+        </span>
+      </a>
+      {winter && <span class="site-header-village" aria-hidden="true" />}
+    </div>
 
     <div class="site-header-desktop-nav">
       <SiteNav
@@ -59,6 +87,7 @@ const statusWindows = getHomeStatusWindows(status.incidents, buildNow);
       </details>
     </div>
   </div>
+  {winter && <div class="site-header-winter-edges" aria-hidden="true" />}
 
   <script
     type="application/json"
@@ -69,6 +98,8 @@ const statusWindows = getHomeStatusWindows(status.incidents, buildNow);
 
 <style>
   .site-header {
+    /* Keep the navigation's width budget proportional to enlarged text. */
+    --page-max: 73.75rem;
     position: relative;
     z-index: 40;
     border-bottom: 1px solid
@@ -77,8 +108,6 @@ const statusWindows = getHomeStatusWindows(status.incidents, buildNow);
   }
 
   .site-header-inner {
-    /* Keep the navigation's width budget proportional to enlarged text. */
-    --page-max: 73.75rem;
     position: relative;
     display: flex;
     flex-wrap: wrap;
@@ -116,10 +145,34 @@ const statusWindows = getHomeStatusWindows(status.incidents, buildNow);
     pointer-events: none;
   }
 
-  .site-header-brand {
+  .site-header-brand-area {
     /* Wrap the row before squeezing the name below its longest word. */
     min-width: min-content;
     flex: 1;
+    display: grid;
+    grid-template-columns: minmax(min-content, max-content) minmax(0, 1fr);
+  }
+
+  [data-winter-header] .site-header-brand-area {
+    position: relative;
+  }
+
+  [data-winter-header] .site-header-brand-area::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 -0.75rem calc(-1 * var(--page-content-inset));
+    height: 0.75rem;
+    background: url('../../assets/winter-header/snowbank.svg') center / 100%
+      100% no-repeat;
+    mask-image: linear-gradient(to right, #000 65%, transparent);
+    pointer-events: none;
+  }
+
+  .site-header-brand {
+    display: grid;
+    grid-row: 1;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     font-family: var(--font-heading);
     font-size: 1rem;
     font-weight: 700;
@@ -128,6 +181,87 @@ const statusWindows = getHomeStatusWindows(status.incidents, buildNow);
     color: var(--color-text);
     text-wrap: balance;
     transition: color 0.2s ease;
+  }
+
+  .site-header-brand-name {
+    position: relative;
+    grid-column: 1;
+  }
+
+  .site-header-brand-snow {
+    position: absolute;
+    top: calc(100% - 0.6em);
+    left: -0.75em;
+    width: calc(100% + 1.25em);
+    height: 0.85em;
+    pointer-events: none;
+  }
+
+  .site-header-village {
+    position: relative;
+    display: block;
+    grid-area: 1 / 2;
+    container: village / inline-size;
+    pointer-events: none;
+  }
+
+  .site-header-village::after {
+    position: absolute;
+    inset: auto auto -0.85rem 50%;
+    translate: -50% 0;
+    background: center / 100% 100% no-repeat;
+  }
+
+  @container village (width >= 1.5rem) {
+    .site-header-village::after {
+      content: '';
+      width: min(100%, 4.25rem);
+      aspect-ratio: 76 / 51;
+      background-image: url('../../assets/winter-header/village.svg#house');
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 18% 82%,
+        transparent
+      );
+    }
+  }
+
+  @container village (width >= 15rem) {
+    .site-header-village::after {
+      width: min(100%, 19.375rem);
+      aspect-ratio: 310 / 54;
+      background-image: url('../../assets/winter-header/village.svg');
+      mask-image: none;
+    }
+  }
+
+  .site-header-winter-edges {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgb(155 174 195 / 10%);
+    pointer-events: none;
+  }
+
+  @media (min-width: 77rem) {
+    .site-header-winter-edges {
+      background:
+        url('../../assets/winter-header/trees.svg') left bottom /
+          min(calc((100% - var(--page-max)) / 2), 8rem) auto no-repeat,
+        url('../../assets/winter-header/trees.svg') right bottom /
+          min(calc((100% - var(--page-max)) / 2), 8rem) auto no-repeat,
+        rgb(155 174 195 / 10%);
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-winter-header] .site-header-brand-area::before,
+    .site-header-brand-snow,
+    .site-header-village,
+    .site-header-winter-edges {
+      display: none;
+    }
   }
 
   .site-header-brand:is(:hover, :focus-visible) {
@@ -355,7 +489,7 @@ const statusWindows = getHomeStatusWindows(status.incidents, buildNow);
     }
 
     .site-header-brand {
-      flex: none;
+      grid-column: 1;
       font-size: 1.0625rem;
     }
   }

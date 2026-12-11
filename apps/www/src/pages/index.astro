@@ -1,7 +1,6 @@
 ---
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-import { dateTimeFromISO } from '@shelkovo/format';
 import { SHELKOVO_SITE_ALTERNATE_NAMES, type SchemaDoc } from '@shelkovo/seo';
 import winterSocialCover from '@/assets/home/home-social-winter.jpg';
 import socialCover from '@/assets/home/home-social.jpg';
@@ -14,6 +13,7 @@ import { selectHomeNews } from '@/lib/home/news';
 import { homePanoramas } from '@/lib/home/panoramas';
 import { loadNewsArticles } from '@/lib/news/load';
 import { canon } from '@/lib/site';
+import { isWinterSeason } from '@/lib/site-season';
 import { loadStatusIncidents } from '@/lib/status/load';
 
 const title = 'Шелково Онлайн';
@@ -60,21 +60,19 @@ const [news, incidents] = await Promise.all([
 const { lead, secondary } = selectHomeNews(news);
 const buildNow = Date.now();
 const buildDate = new Date(buildNow);
-const month = dateTimeFromISO(buildDate.toISOString()).month;
-const images =
-  month >= 11 || month <= 3
-    ? {
-        ...homePanoramas.winter,
-        cover: winterSocialCover,
-        coverAlt:
-          'Иллюстрация Шелково: заснеженная дорога среди холмов и деревьев',
-      }
-    : {
-        ...homePanoramas.summer,
-        cover: socialCover,
-        coverAlt:
-          'Иллюстрация Шелково: дорога к домам среди зелёных холмов и деревьев',
-      };
+const images = isWinterSeason(buildDate)
+  ? {
+      ...homePanoramas.winter,
+      cover: winterSocialCover,
+      coverAlt:
+        'Иллюстрация Шелково: заснеженная дорога среди холмов и деревьев',
+    }
+  : {
+      ...homePanoramas.summer,
+      cover: socialCover,
+      coverAlt:
+        'Иллюстрация Шелково: дорога к домам среди зелёных холмов и деревьев',
+    };
 
 const heroSizes = '100vw';
 const buildHeroImage = async (src: ImageMetadata) => {
@@ -110,6 +108,7 @@ const heroImage = heroMode === 'day' ? dayHeroImage : nightHeroImage;
   imageAlt={images.coverAlt}
   imageWidth={images.cover.width}
   imageHeight={images.cover.height}
+  buildNow={buildNow}
   overlaySiteHeader
 >
   <main class="home-main">
