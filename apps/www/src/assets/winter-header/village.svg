@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 54">
-  <view id="house" viewBox="117 3 76 51"/>
+  <view id="house" viewBox="117 0 76 51"/>
   <defs>
     <g id="fir">
       <path fill="currentColor" d="M-1 0v-5l-11 1 7-11-5 2 7-12-4 2Q-2-32 0-40Q2-31 7-23l-4-2 7 12-5-2 7 11-11-1V0Z"/>
@@ -27,20 +27,20 @@
       <use href="#fir" transform="translate(99 0) scale(.49)"/>
     </g>
   </defs>
-  <path fill="#fff" d="M0 50Q17 46 37 47Q60 45 83 48Q103 49 121 47Q136 47 153 46Q174 47 193 48Q211 49 229 47Q246 46 264 48Q289 46 310 51Q270 53 239 52Q201 53 179 52Q141 54 108 52Q63 53 0 50Z"/>
-  <path fill="#dbeaf3" d="M4 50Q44 51 84 50T157 50Q189 52 228 49Q273 52 306 51Q264 54 226 52Q190 54 148 53Q111 54 80 52Q42 53 4 50Z"/>
-  <use href="#grove" transform="translate(0 47)" opacity=".8"/>
-  <use href="#grove" transform="translate(310 48) scale(-1 .91)" opacity=".68"/>
-  <g color="#456d83">
+  <use href="#grove" transform="translate(6 53) scale(.72 .92)"/>
+  <use href="#grove" transform="translate(78 53) scale(.72 .76)"/>
+  <use href="#grove" transform="translate(150 53) scale(.72 .98)"/>
+  <use href="#grove" transform="translate(222 53) scale(.72 .69)"/>
+  <g color="#426d80" transform="translate(0 5)">
     <use href="#fir" transform="translate(68 48) scale(.81)"/>
     <use href="#fir" transform="translate(130 48) scale(.85)"/>
-    <use href="#fir" transform="translate(181 49) scale(.57)"/>
+    <use href="#fir" transform="translate(178 49) scale(.7)"/>
     <use href="#fir" transform="translate(224 48) scale(.97)"/>
     <use href="#fir" transform="translate(236 48) scale(.62)"/>
   </g>
-  <use href="#cottage" color="#617c92" transform="translate(94 48) scale(.68)"/>
-  <use href="#cottage" color="#bd6551" transform="translate(154 48)"/>
-  <use href="#cottage" color="#647888" transform="translate(202 49) scale(.58)"/>
+  <use href="#cottage" color="#617c92" transform="translate(96 53) scale(.72)"/>
+  <use href="#cottage" color="#bd6551" transform="translate(155 53)"/>
+  <use href="#cottage" color="#647888" transform="translate(201 52) scale(.64)"/>
   <path fill="#fff" opacity=".88" d="m43 8 1 2.5 2.5 1-2.5 1L43 15l-1-2.5-2.5-1 2.5-1Zm145-5 .9 2.6 2.6.9-2.6.9L188 10l-.9-2.6-2.6-.9 2.6-.9Zm83 7 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>
   <g fill="#fff" opacity=".9">
     <circle cx="8" cy="12" r="1"/><circle cx="17" cy="23" r=".8"/>
