@@ -52,8 +52,8 @@
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",
-    "@astrojs/rss": "^4.0.19",
-    "@astrojs/sitemap": "^3.7.6",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
     "@astrojs/svelte": "^9.1.6",
     "@shelkovo/format": "workspace:*",
     "@shelkovo/geo": "workspace:*",
@@ -64,17 +64,17 @@
     "@shelkovo/ui": "workspace:*",
     "@shelkovo/url": "workspace:*",
     "@yandex/ymaps3-clusterer": "^0.0.13",
-    "astro": "^7.4.13",
+    "astro": "^7.4.14",
     "diff": "^9.0.0",
     "parse5": "^8.1.1",
-    "svelte": "^5.59.2",
+    "svelte": "^5.60.2",
     "vcard-creator": "^1.1.0",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
-    "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "@playwright/test": "^1.65.2",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@testing-library/svelte": "^5.4.2",
     "@types/css-tree": "^3.2.0",
     "@yandex/ymaps3-types": "^1.0.22020827",
@@ -88,7 +88,7 @@
     "sharp": "^0.35.6",
     "typescript": "^7.0.2",
     "unified": "^11.0.5",
-    "vite": "^8.4.0",
+    "vite": "^8.4.2",
     "vitest": "^5.1.1"
   }
 }
