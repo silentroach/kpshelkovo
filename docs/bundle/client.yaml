@@ -14,17 +14,17 @@ static/BaseLayout.astro_astro_type_script_index_0_lang.XXXXXXXX.js:
 static/ClientRouter.astro_astro_type_script_index_0_lang.XXXXXXXX.js:
   astro:transitions/client:
     rendered: 0
-  node_modules/.pnpm/@astrojs+runtime@0.1.2/node_modules/@astrojs/runtime/dist/internal/server/render/server-islands-shared.js:
+  node_modules/.pnpm/@astrojs+runtime@0.1.3/node_modules/@astrojs/runtime/dist/internal/server/render/server-islands-shared.js:
     rendered: 203
-  node_modules/.pnpm/@astrojs+runtime@0.1.2/node_modules/@astrojs/runtime/dist/internal/transitions/events.js:
+  node_modules/.pnpm/@astrojs+runtime@0.1.3/node_modules/@astrojs/runtime/dist/internal/transitions/events.js:
     rendered: 3386
-  node_modules/.pnpm/@astrojs+runtime@0.1.2/node_modules/@astrojs/runtime/dist/internal/transitions/swap-functions.js:
-    rendered: 5834
-  node_modules/.pnpm/astro@7.4.13_@types+node@26.5.0_esbuild@0.28.2_yaml@2.9.1/node_modules/astro/components/ClientRouter.astro?astro&type=script&index=0&lang.ts:
-    rendered: 2784
-  node_modules/.pnpm/astro@7.4.13_@types+node@26.5.0_esbuild@0.28.2_yaml@2.9.1/node_modules/astro/dist/transitions/router.js:
+  node_modules/.pnpm/@astrojs+runtime@0.1.3/node_modules/@astrojs/runtime/dist/internal/transitions/swap-functions.js:
+    rendered: 5900
+  node_modules/.pnpm/astro@7.4.14_@types+node@26.5.0_esbuild@0.28.2_yaml@2.9.1/node_modules/astro/components/ClientRouter.astro?astro&type=script&index=0&lang.ts:
+    rendered: 2790
+  node_modules/.pnpm/astro@7.4.14_@types+node@26.5.0_esbuild@0.28.2_yaml@2.9.1/node_modules/astro/dist/transitions/router.js:
     rendered: 13998
-  node_modules/.pnpm/astro@7.4.13_@types+node@26.5.0_esbuild@0.28.2_yaml@2.9.1/node_modules/astro/dist/virtual-modules/transitions-router.js:
+  node_modules/.pnpm/astro@7.4.14_@types+node@26.5.0_esbuild@0.28.2_yaml@2.9.1/node_modules/astro/dist/virtual-modules/transitions-router.js:
     rendered: 0
 static/CommonSpacesTable.XXXXXXXX.js:
   apps/www/src/compare/components/CommonSpacesTable.svelte:
@@ -64,7 +64,7 @@ static/PlaceMap.XXXXXXXX.js:
   apps/www/src/components/places/marker-images.ts:
     rendered: 412
   apps/www/src/components/places/place-map-geometry.ts:
-    rendered: 3141
+    rendered: 3138
   apps/www/src/components/places/place-map-url.ts:
     rendered: 1387
   apps/www/src/components/places/place-marker-badge.css:
@@ -146,11 +146,11 @@ static/TelegramWidgetScript.astro_astro_type_script_index_0_lang.XXXXXXXX.js:
   apps/www/src/scripts/telegram-embeds.ts:
     rendered: 1099
 static/async.XXXXXXXX.js:
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/disclose-version.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/disclose-version.js:
     rendered: 203
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/flags/async.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/flags/async.js:
     rendered: 116
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/init-operations.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/init-operations.js:
     rendered: 113
 static/calculator-controller.XXXXXXXX.js:
   apps/www/src/lib/reglament/calculate.ts:
@@ -169,208 +169,208 @@ static/calculator-details.XXXXXXXX.js:
   apps/www/src/lib/reglament/calculator-editor.ts:
     rendered: 5198
 static/client.XXXXXXXX.js:
-  node_modules/.pnpm/@astrojs+svelte-renderer@0.1.2_svelte@5.59.2_vite@8.4.0_@types+node@26.5.0_esbuild@0.28.2_yaml@2.9.1_/node_modules/@astrojs/svelte-renderer/dist/client.svelte.js:
+  node_modules/.pnpm/@astrojs+svelte-renderer@0.1.2_svelte@5.60.2_vite@8.4.2_@types+node@26.5.0_esbuild@0.28.2_yaml@2.9.1_/node_modules/@astrojs/svelte-renderer/dist/client.svelte.js:
     rendered: 2024
-  node_modules/.pnpm/@astrojs+svelte-renderer@0.1.2_svelte@5.59.2_vite@8.4.0_@types+node@26.5.0_esbuild@0.28.2_yaml@2.9.1_/node_modules/@astrojs/svelte-renderer/dist/escape.js:
+  node_modules/.pnpm/@astrojs+svelte-renderer@0.1.2_svelte@5.60.2_vite@8.4.2_@types+node@26.5.0_esbuild@0.28.2_yaml@2.9.1_/node_modules/@astrojs/svelte-renderer/dist/escape.js:
     rendered: 322
-  node_modules/.pnpm/@astrojs+svelte@9.1.6_@types+node@26.5.0_astro@7.4.13_@types+node@26.5.0_esbuild@0.28.2_69d982bea2bd784350c4d64af7c6e1d1/node_modules/@astrojs/svelte/dist/client.js:
+  node_modules/.pnpm/@astrojs+svelte@9.1.6_@types+node@26.5.0_astro@7.4.14_@types+node@26.5.0_esbuild@0.28.2_9eb8df474bce4830898b237fd4cae2fa/node_modules/@astrojs/svelte/dist/client.js:
     rendered: 0
 static/client-2.XXXXXXXX.js:
   node_modules/.pnpm/clsx@2.1.1/node_modules/clsx/dist/clsx.mjs:
     rendered: 549
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/attachments/index.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/attachments/index.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/constants.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/constants.js:
     rendered: 203
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/index-client.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/index-client.js:
     rendered: 449
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/constants.js:
-    rendered: 1491
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/context.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/constants.js:
+    rendered: 1453
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/context.js:
     rendered: 1106
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/custom-renderer/containers.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/custom-renderer/containers.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/custom-renderer/cross.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/custom-renderer/cross.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/custom-renderer/state.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/custom-renderer/state.js:
     rendered: 624
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dev/assign.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dev/assign.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dev/console-log.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dev/console-log.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dev/css.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dev/css.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dev/debug.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dev/debug.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dev/elements.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dev/elements.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dev/equality.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dev/equality.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dev/hmr.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dev/hmr.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dev/inspect.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dev/inspect.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dev/legacy.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dev/legacy.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dev/ownership.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dev/ownership.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dev/tracing.js:
-    rendered: 319
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dev/validation.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dev/tracing.js:
+    rendered: 414
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dev/validation.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/blocks/async.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/blocks/async.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/blocks/await.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/blocks/await.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/blocks/boundary.js:
-    rendered: 9208
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/blocks/branches.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/blocks/boundary.js:
+    rendered: 8234
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/blocks/branches.js:
     rendered: 3155
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/blocks/css-props.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/blocks/css-props.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/blocks/each.js:
-    rendered: 12028
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/blocks/html.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/blocks/each.js:
+    rendered: 12178
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/blocks/html.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/blocks/if.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/blocks/if.js:
     rendered: 861
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/blocks/key.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/blocks/key.js:
     rendered: 443
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/blocks/slot.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/blocks/slot.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/blocks/snippet.js:
-    rendered: 999
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/blocks/svelte-component.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/blocks/snippet.js:
+    rendered: 983
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/blocks/svelte-component.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/blocks/svelte-element.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/blocks/svelte-element.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/blocks/svelte-head.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/blocks/svelte-head.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/css.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/css.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/elements/actions.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/elements/actions.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/elements/attachments.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/elements/attachments.js:
     rendered: 347
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/elements/attributes.js:
-    rendered: 4089
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/elements/bindings/document.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/elements/attributes.js:
+    rendered: 4021
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/elements/bindings/document.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/elements/bindings/input.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/elements/bindings/input.js:
     rendered: 1772
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/elements/bindings/media.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/elements/bindings/media.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/elements/bindings/navigator.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/elements/bindings/navigator.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/elements/bindings/props.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/elements/bindings/props.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/elements/bindings/select.js:
-    rendered: 3540
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/elements/bindings/shared.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/elements/bindings/select.js:
+    rendered: 3651
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/elements/bindings/shared.js:
     rendered: 783
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/elements/bindings/size.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/elements/bindings/size.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/elements/bindings/this.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/elements/bindings/this.js:
     rendered: 1252
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/elements/bindings/universal.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/elements/bindings/universal.js:
     rendered: 521
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/elements/bindings/window.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/elements/bindings/window.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/elements/class.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/elements/class.js:
     rendered: 882
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/elements/custom-element.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/elements/custom-element.js:
     rendered: 4537
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/elements/customizable-select.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/elements/customizable-select.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/elements/events.js:
-    rendered: 6024
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/elements/misc.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/elements/events.js:
+    rendered: 5681
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/elements/misc.js:
     rendered: 461
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/elements/style.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/elements/style.js:
     rendered: 1038
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/elements/transitions.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/elements/transitions.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/hydration.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/hydration.js:
     rendered: 1459
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/legacy/event-modifiers.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/legacy/event-modifiers.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/legacy/lifecycle.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/legacy/lifecycle.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/legacy/misc.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/legacy/misc.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/operations.js:
-    rendered: 9088
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/reconciler.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/operations.js:
+    rendered: 9050
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/reconciler.js:
     rendered: 545
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/task.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/task.js:
     rendered: 508
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/dom/template.js:
-    rendered: 3202
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/error-handling.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/dom/template.js:
+    rendered: 3104
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/error-handling.js:
     rendered: 806
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/errors.js:
-    rendered: 1696
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/hydratable.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/errors.js:
+    rendered: 1806
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/hydratable.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/index.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/index.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/legacy.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/legacy.js:
     rendered: 121
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/loop.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/loop.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/proxy.js:
-    rendered: 6037
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/reactivity/async.js:
-    rendered: 2703
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/reactivity/batch.js:
-    rendered: 24425
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/reactivity/deriveds.js:
-    rendered: 5873
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/reactivity/effects.js:
-    rendered: 8503
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/reactivity/equality.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/proxy.js:
+    rendered: 6461
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/reactivity/async.js:
+    rendered: 2593
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/reactivity/batch.js:
+    rendered: 25516
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/reactivity/deriveds.js:
+    rendered: 6294
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/reactivity/effects.js:
+    rendered: 8638
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/reactivity/equality.js:
     rendered: 365
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/reactivity/props.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/reactivity/props.js:
     rendered: 2409
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/reactivity/sources.js:
-    rendered: 2537
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/reactivity/status.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/reactivity/sources.js:
+    rendered: 2816
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/reactivity/status.js:
     rendered: 427
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/reactivity/store.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/reactivity/store.js:
     rendered: 356
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/render.js:
-    rendered: 3282
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/runtime.js:
-    rendered: 21517
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/timing.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/render.js:
+    rendered: 3286
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/runtime.js:
+    rendered: 24385
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/timing.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/validate.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/validate.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/client/warnings.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/client/warnings.js:
     rendered: 774
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/flags/index.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/flags/index.js:
     rendered: 182
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/shared/attributes.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/shared/attributes.js:
     rendered: 3252
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/shared/clone.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/shared/clone.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/shared/dev.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/shared/dev.js:
     rendered: 1002
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/shared/errors.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/shared/errors.js:
     rendered: 216
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/shared/utils.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/shared/utils.js:
     rendered: 844
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/internal/shared/validate.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/shared/validate.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/legacy/legacy-client.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/legacy/legacy-client.js:
     rendered: 2235
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/reactivity/create-subscriber.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/reactivity/create-subscriber.js:
     rendered: 596
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/store/shared/index.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/store/shared/index.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/store/utils.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/store/utils.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/utils.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/utils.js:
     rendered: 1267
 static/editorial-map.XXXXXXXX.js:
   apps/www/src/components/maps/editorial-map.css:
@@ -395,7 +395,7 @@ static/esm.XXXXXXXX.js:
   node_modules/.pnpm/@yandex+ymaps3-clusterer@0.0.13/node_modules/@yandex/ymaps3-clusterer/dist/esm/YMapClusterer/YMapClusterer.js:
     rendered: 3635
 static/events.XXXXXXXX.js:
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/events/index.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/events/index.js:
     rendered: 0
 static/explorer-component.XXXXXXXX.js:
   apps/www/src/compare/client/explorer-component.ts:
@@ -418,11 +418,11 @@ static/explorer-component.XXXXXXXX.js:
     rendered: 770
   apps/www/src/compare/lib/url.ts:
     rendered: 1281
-  node_modules/.pnpm/@turf+distance@7.4.0/node_modules/@turf/distance/dist/esm/index.js:
+  node_modules/.pnpm/@turf+distance@7.5.1/node_modules/@turf/distance/dist/esm/index.js:
     rendered: 663
-  node_modules/.pnpm/@turf+helpers@7.4.0/node_modules/@turf/helpers/dist/esm/index.js:
+  node_modules/.pnpm/@turf+helpers@7.5.1/node_modules/@turf/helpers/dist/esm/index.js:
     rendered: 1099
-  node_modules/.pnpm/@turf+invariant@7.4.0/node_modules/@turf/invariant/dist/esm/index.js:
+  node_modules/.pnpm/@turf+invariant@7.5.1/node_modules/@turf/invariant/dist/esm/index.js:
     rendered: 600
   packages/format/src/currency.ts:
     rendered: 282
@@ -432,21 +432,21 @@ static/format-date.XXXXXXXX.js:
   packages/format/src/format-date.ts:
     rendered: 715
 static/index-client.XXXXXXXX.js:
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/reactivity/date.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/reactivity/date.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/reactivity/index-client.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/reactivity/index-client.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/reactivity/map.js:
-    rendered: 3232
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/reactivity/media-query.js:
-    rendered: 606
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/reactivity/reactive-value.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/reactivity/map.js:
+    rendered: 3041
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/reactivity/media-query.js:
+    rendered: 711
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/reactivity/reactive-value.js:
     rendered: 310
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/reactivity/set.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/reactivity/set.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/reactivity/url-search-params.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/reactivity/url-search-params.js:
     rendered: 0
-  node_modules/.pnpm/svelte@5.59.2/node_modules/svelte/src/reactivity/url.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/reactivity/url.js:
     rendered: 0
   packages/url/src/index.ts:
     rendered: 359
@@ -545,7 +545,7 @@ static/place-marker-state.XXXXXXXX.js:
   apps/www/src/lib/places/place-marker-state.ts:
     rendered: 780
 static/prefetch.XXXXXXXX.js:
-  node_modules/.pnpm/astro@7.4.13_@types+node@26.5.0_esbuild@0.28.2_yaml@2.9.1/node_modules/astro/dist/prefetch/index.js:
+  node_modules/.pnpm/astro@7.4.14_@types+node@26.5.0_esbuild@0.28.2_yaml@2.9.1/node_modules/astro/dist/prefetch/index.js:
     rendered: 5005
   virtual:astro:adapter-config/client:
     rendered: 72

@@ -72,14 +72,14 @@
     "test:visual:breadcrumbs:serve": "astro build --root tests/breadcrumbs-visual && ASTRO_PREVIEW_BACKGROUND=0 astro preview --root tests/breadcrumbs-visual --host 127.0.0.1 --port 4325"
   },
   "dependencies": {
-    "@fontsource/fira-sans": "5.3.0",
-    "@fontsource/pt-serif": "5.3.0",
+    "@fontsource/fira-sans": "5.3.1",
+    "@fontsource/pt-serif": "5.3.1",
     "@shelkovo/url": "workspace:*"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
-    "astro": "^7.4.13",
-    "svelte": "^5.59.2",
+    "@playwright/test": "^1.65.2",
+    "astro": "^7.4.14",
+    "svelte": "^5.60.2",
     "typescript": "^7.0.2"
   }
 }

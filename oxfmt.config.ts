@@ -33,6 +33,7 @@ export default defineConfig({
     '.agents/skills/wayfinder/**',
     '.agents/skills/web-quality-audit/**',
     '.agents/skills/writing-for-agents/**',
+    '.agents/skills/openspec/**',
     '.agents/skills/openspec-*/**'
   ]
 });

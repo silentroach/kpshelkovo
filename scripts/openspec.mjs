@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 export const generatedSkillNames = [
+  'openspec',
   'openspec-apply-change',
   'openspec-archive-change',
   'openspec-explore',
