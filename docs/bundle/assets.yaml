@@ -8,24 +8,24 @@
   gzip: 11339
 - file: static/BaseLayout.astro_astro_type_script_index_0_lang.XXXXXXXX.js
   bytes: 11277
-  brotli: 3571
-  gzip: 4113
+  brotli: 3568
+  gzip: 4111
 - file: static/Breadcrumbs.XXXXXXXX.css
   bytes: 2418
   brotli: 534
   gzip: 628
 - file: static/ClientRouter.astro_astro_type_script_index_0_lang.XXXXXXXX.js
-  bytes: 14184
-  brotli: 4316
-  gzip: 4832
+  bytes: 14229
+  brotli: 4334
+  gzip: 4849
 - file: static/CommonSpacesTable.XXXXXXXX.js
   bytes: 1325
-  brotli: 634
-  gzip: 785
+  brotli: 639
+  gzip: 783
 - file: static/ComparisonTable.XXXXXXXX.js
-  bytes: 3695
-  brotli: 1450
-  gzip: 1714
+  bytes: 3691
+  brotli: 1445
+  gzip: 1711
 - file: static/ContactListItem.XXXXXXXX.css
   bytes: 700
   brotli: 244
@@ -61,7 +61,7 @@
 - file: static/InfrastructureTable.XXXXXXXX.js
   bytes: 2536
   brotli: 954
-  gzip: 1149
+  gzip: 1147
 - file: static/InventoryKindList.XXXXXXXX.css
   bytes: 461
   brotli: 170
@@ -107,9 +107,9 @@
   brotli: 290
   gzip: 371
 - file: static/PlaceMap.XXXXXXXX.js
-  bytes: 36949
-  brotli: 11936
-  gzip: 13291
+  bytes: 36957
+  brotli: 11948
+  gzip: 13286
 - file: static/PlaceOpeningHours.astro_astro_type_script_index_0_lang.XXXXXXXX.js
   bytes: 78
   brotli: 72
@@ -119,7 +119,7 @@
   gzip: 324
 - file: static/ServiceTable.XXXXXXXX.js
   bytes: 923
-  brotli: 473
+  brotli: 491
   gzip: 562
 - file: static/ShelkovoArea.XXXXXXXX.css
   bytes: 217
@@ -170,7 +170,7 @@
   gzip: 549
 - file: static/async.XXXXXXXX.js
   bytes: 126
-  brotli: 111
+  brotli: 110
 - file: static/calculator-controller.XXXXXXXX.js
   bytes: 11596
   brotli: 3643
@@ -180,13 +180,13 @@
   brotli: 977
   gzip: 1120
 - file: static/client-2.XXXXXXXX.js
-  bytes: 56332
-  brotli: 19497
-  gzip: 21443
+  bytes: 55852
+  brotli: 19354
+  gzip: 21348
 - file: static/client.XXXXXXXX.js
   bytes: 1005
-  brotli: 475
-  gzip: 550
+  brotli: 476
+  gzip: 552
 - file: static/editorial-map.XXXXXXXX.css
   bytes: 3946
   brotli: 900
@@ -206,17 +206,17 @@
   brotli: 2108
   gzip: 2432
 - file: static/explorer-component.XXXXXXXX.js
-  bytes: 23607
-  brotli: 7851
-  gzip: 8973
+  bytes: 23605
+  brotli: 7835
+  gzip: 8970
 - file: static/format-date.XXXXXXXX.js
   bytes: 429
   brotli: 235
   gzip: 267
 - file: static/index-client.XXXXXXXX.js
-  bytes: 2230
-  brotli: 902
-  gzip: 995
+  bytes: 2092
+  brotli: 867
+  gzip: 956
 - file: static/index-1.XXXXXXXX.css
   bytes: 15491
   brotli: 2672
@@ -377,16 +377,16 @@
   brotli: 69
 - file: static/index.astro_astro_type_script_index_0_lang.XXXXXXXX.js
   bytes: 2146
-  brotli: 1012
-  gzip: 1178
+  brotli: 1016
+  gzip: 1177
 - file: static/lazy.XXXXXXXX.css
   bytes: 2417
   brotli: 619
   gzip: 765
 - file: static/lazy.XXXXXXXX.js
-  bytes: 18650
-  brotli: 6709
-  gzip: 7615
+  bytes: 18657
+  brotli: 6710
+  gzip: 7619
 - file: static/lifecycle.XXXXXXXX.js
   bytes: 631
   brotli: 296
