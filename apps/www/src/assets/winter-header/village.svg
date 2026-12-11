@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 54">
+  <view id="house" viewBox="117 3 76 51"/>
+  <defs>
+    <g id="fir">
+      <path fill="currentColor" d="M-1 0v-5l-11 1 7-11-5 2 7-12-4 2Q-2-32 0-40Q2-31 7-23l-4-2 7 12-5-2 7 11-11-1V0Z"/>
+      <path fill="#f8feff" d="M0-40Q-2-33-7-25Q-4-25-1-29L3-27ZM-3-24L-10-14Q-4-15-1-20L5-17L0-23Q-4-19-3-24M-5-14L-12-5Q-4-7-1-11L7-8L2-13Q-5-9-5-14"/>
+    </g>
+    <g id="cottage">
+      <path fill="currentColor" d="M-16 0V-12L-7-21H9L17-12V0Z"/>
+      <path fill="#243756" opacity=".53" d="M2 0V-12L-7-21H9L17-12V0Z"/>
+      <path fill="#afc7dc" d="M-8-22H9L20-11H1Z"/>
+      <path fill="currentColor" d="M5-18V-26H9V-18Z"/>
+      <path fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="M-18-12L-7-22H10L19-13M-7-22L2-12M5-26H9"/>
+      <path fill="#ffe59a" d="M-12-10h4v6h-4zM-6-10h3v6h-3zM6-9h3v5H6zM11-9h3v5h-3z"/>
+      <path fill="none" stroke="#fff" stroke-width="2" opacity=".8" stroke-linecap="round" d="M7-30q-5-4 2-7t-1-7"/>
+    </g>
+    <g id="grove" color="#9ab9d0">
+      <use href="#fir" transform="translate(9 0) scale(.38)"/>
+      <use href="#fir" transform="translate(17 0) scale(.27)"/>
+      <use href="#fir" transform="translate(27 0) scale(.56)"/>
+      <use href="#fir" transform="translate(36 0) scale(.45)"/>
+      <use href="#fir" transform="translate(45 0) scale(.34)"/>
+      <use href="#fir" transform="translate(56 0) scale(.59)"/>
+      <use href="#fir" transform="translate(65 0) scale(.37)"/>
+      <use href="#fir" transform="translate(76 0) scale(.65)"/>
+      <use href="#fir" transform="translate(85 0) scale(.33)"/>
+      <use href="#fir" transform="translate(99 0) scale(.49)"/>
+    </g>
+  </defs>
+  <path fill="#fff" d="M0 50Q17 46 37 47Q60 45 83 48Q103 49 121 47Q136 47 153 46Q174 47 193 48Q211 49 229 47Q246 46 264 48Q289 46 310 51Q270 53 239 52Q201 53 179 52Q141 54 108 52Q63 53 0 50Z"/>
+  <path fill="#dbeaf3" d="M4 50Q44 51 84 50T157 50Q189 52 228 49Q273 52 306 51Q264 54 226 52Q190 54 148 53Q111 54 80 52Q42 53 4 50Z"/>
+  <use href="#grove" transform="translate(0 47)" opacity=".8"/>
+  <use href="#grove" transform="translate(310 48) scale(-1 .91)" opacity=".68"/>
+  <g color="#456d83">
+    <use href="#fir" transform="translate(68 48) scale(.81)"/>
+    <use href="#fir" transform="translate(130 48) scale(.85)"/>
+    <use href="#fir" transform="translate(181 49) scale(.57)"/>
+    <use href="#fir" transform="translate(224 48) scale(.97)"/>
+    <use href="#fir" transform="translate(236 48) scale(.62)"/>
+  </g>
+  <use href="#cottage" color="#617c92" transform="translate(94 48) scale(.68)"/>
+  <use href="#cottage" color="#bd6551" transform="translate(154 48)"/>
+  <use href="#cottage" color="#647888" transform="translate(202 49) scale(.58)"/>
+  <path fill="#fff" opacity=".88" d="m43 8 1 2.5 2.5 1-2.5 1L43 15l-1-2.5-2.5-1 2.5-1Zm145-5 .9 2.6 2.6.9-2.6.9L188 10l-.9-2.6-2.6-.9 2.6-.9Zm83 7 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>
+  <g fill="#fff" opacity=".9">
+    <circle cx="8" cy="12" r="1"/><circle cx="17" cy="23" r=".8"/>
+    <circle cx="31" cy="5" r="1"/><circle cx="57" cy="19" r="1.1"/>
+    <circle cx="84" cy="6" r="1"/><circle cx="101" cy="16" r="1.3"/>
+    <circle cx="114" cy="7" r=".8"/><circle cx="125" cy="19" r="1"/>
+    <circle cx="141" cy="11" r="1.3"/><circle cx="166" cy="21" r="1"/>
+    <circle cx="176" cy="10" r="1.3"/><circle cx="199" cy="13" r="1"/>
+    <circle cx="213" cy="5" r="1.2"/><circle cx="245" cy="8" r="1"/>
+    <circle cx="258" cy="21" r="1.2"/><circle cx="293" cy="7" r="1.3"/>
+    <circle cx="303" cy="21" r="1"/>
+  </g>
+</svg>

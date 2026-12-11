@@ -1,0 +1,65 @@
+---
+import '../../../config/visual-foundation.css';
+import '@/styles/site.css';
+
+import Fonts from '@shelkovo/ui/Fonts.astro';
+import SiteHeader from '@/components/site/SiteHeader.astro';
+import { homePanoramas } from '@/lib/home/panoramas';
+
+export function getStaticPaths() {
+  return [
+    {
+      params: { backdrop: 'day' },
+      props: { panorama: homePanoramas.winter.day },
+    },
+    {
+      params: { backdrop: 'night' },
+      props: { panorama: homePanoramas.winter.night },
+    },
+    { params: { backdrop: undefined }, props: { panorama: undefined } },
+  ];
+}
+
+const { panorama } = Astro.props;
+const buildNow = Date.parse('2026-01-15T12:00:00Z');
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <Fonts />
+    <title>Winter header visual fixture</title>
+  </head>
+  <body class="ui-root-site site-has-header">
+    <div
+      class:list={[
+        'site-page-shell',
+        panorama && 'site-page-shell--overlay-header',
+      ]}
+    >
+      <SiteHeader buildNow={buildNow} />
+      <main class="site-page-content">
+        {panorama && <img class="fixture-panorama" src={panorama.src} alt="" />}
+      </main>
+    </div>
+  </body>
+</html>
+
+<style>
+  /* Match the home hero crop behind the header's glass. */
+  .fixture-panorama {
+    display: block;
+    width: 100%;
+    height: clamp(20rem, 37vw, 36rem);
+    object-fit: cover;
+    object-position: left;
+  }
+
+  @media (min-width: 48rem) {
+    .fixture-panorama {
+      object-position: center;
+    }
+  }
+</style>

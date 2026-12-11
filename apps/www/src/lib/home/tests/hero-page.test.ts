@@ -7,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import winterNight from '@/assets/home/home-hero-night-winter.png';
 // @ts-expect-error Astro components are resolved by Astro/Vitest at test time.
 import HomeHeroScenes from '@/components/home/hero-scenes/HomeHeroScenes.astro';
+// @ts-expect-error Astro components are resolved by Astro/Vitest at test time.
+import BaseLayout from '@/layouts/BaseLayout.astro';
 // @ts-expect-error Astro page modules are resolved by Astro/Vitest at test time.
 import HomePage from '@/pages/index.astro';
 import { createAstroContainer } from '@/test/astro-container';
@@ -98,6 +100,10 @@ describe('home hero markup', () => {
     vi.setSystemTime(new Date(instant));
     const container = await createAstroContainer();
     const html = await container.renderToString(HomePage);
+    const section = await container.renderToString(BaseLayout, {
+      props: { title: 'Статус', description: 'Статус сервисов' },
+      request: new Request('https://kpshelkovo.online/status/')
+    });
     const active = getImageTag(html, 'data-home-hero-image');
     const fallback = getImageTag(html, 'data-home-hero-fallback');
 
@@ -118,6 +124,9 @@ describe('home hero markup', () => {
     expect(html).toMatch(
       new RegExp(`property="og:image" content="[^"]*/home-social${suffix}\\.jpg`)
     );
+    for (const page of [html, section]) {
+      expect(/<header\b[^>]*\bdata-winter-header(?=[=\s>])/u.test(page)).toBe(suffix === '-winter');
+    }
   });
 
   it('reserves half of visits for the photo and the last percent for the UFO', async () => {
