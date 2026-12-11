@@ -7,6 +7,7 @@ import {
 import { normalizeEntityMentions } from '../mentions';
 import type { EntityMentionSourceEntity, SiteMentionRegistry } from '../mentions';
 import { transformAdaptive } from './adaptive';
+import { applyArticleImages } from './article-images-html';
 import { contentDiffFenceLanguage, renderContentDiffBlocks } from './content-diff';
 import { transformContentEmphasis } from './content-emphasis';
 import { transformEditorialMaps } from './editorial-maps-html';
@@ -280,6 +281,7 @@ export const renderMarkdownWithMetadata = (
       );
       transformTelegramLinks(document, reserveId);
       transformNavigatorLinks(document, reserveId);
+      if (options?.articleImages) applyArticleImages(document, options.articleImages);
       if (options?.allowTables) {
         wrapMarkdownTables(document);
       }

@@ -66,7 +66,7 @@ const toImageFigure = (node: HtmlTreeNode): HtmlTreeNode => {
 const processImages = (node: HtmlTreeNode, eagerImages: boolean): void => {
   if (node.tagName === 'img') {
     node.properties = node.properties ?? {};
-    node.properties.loading = eagerImages ? 'eager' : 'lazy';
+    node.properties.loading ??= eagerImages ? 'eager' : 'lazy';
     node.properties.decoding = 'async';
   }
 

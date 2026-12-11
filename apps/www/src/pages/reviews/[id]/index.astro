@@ -10,6 +10,7 @@ import {
   withHomeBreadcrumbs,
   withHomeSchemaBreadcrumbs,
 } from '@/lib/breadcrumbs';
+import { prepareArticleImages } from '@/lib/markdown/article-images';
 import { renderMarkdown } from '@/lib/markdown/render';
 import { loadReview, loadReviews } from '@/lib/reviews/load';
 import { REVIEW_RULES } from '@/lib/reviews/rules';
@@ -51,7 +52,14 @@ const search = {
   description,
   section: SEARCH_SECTIONS.reviews,
 } satisfies SearchDocument;
-const bodyHtml = renderMarkdown(review.body);
+const bodyHtml = renderMarkdown(review.body, {
+  // 65ch in Fira Sans at 1.0625rem; sizes resolves ch against the browser font.
+  articleImages: await prepareArticleImages(
+    review.body,
+    review.url,
+    'min(38.536875rem, 100vw - 2rem)',
+  ),
+});
 const breadcrumbs = withHomeBreadcrumbs([
   { label: 'Отзывы', href: reviewsUrl() },
   { label: reviewTitle },
