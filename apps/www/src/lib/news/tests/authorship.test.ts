@@ -20,6 +20,11 @@ import { buildNewsArticleMarkdown } from '../markdown';
 import { newsPublicPayloadSchema } from '../public-schema';
 import { RawNewsAuthorSchema } from '../raw-schema';
 
+vi.mock('astro:assets', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('astro:assets')>()),
+  inferRemoteSize: async () => ({ width: 1200, height: 900, format: 'jpeg' })
+}));
+
 const readAuthor = (id: string): NewsAuthorEntry => ({
   id,
   data: RawNewsAuthorSchema.parse(
@@ -134,6 +139,9 @@ describe('news authorship', () => {
     const article = fixture(editorial, true);
     await renderPage();
     const image = window.document.querySelector('main .news-article-body img')!;
+    expect(image.closest('a')?.getAttribute('href')).toBe(
+      'https://media.kpshelkovo.online/news/test/photo.jpeg'
+    );
     const paragraph = image.closest('p')!;
     expect({
       alt: image.getAttribute('alt'),

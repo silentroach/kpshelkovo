@@ -13,7 +13,16 @@ export interface RenderEntityMentionsOptions {
   readonly sourceEntity?: EntityMentionSourceEntity;
 }
 
+export interface ArticleImagePreview {
+  readonly src: string;
+  readonly srcSet: string;
+  readonly sizes: string;
+  readonly width: number;
+  readonly height: number;
+}
+
 export interface RenderSiteMarkdownOptions {
+  readonly articleImages?: ReadonlyMap<string, ArticleImagePreview>;
   readonly mentions?: RenderEntityMentionsOptions;
   readonly eagerImages?: boolean;
   /** Enable for KB bodies whose template provides table styling. */

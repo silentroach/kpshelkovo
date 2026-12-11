@@ -13,6 +13,7 @@ import {
   withHomeBreadcrumbs,
   withHomeSchemaBreadcrumbs,
 } from '@/lib/breadcrumbs';
+import { prepareArticleImages } from '@/lib/markdown/article-images';
 import { renderMarkdown } from '@/lib/markdown/render';
 import { loadEditorialMapResolverForMarkdown } from '@/lib/markdown/editorial-map-resolver-load';
 import { loadNewsArticle } from '@/lib/news/load';
@@ -43,8 +44,20 @@ const editorialMapResolver = await loadEditorialMapResolverForMarkdown(
   article.body ?? '',
   editorialMapSource,
 );
+const hasEvents = article.events.length > 0;
+const proseSizes =
+  '(min-width: 48rem) 41.50125rem, min(39.06rem, 100vw - 2rem)';
+// At 64rem the event column takes 19rem plus a 4vw gap until prose reaches its cap.
+const imageSizes = hasEvents
+  ? `(min-width: 64rem) min(41.50125rem, 96vw - 22rem - min(6vw, 4rem)), ${proseSizes}`
+  : proseSizes;
 const bodyHtml = article.body
   ? renderMarkdown(article.body, {
+      articleImages: await prepareArticleImages(
+        article.body,
+        article.url,
+        imageSizes,
+      ),
       eagerImages: true,
       editorialMaps: true,
       editorialMapResolver,
@@ -56,7 +69,6 @@ const monthBreadcrumbName = formatNewsMonth(article.year, article.month, {
   capitalize: true,
   includeYear: false,
 });
-const hasEvents = article.events.length > 0;
 const title = `${article.seo?.title ?? article.title} — Новости — Шелково Онлайн`;
 const description = article.seo?.description ?? article.summary;
 const search = {

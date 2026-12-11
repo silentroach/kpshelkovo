@@ -370,7 +370,8 @@
     margin-block: 1.5rem;
   }
 
-  .ui-prose .ui-markdown-figure > a {
+  .ui-prose .ui-markdown-figure > a,
+  .ui-prose a:has(> img[srcset]:only-child) {
     display: block;
   }
 
