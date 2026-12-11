@@ -108,6 +108,7 @@ const statusWindows = getHomeStatusWindows(status.incidents, buildNow);
   }
 
   .site-header-inner {
+    --row-padding: 0.5rem;
     position: relative;
     display: flex;
     flex-wrap: wrap;
@@ -115,7 +116,7 @@ const statusWindows = getHomeStatusWindows(status.incidents, buildNow);
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    padding: 0.5rem var(--page-content-inset);
+    padding: var(--row-padding) var(--page-content-inset);
   }
 
   .site-header-desktop-nav {
@@ -155,16 +156,38 @@ const statusWindows = getHomeStatusWindows(status.incidents, buildNow);
 
   [data-winter-header] .site-header-brand-area {
     position: relative;
+    align-self: stretch;
+    align-items: center;
   }
 
-  [data-winter-header] .site-header-brand-area::before {
+  [data-winter-header] .site-header-brand-name::before {
     content: '';
     position: absolute;
-    inset: auto 0 -0.75rem calc(-1 * var(--page-content-inset));
-    height: 0.75rem;
+    inset: -0.95rem 0 auto;
+    height: 0.6rem;
+    background: url('../../assets/winter-header/flakes.svg') right top / 16rem
+      auto;
+    pointer-events: none;
+  }
+
+  /* The foreground follows the brand row even when the controls wrap. */
+  [data-winter-header] .site-header-brand-area::after {
+    content: '';
+    position: absolute;
+    left: calc(
+      -1 * var(--page-content-inset) -
+        max(var(--page-padding), (100vw - var(--page-max)) / 2)
+    );
+    right: 0;
+    bottom: calc(-1 * var(--row-padding));
+    height: min(1.125rem, 50%);
     background: url('../../assets/winter-header/snowbank.svg') center / 100%
       100% no-repeat;
-    mask-image: linear-gradient(to right, #000 65%, transparent);
+    mask-image: linear-gradient(
+      to right,
+      #000 max(93%, 100% - 3.75rem),
+      transparent
+    );
     pointer-events: none;
   }
 
@@ -201,13 +224,23 @@ const statusWindows = getHomeStatusWindows(status.incidents, buildNow);
     position: relative;
     display: block;
     grid-area: 1 / 2;
+    align-self: stretch;
     container: village / inline-size;
     pointer-events: none;
   }
 
+  .site-header-village::before {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--row-padding)) 0 0;
+    background: url('../../assets/winter-header/flakes.svg') center top / 16rem
+      auto repeat-x;
+  }
+
   .site-header-village::after {
     position: absolute;
-    inset: auto auto -0.85rem 50%;
+    bottom: calc(0.625rem - var(--row-padding));
+    left: 50%;
     translate: -50% 0;
     background: center / 100% 100% no-repeat;
   }
@@ -215,24 +248,27 @@ const statusWindows = getHomeStatusWindows(status.incidents, buildNow);
   @container village (width >= 1.5rem) {
     .site-header-village::after {
       content: '';
-      width: min(100%, 4.25rem);
+      width: min(106%, 4.375rem);
+      left: 54%;
       aspect-ratio: 76 / 51;
       background-image: url('../../assets/winter-header/village.svg#house');
       mask-image: linear-gradient(
         to right,
         transparent,
-        #000 18% 82%,
+        #000 16% 80%,
         transparent
       );
     }
   }
 
-  @container village (width >= 15rem) {
+  @container village (width >= 11rem) {
     .site-header-village::after {
+      bottom: calc(0.4375rem - var(--row-padding));
+      left: 50%;
+      mask-image: none;
       width: min(100%, 19.375rem);
       aspect-ratio: 310 / 54;
       background-image: url('../../assets/winter-header/village.svg');
-      mask-image: none;
     }
   }
 
@@ -240,23 +276,31 @@ const statusWindows = getHomeStatusWindows(status.incidents, buildNow);
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: rgb(155 174 195 / 10%);
+    background: rgb(155 174 195 / 14%);
     pointer-events: none;
   }
 
-  @media (min-width: 77rem) {
-    .site-header-winter-edges {
-      background:
-        url('../../assets/winter-header/trees.svg') left bottom /
-          min(calc((100% - var(--page-max)) / 2), 8rem) auto no-repeat,
-        url('../../assets/winter-header/trees.svg') right bottom /
-          min(calc((100% - var(--page-max)) / 2), 8rem) auto no-repeat,
-        rgb(155 174 195 / 10%);
+  @media (min-width: 80rem) {
+    .site-header-winter-edges::before,
+    .site-header-winter-edges::after {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: calc((100% - var(--page-max)) / 2);
+      background: url('../../assets/winter-header/trees.svg') right bottom /
+        10rem auto repeat-x;
+    }
+
+    .site-header-winter-edges::after {
+      inset: 0 0 0 auto;
+      background-position: left bottom;
+      mask-image: linear-gradient(to right, transparent, #000);
     }
   }
 
   @media (forced-colors: active) {
-    [data-winter-header] .site-header-brand-area::before,
+    [data-winter-header] .site-header-brand-name::before,
+    [data-winter-header] .site-header-brand-area::after,
     .site-header-brand-snow,
     .site-header-village,
     .site-header-winter-edges {
@@ -472,9 +516,10 @@ const statusWindows = getHomeStatusWindows(status.incidents, buildNow);
     }
 
     .site-header-inner {
+      --row-padding: 0.625rem;
       min-height: 3.5rem;
       gap: 1rem;
-      padding: 0.625rem 1.5rem;
+      padding: var(--row-padding) 1.5rem;
     }
   }
 

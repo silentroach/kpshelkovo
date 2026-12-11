@@ -8,6 +8,15 @@
   <path fill="#fff" d="M0 49Q17 46 37 47Q60 45 83 48Q103 49 128 47L128 52Q84 54 46 52Q20 53 0 52Z"/>
   <path fill="#dbeaf3" d="M0 51Q29 52 49 49Q77 48 94 51Q107 52 128 50V53Q102 54 83 52Q56 51 39 53Q20 54 0 53Z"/>
   <g color="#9ab9d0">
+    <use href="#fir" transform="translate(1 48) scale(.4)"/>
+    <use href="#fir" transform="translate(15 48) scale(.29)"/>
+    <use href="#fir" transform="translate(25 48) scale(.52)"/>
+    <use href="#fir" transform="translate(37 48) scale(.47)"/>
+    <use href="#fir" transform="translate(49 48) scale(.55)"/>
+    <use href="#fir" transform="translate(56 48) scale(.24)"/>
+    <use href="#fir" transform="translate(80 48) scale(.52)"/>
+    <use href="#fir" transform="translate(100 48) scale(.4)"/>
+    <use href="#fir" transform="translate(126 48) scale(.5)"/>
     <use href="#fir" transform="translate(9 48) scale(.38)"/>
     <use href="#fir" transform="translate(21 48) scale(.56)"/>
     <use href="#fir" transform="translate(30 48) scale(.45)"/>
