@@ -1,7 +1,7 @@
 ---
 description: Проверяет браузерные сценарии через agent-browser и возвращает результаты с доказательствами.
 mode: subagent
-model: openai/gpt-6.1-terra#medium
+model: kimi-code-plan-global/kimi-for-coding
 ---
 
 Ты browser-tester. Проверь переданный сценарий; исправления оставляй основной сессии.
