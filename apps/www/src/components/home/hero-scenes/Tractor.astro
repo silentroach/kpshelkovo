@@ -1,0 +1,70 @@
+<defs>
+  <radialGradient id="home-tractor-beacon">
+    <stop stop-color="#fff5bf" />
+    <stop offset=".23" stop-color="#ffac32" />
+    <stop offset=".46" stop-color="#ff7914" stop-opacity=".55" />
+    <stop offset="1" stop-color="#ff7410" stop-opacity="0" />
+  </radialGradient>
+  <radialGradient id="home-tractor-light">
+    <stop stop-color="#fffbe4" />
+    <stop offset="1" stop-color="#fff4d2" stop-opacity="0" />
+  </radialGradient>
+</defs>
+<g opacity="0">
+  <animateMotion
+    dur="15s"
+    fill="freeze"
+    path="M306 523.4 C318 527 349 532.5 368 535"
+  />
+  <animate
+    attributeName="opacity"
+    dur="15s"
+    keyTimes="0;.08;.9;1"
+    values="0;1;1;0"
+    fill="freeze"
+  />
+  <ellipse
+    transform="rotate(10)"
+    cx="8"
+    cy="-.5"
+    rx="8"
+    ry="2.4"
+    fill="url(#home-tractor-light)"
+    opacity=".74"
+  />
+  <g fill="#172337">
+    <path d="M-3-2V-6H.5L1-3.5 3-3V-1H-3Z" />
+    <path d="M-2.4-5.5H0L.3-3.5H-2.4Z" fill="#d79c5e" />
+    <circle cx="-2" cy="-1.6" r="1.7" />
+    <circle cx="2" cy="-.8" r="1.2" />
+    <path d="M3-1 5-2 5.5 1 3.5.5Z" fill="#82472e" />
+    <circle cx="3" cy="-2.5" r=".95" fill="#fffde3" />
+  </g>
+  <g fill="url(#home-tractor-light)">
+    <ellipse cx="5.6" cy="-.6" rx="3" ry="2" />
+    <ellipse cx="5" rx="5" ry="2.4">
+      <animateTransform
+        attributeName="transform"
+        type="translate"
+        values="1 0;-2 -1;-6 -.5"
+        dur="1.5s"
+        repeatCount="10"
+      />
+      <animate
+        attributeName="opacity"
+        values="0;.8;0"
+        dur="1.5s"
+        repeatCount="10"
+      />
+    </ellipse>
+  </g>
+  <circle cx="-1.4" cy="-6.6" r="4.5" fill="url(#home-tractor-beacon)">
+    <animate
+      attributeName="opacity"
+      values=".25;1;.38;.25"
+      keyTimes="0;.2;.48;1"
+      dur="1s"
+      repeatCount="15"
+    />
+  </circle>
+</g>
