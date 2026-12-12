@@ -1,0 +1,45 @@
+<defs>
+  <linearGradient id="hero-aurora-light">
+    <stop stop-color="#76dfff" stop-opacity="0" />
+    <stop offset=".26" stop-color="#74f6d5" stop-opacity=".65" />
+    <stop offset=".42" stop-color="#a4ffcf" />
+    <stop offset=".56" stop-color="#73edd8" stop-opacity=".46" />
+    <stop offset=".72" stop-color="#87f3de" stop-opacity=".82" />
+    <stop offset="1" stop-color="#96baff" stop-opacity="0" />
+  </linearGradient>
+  <filter id="hero-aurora-haze" x="-5%" y="-200%" width="110%" height="500%">
+    <feGaussianBlur stdDeviation="6 21" />
+  </filter>
+  <filter id="hero-aurora-edge" x="-5%" y="-50%" width="110%" height="200%">
+    <feGaussianBlur stdDeviation="3 5" />
+  </filter>
+</defs>
+
+<g opacity="0" fill="none" stroke="url(#hero-aurora-light)">
+  <animate
+    attributeName="opacity"
+    dur="10s"
+    keyTimes="0;.15;.36;.6;.8;1"
+    values="0;.2;.48;.42;.16;0"
+  />
+  <g filter="url(#hero-aurora-haze)" stroke-width="42">
+    <animateTransform
+      attributeName="transform"
+      type="translate"
+      dur="10s"
+      from="0 0"
+      to="64 -8"
+    />
+    <path d="M56 374 C156 365 214 294 304 328 S419 368 550 321" />
+  </g>
+  <g filter="url(#hero-aurora-edge)" stroke-width="8" opacity=".65">
+    <animateTransform
+      attributeName="transform"
+      type="translate"
+      dur="10s"
+      from="0 0"
+      to="42 -4"
+    />
+    <path d="M56 390 C156 381 214 310 304 344 S419 384 550 337" />
+  </g>
+</g>

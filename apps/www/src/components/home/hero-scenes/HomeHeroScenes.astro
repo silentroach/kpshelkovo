@@ -2,9 +2,12 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import type { ImageMetadata } from 'astro';
+import Aurora from './Aurora.astro';
 import Firework from './Firework.astro';
 import Headlights from './Headlights.astro';
 import Porch from './Porch.astro';
+import Smoke from './Smoke.astro';
+import Tractor from './Tractor.astro';
 import Ufo from './Ufo.astro';
 
 interface Props {
@@ -15,31 +18,45 @@ interface Props {
 const { panorama, preview = false } = Astro.props;
 const nightScenes = {
   viewBox: { width: 2048, height: 682 },
-  staticChance: 0.5,
+  staticChance: 0.3,
   sources: [
     {
+      season: 'winter',
       width: 2048,
       height: 682,
       sha256:
         'fbdc2fcd038aaf8a671189a3b91e55e0d8543a229e458eeb3e69dc636f90df82',
     },
     {
+      season: 'summer',
       width: 2172,
       height: 724,
       sha256:
         '27c25a9ae858ccd50e7bc99a0ca95f2657d65a90d02587c97cc566b94569a402',
     },
   ],
-  scenes: [
-    { id: 'headlights', label: 'Машина', weight: 49, Scene: Headlights },
-    { id: 'porch', label: 'Крыльцо', weight: 49, Scene: Porch },
-    { id: 'firework', label: 'Фейерверк', weight: 49, Scene: Firework },
-    { id: 'ufo', label: 'НЛО и корова', weight: 3, Scene: Ufo },
-  ],
 };
+const winterScenes = [
+  { id: 'smoke', label: 'Дым из трубы', weight: 18, Scene: Smoke },
+  { id: 'tractor', label: 'Снегоуборочный трактор', weight: 7, Scene: Tractor },
+];
 const source = nightScenes.sources.find(
   ({ width, height }) => width === panorama.width && height === panorama.height,
 );
+const winter = source?.season === 'winter';
+const scenes = [
+  {
+    id: 'headlights',
+    label: 'Машина',
+    weight: winter ? 18 : 30.5,
+    Scene: Headlights,
+  },
+  { id: 'porch', label: 'Крыльцо', weight: winter ? 18 : 30.5, Scene: Porch },
+  ...(winter ? winterScenes : []),
+  { id: 'aurora', label: 'Северное сияние', weight: 5, Scene: Aurora },
+  { id: 'firework', label: 'Фейерверк', weight: 3, Scene: Firework },
+  { id: 'ufo', label: 'НЛО и корова', weight: 1, Scene: Ufo },
+];
 const { width, height } = nightScenes.viewBox;
 const matches =
   source &&
@@ -55,7 +72,7 @@ const matches =
     data-home-hero-scenes={nightScenes.staticChance}
     aria-hidden="true"
   >
-    {nightScenes.scenes.map(({ id, label, weight, Scene }) => (
+    {scenes.map(({ id, label, weight, Scene }) => (
       <template
         data-home-hero-scene={id}
         data-weight={weight}

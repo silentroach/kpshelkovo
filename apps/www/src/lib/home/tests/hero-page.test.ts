@@ -2,9 +2,11 @@
 
 import { fileURLToPath } from 'node:url';
 
+import type { ImageMetadata } from 'astro';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import winterNight from '@/assets/home/home-hero-night-winter.png';
+import summerNight from '@/assets/home/home-hero-night.png';
 // @ts-expect-error Astro components are resolved by Astro/Vitest at test time.
 import HomeHeroScenes from '@/components/home/hero-scenes/HomeHeroScenes.astro';
 // @ts-expect-error Astro components are resolved by Astro/Vitest at test time.
@@ -112,15 +114,7 @@ describe('home hero markup', () => {
     }
     expect(fallback).toContain(`home-hero-night${suffix}.png`);
     expect(fallback).toContain(` ${width}w"`);
-    expect([...html.matchAll(/data-home-hero-scene="([^"]+)"/gu)].map((match) => match[1]))
-      .toMatchInlineSnapshot(`
-        [
-          "headlights",
-          "porch",
-          "firework",
-          "ufo",
-        ]
-      `);
+    expect(html.includes('data-home-hero-scene="smoke"')).toBe(suffix === '-winter');
     expect(html).toMatch(
       new RegExp(`property="og:image" content="[^"]*/home-social${suffix}\\.jpg`)
     );
@@ -129,44 +123,48 @@ describe('home hero markup', () => {
     }
   });
 
-  it('reserves half of visits for the photo and the last percent for the UFO', async () => {
+  it('selects the seasonal scenes in half-percent intervals and reserves the last percent for the UFO', async () => {
     const container = await createAstroContainer();
-    const html = await container.renderToString(HomeHeroScenes, {
-      props: { panorama: winterNight }
-    });
-    const staticChance = Number(html.match(/data-home-hero-scenes="([^"]+)"/u)?.[1]);
-    const scenes = [...html.matchAll(/data-home-hero-scene="([^"]+)" data-weight="([^"]+)"/gu)];
-    const weights = scenes.map((scene) => Number(scene[2]));
-    const porchStart = 0.5 + 0.49 / 3;
-    const fireworkStart = 0.5 + 0.98 / 3;
-    const rolls = [
-      0,
-      0.499999,
-      0.5,
-      porchStart - 1e-6,
-      porchStart,
-      fireworkStart - 1e-6,
-      fireworkStart,
-      0.989999,
-      0.99,
-      0.999999
-    ];
+    const distribution = async (panorama: ImageMetadata) => {
+      const html = await container.renderToString(HomeHeroScenes, {
+        props: { panorama }
+      });
+      const staticChance = Number(html.match(/data-home-hero-scenes="([^"]+)"/u)?.[1]);
+      const scenes = [...html.matchAll(/data-home-hero-scene="([^"]+)" data-weight="([^"]+)"/gu)];
+      const weights = scenes.map((scene) => Number(scene[2]));
+      const pick = (roll: number) =>
+        scenes[pickHeroScene(weights, staticChance, roll)]?.[1] ?? 'static';
+      expect(pick(0.99)).toBe('ufo');
+      const percentages: Record<string, number> = {};
+      for (let i = 0; i < 200; i++) {
+        const scene = pick((i + 0.5) / 200);
+        percentages[scene] = (percentages[scene] ?? 0) + 0.5;
+      }
+      return percentages;
+    };
 
-    expect(rolls.map((roll) => scenes[pickHeroScene(weights, staticChance, roll)]?.[1] ?? 'static'))
-      .toMatchInlineSnapshot(`
-        [
-          "static",
-          "static",
-          "headlights",
-          "headlights",
-          "porch",
-          "porch",
-          "firework",
-          "firework",
-          "ufo",
-          "ufo",
-        ]
-      `);
+    expect(await distribution(winterNight)).toMatchInlineSnapshot(`
+      {
+        "aurora": 5,
+        "firework": 3,
+        "headlights": 18,
+        "porch": 18,
+        "smoke": 18,
+        "static": 30,
+        "tractor": 7,
+        "ufo": 1,
+      }
+    `);
+    expect(await distribution(summerNight)).toMatchInlineSnapshot(`
+      {
+        "aurora": 5,
+        "firework": 3,
+        "headlights": 30.5,
+        "porch": 30.5,
+        "static": 30,
+        "ufo": 1,
+      }
+    `);
   });
 
   it('omits the scenes when the marked photo is replaced at the same dimensions', async () => {

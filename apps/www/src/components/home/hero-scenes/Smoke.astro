@@ -1,0 +1,87 @@
+<defs>
+  <radialGradient id="home-smoke">
+    <stop stop-color="#f0e5db" />
+    <stop offset=".45" stop-color="#d5d9e3" stop-opacity=".6" />
+    <stop offset="1" stop-color="#c1ccdf" stop-opacity="0" />
+  </radialGradient>
+  <g id="home-smoke-wisp" fill="url(#home-smoke)">
+    <ellipse rx="3.6" ry="3" />
+    <ellipse cx="2.6" cy="-1.4" rx="3.4" ry="1.8" opacity=".65" />
+    <ellipse cx="-1" cy="1.8" rx="1.5" ry="2.6" opacity=".7" />
+  </g>
+</defs>
+<g transform="translate(539.5 516)">
+  <g opacity="0">
+    <animate
+      attributeName="opacity"
+      dur="7s"
+      keyTimes="0;.14;.36;.58;.8;1"
+      values="0;.68;.45;.63;.38;0"
+    />
+    <ellipse cx=".1" cy="-2" rx="1.5" ry="3" fill="url(#home-smoke)" />
+    <ellipse
+      cx="1.8"
+      cy="-5"
+      rx="2.5"
+      ry="4.3"
+      transform="rotate(32 1.8 -5)"
+      fill="url(#home-smoke)"
+      opacity=".8"
+    />
+  </g>
+  <g opacity="0">
+    <animateMotion dur="6s" path="M0 -3 Q2 -10 10 -12 T30 -20" />
+    <animate
+      attributeName="opacity"
+      dur="6s"
+      keyTimes="0;.2;.55;1"
+      values="0;.55;.32;0"
+    />
+    <use href="#home-smoke-wisp">
+      <animateTransform
+        attributeName="transform"
+        type="scale"
+        dur="6s"
+        values=".9 1;2 1.5;3.5 2"
+      />
+    </use>
+  </g>
+  <g opacity="0">
+    <animateMotion begin="2s" dur="6s" path="M1 -4 C6 -14 14 -9 33 -19" />
+    <animate
+      attributeName="opacity"
+      begin="2s"
+      dur="6s"
+      keyTimes="0;.25;.6;1"
+      values="0;.48;.26;0"
+    />
+    <use href="#home-smoke-wisp">
+      <animateTransform
+        attributeName="transform"
+        type="scale"
+        begin="2s"
+        dur="6s"
+        values="1 1;2.4 1.4;3 2.2"
+      />
+    </use>
+  </g>
+  <g opacity="0">
+    <animateMotion begin="4.5s" dur="6s" path="M0 -3 Q4 -12 12 -13 T28 -22" />
+    <animate
+      attributeName="opacity"
+      begin="4.5s"
+      dur="6s"
+      keyTimes="0;.2;.5;1"
+      values="0;.5;.3;0"
+    />
+    <use href="#home-smoke-wisp">
+      <animateTransform
+        attributeName="transform"
+        type="scale"
+        begin="4.5s"
+        dur="6s"
+        values="1 1;1.8 1.6;3.6 2.1"
+      />
+    </use>
+  </g>
+</g>
