@@ -341,6 +341,7 @@ describe('PlaceMap', () => {
     'park',
     'racket',
     'titanic',
+    'tubing-slide',
     'vzu'
   ] as const)(
     'uses the full-size %s image and preserves the place link and status',

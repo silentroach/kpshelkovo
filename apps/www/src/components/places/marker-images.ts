@@ -12,6 +12,7 @@ import {
   PARK_MARKER,
   RACKET_MARKER,
   TITANIC_MARKER,
+  TUBING_SLIDE_MARKER,
   VZU_MARKER
 } from '@shelkovo/ui/markers';
 
@@ -33,5 +34,6 @@ export const PLACE_MARKER_IMAGES = {
   park: PARK_MARKER,
   racket: RACKET_MARKER,
   titanic: TITANIC_MARKER,
+  'tubing-slide': TUBING_SLIDE_MARKER,
   vzu: VZU_MARKER
 } as const satisfies Readonly<Record<PlaceMarker, PlaceMarkerImage>>;

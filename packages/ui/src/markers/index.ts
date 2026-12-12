@@ -11,6 +11,7 @@ import ktpMarkerUrl from './Ktp.webp?url';
 import parkMarkerUrl from './Park.webp?url';
 import racketMarkerUrl from './Racket.webp?url';
 import titanicMarkerUrl from './Titanic.webp?url';
+import tubingSlideMarkerUrl from './TubingSlide.webp?url';
 import vzuMarkerUrl from './Vzu.webp?url';
 
 export const APPLE_MARKER = {
@@ -83,6 +84,12 @@ export const TITANIC_MARKER = {
   src: titanicMarkerUrl,
   width: 144,
   height: 137
+} as const;
+
+export const TUBING_SLIDE_MARKER = {
+  src: tubingSlideMarkerUrl,
+  width: 144,
+  height: 142
 } as const;
 
 export const RACKET_MARKER = {
