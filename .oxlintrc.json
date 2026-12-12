@@ -32,6 +32,20 @@
   },
   "overrides": [
     {
+      "files": ["apps/www/src/**"],
+      "excludeFiles": [
+        "**/*.test.ts",
+        "**/{test,tests}/**",
+        "**/*.d.{ts,mts,cts}",
+        "apps/www/src/content.config.ts",
+        "apps/www/src/lib/markdown/astro-processor.ts",
+        "apps/www/src/lib/markdown/render.ts"
+      ],
+      "rules": {
+        "local/no-package-markdown-render": "error"
+      }
+    },
+    {
       "files": ["**/*.test.ts"],
       "rules": {
         "no-useless-escape": "off"
