@@ -18,6 +18,7 @@ export const PLACE_MARKERS = [
   'christmas-tree',
   'foodtruck',
   'titanic',
+  'tubing-slide',
   'construction',
   'dam',
   'fish',
