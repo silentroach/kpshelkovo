@@ -1,7 +1,7 @@
 {
   "part": "shp",
   "page": "https://genplan.zmotech.ru/shelkovo-park/",
-  "capturedAt": "2026-12-12T19:05:08.383Z",
+  "capturedAt": "2026-12-14T19:07:27.243Z",
   "plots": [
     {
       "id": "B1",
@@ -15,28 +15,28 @@
       "cadastralReference": "50:33:0010101:2778",
       "status": "Свободен",
       "location": "примыкает к лесу",
-      "objectprice": 7013850
+      "objectprice": 7128850
     },
     {
       "id": "B3",
       "cadastralReference": "50:33:0010101:2777",
       "status": "Свободен",
       "location": "примыкает к лесу",
-      "objectprice": 6438850
+      "objectprice": 6553850
     },
     {
       "id": "B4",
       "cadastralReference": "50:33:0010101:2776",
       "status": "Свободен",
       "location": "примыкает к лесу",
-      "objectprice": 6048900
+      "objectprice": 6158900
     },
     {
       "id": "B5",
       "cadastralReference": "50:33:0010101:2775",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4369050
+      "objectprice": 4464050
     },
     {
       "id": "B6",
@@ -50,14 +50,14 @@
       "cadastralReference": "50:33:0010101:2772",
       "status": "Свободен",
       "location": "примыкает к лесу",
-      "objectprice": 6323850
+      "objectprice": 6438850
     },
     {
       "id": "B8",
       "cadastralReference": "50:33:0010101:2771",
       "status": "Свободен",
       "location": "примыкает к лесу",
-      "objectprice": 6118800
+      "objectprice": 6238800
     },
     {
       "id": "B9",
@@ -99,7 +99,7 @@
       "cadastralReference": "50:33:0010101:2765",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4139100
+      "objectprice": 4229100
     },
     {
       "id": "B16",
@@ -113,28 +113,28 @@
       "cadastralReference": "50:33:0010101:2763",
       "status": "Свободен",
       "location": "примыкает к лесу",
-      "objectprice": 5758800
+      "objectprice": 5878800
     },
     {
       "id": "B18",
       "cadastralReference": "50:33:0010101:2761",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 5158800
+      "objectprice": 5278800
     },
     {
       "id": "B19",
       "cadastralReference": "50:33:0010101:2760",
       "status": "Свободен",
       "location": "примыкает к лесу",
-      "objectprice": 4599000
+      "objectprice": 4699000
     },
     {
       "id": "B20",
       "cadastralReference": "50:33:0010101:2759",
       "status": "Свободен",
       "location": "примыкает к лесу",
-      "objectprice": 5058900
+      "objectprice": 5168900
     },
     {
       "id": "B21",
@@ -162,14 +162,14 @@
       "cadastralReference": "50:33:0010101:2755",
       "status": "Свободен",
       "location": "примыкает к лесу",
-      "objectprice": 5758800
+      "objectprice": 5878800
     },
     {
       "id": "B25",
       "cadastralReference": "50:33:0010101:2754",
       "status": "Свободен",
       "location": "примыкает к лесу",
-      "objectprice": 5278900
+      "objectprice": 5388900
     },
     {
       "id": "B26",
@@ -197,7 +197,7 @@
       "cadastralReference": "50:33:0010101:2750",
       "status": "Свободен",
       "location": "примыкает к лесу",
-      "objectprice": 5653446
+      "objectprice": 5768846
     },
     {
       "id": "B30",
@@ -211,14 +211,14 @@
       "cadastralReference": "50:33:0010101:2748",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4357492
+      "objectprice": 4448292
     },
     {
       "id": "B32",
       "cadastralReference": "50:33:0010101:2745",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4319100
+      "objectprice": 4409100
     },
     {
       "id": "B33",
@@ -232,21 +232,21 @@
       "cadastralReference": "50:33:0010101:2743",
       "status": "Свободен",
       "location": "примыкает к лесу",
-      "objectprice": 5499000
+      "objectprice": 5599000
     },
     {
       "id": "B35",
       "cadastralReference": "50:33:0010101:2744",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4319100
+      "objectprice": 4409100
     },
     {
       "id": "B36",
       "cadastralReference": "50:33:0010101:2741",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4409100
+      "objectprice": 4499100
     },
     {
       "id": "B37",
@@ -260,21 +260,21 @@
       "cadastralReference": "50:33:0010101:2738",
       "status": "Свободен",
       "location": "примыкает к лесу",
-      "objectprice": 6668850
+      "objectprice": 6783850
     },
     {
       "id": "B39",
       "cadastralReference": "50:33:0010101:2739",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 5143950
+      "objectprice": 5248950
     },
     {
       "id": "B40",
       "cadastralReference": "50:33:0010101:2737",
       "status": "Свободен",
       "location": "примыкает к лесу",
-      "objectprice": 7318800
+      "objectprice": 7438800
     },
     {
       "id": "B41",
@@ -414,7 +414,7 @@
       "cadastralReference": "50:33:0010101:2534",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4798800
+      "objectprice": 4918800
     },
     {
       "id": "C11",
@@ -442,21 +442,21 @@
       "cadastralReference": "50:33:0010101:2804",
       "status": "Свободен",
       "location": "примыкает к лесу",
-      "objectprice": 5158800
+      "objectprice": 5278800
     },
     {
       "id": "C16",
       "cadastralReference": "50:33:0010101:2803",
       "status": "Свободен",
       "location": "примыкает к лесу",
-      "objectprice": 5021232
+      "objectprice": 5138032
     },
     {
       "id": "C17",
       "cadastralReference": "50:33:0010101:2802",
       "status": "Свободен",
       "location": "примыкает к лесу",
-      "objectprice": 5158800
+      "objectprice": 5278800
     },
     {
       "id": "C18",
@@ -470,21 +470,21 @@
       "cadastralReference": "50:33:0010101:2800",
       "status": "Свободен",
       "location": "примыкает к лесу",
-      "objectprice": 5373750
+      "objectprice": 5498750
     },
     {
       "id": "C20",
       "cadastralReference": "50:33:0010101:2799",
       "status": "Свободен",
       "location": "примыкает к лесу",
-      "objectprice": 5803650
+      "objectprice": 5938650
     },
     {
       "id": "C21",
       "cadastralReference": "50:33:0010101:2798",
       "status": "Свободен",
       "location": "примыкает к лесу",
-      "objectprice": 4845345
+      "objectprice": 4723950
     },
     {
       "id": "C22",
@@ -512,7 +512,7 @@
       "cadastralReference": "50:33:0010101:2793",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4790511
+      "objectprice": 4899411
     },
     {
       "id": "C26",
@@ -547,7 +547,7 @@
       "cadastralReference": "50:33:0010101:2788",
       "status": "Свободен",
       "location": "примыкает к лесу",
-      "objectprice": 6488900
+      "objectprice": 6598900
     },
     {
       "id": "C31",
@@ -568,21 +568,21 @@
       "cadastralReference": "50:33:0010101:2785",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 3869100
+      "objectprice": 3959100
     },
     {
       "id": "C34",
       "cadastralReference": "50:33:0010101:2780",
       "status": "Свободен",
       "location": "примыкает к лесу",
-      "objectprice": 7558800
+      "objectprice": 7678800
     },
     {
       "id": "C35",
       "cadastralReference": "50:33:0010101:2781",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4828950
+      "objectprice": 4933950
     },
     {
       "id": "C36",
@@ -610,7 +610,7 @@
       "cadastralReference": "50:33:0010101:2604",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 5158800
+      "objectprice": 5278800
     },
     {
       "id": "C40",
@@ -673,28 +673,28 @@
       "cadastralReference": "50:33:0010101:2620",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 5588700
+      "objectprice": 5718700
     },
     {
       "id": "C49",
       "cadastralReference": "50:33:0010101:2621",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 5158800
+      "objectprice": 5278800
     },
     {
       "id": "C50",
       "cadastralReference": "50:33:0010101:2622",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4728900
+      "objectprice": 4838900
     },
     {
       "id": "C51",
       "cadastralReference": "50:33:0010101:2616",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4513950
+      "objectprice": 4618950
     },
     {
       "id": "C52",
@@ -750,7 +750,7 @@
       "cadastralReference": "50:33:0010101:2633",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4943850
+      "objectprice": 5058850
     },
     {
       "id": "C60",
@@ -778,21 +778,21 @@
       "cadastralReference": "50:33:0010101:2626",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4513950
+      "objectprice": 4618950
     },
     {
       "id": "C64",
       "cadastralReference": "50:33:0010101:2625",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4299000
+      "objectprice": 4399000
     },
     {
       "id": "C65",
       "cadastralReference": "50:33:0010101:2623",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4513950
+      "objectprice": 4618950
     },
     {
       "id": "C66",
@@ -813,7 +813,7 @@
       "cadastralReference": "50:33:0010101:2634",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4299000
+      "objectprice": 4399000
     },
     {
       "id": "C69",
@@ -827,21 +827,21 @@
       "cadastralReference": "50:33:0010101:2636",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4299000
+      "objectprice": 4399000
     },
     {
       "id": "C71",
       "cadastralReference": "50:33:0010101:2637",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4299000
+      "objectprice": 4399000
     },
     {
       "id": "C72",
       "cadastralReference": "50:33:0010101:2638",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 5029830
+      "objectprice": 5146830
     },
     {
       "id": "C73",
@@ -855,7 +855,7 @@
       "cadastralReference": "50:33:0010101:2639",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4470960
+      "objectprice": 4574960
     },
     {
       "id": "C75",
@@ -876,14 +876,14 @@
       "cadastralReference": "50:33:0010101:2645",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4728900
+      "objectprice": 4838900
     },
     {
       "id": "C78",
       "cadastralReference": "50:33:0010101:2646",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4299000
+      "objectprice": 4399000
     },
     {
       "id": "C79",
@@ -1518,21 +1518,21 @@
       "cadastralReference": "50:33:0010101:2723",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 4199000
+      "objectprice": 4299000
     },
     {
       "id": "F40",
       "cadastralReference": "50:33:0010101:2722",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 4299000
+      "objectprice": 4399000
     },
     {
       "id": "F41",
       "cadastralReference": "50:33:0010101:2721",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 4199000
+      "objectprice": 4299000
     },
     {
       "id": "F42",
@@ -1546,14 +1546,14 @@
       "cadastralReference": "50:33:0010101:2719",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 4299000
+      "objectprice": 4399000
     },
     {
       "id": "F44",
       "cadastralReference": "50:33:0010101:2717",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 4031040
+      "objectprice": 4127040
     },
     {
       "id": "F45",
@@ -1567,7 +1567,7 @@
       "cadastralReference": "50:33:0010101:2715",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 4299000
+      "objectprice": 4399000
     },
     {
       "id": "F47",
@@ -1581,7 +1581,7 @@
       "cadastralReference": "50:33:0010101:2713",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 4384980
+      "objectprice": 4486980
     },
     {
       "id": "F49",
@@ -1847,7 +1847,7 @@
       "cadastralReference": "50:33:0010101:2671",
       "status": "Свободен",
       "location": "лесной участок",
-      "objectprice": 7248750
+      "objectprice": 7748750
     },
     {
       "id": "F87",
@@ -1882,7 +1882,7 @@
       "cadastralReference": "50:33:0010101:2668",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 5168900
+      "objectprice": 5278900
     },
     {
       "id": "F92",
@@ -1896,7 +1896,7 @@
       "cadastralReference": "50:33:0010101:2664",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 5976780
+      "objectprice": 6098780
     },
     {
       "id": "F94",
@@ -3172,7 +3172,7 @@
       "cadastralReference": "50:33:0010101:2592",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 4408950
+      "objectprice": 4513950
     },
     {
       "id": "А8",
@@ -3186,7 +3186,7 @@
       "cadastralReference": "50:33:0010101:2591",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4828850
+      "objectprice": 4943850
     },
     {
       "id": "А10",
@@ -3221,14 +3221,14 @@
       "cadastralReference": "50:33:0010101:2587",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 5173850
+      "objectprice": 5288850
     },
     {
       "id": "А16",
       "cadastralReference": "50:33:0010101:2580",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 5058900
+      "objectprice": 5168900
     },
     {
       "id": "А17",
@@ -3242,14 +3242,14 @@
       "cadastralReference": "50:33:0010101:2583",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4398264
+      "objectprice": 4491864
     },
     {
       "id": "А19",
       "cadastralReference": "50:33:0010101:2582",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4699000
+      "objectprice": 4799000
     },
     {
       "id": "А20",
@@ -3263,14 +3263,14 @@
       "cadastralReference": "50:33:0010101:2578",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4499000
+      "objectprice": 4599000
     },
     {
       "id": "А22",
       "cadastralReference": "50:33:0010101:2579",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4948900
+      "objectprice": 5058900
     },
     {
       "id": "А23",
@@ -3284,7 +3284,7 @@
       "cadastralReference": "50:33:0010101:2577",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4948875
+      "objectprice": 5061375
     },
     {
       "id": "А25",
@@ -3305,7 +3305,7 @@
       "cadastralReference": "50:33:0010101:2571",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 5038800
+      "objectprice": 5158800
     },
     {
       "id": "А28",
@@ -3319,14 +3319,14 @@
       "cadastralReference": "50:33:0010101:2568",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 4728900
+      "objectprice": 4838900
     },
     {
       "id": "А30",
       "cadastralReference": "50:33:0010101:2569",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 4299000
+      "objectprice": 4399000
     },
     {
       "id": "А31",
@@ -3347,14 +3347,14 @@
       "cadastralReference": "50:33:0010101:2565",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 4199000
+      "objectprice": 4299000
     },
     {
       "id": "А34",
       "cadastralReference": "50:33:0010101:2566",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 5373750
+      "objectprice": 5498750
     },
     {
       "id": "А35",
@@ -3368,14 +3368,14 @@
       "cadastralReference": "50:33:0010101:2558",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 5158800
+      "objectprice": 5278800
     },
     {
       "id": "А37",
       "cadastralReference": "50:33:0010101:2559",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 4513950
+      "objectprice": 4618950
     },
     {
       "id": "А38",
@@ -3492,14 +3492,14 @@
       "cadastralReference": "50:33:0010101:2549",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 4115020
+      "objectprice": 4213020
     },
     {
       "id": "А55",
       "cadastralReference": "50:33:0010101:2550",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 4199000
+      "objectprice": 4299000
     },
     {
       "id": "А56",
@@ -3527,14 +3527,14 @@
       "cadastralReference": "50:33:0010101:2557",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 3654150
+      "objectprice": 3739150
     },
     {
       "id": "А60",
       "cadastralReference": "50:33:0010101:2556",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 4299000
+      "objectprice": 4399000
     },
     {
       "id": "А61",
@@ -3618,105 +3618,105 @@
       "cadastralReference": "50:33:0010101:2574",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 6088950
+      "objectprice": 6193950
     },
     {
       "id": "А73",
       "cadastralReference": "50:33:0010101:2563",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 4939000
+      "objectprice": 5039000
     },
     {
       "id": "А74",
       "cadastralReference": "50:33:0010101:2552",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 4084050
+      "objectprice": 4179050
     },
     {
       "id": "А75",
       "cadastralReference": "50:33:0010101:2607",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 3439200
+      "objectprice": 3519200
     },
     {
       "id": "А76",
       "cadastralReference": "50:33:0010101:2596",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 4179050
+      "objectprice": 4274050
     },
     {
       "id": "А77",
       "cadastralReference": "50:33:0010101:2585",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 6088950
+      "objectprice": 6193950
     },
     {
       "id": "А78",
       "cadastralReference": "50:33:0010101:2641",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 6088950
+      "objectprice": 6193950
     },
     {
       "id": "А79",
       "cadastralReference": "50:33:0010101:2629",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 3739150
+      "objectprice": 3824150
     },
     {
       "id": "А80",
       "cadastralReference": "50:33:0010101:2618",
       "status": "Свободен",
       "location": "луговой",
-      "objectprice": 3439200
+      "objectprice": 3519200
     },
     {
       "id": "А81",
       "cadastralReference": "50:33:0010101:2674",
       "status": "Свободен",
       "location": "примыкает к лесу",
-      "objectprice": 4239200
+      "objectprice": 4319200
     },
     {
       "id": "А82",
       "cadastralReference": "50:33:0010101:2663",
       "status": "Свободен",
       "location": "примыкает к лесу",
-      "objectprice": 5499000
+      "objectprice": 5599000
     },
     {
       "id": "А83",
       "cadastralReference": "50:33:0010101:2652",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 6378900
+      "objectprice": 6488900
     },
     {
       "id": "А84",
       "cadastralReference": "50:33:0010101:2707",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 7004870
+      "objectprice": 7117870
     },
     {
       "id": "А85",
       "cadastralReference": "50:33:0010101:2696",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 5224050
+      "objectprice": 5319050
     },
     {
       "id": "А86",
       "cadastralReference": "50:33:0010101:2685",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4239200
+      "objectprice": 4319200
     }
   ]
 }
