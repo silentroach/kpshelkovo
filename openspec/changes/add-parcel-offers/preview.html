@@ -3406,7 +3406,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               )
             : new Map();
           $('results').innerHTML = rows.length
-            ? `<div class="${view === 'C' ? 'rank' : 'reg'}" data-sort="${k}">${view === 'C' ? '' : `<div class="gridrow heading">${header}<span></span></div>`}${rows.slice(0, limit).map(record).join('')}</div>`
+            ? `<div class="${view === 'C' ? 'rank' : 'reg'}" data-sort="${esc(k)}">${view === 'C' ? '' : `<div class="gridrow heading">${header}<span></span></div>`}${rows.slice(0, limit).map(record).join('')}</div>`
             : empty();
           if (prev.size && !expanded)
             for (const el of all('.record').slice(0, 32)) {
@@ -3468,7 +3468,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           $('active').innerHTML = active
             .map(
               (k) =>
-                `<button data-remove="${k}">${labels[k] || $(k).selectedOptions[0].textContent} ${icon('close')}</button>`
+                `<button data-remove="${k}">${esc(labels[k] || $(k).selectedOptions[0].textContent)} ${icon('close')}</button>`
             )
             .join('');
           $('xCount').textContent = nExtra || '';
