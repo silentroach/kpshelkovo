@@ -5,6 +5,8 @@ seo:
 sources:
   - url: https://ok-komfort.ru/
     description: Единый номер и время работы компании, ежедневно с 10:00 до 18:00.
+  - url: https://lk.domyland.ru/info/contacts
+    description: Руководитель направления «Комфорт-Сервис» и его рабочий телефон.
   - url: https://lk.domyland.ru/services/12028
     description: Единый номер, контакты охраны, экстренные номера и руководители ОК.
   - url: https://lk.domyland.ru/services/17418
@@ -65,7 +67,7 @@ sources:
 
 - Управляющий посёлка — @gmozgov.
 - Руководитель отдела «Комфорт-Эксплуатация» — @dkochergin.
-- Руководитель отдела «Комфорт-Сервис» — @ykira.
+- «Комфорт-Сервис»: в [«Полезных контактах»](https://lk.domyland.ru/info/contacts) Домиленда руководителем направления указан @nivankov, а в разделе [«Контакты»](https://lk.domyland.ru/services/12028) руководителем отдела указан @ykira.
 - Директор ОК Комфорт — @ykizilov.
 
 Сотрудники [общих отделов ОК Комфорт](https://ok-komfort.ru/company/):
