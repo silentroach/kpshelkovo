@@ -1,14 +1,17 @@
 ---
 import type { NumberFieldProps as Props } from './number-field.types';
 
-const { id, label, unit, prefix, ariaLabel } = Astro.props;
+const field = Astro.props;
+const { id, prefix, ariaLabel } = field;
 ---
 
-<ui-number-field>
+<ui-number-field class:list={[{ bound: field.range }]}>
   <label>
-    <span>
-      {label}, <span class="unit">{unit}</span>
-    </span>
+    {!field.range && (
+      <span>
+        {field.label}, <span class="unit">{field.unit}</span>
+      </span>
+    )}
     <span class="entry">
       {prefix && <span class="prefix">{prefix}</span>}
       <input
@@ -22,7 +25,9 @@ const { id, label, unit, prefix, ariaLabel } = Astro.props;
     </span>
   </label>
   <p class="ui-field-error" id={`${id}-error`} hidden>
-    Введите число не меньше нуля, например 399,9.
+    {field.range
+      ? 'Введите число не меньше нуля.'
+      : 'Введите число не меньше нуля, например 399,9.'}
   </p>
 </ui-number-field>
 
@@ -105,5 +110,32 @@ const { id, label, unit, prefix, ariaLabel } = Astro.props;
 
   .ui-field-error {
     margin-block-start: 0.375rem;
+  }
+
+  .bound .prefix {
+    inset-inline-start: 8px;
+    pointer-events: auto;
+    cursor: text;
+  }
+
+  .bound input {
+    padding-inline: calc(1rem + 12px) 6px;
+    outline-offset: -4px;
+  }
+
+  .bound:first-of-type input {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .bound:last-of-type input {
+    border-inline-start-width: 0;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  .bound .ui-field-error {
+    padding-inline: 0.25rem;
+    overflow-wrap: anywhere;
   }
 </style>

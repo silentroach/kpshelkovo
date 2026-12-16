@@ -1,0 +1,44 @@
+---
+import type { RemovableChipProps as Props } from './removable-chip.types';
+
+const { label, ariaLabel, value, hidden } = Astro.props;
+---
+
+<button
+  type="button"
+  class="ui-btn ui-btn-sm ui-btn-primary ui-btn-soft"
+  data-removable-chip
+  value={value}
+  aria-label={ariaLabel}
+  hidden={hidden}
+>
+  <span data-removable-chip-label>{label}</span>
+  <span aria-hidden="true">×</span>
+</button>
+
+<style>
+  button {
+    min-inline-size: 44px;
+    max-inline-size: 100%;
+    border-radius: var(--radius-2xl);
+    text-align: start;
+    white-space: normal;
+  }
+
+  [data-removable-chip-label] {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [aria-hidden] {
+    flex-shrink: 0;
+    font-size: 1.125rem;
+    line-height: 1;
+  }
+
+  @media (any-pointer: coarse) {
+    button {
+      min-block-size: 44px;
+    }
+  }
+</style>
