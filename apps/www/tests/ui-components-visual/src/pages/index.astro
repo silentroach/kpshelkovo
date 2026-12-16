@@ -1,0 +1,314 @@
+---
+import '../../../config/visual-foundation.css';
+import '@/styles/site.css';
+import '@/styles/fields.css';
+
+import Fonts from '@shelkovo/ui/Fonts.astro';
+import { SearchIcon } from '@shelkovo/ui/icons';
+import NumberField from '@/components/NumberField.astro';
+import PageHeading from '@/components/PageHeading.astro';
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <Fonts />
+    <title>Компоненты интерфейса</title>
+  </head>
+  <body class="ui-root-site">
+    <main class="site-page-content ui-page">
+      <PageHeading title="Компоненты интерфейса" />
+      <section>
+        <div class="filters">
+          <h2 class="ui-card-title">Фильтры участков</h2>
+          <label class="ui-input-icon">
+            <span class="ui-visually-hidden">Номер участка</span>
+            <SearchIcon />
+            <input
+              class="ui-input"
+              type="search"
+              placeholder="Номер участка"
+              autocomplete="off"
+            />
+          </label>
+          <NumberField
+            id="price-per-sotka"
+            label="Сотка"
+            unit="тыс. ₽"
+            prefix="до"
+            ariaLabel="Цена сотки до, в тысячах рублей"
+          />
+          <label class="ui-select-wrap movement">
+            <span class="ui-visually-hidden">Последнее изменение цены</span>
+            <select class="ui-select ui-select-filter">
+              <option value="">Изменение цены</option>
+              <option>Подешевели</option>
+              <option>Подорожали</option>
+              <option>Известна одна цена</option>
+            </select>
+          </label>
+          <label class="ui-select-wrap">
+            <span class="ui-visually-hidden">Тип предложения</span>
+            <select class="ui-select ui-select-filter">
+              <option value="">С домом и без</option>
+              <option>С домом</option>
+              <option>Только земля</option>
+            </select>
+          </label>
+          <label class="ui-select-wrap">
+            <span class="ui-visually-hidden">Статус</span>
+            <select class="ui-select ui-select-filter">
+              <option value="">Любой статус</option>
+              <option>Свободные</option>
+              <option>Забронированные</option>
+            </select>
+          </label>
+          <div class="conditions">
+            <label class="ui-checkbox">
+              <input type="checkbox" />
+              По акции
+            </label>
+            <label class="ui-checkbox">
+              <input type="checkbox" />
+              Сотка дешевле медианы
+            </label>
+            <label class="ui-checkbox">
+              <input type="checkbox" />
+              Вторичная продажа
+            </label>
+          </div>
+          <label class="ui-select-wrap sort">
+            <span class="ui-visually-hidden">Сортировка</span>
+            <select class="ui-select">
+              <option>Сначала дешевле</option>
+              <option>Сначала дороже</option>
+              <option>Меньше соседей</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="ui-card-title">Недоступные поля</h2>
+        <fieldset class="examples" disabled>
+          <label class="field">
+            <span class="ui-section-label">Номер участка</span>
+            <input class="ui-input" value="D31" />
+          </label>
+          <label class="field">
+            <span class="ui-section-label">Часть Шелково</span>
+            <span class="ui-select-wrap">
+              <select class="ui-select">
+                <option>Вилладж</option>
+              </select>
+            </span>
+          </label>
+          <label class="ui-checkbox">
+            <input type="checkbox" checked />
+            Только различия
+          </label>
+        </fieldset>
+      </section>
+
+      <section>
+        <h2 class="ui-card-title">Ошибки в форме</h2>
+        <div class="examples errors">
+          <div class="field">
+            <label class="ui-section-label" for="number">
+              Номер участка
+            </label>
+            <input
+              id="number"
+              class="ui-input"
+              required
+              aria-invalid="true"
+              aria-describedby="number-error"
+            />
+            <p class="ui-field-error" id="number-error">
+              Введите номер участка, например D31.
+            </p>
+          </div>
+          <div class="field">
+            <label class="ui-section-label" for="area">
+              Часть Шелково
+            </label>
+            <span class="ui-select-wrap">
+              <select
+                id="area"
+                class="ui-select"
+                required
+                aria-invalid="true"
+                aria-describedby="area-error"
+              >
+                <option value="">Не выбрана</option>
+                <option>Форест</option>
+                <option>Вилладж</option>
+                <option>Парк</option>
+                <option>Ривер</option>
+              </select>
+            </span>
+            <p class="ui-field-error" id="area-error">
+              Выберите часть Шелково.
+            </p>
+          </div>
+          <div class="field">
+            <label class="ui-checkbox">
+              <input
+                type="checkbox"
+                required
+                aria-invalid="true"
+                aria-describedby="confirm-error"
+              />
+              Я проверил номер
+            </label>
+            <p class="ui-field-error" id="confirm-error">
+              Проверьте номер участка и поставьте галочку.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script>
+      import { syncFieldError } from '@/components/field-error';
+
+      for (const control of document.querySelectorAll<
+        HTMLInputElement | HTMLSelectElement
+      >('.errors [required]')) {
+        const errorId = control.getAttribute('aria-describedby');
+        const error = errorId && document.getElementById(errorId);
+        if (!error) continue;
+
+        const update = () => syncFieldError(control, error);
+        update();
+        control.addEventListener(
+          control instanceof HTMLSelectElement ? 'change' : 'input',
+          update,
+        );
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  main {
+    container-type: inline-size;
+    /* В нативном списке «Известна одна цена» не переносится при 200% на 320 px. */
+    min-inline-size: min(9.5rem, 100% - 16px);
+    padding-block: 2rem;
+    padding-inline: var(--page-content-inset);
+    overflow-wrap: anywhere;
+  }
+
+  section {
+    margin-block-start: 1.5rem;
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  h2 {
+    margin-block-end: 1rem;
+  }
+
+  .filters,
+  .examples {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem 1.25rem;
+    min-inline-size: 0;
+  }
+
+  .filters {
+    grid-template-columns: 1.5fr 1.5fr 1fr minmax(12rem, 1fr);
+    align-items: start;
+  }
+
+  .filters h2 {
+    grid-column: 1 / -2;
+    align-self: center;
+    margin-block-end: 0;
+  }
+
+  .conditions {
+    grid-column: 1 / -2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.5rem;
+  }
+
+  .examples {
+    align-items: end;
+    justify-items: start;
+  }
+
+  .field {
+    display: grid;
+    justify-items: start;
+    gap: 0.375rem;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .field .ui-select-wrap {
+    inline-size: 100%;
+  }
+
+  @container (width >= 36rem) {
+    .errors {
+      row-gap: 0.375rem;
+    }
+
+    .errors .field {
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+      align-items: center;
+    }
+
+    .errors .ui-checkbox {
+      grid-row: 2;
+    }
+
+    .errors .ui-field-error {
+      grid-row: 3;
+      align-self: start;
+    }
+  }
+
+  @container (width < 54rem) {
+    .filters {
+      grid-template-columns: minmax(0, 1fr) minmax(11.5rem, 1fr);
+      gap: 0.5rem;
+    }
+
+    .conditions {
+      grid-column: 1 / -1;
+    }
+
+    .sort {
+      grid-column: -2 / -1;
+    }
+  }
+
+  @container (width < 36rem) {
+    .filters h2,
+    .filters .ui-input-icon,
+    .filters > :global(ui-number-field),
+    .movement,
+    .sort {
+      grid-column: 1 / -1;
+    }
+
+    .examples {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @container (width < 21rem) {
+    .filters {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

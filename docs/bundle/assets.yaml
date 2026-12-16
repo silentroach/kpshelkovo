@@ -1,10 +1,10 @@
 - file: static/404.XXXXXXXX.css
   bytes: 1647
-  brotli: 617
+  brotli: 619
   gzip: 720
 - file: static/BaseLayout.XXXXXXXX.css
   bytes: 63432
-  brotli: 10137
+  brotli: 10109
   gzip: 11360
 - file: static/BaseLayout.astro_astro_type_script_index_0_lang.XXXXXXXX.js
   bytes: 11277
@@ -12,8 +12,8 @@
   gzip: 4111
 - file: static/Breadcrumbs.XXXXXXXX.css
   bytes: 2418
-  brotli: 531
-  gzip: 627
+  brotli: 534
+  gzip: 628
 - file: static/ClientRouter.astro_astro_type_script_index_0_lang.XXXXXXXX.js
   bytes: 14229
   brotli: 4334
@@ -76,8 +76,8 @@
   gzip: 184
 - file: static/LinkWithIcon.XXXXXXXX.css
   bytes: 488
-  brotli: 197
-  gzip: 242
+  brotli: 200
+  gzip: 244
 - file: static/MapPreview.XXXXXXXX.css
   bytes: 1200
   brotli: 350

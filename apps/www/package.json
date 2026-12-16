@@ -34,6 +34,7 @@
     "test:visual:page-heading": "playwright test -c playwright.page-heading-visual.local.config.ts",
     "test:visual:page-heading:update": "playwright test -c playwright.page-heading-visual.local.config.ts --update-snapshots",
     "test:visual:page-heading:serve": "node ../../scripts/visual-fixture-launcher.mjs tests/page-heading-visual 4336",
+    "test:visual:ui-components:serve": "node ../../scripts/visual-fixture-launcher.mjs tests/ui-components-visual 4341",
     "test:visual:shelkovo-area": "playwright test -c playwright.shelkovo-area-visual.local.config.ts",
     "test:visual:shelkovo-area:update": "playwright test -c playwright.shelkovo-area-visual.local.config.ts --update-snapshots",
     "test:visual:shelkovo-area:serve": "node ../../scripts/visual-fixture-launcher.mjs tests/shelkovo-area-visual 4337",
