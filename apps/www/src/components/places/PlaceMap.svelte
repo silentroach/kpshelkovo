@@ -1792,20 +1792,27 @@
           >
         {:else if selectedParcel.listing || selectedDetails}
           {@const area = selectedParcel.listing ? selectedParcel.area : selectedDetails?.area}
-          {@const price = selectedParcel.listing?.price ?? selectedDetails?.price.last}
           <p class="parcel-map-popup__area">
             {area ? `${areaFormatter.format(area / 100)} сот.` : 'Нет данных о площади'}
           </p>
-          <p class="parcel-map-popup__price">
+        {/if}
+        <p class="parcel-map-popup__price">
+          {#if selectedParcel.listing || selectedDetails}
+            {@const price = selectedParcel.listing?.price ?? selectedDetails?.price.last}
             {#if price}
               <strong>{priceFormatter.format(price)} ₽</strong>
             {:else}
-              Нет данных о цене
+              <span>Нет данных о цене</span>
             {/if}
-          </p>
-          {#if selectedParcel.listing}
-            <a class="site-text-link" href={selectedParcel.listing.url}>Частное объявление</a>
           {/if}
+          <a
+            class="site-text-link"
+            href={`/buy/?p=${selectedParcel.code}`}
+            aria-label={`Участок ${selectedParcel.code} в каталоге`}>в каталоге</a
+          >
+        </p>
+        {#if selectedParcel.listing}
+          <a class="site-text-link" href={selectedParcel.listing.url}>Частное объявление</a>
         {/if}
       </div>
       {#if popupPosition?.arrow}
@@ -2399,7 +2406,7 @@
 
   .parcel-map-popup__title {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: 0.5rem;
     white-space: nowrap;
   }
@@ -2419,10 +2426,22 @@
   }
 
   .parcel-map-popup__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.5rem;
     margin-top: 0.5rem;
   }
 
+  .parcel-map-popup__price a {
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    line-height: 1.5rem;
+  }
+
   .parcel-map-popup__lock {
+    align-self: center;
     display: inline-flex;
     color: var(--color-text-muted);
   }

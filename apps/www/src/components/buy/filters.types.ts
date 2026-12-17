@@ -9,6 +9,7 @@ export type Bound = 'priceFrom' | 'priceTo' | 'areaFrom' | 'areaTo' | 'unitTo';
 
 export type Filters = Record<Bound, string> & {
   type: (typeof offerTypes)[number][0];
+  p: string;
   q: string;
   parts: ParcelPart[];
   features: ParcelFeature[];

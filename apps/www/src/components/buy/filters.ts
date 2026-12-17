@@ -1,5 +1,10 @@
 import { parseNumberField } from '@/components/number-field';
-import { PARCEL_FEATURES, PARCEL_PARTS, type ParcelFeature } from '@/lib/parcels/schema';
+import {
+  PARCEL_CODE,
+  PARCEL_FEATURES,
+  PARCEL_PARTS,
+  type ParcelFeature
+} from '@/lib/parcels/schema';
 
 import type { Bound, Filters, Selection, Sort } from './filters.types';
 import { featureName, numberLabel } from './format';
@@ -84,7 +89,9 @@ export const readFilters = (
     const text = params.get(key) ?? '';
     return parseNumberField(text).kind === 'value' ? text : '';
   };
+  const code = params.get('p')?.toUpperCase() ?? '';
   return {
+    p: PARCEL_CODE.test(code) ? code : '',
     q: params.get('q') ?? '',
     parts: list('parts', PARCEL_PARTS),
     features: list('features', features),
@@ -104,6 +111,7 @@ export const defaultFilters = (): Filters => readFilters(new URLSearchParams());
 
 export const hasConditions = (filters: Filters) =>
   Boolean(
+    filters.p ||
     filters.q ||
     filters.parts.length ||
     filters.features.length ||
@@ -115,7 +123,7 @@ export const hasConditions = (filters: Filters) =>
 
 export const writeFilters = (filters: Filters): URLSearchParams => {
   const params = new URLSearchParams();
-  for (const key of ['q', 'type'] as const) {
+  for (const key of ['p', 'q', 'type'] as const) {
     if (filters[key]) params.set(key, filters[key]);
   }
   for (const key of ['parts', 'features'] as const) {
@@ -164,6 +172,7 @@ function* candidates(
   const { priceFrom, priceTo, areaFrom, areaTo, unitTo } = limits;
   for (const row of rows) {
     const { parcel, offer, comparison, unitPrice } = row;
+    if (filters.p && parcel.code !== filters.p) continue;
     if (filters.features.length && !parcel.features.some((f) => filters.features.includes(f)))
       continue;
     if (filters.type && Boolean(offer.house) !== (filters.type === 'house')) continue;

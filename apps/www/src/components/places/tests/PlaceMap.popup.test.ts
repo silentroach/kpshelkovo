@@ -122,6 +122,9 @@ describe('PlaceMap', () => {
     areaFeatures[0]?.props.onClick?.(new MouseEvent('click'), {} as never);
     await waitFor(() => expect(screen.getByText(/12.000.000\s*₽/)).toBeDefined());
     expect(screen.getByText(/10,51 сот\./)).toBeDefined();
+    expect(screen.getByRole('link', { name: /SHR-L43/ }).getAttribute('href')).toBe(
+      '/buy/?p=SHR-L43'
+    );
     expect(screen.queryByTitle('Забронирован')).toBeNull();
     expect(window.location.search).toBe('?p=SHR-L43');
     expect(fetch.mock.calls.map(([url]) => url)).toEqual([
@@ -132,6 +135,9 @@ describe('PlaceMap', () => {
     areaFeatures[1]?.props.onClick?.(new MouseEvent('click'), {} as never);
     await waitFor(() => expect(screen.getByText('Нет данных о цене')).toBeDefined());
     expect(screen.getByTitle('Забронирован').getAttribute('aria-label')).toBe('Забронирован');
+    expect(screen.getByRole('link', { name: /SHR-L45/ }).getAttribute('href')).toBe(
+      '/buy/?p=SHR-L45'
+    );
     areaFeatures[2]?.props.onClick?.(new MouseEvent('click'), {} as never);
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: 'Закрыть сведения об участке' })).toBeNull()
@@ -181,6 +187,9 @@ describe('PlaceMap', () => {
       window.history.replaceState({}, '', '/map/?p=shr-l44');
       render(PlaceMap, { props: { places: [place] } });
       const popup = await screen.findByRole('group', { name: 'Участок SHR-L43' });
+      expect(screen.getByRole('link', { name: /SHR-L43/ }).getAttribute('href')).toBe(
+        '/buy/?p=SHR-L43'
+      );
       expect(window.location.search).toBe('?p=SHR-L43');
       expect(popup.textContent).toContain(area ? '9,45 сот.' : 'Нет данных о площади');
       expect(popup.textContent).toContain('125 м²');

@@ -32,7 +32,7 @@ const codes = (rows: readonly BuySummary[], query = '') =>
 
 it('round-trips the public selection and omits defaults, private state and invalid options', () => {
   const filters = read(
-    'q=A2&parts=shr,shf&features=trees,pond&areaFrom=0&areaTo=12&priceFrom=3,5&priceTo=5&unitTo=400&type=plot&resale=1&deal=1&sort=-median'
+    'p=SHR-A2&q=A2&parts=shr,shf&features=trees,pond&areaFrom=0&areaTo=12&priceFrom=3,5&priceTo=5&unitTo=400&type=plot&resale=1&deal=1&sort=-median'
   );
   expect(readFilters(writeFilters(filters))).toEqual(filters);
   expect(writeFilters(defaultFilters()).toString()).toBe('');
@@ -43,6 +43,16 @@ it('round-trips the public selection and omits defaults, private state and inval
       )
     ).toString()
   ).toBe('parts=shp');
+});
+
+it('restricts a map link to the full code even when only partial matches remain', () => {
+  const other = row(2);
+  const similar: BuySummary[] = [
+    row(20),
+    { ...other, parcel: { ...other.parcel, code: 'SHV-A2', part: 'shv' } }
+  ];
+  expect(codes([row(2), ...similar], 'p=SHR-A2&q=A2')).toEqual(['SHR-A2']);
+  expect(codes(similar, 'p=SHR-A2')).toEqual([]);
 });
 
 it.each(['а2', 'shr-a2', '50:33:0010101:2', 'B2', 'SHR-B2'])(

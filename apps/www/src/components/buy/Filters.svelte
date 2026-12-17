@@ -71,7 +71,7 @@
     const next = button.nextElementSibling ?? button.previousElementSibling;
     remove();
     await tick();
-    (next instanceof HTMLButtonElement ? next : fallback)?.focus();
+    (next instanceof HTMLButtonElement ? next : (fallback ?? summary)).focus();
   }
 </script>
 
@@ -255,8 +255,11 @@
       {/each}
     </div>
   </div>
-  {#if filters.features.length || (!more && extras.length)}
+  {#if filters.p || filters.features.length || (!more && extras.length)}
     <div class="chips" role="group" aria-label="Выбранные фильтры">
+      {#if filters.p}
+        {@render chip(filters.p, `Участок ${filters.p}`, () => (filters.p = ''))}
+      {/if}
       {#each filters.features as feature (feature)}
         {@render chip(
           feature,
