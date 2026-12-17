@@ -2498,6 +2498,10 @@
     outline-offset: -0.1875rem;
   }
 
+  .parcel-map-popup a:focus-visible {
+    outline-offset: 0.125rem;
+  }
+
   .parcel-map-popup__arrow {
     position: absolute;
     /* Keep the joining edge above the panel's backdrop stacking context. */
