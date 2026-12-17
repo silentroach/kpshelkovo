@@ -224,6 +224,8 @@
   let mapRoot: HTMLDivElement | undefined;
   let popupElement: HTMLDivElement | undefined = $state(undefined);
   let popupClose: HTMLButtonElement | undefined = $state(undefined);
+  const hasOffer = (item: ParcelMapItem): boolean =>
+    Boolean(item.listing) || item.status === 'available' || item.status === 'reserved';
   let selectedParcel: ParcelMapItem | undefined = $state.raw(undefined);
   let selectedDetails: ParcelDetailsPublicDto | undefined = $state.raw(undefined);
   let detailsLoading = $state(false);
@@ -941,7 +943,7 @@
           getUrlWithParcel(window.location.href, item.code)
         );
       if (selectedParcel?.code === item.code) {
-        if (source && (item.status === 'available' || item.status === 'reserved')) {
+        if (source && hasOffer(item)) {
           focusSource = source;
           void tick().then(() => {
             if (!destroyed && selectedParcel?.code === item.code && focusSource === source)
@@ -957,7 +959,7 @@
       detailsLoading = false;
       detailsError = false;
       focusSource = source;
-      if (item.status !== 'available' && item.status !== 'reserved') return;
+      if (!hasOffer(item)) return;
       if (map) {
         anchorElement = document.createElement('div');
         anchorElement.className = 'parcel-map-popup-anchor';
@@ -969,7 +971,7 @@
       }
       positionPopup();
       schedulePopupPosition();
-      showDetails(item);
+      if (!item.listing) showDetails(item);
       if (source) {
         void tick().then(() => {
           if (!destroyed && selectedParcel?.code === item.code && focusSource === source)
@@ -1718,7 +1720,7 @@
       <span>© <a href={OSM_SOURCE}>OpenStreetMap</a></span>
     </div>
   {/if}
-  {#if selectedParcel && (selectedParcel.status === 'available' || selectedParcel.status === 'reserved')}
+  {#if selectedParcel && hasOffer(selectedParcel)}
     <div
       bind:this={popupElement}
       class="parcel-map-popup"
@@ -1735,7 +1737,7 @@
                 aria-hidden="true">{selectedParcel.code.split('-')[1] ?? selectedParcel.code}</span
               ></strong
             >
-            {#if selectedParcel.status === 'reserved'}
+            {#if !selectedParcel.listing && selectedParcel.status === 'reserved'}
               <span
                 class="parcel-map-popup__lock"
                 role="img"
@@ -1773,6 +1775,14 @@
             </svg>
           </button>
         </div>
+        {#if selectedParcel.house}
+          <p class="parcel-map-popup__house">
+            <span class="parcel-map-icon--house" role="img" aria-label="Дом"></span>
+            {#if selectedParcel.house.areaM2}
+              {areaFormatter.format(selectedParcel.house.areaM2)} м²
+            {/if}
+          </p>
+        {/if}
         {#if detailsLoading}
           <p role="status">Загружаем сведения…</p>
         {:else if detailsError}
@@ -1780,19 +1790,22 @@
           <button type="button" class="parcel-map-popup__retry" onclick={retryDetails}
             >Повторить</button
           >
-        {:else if selectedDetails}
+        {:else if selectedParcel.listing || selectedDetails}
+          {@const area = selectedParcel.listing ? selectedParcel.area : selectedDetails?.area}
+          {@const price = selectedParcel.listing?.price ?? selectedDetails?.price.last}
           <p class="parcel-map-popup__area">
-            {selectedDetails.area
-              ? `${areaFormatter.format(selectedDetails.area / 100)} сот.`
-              : 'Нет данных о площади'}
+            {area ? `${areaFormatter.format(area / 100)} сот.` : 'Нет данных о площади'}
           </p>
           <p class="parcel-map-popup__price">
-            {#if selectedDetails.price.last}
-              <strong>{priceFormatter.format(selectedDetails.price.last)} ₽</strong>
+            {#if price}
+              <strong>{priceFormatter.format(price)} ₽</strong>
             {:else}
               Нет данных о цене
             {/if}
           </p>
+          {#if selectedParcel.listing}
+            <a class="site-text-link" href={selectedParcel.listing.url}>Частное объявление</a>
+          {/if}
         {/if}
       </div>
       {#if popupPosition?.arrow}
@@ -1923,6 +1936,9 @@
           </label>
         </div>
       </div>
+      {#if hasParcelParts}
+        <a class="parcel-map-catalog" href="/buy/">Участки в продаже</a>
+      {/if}
       {#each failedParts as part (part)}
         <span class="ui-visually-hidden" role="alert"
           >Не удалось показать участки: {PARCEL_PART_NAMES[part]}.</span
@@ -2039,6 +2055,31 @@
 
   .parcel-map-layers {
     position: relative;
+    z-index: 1;
+  }
+
+  .parcel-map-catalog {
+    display: inline-flex;
+    align-self: center;
+    align-items: center;
+    min-height: 2rem;
+    padding-inline: 0.5rem;
+    border-radius: var(--radius-md);
+    background: var(--surface-glass-reading);
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+    text-decoration: none;
+  }
+
+  .parcel-map-catalog:is(:hover, :focus-visible) {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+
+  @media (max-width: 28rem) {
+    .place-map:has(.parcel-map-catalog) .road-map-legend {
+      inset-block-start: calc(var(--map-controls-top) + 3.25rem);
+    }
   }
 
   .parcel-map-clear-set,
@@ -2174,6 +2215,7 @@
     font: inherit;
     cursor: pointer;
   }
+  .parcel-map-catalog:is(:hover, :active),
   .parcel-map-controls button:hover:not(:disabled),
   .parcel-map-layer:is(:hover, :active) {
     background: var(--color-primary-soft);
@@ -2217,6 +2259,9 @@
   }
 
   :global(.parcel-map-label__number) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2em;
     padding: 0.125rem 0.375rem;
     border: 1px solid var(--color-border);
     border-radius: 999px;
@@ -2225,6 +2270,35 @@
     font-size: 13px;
     font-weight: 600;
     line-height: 1.25;
+  }
+
+  :global(.parcel-map-icon--house),
+  :global(.parcel-map-icon--listing) {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    background: currentColor;
+  }
+
+  :global(.parcel-map-icon--house) {
+    clip-path: polygon(
+      0 45%,
+      50% 0,
+      100% 45%,
+      90% 45%,
+      90% 100%,
+      62% 100%,
+      62% 60%,
+      38% 60%,
+      38% 100%,
+      10% 100%,
+      10% 45%
+    );
+  }
+
+  :global(.parcel-map-icon--listing) {
+    clip-path: polygon(0 0, 48% 0, 100% 52%, 52% 100%, 0 48%);
+    background: radial-gradient(circle at 26% 26%, transparent 11%, currentColor 13%);
   }
 
   :global(.parcel-labels--compact .parcel-map-label) {
@@ -2325,13 +2399,19 @@
 
   .parcel-map-popup__title {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 0.5rem;
     white-space: nowrap;
   }
 
   .parcel-map-popup__part {
     color: var(--color-text-muted);
+  }
+
+  .parcel-map-popup__house {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
   }
 
   .parcel-map-popup__area {
@@ -2344,9 +2424,7 @@
 
   .parcel-map-popup__lock {
     display: inline-flex;
-    margin-left: 0.375rem;
     color: var(--color-text-muted);
-    vertical-align: middle;
   }
 
   .parcel-map-popup__lock svg {
@@ -2395,7 +2473,8 @@
     text-decoration: underline;
   }
 
-  .parcel-map-popup :is(button):focus-visible {
+  .parcel-map-popup :is(button, a):focus-visible,
+  .parcel-map-catalog:focus-visible {
     outline: 0.1875rem solid var(--color-focus);
     outline-offset: -0.1875rem;
   }

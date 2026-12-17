@@ -147,7 +147,7 @@ static/PlaceMap.XXXXXXXX.js:
   apps/www/src/components/places/place-marker-badge.css:
     rendered: 0
   apps/www/src/components/places/PlaceMap.svelte:
-    rendered: 69458
+    rendered: 71286
   apps/www/src/components/places/PlaceMap.svelte?svelte&type=style&lang.css:
     rendered: 0
   apps/www/src/lib/parcels/parcel-url.ts:
@@ -635,7 +635,7 @@ static/parcel-label.XXXXXXXX.js:
     rendered: 356
 static/parcel-layer.XXXXXXXX.js:
   apps/www/src/components/places/parcel-layer.ts:
-    rendered: 8579
+    rendered: 8966
   apps/www/src/components/places/parcel-viewport.ts:
     rendered: 954
 static/parcel-set-outline.XXXXXXXX.js:

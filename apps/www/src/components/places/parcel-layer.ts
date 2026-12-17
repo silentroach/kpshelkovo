@@ -34,11 +34,15 @@ const areaFormatter = new Intl.NumberFormat('ru-RU', {
 
 const updateLabel = (label: ParcelLabel, item: ParcelMapItem, zoom: number): void => {
   const expanded =
-    zoom >= DETAILS_MIN_ZOOM && (item.status === 'available' || item.status === 'reserved');
+    zoom >= DETAILS_MIN_ZOOM &&
+    !item.listing &&
+    (item.status === 'available' || item.status === 'reserved');
   if (label.expanded === expanded) return;
   label.expanded = expanded;
   for (const row of label.button.querySelectorAll('.parcel-map-label__detail')) row.remove();
   const details: string[] = [];
+  if (item.house) details.push('с домом');
+  if (item.listing) details.push('частная продажа');
   if (expanded) {
     for (const [value, className] of [
       [
@@ -223,6 +227,13 @@ export const createParcelLayer = (
           text.className = 'parcel-map-label__number';
           if (item.multipleCadastralParcels) text.classList.add('parcel-map-label__number--group');
           text.textContent = formatParcelLabel(item);
+          for (const kind of ['house', 'listing'] as const) {
+            if (!item[kind]) continue;
+            const icon = document.createElement('span');
+            icon.className = `parcel-map-icon--${kind}`;
+            icon.setAttribute('aria-hidden', 'true');
+            text.append(icon);
+          }
           button.append(text);
           button.addEventListener('click', (event) => {
             event.stopPropagation();
