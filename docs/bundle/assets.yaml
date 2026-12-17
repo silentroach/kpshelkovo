@@ -40,8 +40,8 @@
   gzip: 1578
 - file: static/Details.XXXXXXXX.js
   bytes: 13232
-  brotli: 4837
-  gzip: 5636
+  brotli: 4836
+  gzip: 5638
 - file: static/DifferencesToggle.XXXXXXXX.css
   bytes: 244
   brotli: 131
@@ -266,13 +266,13 @@
   brotli: 281
   gzip: 336
 - file: static/index-7.XXXXXXXX.css
-  bytes: 19496
-  brotli: 3705
-  gzip: 4178
+  bytes: 19562
+  brotli: 3715
+  gzip: 4188
 - file: static/index-8.XXXXXXXX.css
-  bytes: 22567
-  brotli: 4219
-  gzip: 4749
+  bytes: 22633
+  brotli: 4229
+  gzip: 4760
 - file: static/index-9.XXXXXXXX.css
   bytes: 6265
   brotli: 1239
@@ -389,9 +389,9 @@
   bytes: 120
   brotli: 104
 - file: static/index.astro_astro_type_script_index_0_lang-2.XXXXXXXX.js
-  bytes: 54462
-  brotli: 16967
-  gzip: 19503
+  bytes: 54867
+  brotli: 17093
+  gzip: 19603
 - file: static/index.astro_astro_type_script_index_0_lang-3.XXXXXXXX.js
   bytes: 7465
   brotli: 3263

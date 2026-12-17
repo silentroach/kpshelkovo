@@ -37,6 +37,7 @@ const newsCurrent = currentPathname.startsWith('/stories/')
 // Temporarily hidden until the events section is ready for the main menu.
 // const eventsCurrent = getCurrent('/events/');
 const placesCurrent = getCurrent('/map/');
+const buyCurrent = getCurrent('/buy/');
 const tldrCurrent = getCurrent('/815/tldr/');
 const compareCurrent = getCurrent('/815/compare/');
 const regulationCurrent = getCurrent('/815/regulation/');
@@ -49,7 +50,11 @@ const isTariffCurrent = Boolean(
   tldrCurrent || compareCurrent || regulationCurrent,
 );
 const isDirectoryCurrent = Boolean(
-  placesCurrent || kbCurrent || sarafanCurrent || inventoryCurrent,
+  placesCurrent ||
+  buyCurrent ||
+  kbCurrent ||
+  sarafanCurrent ||
+  inventoryCurrent,
 );
 ---
 
@@ -114,6 +119,13 @@ const isDirectoryCurrent = Boolean(
         class="site-nav-mobile-link site-nav-mobile-nested"
       >
         Карта
+      </a>
+      <a
+        href="/buy/"
+        aria-current={buyCurrent}
+        class="site-nav-mobile-link site-nav-mobile-nested"
+      >
+        Участки в продаже
       </a>
       <a
         href="/kb/"
@@ -257,6 +269,13 @@ const isDirectoryCurrent = Boolean(
             class="site-nav-submenu-link"
           >
             Карта
+          </a>
+          <a
+            href="/buy/"
+            aria-current={buyCurrent}
+            class="site-nav-submenu-link"
+          >
+            Участки в продаже
           </a>
           <a href="/kb/" aria-current={kbCurrent} class="site-nav-submenu-link">
             База знаний
