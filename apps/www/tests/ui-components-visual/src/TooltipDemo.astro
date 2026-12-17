@@ -1,0 +1,74 @@
+---
+import Tooltip from '@/components/Tooltip.astro';
+
+const history = [
+  { date: '22 сентября 2026', price: '3 568 950 ₽', x: 0, y: 90 },
+  { date: '3 октября 2026', price: '3 673 950 ₽', x: 50, y: 50 },
+  { date: '14 декабря 2026', price: '3 778 950 ₽', x: 100, y: 10 },
+];
+---
+
+<section id="history">
+  <h2 class="ui-card-title">История цены D46</h2>
+  <div class="chart">
+    <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <polyline
+        points={history.map(({ x, y }) => `${x},${y}`).join(' ')}
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        vector-effect="non-scaling-stroke"
+      />
+    </svg>
+    {history.map(({ date, price, x, y }, index) => {
+      const id = `price-tooltip-${index}`;
+      return (
+        <Tooltip id={id} context={date} text={price} openOnClick>
+          <button
+            type="button"
+            style={{ left: `${x}%`, top: `${y}%` }}
+            aria-label={`Цена на ${date}`}
+            aria-describedby={id}
+          />
+        </Tooltip>
+      );
+    })}
+  </div>
+</section>
+
+<style>
+  .chart {
+    position: relative;
+    margin: 1rem 20px;
+    height: 8rem;
+    color: var(--color-primary);
+  }
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  button {
+    position: absolute;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  button::before {
+    content: '';
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+</style>

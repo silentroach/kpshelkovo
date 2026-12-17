@@ -5,6 +5,7 @@ import { parseArgs } from 'node:util';
 
 import { mapGenplanSnapshot } from '../../src/lib/parcels/genplan-mapper.ts';
 import { parseGenplanPage } from '../../src/lib/parcels/genplan-page.ts';
+import { resolveParcelListings } from '../../src/lib/parcels/listings.ts';
 import { reconcileParcels } from '../../src/lib/parcels/reconcile.ts';
 import { PARCEL_PARTS } from '../../src/lib/parcels/schema.ts';
 import type { GenplanSnapshots } from '../../src/lib/parcels/source-types.ts';
@@ -118,6 +119,7 @@ const main = async (): Promise<void> => {
   });
   const update = reconcileParcels(mapped, nspd, matches, previous);
   // Validate the complete result before touching any accepted file.
+  resolveParcelListings(await readFile(`${sourceDir}/listings.yaml`, 'utf8'), update.records);
   console.log(formatParcelUpdate(update, nspd));
   if (mode === 'genplans') {
     for (const part of PARCEL_PARTS) {

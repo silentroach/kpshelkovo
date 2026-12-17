@@ -9,6 +9,7 @@ const searchQualityTests = ['tests/search-quality.test.ts'];
 const domTests = [
   'src/compare/client/tests/**/*.test.ts',
   'src/compare/components/**/*.test.ts',
+  'src/components/buy/tests/**/*.dom.test.ts',
   'src/components/places/tests/PlaceMap*.test.ts',
   'src/components/search/tests/**/*.test.ts',
   'src/lib/home/hero.dom.test.ts',

@@ -7,7 +7,8 @@ import { PARCEL_PARTS } from '@/lib/parcels/schema';
 export const prerender = true;
 
 export const getStaticPaths = (async () => {
-  const parts = splitParcelMapPayload(buildParcelMapPayload((await loadParcelsData()).parcels));
+  const { parcels, listings } = await loadParcelsData();
+  const parts = splitParcelMapPayload(buildParcelMapPayload(parcels, undefined, listings));
   return PARCEL_PARTS.map((part) => ({
     params: { part },
     props: { body: JSON.stringify(parts[part]) }

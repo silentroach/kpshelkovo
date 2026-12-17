@@ -1,0 +1,9 @@
+---
+import './toast.css';
+
+interface Props {
+  readonly id?: string;
+}
+---
+
+<span id={Astro.props.id} data-toast role="status" aria-atomic="true"></span>

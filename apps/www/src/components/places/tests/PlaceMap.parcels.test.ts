@@ -41,6 +41,52 @@ vi.mock(import('@/lib/yandex-maps/runtime'), async (importOriginal) => {
 describe('PlaceMap', () => {
   registerPlaceMapSetup();
 
+  it('keeps house and private markers independent and hides offer details at every zoom', async () => {
+    const listing = { price: 4_500_000, url: 'https://example.org/43' };
+    const items = [
+      { ...parcel, status: 'reserved', listing, area: 950, house: {} },
+      { ...parcel, code: 'SHR-L45', status: 'sold', listing },
+      { ...parcel, code: 'SHR-L46', house: {} }
+    ];
+    const fetch = vi.fn(async () => Response.json(items));
+    vi.stubGlobal('fetch', fetch);
+    render(PlaceMap, { props: { places: [place] } });
+    await waitFor(() => expect(mapUpdateHandlers).toHaveLength(1));
+    await fireEvent.click(screen.getByRole('button', { name: 'Слои' }));
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'Ривер' }));
+    await waitFor(() => expect(areaFeatures).toHaveLength(3));
+    const labels = () =>
+      markerElements.filter((el) => el.getAttribute('aria-label')?.includes('SHR-'));
+    expect(labels()).toHaveLength(0);
+    for (const zoom of [16, 17, 18]) {
+      mapUpdateHandlers[0]?.({
+        type: 'update',
+        location: { center: [37.715, 55.065], zoom, bounds: map.bounds },
+        camera: {},
+        mapInAction: false
+      });
+      expect(
+        labels().map(
+          (el) =>
+            `${el.textContent} (${el.querySelectorAll('[aria-hidden]').length}): ${el.getAttribute('aria-label')}`
+        )
+      ).toMatchInlineSnapshot(`
+        [
+          "L43 (2): Выбрать участок SHR-L43, с домом, частная продажа",
+          "L45 (1): Выбрать участок SHR-L45, частная продажа",
+          "L46 (1): Выбрать участок SHR-L46, с домом",
+        ]
+      `);
+    }
+    const icons = labels()[0]!.querySelectorAll('[aria-hidden]');
+    for (const icon of icons) {
+      await fireEvent.click(icon, { detail: 1 });
+      await screen.findByRole('link', { name: 'Частное объявление' });
+      await fireEvent.click(screen.getByRole('button', { name: 'Закрыть сведения об участке' }));
+    }
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
   it('formats one compound label with exact rubles and sotkas and preserves it across zoom 18', async () => {
     const group = {
       ...parcel,
@@ -362,7 +408,7 @@ describe('PlaceMap', () => {
     }
   );
 
-  it('keeps a non-numeric selection marker on the layers trigger while any part is selected', async () => {
+  it('keeps the selection marker and one catalog link while any part is selected', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => Response.json([]))
@@ -372,6 +418,8 @@ describe('PlaceMap', () => {
     const layers = screen.getByRole('button', { name: 'Слои' });
     const marker = (): HTMLSpanElement | undefined =>
       layers.querySelector<HTMLSpanElement>('span[aria-hidden="true"]') ?? undefined;
+    const catalog = () => document.querySelectorAll('a[href="/buy/"]');
+    expect(catalog()).toHaveLength(0);
     expect(marker()).toBeUndefined();
     await fireEvent.click(layers);
     const forest = screen.getByRole('checkbox', { name: 'Форест' });
@@ -383,12 +431,15 @@ describe('PlaceMap', () => {
     expect(marker()?.textContent).toBe('✓');
     await fireEvent.click(layers);
     await fireEvent.click(park);
+    expect(catalog()).toHaveLength(1);
     await fireEvent.click(forest);
+    expect(catalog()).toHaveLength(1);
     expect(marker()?.textContent).toBe('✓');
     await fireEvent.click(screen.getByRole('checkbox', { name: 'Участки' }));
     expect(marker()?.textContent).toBe('✓');
     await fireEvent.click(screen.getByRole('checkbox', { name: 'Участки' }));
     expect(marker()).toBeUndefined();
+    expect(catalog()).toHaveLength(0);
     expect(screen.getByRole('button', { name: 'Слои' })).toBe(layers);
   });
 

@@ -1,0 +1,31 @@
+ui-tooltip {
+  display: contents;
+}
+
+ui-tooltip > [role='tooltip'] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  /* Прозрачный край сохраняет наведение на пути от точки к тексту. */
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  width: max-content;
+  max-width: min(20rem, 100% - 16px);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+ui-tooltip > [role='tooltip'] > .ui-floating-surface {
+  display: grid;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ui-tooltip:not(:has(:focus-visible)) > [role='tooltip']:popover-open {
+    transition: opacity 125ms var(--site-menu-ease);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}

@@ -2,7 +2,7 @@ import type { ParcelFeature, ParcelStatus } from './schema';
 import { PARCEL_CODE, PARCEL_FEATURES } from './schema.ts';
 import type { GenplanSnapshot } from './source-schemas';
 import { GENPLAN_LOCATIONS, GENPLAN_STATUSES } from './source-schemas.ts';
-import type { MappedGenplanSnapshot } from './source-types';
+import type { MappedGenplanPlot, MappedGenplanSnapshot } from './source-types';
 
 const statuses: Record<(typeof GENPLAN_STATUSES)[number], ParcelStatus> = {
   Свободен: 'available',
@@ -55,7 +55,7 @@ const moscowDate = (capturedAt: string): string =>
 
 export const mapGenplanSnapshot = (snapshot: GenplanSnapshot): MappedGenplanSnapshot => {
   const codes = new Set<string>();
-  const plots = snapshot.plots.map((plot) => {
+  const plots = snapshot.plots.map((plot): MappedGenplanPlot => {
     const code = canonicalCode(snapshot.part, plot.id);
     if (codes.has(code)) throw new Error(`duplicate canonical plot code "${code}"`);
     codes.add(code);
@@ -66,7 +66,9 @@ export const mapGenplanSnapshot = (snapshot: GenplanSnapshot): MappedGenplanSnap
       cadastralReference: plot.cadastralReference,
       status: statuses[plot.status],
       features: sortParcelFeatures(locations[plot.location]),
-      priceRub: plot.objectprice || undefined
+      priceRub: plot.objectprice || undefined,
+      secondarySale: plot.secondary_sale === 'Да' ? true : undefined,
+      house: plot.house && { areaM2: plot.house.areaM2 }
     };
   });
 

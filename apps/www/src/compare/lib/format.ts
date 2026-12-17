@@ -157,7 +157,7 @@ export interface LotCalc {
  */
 export function getTariffHint(tariff: TariffLike): string | undefined {
   if (!tariff.normalizedIsEstimate) return;
-  return 'Тариф приведен к сотке автоматически.';
+  return 'Тариф приведен к сотке автоматически';
 }
 
 export function getLotCalc(

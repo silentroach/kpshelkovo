@@ -100,6 +100,7 @@ describe('SiteNav', () => {
           ],
           [
             "/map/",
+            "/buy/",
             "/kb/",
             "/sarafan/",
             "/ukogo/",
@@ -161,6 +162,8 @@ describe('SiteNav', () => {
 
     it.each([
       ['/map/?p=SHP-C34', '/map/', 'page'],
+      ['/buy/', '/buy/', 'page'],
+      ['/buy/?q=D46', '/buy/', 'page'],
       ['/ukogo/group/kind/', '/ukogo/', 'location'],
       ['/ukogo/group/kind/offer/', '/ukogo/', 'location'],
       ['/ukogo/owners/neighbor/', '/ukogo/', 'location']

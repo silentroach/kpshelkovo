@@ -23,6 +23,8 @@ export interface MappedGenplanPlot {
   readonly features: readonly ParcelFeature[];
   /** Полная стоимость предложения в рублях, если она положительна. */
   readonly priceRub?: number;
+  readonly secondarySale?: true;
+  readonly house?: { readonly areaM2?: number };
 }
 
 export interface MappedGenplanSnapshot {

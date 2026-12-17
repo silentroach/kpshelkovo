@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import { mapGenplanSnapshot } from '../genplan-mapper';
 import { parseGenplanPage } from '../genplan-page';
+import { mapRawParcel } from '../mapper';
 import { reconcileParcels } from '../reconcile';
 import { resolveParcels } from '../resolve';
 import { GenplanSnapshotSchema, RawNspdFeatureSchema } from '../source-schemas';
@@ -92,6 +93,117 @@ const saved = (
   update.records.map((record) => ({ path: record.path, data: record.data, body }));
 
 describe('parcel matching and updating', () => {
+  it('round-trips the whole offer from an alias and clears it without adding a price', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'parcel-offer-'));
+    const confirmed: ConfirmedMatches = [
+      {
+        codes: ['SHR-L43', 'SHR-L44'],
+        primary_code: 'SHR-L43',
+        cadastral_numbers: [a, b],
+        source_cadastral_references: { 'SHR-L43': a, 'SHR-L44': b },
+        price_source_code: 'SHR-L44',
+        price_evidence: 'Цена целого',
+        evidence: 'Проверены межи'
+      }
+    ];
+    const primary = { id: 'L43', cadastralReference: a, objectprice: 50, house: { areaM2: 90 } };
+    const alias = { id: 'L44', cadastralReference: b, objectprice: 200 };
+    const active = plans([primary, { ...alias, secondary_sale: 'Да', house: { areaM2: 225 } }]);
+    const cadastre = nspd([a, b]);
+    try {
+      const first = reconcileParcels(active, cadastre, confirmed, []);
+      const records = saved(first);
+      await writeParcelUpdate(directory, { ...first, records });
+      const stored = await readSavedParcels(directory);
+      const record = stored[0]!;
+      const parcel = mapRawParcel({ ...record, id: record.path.slice(0, -3) });
+      expect({
+        code: parcel.code,
+        aliases: parcel.aliases,
+        parts: parcel.cadastralParts.map((part) => part.cadastralNumber),
+        secondarySale: parcel.secondarySale,
+        house: parcel.house,
+        history: parcel.priceHistory
+      }).toMatchInlineSnapshot(`
+        {
+          "aliases": [
+            "SHR-L44",
+          ],
+          "code": "SHR-L43",
+          "history": [
+            {
+              "on": "2026-09-22",
+              "price": 200,
+            },
+          ],
+          "house": {
+            "areaM2": 225,
+          },
+          "parts": [
+            "50:33:0010101:2998",
+            "50:33:0010101:2999",
+          ],
+          "secondarySale": true,
+        }
+      `);
+      expect(reconcileParcels(active, cadastre, confirmed, stored).detailsChanged).toEqual([]);
+
+      const ended = plans([primary, alias], '2026-09-23T12:00:00+03:00');
+      const cleared = reconcileParcels(ended, cadastre, confirmed, stored);
+      expect(cleared.detailsChanged).toEqual([record.path]);
+      await writeParcelUpdate(directory, cleared);
+      const current = await readSavedParcels(directory);
+      const { secondary_sale, house, price_history } = current[0]!.data;
+      expect([secondary_sale, house]).toEqual([undefined, undefined]);
+      expect(price_history).toEqual(record.data.price_history);
+      expect(current[0]?.body).toBe(records[0]?.body);
+      const repeated = reconcileParcels(ended, cadastre, confirmed, current);
+      expect(repeated.detailsChanged).toEqual([]);
+      expect(repeated.records).toEqual(current);
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
+  it('keeps the whole offer when its confirmed alias disappears', () => {
+    const confirmed = match(['SHR-L43', 'SHR-L44'], a, { 'SHR-L43': a, 'SHR-L44': b }, 'SHR-L43');
+    const primary = { id: 'L43', cadastralReference: a, objectprice: 50, house: { areaM2: 90 } };
+    const alias = { id: 'L44', cadastralReference: b, objectprice: 200, house: { areaM2: 225 } };
+    const selected = [
+      { ...confirmed[0]!, price_source_code: 'SHR-L44', price_evidence: 'Цена целого' }
+    ];
+    const active = plans([primary, alias]);
+    const previous = saved(reconcileParcels(active, nspd([a]), selected, []));
+    const missing = reconcileParcels(plans([primary]), nspd([a]), selected, previous);
+    expect(missing.conflicts[0]).toContain('missing whole-parcel offer source SHR-L44');
+    expect(missing.records[0]?.data).toMatchObject({
+      house: { area_m2: 225 },
+      price_history: [{ on: '2026-09-22', price: 200 }]
+    });
+  });
+
+  it('retains disputed fields without suppressing agreed changes across aliases', () => {
+    const primary = { id: 'L43', cadastralReference: a, house: { areaM2: 100 } };
+    const alias = { id: 'L44', cadastralReference: b, house: { areaM2: 150 } };
+    const confirmed = match(['SHR-L43', 'SHR-L44'], a, { 'SHR-L43': a, 'SHR-L44': b }, 'SHR-L43');
+    const previous = saved(
+      reconcileParcels(plans([{ ...primary, secondary_sale: 'Да', house: {} }]), nspd([a]), [], [])
+    );
+    const update = reconcileParcels(plans([primary, alias]), nspd([a]), confirmed, previous);
+    const { secondary_sale, house } = update.records[0]!.data;
+    expect({ secondary_sale, house, conflicts: update.conflicts }).toMatchInlineSnapshot(`
+      {
+        "conflicts": [
+          "SHR-L43, SHR-L44: conflicting house",
+        ],
+        "house": {
+          "area_m2": undefined,
+        },
+        "secondary_sale": undefined,
+      }
+    `);
+  });
+
   it('matches exact references and confirmed aliases, but never guesses from a nearby contour', () => {
     const sources = plans([
       { id: 'L43', cadastralReference: b },

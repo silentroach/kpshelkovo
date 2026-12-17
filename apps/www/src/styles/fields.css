@@ -1,0 +1,169 @@
+@layer primitives {
+  .ui-input,
+  .ui-select,
+  .ui-checkbox {
+    min-inline-size: 0;
+    min-block-size: 2.5rem;
+    color: var(--color-text);
+    font: 400 0.9375rem / 1.3 var(--font-body);
+  }
+
+  .ui-input,
+  .ui-select {
+    inline-size: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+  }
+
+  .ui-input::placeholder {
+    color: var(--color-text-muted);
+    opacity: 1;
+  }
+
+  .ui-input-icon,
+  .ui-select-wrap {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  .ui-input-icon > svg {
+    position: absolute;
+    inset-inline-start: 0.75rem;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    color: var(--color-text-muted);
+    pointer-events: none;
+  }
+
+  .ui-input-icon > .ui-input {
+    padding-inline-start: 2.25rem;
+  }
+
+  .ui-select,
+  .ui-checkbox {
+    cursor: pointer;
+  }
+
+  @media (forced-colors: none) {
+    .ui-select-wrap > .ui-select {
+      appearance: none;
+      padding-inline-end: 2.25rem;
+    }
+
+    .ui-select-wrap::after {
+      content: '';
+      position: absolute;
+      inset-inline-end: 1rem;
+      inline-size: 0.5rem;
+      block-size: 0.5rem;
+      border: solid var(--color-text);
+      border-width: 0 1.5px 1.5px 0;
+      transform: translateY(-25%) rotate(45deg);
+      pointer-events: none;
+    }
+  }
+
+  .ui-checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  @media (any-pointer: coarse) {
+    .ui-checkbox {
+      min-block-size: 2.75rem;
+    }
+  }
+
+  .ui-checkbox > input {
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    accent-color: var(--color-primary);
+    cursor: inherit;
+  }
+
+  .ui-select-filter:enabled:has(option:checked:not([value=''])) {
+    background-color: var(--color-primary-soft);
+    color: var(--color-primary);
+  }
+
+  .ui-checkbox:hover,
+  .ui-checkbox:has(> input:checked) {
+    color: var(--color-primary);
+  }
+
+  :is(.ui-input, .ui-select):hover {
+    border-color: var(--color-primary);
+  }
+
+  :is(.ui-input, .ui-select)[aria-invalid='true'] {
+    border-color: var(--color-danger);
+  }
+
+  .ui-checkbox:has(> input[aria-invalid='true']),
+  .ui-field-error {
+    color: var(--color-danger-text);
+  }
+
+  .ui-field-error {
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  :is(.ui-input, .ui-select):disabled {
+    border-color: var(--color-border);
+    background-color: var(--color-surface-muted);
+  }
+
+  :is(.ui-input, .ui-select):disabled,
+  .ui-checkbox:has(> input:disabled) {
+    color: var(--color-text-muted);
+    cursor: not-allowed;
+  }
+
+  @media (width < 40rem) {
+    .ui-input-icon > svg {
+      inset-inline-start: 9px;
+      inline-size: 16px;
+      block-size: 16px;
+    }
+
+    .ui-input-icon > .ui-input {
+      padding-inline: 31px 9px;
+    }
+
+    .ui-input {
+      font-size: 1rem;
+    }
+
+    .ui-select {
+      padding-inline: 8px;
+    }
+
+    .ui-select-wrap > .ui-select {
+      padding-inline-end: 28px;
+    }
+
+    .ui-select-wrap::after {
+      inset-inline-end: 12px;
+      inline-size: 8px;
+      block-size: 8px;
+    }
+
+    .ui-checkbox {
+      gap: 0.375rem;
+    }
+
+    .ui-select,
+    .ui-checkbox {
+      font-size: 0.875rem;
+    }
+  }
+}

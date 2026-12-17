@@ -1,0 +1,34 @@
+---
+import { formatText } from '@shelkovo/typography';
+import './dialog.css';
+
+interface Props {
+  readonly id: string;
+  readonly title: string;
+  readonly wide?: boolean;
+}
+
+const { id, title, wide } = Astro.props;
+const titleId = `${id}-title`;
+---
+
+<dialog id={id} class:list={['ui-dialog', { wide }]} aria-labelledby={titleId}>
+  <header>
+    <h2 class="ui-card-title" id={titleId}>
+      {formatText(title)}
+    </h2>
+    <form method="dialog">
+      <button class="ui-btn ui-btn-ghost" type="submit" aria-label="Закрыть">
+        <span aria-hidden="true">×</span>
+      </button>
+    </form>
+  </header>
+  <div class="content" tabindex="0">
+    <slot />
+  </div>
+</dialog>
+
+<script>
+  import { setupDialogs } from './dialog';
+  setupDialogs(document);
+</script>

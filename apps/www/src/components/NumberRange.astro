@@ -1,0 +1,27 @@
+---
+import './number-range.css';
+import NumberField from './NumberField.astro';
+import type { NumberRangeProps as Props } from './number-range.types';
+
+const { id, label, unit, ariaUnit } = Astro.props;
+---
+
+<div class="number-range" role="group" aria-labelledby={`${id}-label`}>
+  <span id={`${id}-label`}>
+    {label}, <span class="unit">{unit}</span>
+  </span>
+  <div class="bounds">
+    <NumberField
+      range
+      id={`${id}-from`}
+      prefix="от"
+      ariaLabel={`${label} от, ${ariaUnit}`}
+    />
+    <NumberField
+      range
+      id={`${id}-to`}
+      prefix="до"
+      ariaLabel={`${label} до, ${ariaUnit}`}
+    />
+  </div>
+</div>

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import DifferencesToggle from '@/components/DifferencesToggle.svelte';
+
   import type { ComparisonStatus, ComparisonTableProps } from './comparison-table.types';
 
   let { title = '', itemHeading, rows, showShelkovo }: ComparisonTableProps = $props();
@@ -18,29 +20,7 @@
         {title}
       </h2>
       {#if showShelkovo}
-        <button
-          type="button"
-          aria-pressed={showOnlyDifferences}
-          aria-label={showOnlyDifferences
-            ? 'Показать все свойства'
-            : 'Показать только отличающиеся свойства'}
-          title={showOnlyDifferences
-            ? 'Показать все свойства'
-            : 'Показать только отличающиеся свойства'}
-          class={`ui-pill filter-toggle ${showOnlyDifferences ? 'ui-pill-warning' : 'ui-pill-muted'}`}
-          onclick={() => (showOnlyDifferences = !showOnlyDifferences)}
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 20 20"
-            fill="currentColor"
-            class="filter-icon"
-          >
-            <path
-              d="M3 4.75A.75.75 0 0 1 3.75 4h12.5a.75.75 0 0 1 .57 1.238L12 10.84V15a.75.75 0 0 1-.352.636l-2.5 1.563A.75.75 0 0 1 8 16.563v-5.722L3.18 5.238A.75.75 0 0 1 3 4.75Z"
-            />
-          </svg>
-        </button>
+        <DifferencesToggle bind:pressed={showOnlyDifferences} />
       {/if}
     </div>
   {/if}
@@ -116,30 +96,6 @@
     line-height: 1.75rem;
   }
 
-  .filter-toggle {
-    min-height: 2.25rem;
-    padding: 0.375rem 0.75rem;
-    font-size: 0.875rem;
-    font-weight: 600;
-    line-height: 1.25rem;
-    cursor: pointer;
-    transition: opacity 0.1s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .filter-toggle:not(:disabled):hover {
-    opacity: 0.9;
-  }
-
-  .filter-toggle:not(:disabled):active {
-    opacity: 0.8;
-  }
-
-  .filter-toggle:disabled {
-    cursor: not-allowed;
-    opacity: 0.5;
-  }
-
-  .filter-icon,
   .status-icon {
     width: 1rem;
     height: 1rem;

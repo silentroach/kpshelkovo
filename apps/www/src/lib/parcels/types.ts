@@ -1,5 +1,6 @@
 import type { CollectionEntry } from 'astro:content';
 
+import type { ParcelListing } from './listing-types';
 import type { RawParcel } from './raw-schema';
 import type { ParcelFeature, ParcelPart, ParcelStatus } from './schema';
 
@@ -35,12 +36,16 @@ export interface Parcel {
   readonly areaM2?: number;
   readonly status?: ParcelStatus;
   readonly features: readonly ParcelFeature[];
+  /** Отметка генплана, не указание на источник объявления. */
+  readonly secondarySale?: true;
+  readonly house?: { readonly areaM2?: number };
   readonly priceHistory: readonly ParcelPriceObservation[];
   /** Исходное редакционное Markdown-тело, не предназначенное для рендера слоя. */
   readonly body: string;
 }
 
 export interface ParcelsDataset {
+  readonly listings?: ReadonlyMap<string, ParcelListing>;
   readonly parcels: readonly Parcel[];
   readonly byCode: ReadonlyMap<string, Parcel>;
   readonly byCadastralNumber: ReadonlyMap<string, Parcel>;

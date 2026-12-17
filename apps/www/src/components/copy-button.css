@@ -1,0 +1,26 @@
+ui-copy-button {
+  display: inline-grid;
+  gap: 0.5rem;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+
+  button {
+    justify-self: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  button[hidden] {
+    display: none;
+  }
+
+  label {
+    min-inline-size: 0;
+  }
+
+  @media (any-pointer: coarse) {
+    button {
+      min-block-size: 44px;
+    }
+  }
+}

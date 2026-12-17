@@ -6,8 +6,9 @@ import displayConfig from '@/config/parcel-map.yaml?raw';
 import { roundPosition } from '@/lib/geometry/coordinate-precision';
 
 import { ParcelMapPublicSchema, type ParcelMapPublicDto } from './map-public-schema';
+import { resolveParcelOffer } from './offers';
 import type { ParcelPart } from './schema';
-import type { Parcel, ParcelGeometry } from './types';
+import type { Parcel, ParcelGeometry, ParcelsDataset } from './types';
 
 const DisplayConfigSchema = z
   .object({ offset_east_m: z.number(), offset_north_m: z.number() })
@@ -26,7 +27,8 @@ const mapGeometry = (parcel: Parcel): ParcelGeometry => {
 
 export const buildParcelMapPayload = (
   parcels: readonly Parcel[],
-  config = offset
+  config = offset,
+  listings?: ParcelsDataset['listings']
 ): ParcelMapPublicDto => {
   const positions = parcels.flatMap((parcel) =>
     parcel.cadastralParts.flatMap(({ geometry }) =>
@@ -41,7 +43,7 @@ export const buildParcelMapPayload = (
   const shift = createDisplayOffset(config.offset_east_m, config.offset_north_m, referenceLatitude);
 
   return parcels.map((parcel) => {
-    const includeDetails = parcel.status === 'available' || parcel.status === 'reserved';
+    const offer = resolveParcelOffer(parcel, listings?.get(parcel.code));
     const geometry = mapGeometry(parcel);
     const labelGeometry =
       parcel.cadastralParts.length > 1
@@ -52,8 +54,10 @@ export const buildParcelMapPayload = (
       aliases: parcel.aliases.length ? parcel.aliases : undefined,
       part: parcel.part,
       status: parcel.status,
-      area: includeDetails ? parcel.areaM2 : undefined,
-      price: includeDetails ? parcel.priceHistory.at(-1)?.price : undefined,
+      area: offer ? parcel.areaM2 : undefined,
+      price: offer?.source === 'developer' ? offer.price : undefined,
+      house: offer ? offer.house : parcel.house,
+      listing: offer?.source === 'private' ? { price: offer.price, url: offer.url } : undefined,
       multipleCadastralParcels: parcel.cadastralParts.length > 1 ? true : undefined,
       geometry:
         geometry.type === 'Polygon'

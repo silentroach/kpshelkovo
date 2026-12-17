@@ -1,9 +1,15 @@
 import { getCollection } from 'astro:content';
 
+import listingsYaml from '@/data/parcel-sources/listings.yaml?raw';
+
+import { resolveParcelListings } from './listings.ts';
 import { mapRawParcel } from './mapper.ts';
 import type { ParcelEntry, Parcel, ParcelsDataset } from './types';
 
-export const buildParcelsDataset = (entries: readonly ParcelEntry[]): ParcelsDataset => {
+export const buildParcelsDataset = (
+  entries: readonly ParcelEntry[],
+  yaml = '[]'
+): ParcelsDataset => {
   const parcels = entries.map(mapRawParcel).sort((a, b) => a.code.localeCompare(b.code));
   const byCode = new Map<string, Parcel>();
   const byCadastralNumber = new Map<string, Parcel>();
@@ -30,10 +36,12 @@ export const buildParcelsDataset = (entries: readonly ParcelEntry[]): ParcelsDat
     }
   }
 
-  return { parcels, byCode, byCadastralNumber };
+  return { parcels, byCode, byCadastralNumber, listings: resolveParcelListings(yaml, entries) };
 };
 
 let cache: Promise<ParcelsDataset> | undefined;
 
 export const loadParcelsData = (): Promise<ParcelsDataset> =>
-  (cache ??= getCollection('parcels').then(buildParcelsDataset));
+  (cache ??= getCollection('parcels').then((entries: readonly ParcelEntry[]) =>
+    buildParcelsDataset(entries, listingsYaml)
+  ));

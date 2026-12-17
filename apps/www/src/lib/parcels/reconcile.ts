@@ -2,12 +2,41 @@ import { sortParcelFeatures } from './genplan-mapper.ts';
 import { projectNspdGeometry } from './projection.ts';
 import { RawParcelSchema } from './raw-schema.ts';
 import { resolveParcels } from './resolve.ts';
-import type { ConfirmedMatches, MappedGenplanSnapshot, NspdSnapshot } from './source-types.ts';
+import type {
+  ConfirmedMatches,
+  MappedGenplanPlot,
+  MappedGenplanSnapshot,
+  NspdSnapshot
+} from './source-types.ts';
 import { parcelRecordPath } from './source.ts';
-import type { ParcelChange, ParcelUpdate, SavedParcel } from './update-types.ts';
+import type { ParcelChange, ParcelUpdate, RawOfferFields, SavedParcel } from './update-types.ts';
 
 const same = (left: unknown, right: unknown): boolean =>
   JSON.stringify(left) === JSON.stringify(right);
+
+const offerFields = (plot: MappedGenplanPlot): RawOfferFields => ({
+  secondary_sale: plot.secondarySale,
+  house: plot.house && { area_m2: plot.house.areaM2 }
+});
+
+const agreedOfferFields = (
+  plots: readonly MappedGenplanPlot[],
+  conflicts: string[],
+  previous?: RawOfferFields
+): RawOfferFields => {
+  const offers = plots.map(offerFields);
+  const codes = plots.map((plot) => plot.code).join(', ');
+  const agreed = <K extends keyof RawOfferFields>(field: K): RawOfferFields[K] => {
+    const value = offers[0]![field];
+    if (offers.every((offer) => same(offer[field], value))) return value;
+    conflicts.push(`${codes}: conflicting ${field}`);
+    return previous?.[field];
+  };
+  return {
+    secondary_sale: agreed('secondary_sale'),
+    house: agreed('house')
+  };
+};
 
 export const reconcileParcels = (
   genplans: readonly MappedGenplanSnapshot[],
@@ -19,6 +48,9 @@ export const reconcileParcels = (
   const { candidates } = resolution;
   const unresolved = [...resolution.unresolved];
   const conflicts = [...resolution.conflicts];
+  const observationDates = new Map(
+    genplans.flatMap(({ plots, observedOn }) => plots.map((plot) => [plot, observedOn] as const))
+  );
   const byNumber = new Map(
     previous.flatMap((record) =>
       (
@@ -147,21 +179,28 @@ export const reconcileParcels = (
         `${code}: part prices ${prices.map((plot) => `${plot.code}=${plot.priceRub}`).join(', ')}; kept ${priceHistory.at(-1)?.price ?? 'unknown'} (whole-parcel price unconfirmed)`
       );
     }
-    if (
-      statuses.size === 1 &&
-      (status === 'available' || status === 'reserved') &&
-      pricePlot?.priceRub
-    ) {
-      const snapshot = genplans.find((item) => item.plots.includes(pricePlot));
-      if (!snapshot) throw new Error(`missing date for ${pricePlot.code}`);
+    let offer: RawOfferFields | undefined = retained?.data;
+    if (pricePlot) {
+      const observedOn = observationDates.get(pricePlot);
+      if (!observedOn) throw new Error(`missing date for ${pricePlot.code}`);
       const last = priceHistory.at(-1);
-      if (last && last.on > snapshot.observedOn) {
-        conflicts.push(
-          `${code}: source date ${snapshot.observedOn} predates price history ${last.on}`
-        );
-      } else if (last?.price !== pricePlot.priceRub) {
-        priceHistory.push({ on: snapshot.observedOn, price: pricePlot.priceRub });
+      if (last && last.on > observedOn) {
+        conflicts.push(`${code}: source date ${observedOn} predates price history ${last.on}`);
+      } else {
+        offer = offerFields(pricePlot);
+        if (
+          statuses.size === 1 &&
+          (status === 'available' || status === 'reserved') &&
+          pricePlot.priceRub &&
+          last?.price !== pricePlot.priceRub
+        ) {
+          priceHistory.push({ on: observedOn, price: pricePlot.priceRub });
+        }
       }
+    } else if (selectedPriceCode) {
+      conflicts.push(`${code}: missing whole-parcel offer source ${selectedPriceCode}`);
+    } else {
+      offer = agreedOfferFields(candidate.plots, conflicts, retained?.data);
     }
     const parts = candidate.parts?.map((part) => ({
       cadastral_number: part.properties.cadastralNumber,
@@ -182,6 +221,8 @@ export const reconcileParcels = (
       cadastral_parts: parts,
       status,
       features,
+      secondary_sale: offer?.secondary_sale,
+      house: offer?.house,
       price_history: priceHistory
     });
     const path = parcelRecordPath(code);

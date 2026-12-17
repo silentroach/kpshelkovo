@@ -1,0 +1,126 @@
+import { fireEvent, render, waitFor } from '@testing-library/svelte';
+import { afterEach, expect, it, vi } from 'vitest';
+
+import Catalog from '../Catalog.svelte';
+import type { BuySummary } from '../types';
+
+const codes = ['SHR-A1', 'SHR-A2', 'SHR-A3'];
+const rows: readonly BuySummary[] = codes.map((code) => ({
+  parcel: { code, aliases: [], part: 'shr', features: [], cadastralNumbers: [], areaM2: 1000 },
+  offer: { source: 'developer', status: 'available', price: 4_000_000 },
+  unitPrice: 400_000,
+  comparison: {
+    codes: codes.filter((item) => item !== code),
+    median: 400_000,
+    difference: 0,
+    percent: 0
+  },
+  checkpoints: { open: undefined, closed: undefined },
+  scheme: {
+    rings: [
+      [
+        [0, 0],
+        [40, 0],
+        [40, 25],
+        [0, 25],
+        [0, 0]
+      ]
+    ],
+    sharedBoundaryM: 0,
+    soldCount: 0,
+    neighborCount: 0
+  }
+}));
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  history.replaceState(null, '', '/');
+  localStorage.clear();
+});
+
+it('keeps the shared selection on reload after closing the dialog without replacing local lists', async () => {
+  localStorage.setItem('buy.favorites', 'SHR-A3');
+  localStorage.setItem('buy.compared', 'SHR-A2,SHR-A3');
+  history.replaceState(null, '', '/buy/?compare=SHR-A1,SHR-A2');
+  const first = render(Catalog, { props: { rows } });
+  const dialog = await first.findByRole('dialog');
+  if (!(dialog instanceof HTMLDialogElement)) throw new Error('Expected comparison dialog');
+  dialog.close();
+  await waitFor(() => expect(dialog.querySelector('table')).toBeNull());
+  first.unmount();
+  const next = render(Catalog, { props: { rows } });
+  const restored = await next.findByRole('dialog');
+  expect({
+    selected: [...restored.querySelectorAll('a[href^="/map/"]')].map((a) => a.getAttribute('href')),
+    compared: localStorage.getItem('buy.compared'),
+    favorites: localStorage.getItem('buy.favorites')
+  }).toMatchInlineSnapshot(`
+    {
+      "compared": "SHR-A2,SHR-A3",
+      "favorites": "SHR-A3",
+      "selected": [
+        "/map/?p=SHR-A1",
+        "/map/?p=SHR-A2",
+      ],
+    }
+  `);
+});
+
+it('keeps an incomplete shared comparison ahead of the local pair on reload', async () => {
+  localStorage.setItem('buy.compared', 'SHR-A2,SHR-A3');
+  history.replaceState(null, '', '/buy/?compare=SHR-A1,SHR-A4');
+  render(Catalog, { props: { rows } }).unmount();
+  expect(new URL(location.href).searchParams.get('compare')).toBe('SHR-A1,SHR-A4');
+  const view = render(Catalog, { props: { rows } });
+  const chip = await view.findByRole('button', { name: /Убрать A1, Ривер из сравнения/ });
+  await fireEvent.click(chip);
+  expect(new URL(location.href).searchParams.has('compare')).toBe(false);
+});
+
+it('applies the visible favorite action to the latest list from another tab', async () => {
+  const view = render(Catalog, { props: { rows } });
+  const star = await view.findByRole('button', { name: 'В избранное: SHR-A1' });
+  localStorage.setItem('buy.favorites', 'SHR-A2,SHR-A1');
+  await fireEvent.click(star);
+  expect(localStorage.getItem('buy.favorites')).toBe('SHR-A2,SHR-A1');
+  localStorage.setItem('buy.favorites', 'SHR-A3');
+  await fireEvent.click(star);
+  expect(localStorage.getItem('buy.favorites')).toBe('SHR-A3');
+});
+
+it('keeps favorites in the tab after a failed write', async () => {
+  const view = render(Catalog, { props: { rows } });
+  const first = await view.findByRole('button', { name: 'В избранное: SHR-A1' });
+  using write = vi.spyOn(localStorage, 'setItem').mockImplementationOnce(() => {
+    throw new Error('Storage full');
+  });
+  await fireEvent.click(first);
+  await fireEvent.click(view.getByRole('button', { name: 'В избранное: SHR-A2' }));
+  expect(view.getAllByRole('button', { name: /В избранное:/, pressed: true })).toHaveLength(2);
+  expect(write).toHaveBeenCalledTimes(1);
+});
+
+it('restores the expanded row and selection at each level of similar offers', async () => {
+  history.replaceState(null, '', '/buy/?q=A1&sort=-area');
+  vi.stubGlobal('fetch', async (url: string) =>
+    Response.json({
+      code: url.split('/').at(-1)?.split('.')[0],
+      labelM: [20, 12],
+      sides: [],
+      neighbors: [],
+      history: []
+    })
+  );
+  const view = render(Catalog, { props: { rows } });
+  for (const id of ['A1', 'A2']) {
+    await fireEvent.click(await view.findByRole('button', { name: `Участок ${id}, Ривер` }));
+    await fireEvent.click(await view.findByRole('button', { name: /Посмотреть/ }));
+  }
+  for (const id of ['A2', 'A1']) {
+    await fireEvent.click(view.getByRole('button', { name: /Назад/ }));
+    expect(
+      view.getByRole('button', { name: `Участок ${id}, Ривер` }).getAttribute('aria-expanded')
+    ).toBe('true');
+  }
+  expect(location.search).toBe('?q=A1&sort=-area');
+});

@@ -1,7 +1,7 @@
 {
   "part": "shv",
   "page": "https://genplan.zmotech.ru/shelkovo-village/",
-  "capturedAt": "2026-12-14T19:07:27.344Z",
+  "capturedAt": "2026-12-17T08:31:00.785Z",
   "plots": [
     {
       "id": "A3",
@@ -1639,7 +1639,11 @@
       "cadastralReference": "50:33:0010101:1710",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 27204000
+      "objectprice": 27204000,
+      "secondary_sale": "Да",
+      "house": {
+        "areaM2": 225
+      }
     },
     {
       "id": "D32",
@@ -2612,28 +2616,35 @@
       "cadastralReference": "50:33:0010101:1856",
       "status": "Продан",
       "location": "с видом на лес",
-      "objectprice": 14205447
+      "objectprice": 14205447,
+      "secondary_sale": "Да",
+      "house": {
+        "areaM2": 339
+      }
     },
     {
       "id": "F41",
       "cadastralReference": "50:33:0010101:1859",
       "status": "Продан",
       "location": "с видом на лес",
-      "objectprice": 8300700
+      "objectprice": 8300700,
+      "secondary_sale": "Да"
     },
     {
       "id": "F42",
       "cadastralReference": "50:33:0010101:1858",
       "status": "Продан",
       "location": "с видом на лес",
-      "objectprice": 9900000
+      "objectprice": 9900000,
+      "secondary_sale": "Да"
     },
     {
       "id": "F43",
       "cadastralReference": "50:33:0010101:1857",
       "status": "Продан",
       "location": "с видом на лес",
-      "objectprice": 8700000
+      "objectprice": 8700000,
+      "secondary_sale": "Да"
     },
     {
       "id": "F44",
@@ -3431,7 +3442,8 @@
       "cadastralReference": "50:33:0010101:1917",
       "status": "Продан",
       "location": "деревья на участке",
-      "objectprice": 2854099
+      "objectprice": 2854099,
+      "secondary_sale": "Да"
     },
     {
       "id": "G78",

@@ -1,0 +1,18 @@
+---
+import './removable-chip.css';
+import type { RemovableChipProps as Props } from './removable-chip.types';
+
+const { label, ariaLabel, value, hidden } = Astro.props;
+---
+
+<button
+  type="button"
+  class="ui-btn ui-btn-sm ui-btn-primary ui-btn-soft"
+  data-removable-chip
+  value={value}
+  aria-label={ariaLabel}
+  hidden={hidden}
+>
+  <span data-removable-chip-label>{label}</span>
+  <span aria-hidden="true">×</span>
+</button>

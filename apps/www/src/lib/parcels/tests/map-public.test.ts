@@ -66,6 +66,45 @@ const compound: Parcel = {
 };
 
 describe('parcel public payloads', () => {
+  it.each(['reserved', 'sold', 'unavailable', undefined] as const)(
+    'publishes only the current offer and restores the plan after removing a listing (%s)',
+    (status) => {
+      const source = { ...parcel, status, house: {} };
+      const listing = {
+        price: 4_500_000,
+        url: 'https://example.org/43',
+        publishedOn: '2026-10-12',
+        house: { areaM2: 125 }
+      };
+      const listings = new Map([[source.code, listing]]);
+      const readOffer = () => {
+        const { area, price, house, listing } = buildParcelMapPayload(
+          [source],
+          undefined,
+          listings
+        )[0]!;
+        return { area, price, house, listing };
+      };
+      expect(readOffer()).toMatchInlineSnapshot(`
+        {
+          "area": 1500,
+          "house": {
+            "areaM2": 125,
+          },
+          "listing": {
+            "price": 4500000,
+            "url": "https://example.org/43",
+          },
+          "price": undefined,
+        }
+      `);
+      listings.clear();
+      expect(readOffer()).toEqual(
+        status === 'reserved' ? { area: 1500, price: 9000000, house: {} } : { house: {} }
+      );
+    }
+  );
+
   it.each(['available', 'reserved'] as const)(
     'publishes exact domain area and the final lower price shared with details for %s',
     (status) => {

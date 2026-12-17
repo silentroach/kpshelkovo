@@ -1,0 +1,41 @@
+---
+import './multi-select.css';
+import type { MultiSelectProps as Props } from './multi-select.types';
+
+const { id, label, options } = Astro.props;
+const panelId = `${id}-panel`;
+---
+
+<ui-multi-select id={id}>
+  <div class="ui-select-wrap">
+    <button
+      type="button"
+      class="ui-select"
+      aria-controls={panelId}
+      aria-expanded="false"
+    >
+      {label}
+    </button>
+  </div>
+  <fieldset id={panelId} class="ui-floating-surface" hidden>
+    <legend class="ui-visually-hidden">{label}</legend>
+    {options.map((option) => (
+      <label class="ui-checkbox">
+        <input type="checkbox" value={option.value} />
+        <span>{option.label}</span>
+      </label>
+    ))}
+    <div class="actions">
+      <button type="button" class="ui-btn ui-btn-sm ui-btn-ghost" data-clear>
+        Сбросить
+      </button>
+      <button type="button" class="ui-btn ui-btn-sm ui-btn-solid" data-done>
+        Готово
+      </button>
+    </div>
+  </fieldset>
+</ui-multi-select>
+
+<script>
+  import './multi-select-element';
+</script>

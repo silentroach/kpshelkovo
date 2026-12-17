@@ -1,0 +1,37 @@
+---
+import './number-field.css';
+import type { NumberFieldProps as Props } from './number-field.types';
+
+const field = Astro.props;
+const { id, prefix, ariaLabel } = field;
+---
+
+<ui-number-field class:list={[{ bound: field.range }]}>
+  <label>
+    {!field.range && (
+      <span>
+        {field.label}, <span class="unit">{field.unit}</span>
+      </span>
+    )}
+    <span class="entry">
+      {prefix && <span class="prefix">{prefix}</span>}
+      <input
+        class="ui-input"
+        id={id}
+        type="text"
+        inputmode="decimal"
+        autocomplete="off"
+        aria-label={ariaLabel}
+      />
+    </span>
+  </label>
+  <p class="ui-field-error" id={`${id}-error`} hidden>
+    {field.range
+      ? 'Введите число не меньше нуля.'
+      : 'Введите число не меньше нуля, например 399,9.'}
+  </p>
+</ui-number-field>
+
+<script>
+  import './number-field-element';
+</script>

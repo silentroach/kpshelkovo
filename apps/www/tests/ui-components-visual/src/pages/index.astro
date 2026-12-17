@@ -1,0 +1,502 @@
+---
+import '../../../config/visual-foundation.css';
+import '@/styles/site.css';
+import '@/styles/fields.css';
+
+import Fonts from '@shelkovo/ui/Fonts.astro';
+import { SearchIcon } from '@shelkovo/ui/icons';
+import CopyButton from '@/components/CopyButton.astro';
+import MultiSelect from '@/components/MultiSelect.astro';
+import NumberField from '@/components/NumberField.astro';
+import NumberRange from '@/components/NumberRange.astro';
+import PageHeading from '@/components/PageHeading.astro';
+import RemovableChip from '@/components/RemovableChip.astro';
+import Toast from '@/components/Toast.astro';
+import DialogDemo from '../DialogDemo.astro';
+import TooltipDemo from '../TooltipDemo.astro';
+
+const cadastralNumber = '50:33:0010101:1693';
+
+const locations = [
+  { value: 'forest_view', label: 'С видом на лес' },
+  { value: 'forest_border', label: 'На границе с лесом' },
+  { value: 'trees', label: 'С деревьями' },
+  { value: 'meadow', label: 'Луговой' },
+  { value: 'forest_plot', label: 'Лесной' },
+  { value: 'forest_access', label: 'С выходом в лес' },
+  { value: 'near_park', label: 'Рядом с парком' },
+];
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <Fonts />
+    <title>Компоненты интерфейса</title>
+  </head>
+  <body class="ui-root-site">
+    <main class="site-page-content ui-page">
+      <PageHeading title="Компоненты интерфейса" />
+      <section>
+        <div class="filters">
+          <h2 class="ui-card-title">Фильтры участков</h2>
+          <label class="ui-input-icon">
+            <span class="ui-visually-hidden">Номер участка</span>
+            <SearchIcon />
+            <input
+              class="ui-input"
+              type="search"
+              placeholder="Номер участка"
+              autocomplete="off"
+            />
+          </label>
+          <NumberRange
+            id="price"
+            label="Цена"
+            unit="млн ₽"
+            ariaUnit="в миллионах рублей"
+          />
+          <NumberRange
+            id="size"
+            label="Площадь"
+            unit="сот."
+            ariaUnit="в сотках"
+          />
+          <MultiSelect
+            id="locations"
+            label="Расположение"
+            options={locations}
+          />
+          <button
+            class="ui-btn ui-btn-outline ui-btn-sm more"
+            type="button"
+            aria-expanded="true"
+            aria-controls="extra"
+          >
+            <svg
+              aria-hidden="true"
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.25"
+              stroke-linecap="round"
+            >
+              <path d="M1 4h2.5m4 0H15M1 12h7.5m4 0H15" />
+              <circle cx="5.5" cy="4" r="2" />
+              <circle cx="10.5" cy="12" r="2" />
+            </svg>
+            Ещё фильтры <span></span>
+          </button>
+          <div id="extra">
+            <NumberField
+              id="price-per-sotka"
+              label="Сотка"
+              unit="тыс. ₽"
+              prefix="до"
+              ariaLabel="Цена сотки до, в тысячах рублей"
+            />
+            <label class="ui-select-wrap movement">
+              <span class="ui-visually-hidden">Последнее изменение цены</span>
+              <select class="ui-select ui-select-filter">
+                <option value="">Изменение цены</option>
+                <option>Подешевели</option>
+                <option>Подорожали</option>
+                <option>Известна одна цена</option>
+              </select>
+            </label>
+            <label class="ui-select-wrap">
+              <span class="ui-visually-hidden">Тип предложения</span>
+              <select class="ui-select ui-select-filter">
+                <option value="">С домом и без</option>
+                <option>С домом</option>
+                <option>Только земля</option>
+              </select>
+            </label>
+            <label class="ui-select-wrap">
+              <span class="ui-visually-hidden">Статус</span>
+              <select class="ui-select ui-select-filter">
+                <option value="">Любой статус</option>
+                <option>Свободные</option>
+                <option>Забронированные</option>
+              </select>
+            </label>
+            <div class="conditions">
+              <label class="ui-checkbox">
+                <input type="checkbox" />
+                Сотка дешевле медианы
+              </label>
+              <label class="ui-checkbox">
+                <input type="checkbox" />
+                Вторичная продажа
+              </label>
+            </div>
+          </div>
+          <div
+            class="chips"
+            id="active"
+            role="group"
+            aria-label="Выбранные фильтры"
+            hidden
+          >
+            <template>
+              <RemovableChip label="" ariaLabel="" value="" hidden />
+            </template>
+          </div>
+          <label class="ui-select-wrap sort">
+            <span class="ui-visually-hidden">Сортировка</span>
+            <select class="ui-select">
+              <option>Сначала дешевле</option>
+              <option>Сначала дороже</option>
+              <option>Меньше соседей</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="ui-card-title" id="compare-title">
+          Участки для сравнения
+        </h2>
+        <div class="choices">
+          <div
+            class="chips"
+            id="comparison"
+            role="group"
+            aria-labelledby="compare-title"
+          >
+            {['D31', 'D46', 'F86'].map((number) => (
+              <RemovableChip
+                label={number}
+                ariaLabel={`Убрать ${number} из сравнения`}
+                value={number}
+              />
+            ))}
+          </div>
+          <button class="ui-btn ui-btn-ghost ui-btn-sm" type="button" disabled>
+            Вернуть все участки
+          </button>
+        </div>
+      </section>
+
+      <TooltipDemo />
+      <DialogDemo>
+        <CopyButton
+          value="#dialogs"
+          label="Скопировать ссылку на сравнение"
+          successMessage="Ссылка скопирована"
+        />
+      </DialogDemo>
+
+      <section id="copy">
+        <h2 class="ui-card-title">Кадастровый номер</h2>
+        <div class="actions">
+          <span>{cadastralNumber}</span>
+          <CopyButton
+            value={cadastralNumber}
+            label="Скопировать номер"
+            successMessage="Номер скопирован"
+          />
+        </div>
+      </section>
+
+      <section>
+        <h2 class="ui-card-title">Примеры уведомлений</h2>
+        <div class="actions">
+          <button
+            type="button"
+            class="ui-btn ui-btn-outline ui-btn-sm"
+            data-message="Можно сравнить до шести участков. Уберите один, чтобы добавить другой."
+          >
+            Предел сравнения
+          </button>
+          <button
+            type="button"
+            class="ui-btn ui-btn-outline ui-btn-sm"
+            data-message="Избранное доступно только в этой вкладке"
+          >
+            Избранное без сохранения
+          </button>
+        </div>
+        <Toast id="notice" />
+      </section>
+
+      <section>
+        <h2 class="ui-card-title">Недоступные поля</h2>
+        <fieldset class="examples" disabled>
+          <label class="field">
+            <span class="ui-section-label">Номер участка</span>
+            <input class="ui-input" value="D31" />
+          </label>
+          <label class="field">
+            <span class="ui-section-label">Часть Шелково</span>
+            <span class="ui-select-wrap">
+              <select class="ui-select">
+                <option>Вилладж</option>
+              </select>
+            </span>
+          </label>
+          <label class="ui-checkbox">
+            <input type="checkbox" checked />
+            Только различия
+          </label>
+        </fieldset>
+      </section>
+
+      <section>
+        <h2 class="ui-card-title">Ошибки в форме</h2>
+        <div class="examples errors">
+          <div class="field">
+            <label class="ui-section-label" for="number">
+              Номер участка
+            </label>
+            <input
+              id="number"
+              class="ui-input"
+              required
+              aria-invalid="true"
+              aria-describedby="number-error"
+            />
+            <p class="ui-field-error" id="number-error">
+              Введите номер участка, например D31.
+            </p>
+          </div>
+          <div class="field">
+            <label class="ui-section-label" for="area">
+              Часть Шелково
+            </label>
+            <span class="ui-select-wrap">
+              <select
+                id="area"
+                class="ui-select"
+                required
+                aria-invalid="true"
+                aria-describedby="area-error"
+              >
+                <option value="">Не выбрана</option>
+                <option>Форест</option>
+                <option>Вилладж</option>
+                <option>Парк</option>
+                <option>Ривер</option>
+              </select>
+            </span>
+            <p class="ui-field-error" id="area-error">
+              Выберите часть Шелково.
+            </p>
+          </div>
+          <div class="field">
+            <label class="ui-checkbox">
+              <input
+                type="checkbox"
+                required
+                aria-invalid="true"
+                aria-describedby="confirm-error"
+              />
+              Я проверил номер
+            </label>
+            <p class="ui-field-error" id="confirm-error">
+              Проверьте номер участка и поставьте галочку.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script>
+      import { syncFieldError } from '@/components/field-error';
+      import { showToast } from '@/components/toast';
+      import '../chips';
+
+      const notice = document.getElementById('notice')!;
+      for (const button of document.querySelectorAll<HTMLButtonElement>(
+        '[data-message]',
+      )) {
+        button.addEventListener('click', () =>
+          showToast(notice, button.dataset.message!),
+        );
+      }
+
+      for (const control of document.querySelectorAll<
+        HTMLInputElement | HTMLSelectElement
+      >('.errors [required]')) {
+        const errorId = control.getAttribute('aria-describedby');
+        const error = errorId && document.getElementById(errorId);
+        if (!error) continue;
+
+        const update = () => syncFieldError(control, error);
+        update();
+        control.addEventListener(
+          control instanceof HTMLSelectElement ? 'change' : 'input',
+          update,
+        );
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  main {
+    container-type: inline-size;
+    /* В нативном списке «Известна одна цена» не переносится при 200% на 320 px. */
+    min-inline-size: min(9.5rem, 100% - 16px);
+    padding-block: 2rem;
+    padding-inline: var(--page-content-inset);
+    overflow-wrap: anywhere;
+  }
+
+  main > :global(section) {
+    margin-block-start: 1.5rem;
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  main > :global(section > h2) {
+    margin-block-end: 1rem;
+  }
+
+  .filters,
+  .examples {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem 1.25rem;
+    min-inline-size: 0;
+  }
+
+  .filters {
+    grid-template-columns: 1.5fr 1.5fr 1fr minmax(12rem, 1fr);
+    align-items: start;
+  }
+
+  .more {
+    min-block-size: 2.5rem;
+  }
+
+  .more svg {
+    flex: none;
+  }
+
+  .more[aria-expanded='true'] {
+    background-color: var(--color-primary-soft);
+    color: var(--color-primary);
+  }
+
+  .more span:empty {
+    display: none;
+  }
+
+  #extra {
+    display: contents;
+  }
+
+  .filters h2 {
+    grid-column: 1 / -2;
+    align-self: center;
+    margin-block-end: 0;
+  }
+
+  .conditions,
+  #active {
+    grid-column: 1 / -2;
+  }
+
+  .conditions,
+  .actions,
+  .chips,
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .conditions {
+    column-gap: 1.5rem;
+  }
+
+  .actions button {
+    min-block-size: 2.75rem;
+  }
+
+  .sort {
+    grid-column: -2 / -1;
+  }
+
+  .examples {
+    align-items: end;
+    justify-items: start;
+  }
+
+  .field {
+    display: grid;
+    justify-items: start;
+    gap: 0.375rem;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .field .ui-select-wrap {
+    inline-size: 100%;
+  }
+
+  @container (width >= 36rem) {
+    .errors {
+      row-gap: 0.375rem;
+    }
+
+    .errors .field {
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+      align-items: center;
+    }
+
+    .errors .ui-checkbox {
+      grid-row: 2;
+    }
+
+    .errors .ui-field-error {
+      grid-row: 3;
+      align-self: start;
+    }
+  }
+
+  @container (width < 60rem) {
+    .filters {
+      grid-template-columns: minmax(0, 1fr) minmax(11.5rem, 1fr);
+      gap: 0.5rem;
+    }
+
+    .conditions,
+    #active {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @container (width < 40rem) {
+    .filters > :global(.number-range),
+    #extra > :global(ui-number-field),
+    .movement {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @container (width < 36rem) {
+    .filters h2,
+    .filters .ui-input-icon,
+    .sort {
+      grid-column: 1 / -1;
+    }
+
+    .examples {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @container (width < 21rem) {
+    .filters {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

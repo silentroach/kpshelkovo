@@ -1,0 +1,52 @@
+import { hydrate, unmount } from 'svelte';
+
+import Catalog from './Catalog.svelte';
+import { decodeSnapshot } from './decode-snapshot';
+import type { BuySnapshot } from './types';
+
+document.addEventListener('astro:page-load', () => {
+  const target = document.querySelector<HTMLElement>('[data-buy-catalog]');
+  const url = target?.dataset.buyCatalog;
+  const integrity = target?.dataset.integrity;
+  const error = document.querySelector<HTMLElement>('[data-buy-error]');
+  const retry = error?.querySelector('button');
+  if (!target || !url || !integrity || !error || !retry) return;
+
+  const controller = new AbortController();
+  const { signal } = controller;
+  let catalog: ReturnType<typeof Catalog> | undefined;
+
+  const load = async () => {
+    retry.disabled = true;
+    try {
+      // Схему проверили на сборке. Загружаем именно тот снимок, из которого собран HTML.
+      const response = await fetch(url, {
+        signal,
+        integrity,
+        cache: error.hidden ? 'default' : 'reload'
+      });
+      if (!response.ok) throw new Error(`Catalog: ${response.status}`);
+      const snapshot: BuySnapshot = await response.json();
+      if (signal.aborted) return;
+      const rows = decodeSnapshot(snapshot);
+      catalog = hydrate(Catalog, { target, props: { rows } });
+      if (!error.hidden) target.querySelector('h1')?.focus();
+      error.hidden = true;
+    } catch {
+      if (signal.aborted) return;
+      error.hidden = false;
+      retry.disabled = false;
+    }
+  };
+
+  retry.addEventListener('click', load, { signal });
+  document.addEventListener(
+    'astro:before-swap',
+    () => {
+      controller.abort();
+      if (catalog) void unmount(catalog);
+    },
+    { once: true }
+  );
+  void load();
+});

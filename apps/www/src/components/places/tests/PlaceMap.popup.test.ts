@@ -170,6 +170,72 @@ describe('PlaceMap', () => {
     outside.remove();
   });
 
+  it.each(['sold', 'reserved', 'available', 'unavailable', undefined])(
+    'opens a private offer by alias, contour and keyboard without plan details (%s)',
+    async (status) => {
+      const listing = { price: 4_500_000, url: 'https://example.org/43' };
+      const area = status === 'sold' ? undefined : 945;
+      const item = { ...parcel, status, area, listing, house: { areaM2: 125 } };
+      const fetch = vi.fn(async () => Response.json([item]));
+      vi.stubGlobal('fetch', fetch);
+      window.history.replaceState({}, '', '/map/?p=shr-l44');
+      render(PlaceMap, { props: { places: [place] } });
+      const popup = await screen.findByRole('group', { name: 'Участок SHR-L43' });
+      expect(window.location.search).toBe('?p=SHR-L43');
+      expect(popup.textContent).toContain(area ? '9,45 сот.' : 'Нет данных о площади');
+      expect(popup.textContent).toContain('125 м²');
+      expect(popup.textContent).toMatch(/4.500.000\s*₽/);
+      expect(screen.queryByTitle('Забронирован')).toBeNull();
+      const close = () => screen.getByRole('button', { name: 'Закрыть сведения об участке' });
+      await fireEvent.click(close());
+      areaFeatures[0]?.props.onClick?.(new MouseEvent('click'), {} as never);
+      await screen.findByRole('link', { name: 'Частное объявление' });
+      await fireEvent.click(close());
+      mapUpdateHandlers[0]?.({
+        type: 'update',
+        location: { center: [37.715, 55.065], zoom: 18, bounds: map.bounds },
+        camera: {},
+        mapInAction: false
+      });
+      const label = markerElements.find((el) =>
+        el.getAttribute('aria-label')?.includes(parcel.code)
+      );
+      if (!label) throw new Error('Parcel label missing');
+      mapElements[0]?.append(label);
+      await fireEvent.click(label, { detail: 0 });
+      await waitFor(() => expect(document.activeElement).toBe(close()));
+      const link = screen.getByRole('link', { name: 'Частное объявление' });
+      expect(link.getAttribute('href')).toBe(listing.url);
+      link.focus();
+      await fireEvent.keyDown(link, { key: 'Escape' });
+      expect(document.activeElement).toBe(label);
+      expect(fetch).toHaveBeenCalledTimes(1);
+    }
+  );
+
+  it('keeps the house visible while waiting, after failure and on retry', async () => {
+    const pending = Promise.withResolvers<Response>();
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(
+        Response.json([{ ...parcel, status: 'available', house: { areaM2: 225 } }])
+      )
+      .mockReturnValueOnce(pending.promise)
+      .mockResolvedValueOnce(Response.json(details));
+    vi.stubGlobal('fetch', fetch);
+    window.history.replaceState({}, '', '/map/?p=SHR-L43');
+    render(PlaceMap, { props: { places: [place] } });
+    await screen.findByRole('status');
+    const house = screen.getByRole('img', { name: 'Дом' });
+    expect(house.parentElement?.textContent).toContain('225 м²');
+    pending.reject(new Error('offline'));
+    await screen.findByRole('alert');
+    expect(house.isConnected).toBe(true);
+    await fireEvent.click(screen.getByRole('button', { name: 'Повторить' }));
+    await screen.findByText(/12.000.000\s*₽/);
+    expect(house.isConnected).toBe(true);
+  });
+
   it('announces missing values and retries HTTP and malformed JSON without losing selection', async () => {
     const fetch = vi
       .fn()

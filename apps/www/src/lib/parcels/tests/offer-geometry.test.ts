@@ -1,0 +1,76 @@
+import { calculateDistance } from '@shelkovo/geo';
+import { describe, expect, it } from 'vitest';
+
+import { buildOfferGeometry } from '../offer-geometry';
+import type { Parcel, ParcelGeometry, ParcelPosition } from '../types';
+
+const degree = 1 / (calculateDistance(0, 0, 1, 0) * 1000);
+const point = (x: number, y: number): ParcelPosition => [x * degree, y * degree];
+const box = (x: number, y: number, right: number, top: number): ParcelGeometry => ({
+  type: 'Polygon',
+  coordinates: [[point(x, y), point(x, top), point(right, top), point(right, y), point(x, y)]]
+});
+
+const parcel = (code: string, ...parts: readonly ParcelGeometry[]): Parcel => ({
+  code,
+  aliases: [],
+  part: 'shv',
+  features: [],
+  priceHistory: [],
+  body: '',
+  cadastralParts: parts.map((geometry, i) => ({ cadastralNumber: `${code}:${i}`, geometry }))
+});
+
+describe('offer geometry', () => {
+  it('joins parts without the seam, clipping partial sides and counting repeated boundaries once', () => {
+    const result = buildOfferGeometry([
+      parcel('A', box(0, 0, 5, 10), box(5, 0, 10, 10)),
+      parcel('B', box(10, -3, 15, 4), box(10, -3, 15, 4)),
+      parcel('C', box(10, 3, 14, 7)),
+      parcel('D', box(2, 10, 8, 15)),
+      parcel('E', box(5, 2, 6, 6))
+    ]).get('A')!;
+    expect(result.rings).toHaveLength(1);
+    expect(result.neighbors.map(({ code, lengthM }) => `${code}:${lengthM.toFixed(2)}`))
+      .toMatchInlineSnapshot(`
+      [
+        "B:4.00",
+        "C:4.00",
+        "D:6.00",
+      ]
+    `);
+    expect(result.sharedBoundaryM).toBeCloseTo(13, 6);
+  });
+
+  it('applies the strict metre threshold per position after summing disjoint pieces', () => {
+    const result = buildOfferGeometry([
+      parcel('A', box(0, 0, 10, 10)),
+      parcel('corner', box(10, 10, 12, 12)),
+      parcel('exact', box(10, 0, 12, 1)),
+      parcel('over', box(10, 2, 12, 3.001)),
+      parcel('split', box(10, 4, 12, 4.6), box(10, 6, 12, 6.6))
+    ]);
+    expect(result.get('A')!.neighbors.map(({ code }) => code)).toEqual(['over', 'split']);
+    expect(result.get('split')!.sharedBoundaryM).toBeCloseTo(1.2, 6);
+  });
+
+  it('accepts millimetre discrepancies but not a gap of six millimetres', () => {
+    const result = buildOfferGeometry([
+      parcel('A', box(0, 0, 10, 10)),
+      parcel('near', box(10.004, 0, 15, 4)),
+      parcel('far', box(10.006, 5, 15, 10))
+    ]);
+    expect(result.get('A')!.neighbors.map(({ code }) => code)).toEqual(['near']);
+    expect(result.get('near')!.sharedBoundaryM).toBeCloseTo(4, 6);
+  });
+
+  it('keeps the unshifted geographic label and a common east/north scale', () => {
+    const result = buildOfferGeometry([
+      parcel('A', box(-5, -5, 5, 5)),
+      parcel('B', box(5, -5, 15, 5))
+    ]);
+    const a = result.get('A')!;
+    expect(a.label.map(Math.abs)).toEqual([0, 0]);
+    expect(result.get('B')!.labelM[0] - a.labelM[0]).toBeCloseTo(10, 3);
+  });
+});

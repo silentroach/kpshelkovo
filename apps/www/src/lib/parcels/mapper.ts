@@ -31,6 +31,8 @@ export const mapRawParcel = (entry: ParcelEntry): Parcel => {
       : entry.data.area_m2,
     status: entry.data.status,
     features: entry.data.features,
+    secondarySale: entry.data.secondary_sale,
+    house: entry.data.house && { areaM2: entry.data.house.area_m2 },
     priceHistory: entry.data.price_history.map(({ on, price }) => ({ on, price })),
     body: entry.body ?? ''
   };

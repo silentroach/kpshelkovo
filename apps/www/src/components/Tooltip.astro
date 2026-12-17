@@ -1,0 +1,23 @@
+---
+import { formatText } from '@shelkovo/typography';
+import './tooltip.css';
+import type { TooltipProps as Props } from './tooltip.types';
+
+const { id, text, context, openOnClick } = Astro.props;
+---
+
+<ui-tooltip data-open-on-click={openOnClick || undefined}>
+  <slot />
+  <span id={id} role="tooltip" popover="manual">
+    <span class="ui-floating-surface">
+      {context && (
+        <span class="ui-floating-surface__context">{formatText(context)}</span>
+      )}
+      <span class="ui-floating-surface__heading">{formatText(text)}</span>
+    </span>
+  </span>
+</ui-tooltip>
+
+<script>
+  import './tooltip';
+</script>
