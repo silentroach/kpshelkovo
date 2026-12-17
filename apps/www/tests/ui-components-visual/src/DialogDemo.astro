@@ -1,0 +1,161 @@
+---
+import Dialog from '@/components/Dialog.astro';
+---
+
+<section>
+  <h2 class="ui-card-title">Диалоговые окна</h2>
+  <div class="actions">
+    <button
+      type="button"
+      class="ui-btn ui-btn-sm ui-btn-outline"
+      data-dialog-open
+      aria-haspopup="dialog"
+      aria-controls="demo-median"
+    >
+      Как считаем медиану
+    </button>
+    <button
+      type="button"
+      class="ui-btn ui-btn-sm ui-btn-solid ui-btn-primary"
+      data-dialog-open
+      aria-haspopup="dialog"
+      aria-controls="demo-comparison"
+    >
+      Сравнить участки
+    </button>
+  </div>
+
+  <Dialog id="demo-median" title="Как считаем медиану">
+    <p>
+      Сортируем цены за сотку на похожих участках по возрастанию. Медиана равна
+      цене в середине списка. Если в списке чётное число цен, берём среднее двух
+      цен в середине.
+    </p>
+  </Dialog>
+
+  <Dialog id="demo-comparison" title="Сравнение участков" wide>
+    <div id="demo-details">
+      <button
+        type="button"
+        class="ui-btn ui-btn-sm ui-btn-outline"
+        id="demo-share"
+      >
+        Получить ссылку
+      </button>
+      <table>
+        <caption>Пример цен за сотку по месяцам, тыс. ₽</caption>
+        <thead>
+          <tr>
+            <th>Месяц</th>
+            <th>M12</th>
+            <th>M19</th>
+          </tr>
+        </thead>
+        <tbody>
+          {Array.from({ length: 24 }, (_, i) => (
+            <tr>
+              <th scope="row">
+                {`${String((i % 12) + 1).padStart(2, '0')}.${2025 + Math.floor(i / 12)}`}
+              </th>
+              <td>{320 + 2 * i}</td>
+              <td>{350 + 3 * i}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <div id="demo-link" hidden>
+      <p></p>
+      <slot />
+      <button
+        type="button"
+        class="ui-btn ui-btn-sm ui-btn-outline"
+        id="demo-back"
+      >
+        Вернуться к сравнению
+      </button>
+    </div>
+  </Dialog>
+</section>
+
+<script>
+  import { clearToast } from '@/components/toast';
+
+  for (const trigger of document.querySelectorAll('[data-dialog-open]')) {
+    trigger.addEventListener('click', clearToast);
+  }
+
+  const dialog = document.querySelector<HTMLDialogElement>('#demo-comparison');
+  const details = document.getElementById('demo-details');
+  const link = document.getElementById('demo-link');
+  const share = document.getElementById('demo-share');
+  if (dialog && details && link && share) {
+    const copy = link.querySelector('button')!;
+    copy.value = new URL(copy.value, location.href).href;
+    link.querySelector('p')!.textContent = copy.value;
+
+    const showDetails = () => {
+      clearToast();
+      link.hidden = true;
+      details.hidden = false;
+    };
+
+    share.addEventListener('click', () => {
+      details.hidden = true;
+      link.hidden = false;
+      copy.focus();
+    });
+    document.getElementById('demo-back')?.addEventListener('click', () => {
+      showDetails();
+      share.focus();
+    });
+    dialog.addEventListener('close', showDetails);
+    if (location.hash === '#dialogs') {
+      document
+        .querySelector<HTMLButtonElement>('[aria-controls="demo-comparison"]')
+        ?.click();
+    }
+  }
+</script>
+
+<style>
+  button {
+    min-block-size: 44px;
+    overflow-wrap: anywhere;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-block-start: 1rem;
+  }
+
+  table {
+    font-size: 0.875rem;
+    inline-size: 100%;
+    border-collapse: collapse;
+    text-align: start;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td,
+  caption {
+    padding-block: 0.75rem;
+    border-block-end: 1px solid var(--color-border);
+    text-align: start;
+  }
+
+  #demo-link p {
+    margin-block-end: 0.75rem;
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+
+  #demo-back {
+    display: flex;
+    margin-block-start: 1rem;
+    white-space: normal;
+  }
+</style>

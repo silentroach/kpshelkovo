@@ -5,11 +5,17 @@ import '@/styles/fields.css';
 
 import Fonts from '@shelkovo/ui/Fonts.astro';
 import { SearchIcon } from '@shelkovo/ui/icons';
+import CopyButton from '@/components/CopyButton.astro';
 import MultiSelect from '@/components/MultiSelect.astro';
 import NumberField from '@/components/NumberField.astro';
 import NumberRange from '@/components/NumberRange.astro';
 import PageHeading from '@/components/PageHeading.astro';
 import RemovableChip from '@/components/RemovableChip.astro';
+import Toast from '@/components/Toast.astro';
+import DialogDemo from '../DialogDemo.astro';
+import TooltipDemo from '../TooltipDemo.astro';
+
+const cadastralNumber = '50:33:0010101:1693';
 
 const locations = [
   { value: 'forest_view', label: 'С видом на лес' },
@@ -181,6 +187,48 @@ const locations = [
         </div>
       </section>
 
+      <TooltipDemo />
+      <DialogDemo>
+        <CopyButton
+          value="#dialogs"
+          label="Скопировать ссылку на сравнение"
+          successMessage="Ссылка скопирована"
+        />
+      </DialogDemo>
+
+      <section id="copy">
+        <h2 class="ui-card-title">Кадастровый номер</h2>
+        <div class="actions">
+          <span>{cadastralNumber}</span>
+          <CopyButton
+            value={cadastralNumber}
+            label="Скопировать номер"
+            successMessage="Номер скопирован"
+          />
+        </div>
+      </section>
+
+      <section>
+        <h2 class="ui-card-title">Примеры уведомлений</h2>
+        <div class="actions">
+          <button
+            type="button"
+            class="ui-btn ui-btn-outline ui-btn-sm"
+            data-message="Можно сравнить до шести участков. Уберите один, чтобы добавить другой."
+          >
+            Предел сравнения
+          </button>
+          <button
+            type="button"
+            class="ui-btn ui-btn-outline ui-btn-sm"
+            data-message="Избранное доступно только в этой вкладке."
+          >
+            Избранное без сохранения
+          </button>
+        </div>
+        <Toast id="notice" />
+      </section>
+
       <section>
         <h2 class="ui-card-title">Недоступные поля</h2>
         <fieldset class="examples" disabled>
@@ -263,7 +311,17 @@ const locations = [
     </main>
     <script>
       import { syncFieldError } from '@/components/field-error';
+      import { showToast } from '@/components/toast';
       import '../chips';
+
+      const notice = document.getElementById('notice')!;
+      for (const button of document.querySelectorAll<HTMLButtonElement>(
+        '[data-message]',
+      )) {
+        button.addEventListener('click', () =>
+          showToast(notice, button.dataset.message!),
+        );
+      }
 
       for (const control of document.querySelectorAll<
         HTMLInputElement | HTMLSelectElement
@@ -293,13 +351,13 @@ const locations = [
     overflow-wrap: anywhere;
   }
 
-  section {
+  main > :global(section) {
     margin-block-start: 1.5rem;
     padding-block-start: 1.25rem;
     border-block-start: 1px solid var(--color-border);
   }
 
-  h2 {
+  main > :global(section > h2) {
     margin-block-end: 1rem;
   }
 
@@ -349,6 +407,7 @@ const locations = [
   }
 
   .conditions,
+  .actions,
   .chips,
   .choices {
     display: flex;
@@ -359,6 +418,10 @@ const locations = [
 
   .conditions {
     column-gap: 1.5rem;
+  }
+
+  .actions button {
+    min-block-size: 2.75rem;
   }
 
   .sort {

@@ -1,0 +1,104 @@
+---
+import Toast from './Toast.astro';
+
+interface Props {
+  readonly value: string;
+  readonly label?: string;
+  readonly successMessage?: string;
+}
+
+const {
+  value,
+  label = 'Скопировать',
+  successMessage = 'Скопировано',
+} = Astro.props;
+---
+
+<ui-copy-button>
+  <button
+    type="button"
+    class="ui-btn ui-btn-sm ui-btn-outline"
+    value={value}
+    data-success={successMessage}
+    hidden
+  >
+    {label}
+  </button>
+  <label>
+    Скопируйте текст вручную
+    <input class="ui-input" type="text" readonly value={value} />
+  </label>
+  <Toast />
+</ui-copy-button>
+
+<script>
+  import { clearToast, showToast } from './toast';
+
+  let latestAttempt = 0;
+
+  class CopyButton extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector('button');
+      const manual = this.querySelector('label');
+      const input = this.querySelector('input');
+      if (!button || !manual || !input) return;
+
+      button.hidden = false;
+      manual.hidden = true;
+      input.onfocus = () => input.select();
+      button.onclick = async () => {
+        const attempt = ++latestAttempt;
+        clearToast();
+        const value = button.value;
+        const isCurrent = () =>
+          attempt === latestAttempt &&
+          button.isConnected &&
+          button.value === value &&
+          !button.closest('dialog:not([open])');
+        try {
+          await navigator.clipboard.writeText(value);
+        } catch {
+          if (!isCurrent()) return;
+          input.value = value;
+          manual.hidden = false;
+          showToast(this, 'Не удалось скопировать. Скопируйте текст вручную.');
+          return;
+        }
+        if (!isCurrent()) return;
+        manual.hidden = true;
+        showToast(this, button.dataset.success ?? 'Скопировано');
+      };
+    }
+  }
+
+  customElements.define('ui-copy-button', CopyButton);
+</script>
+
+<style>
+  ui-copy-button {
+    display: inline-grid;
+    gap: 0.5rem;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  button {
+    justify-self: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  button[hidden] {
+    display: none;
+  }
+
+  label {
+    min-inline-size: 0;
+  }
+
+  @media (any-pointer: coarse) {
+    button {
+      min-block-size: 44px;
+    }
+  }
+</style>
