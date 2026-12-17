@@ -38,6 +38,26 @@ afterEach(() => {
   localStorage.clear();
 });
 
+it('removes the map filter separately and preserves the search', async () => {
+  history.replaceState(null, '', '/buy/?p=SHR-A2&q=A');
+  const view = render(Catalog, { props: { rows } });
+  const chip = await view.findByRole('button', { name: /Убрать: .*SHR-A2/ });
+  expect(view.getAllByRole('button', { name: /В избранное:/ })).toHaveLength(1);
+  await fireEvent.click(chip);
+  expect(location.search).toBe('?q=A');
+  expect(view.getAllByRole('button', { name: /В избранное:/ })).toHaveLength(rows.length);
+});
+
+it('resets the map filter even when the offer has disappeared', async () => {
+  history.replaceState(null, '', '/buy/?p=SHR-A4');
+  const view = render(Catalog, { props: { rows } });
+  const reset = await view.findByRole('button', { name: 'Сбросить всё' });
+  expect(view.queryByRole('button', { name: /В избранное:/ })).toBeNull();
+  await fireEvent.click(reset);
+  expect(location.search).toBe('');
+  expect(view.getAllByRole('button', { name: /В избранное:/ })).toHaveLength(rows.length);
+});
+
 it('keeps the shared selection on reload after closing the dialog without replacing local lists', async () => {
   localStorage.setItem('buy.favorites', 'SHR-A3');
   localStorage.setItem('buy.compared', 'SHR-A2,SHR-A3');
