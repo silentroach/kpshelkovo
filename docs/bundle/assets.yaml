@@ -40,8 +40,8 @@
   gzip: 1578
 - file: static/Details.XXXXXXXX.js
   bytes: 13232
-  brotli: 4836
-  gzip: 5638
+  brotli: 4841
+  gzip: 5636
 - file: static/DifferencesToggle.XXXXXXXX.css
   bytes: 244
   brotli: 131
@@ -389,9 +389,9 @@
   bytes: 120
   brotli: 104
 - file: static/index.astro_astro_type_script_index_0_lang-2.XXXXXXXX.js
-  bytes: 54867
-  brotli: 17093
-  gzip: 19603
+  bytes: 54569
+  brotli: 17046
+  gzip: 19532
 - file: static/index.astro_astro_type_script_index_0_lang-3.XXXXXXXX.js
   bytes: 7465
   brotli: 3263

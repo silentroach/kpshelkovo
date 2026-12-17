@@ -121,14 +121,7 @@
   <div class="ui-page-header title">
     <div class="intro">
       <h1 class="ui-page-title" tabindex="-1" bind:this={heading}>Участки в продаже в Шелково</h1>
-      <p>{summary}</p>
-      <p>
-        Участки с генпланов на карте:
-        <a class="ui-link" href="/map/?l=shr">Шелково Ривер</a>,
-        <a class="ui-link" href="/map/?l=shf">Шелково Форест</a>,
-        <a class="ui-link" href="/map/?l=shv">Шелково Вилладж</a>,
-        <a class="ui-link" href="/map/?l=shp">Шелково Парк</a>.
-      </p>
+      <p>{summary} <a class="ui-link" href="/map/?l=parcels">Участки на карте</a></p>
     </div>
     {#if ready}
       <button
