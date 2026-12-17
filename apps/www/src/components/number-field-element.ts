@@ -6,7 +6,7 @@ export function syncNumberField(field: HTMLElement, value?: string) {
   const error = field.querySelector<HTMLElement>('.ui-field-error');
   if (!input || !error) return;
 
-  const { kind } = parseNumberField(value ?? input.value);
+  const { kind } = parseNumberField(value ?? input.value, input.hasAttribute('data-integer'));
   input.dataset.state = kind;
   input.setCustomValidity(kind === 'invalid' ? error.textContent.trim() : '');
   syncFieldError(input, error);

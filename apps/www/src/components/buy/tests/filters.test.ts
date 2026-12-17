@@ -32,7 +32,7 @@ const codes = (rows: readonly BuySummary[], query = '') =>
 
 it('round-trips the public selection and omits defaults, private state and invalid options', () => {
   const filters = read(
-    'p=SHR-A2&q=A2&parts=shr,shf&features=trees,pond&areaFrom=0&areaTo=12&priceFrom=3,5&priceTo=5&unitTo=400&type=plot&resale=1&deal=1&sort=-median'
+    'p=SHR-A2&q=A2&parts=shr,shf&features=trees,pond&areaFrom=0&areaTo=12&priceFrom=3500000&priceTo=5000000&unitTo=400&type=plot&resale=1&deal=1&sort=-median'
   );
   expect(readFilters(writeFilters(filters))).toEqual(filters);
   expect(writeFilters(defaultFilters()).toString()).toBe('');
@@ -77,19 +77,19 @@ it('includes both bounds, counts a multi-feature match once and ignores only par
     { ...item, parcel: { ...item.parcel, code: 'SHP-A2', part: 'shp', features: ['pond'] } }
   ];
   const query =
-    'parts=shr&features=pond,trees&areaFrom=10&areaTo=10&priceFrom=3,5&priceTo=4&unitTo=400';
+    'parts=shr&features=pond,trees&areaFrom=10&areaTo=10&priceFrom=3500000&priceTo=4000000&unitTo=400';
   expect(codes(rows, query)).toEqual(['SHR-A1', 'SHR-A2']);
   expect(partCounts(rows, read(query))).toMatchObject({ shr: 2, shp: 1, all: 3 });
   expect(codes(rows, 'features=pond&unitTo=399,99')).toEqual([]);
 });
 
 it('keeps the budget and sort but ignores retired filters in shared links', () => {
-  const query = 'movement=up&status=reserved&source=private&priceTo=5&sort=-price';
+  const query = 'movement=up&status=reserved&source=private&priceTo=5000000&sort=-price';
   expect(codes([row(1, 3_000_000), row(2, 4_000_000), row(3, 6_000_000)], query)).toEqual([
     'SHR-A2',
     'SHR-A1'
   ]);
-  expect(writeFilters(read(query)).toString()).toBe('priceTo=5&sort=-price');
+  expect(writeFilters(read(query)).toString()).toBe('priceTo=5000000&sort=-price');
 });
 
 it('filters private listings by house and price without borrowing the developer resale mark', () => {
@@ -109,14 +109,14 @@ it('filters private listings by house and price without borrowing the developer 
       offer: { source: 'developer', price: 5_000_000, status: 'reserved', secondarySale: true }
     }
   ];
-  expect(codes(rows, 'type=house&priceTo=4')).toEqual(['SHR-A1']);
+  expect(codes(rows, 'type=house&priceTo=4000000')).toEqual(['SHR-A1']);
   expect(codes(rows, 'resale=1')).toEqual(['SHR-A2']);
 });
 
 it.each([
   ['priceFrom=5&priceTo=3', /цен/],
   ['areaFrom=12&areaTo=8', /площад/],
-  ['priceFrom=0,5&priceTo=0', /цен/]
+  ['priceFrom=1&priceTo=0', /цен/]
 ] as const)('rejects reversed bounds without a budget suggestion: %s', (query, field) => {
   const filters = read(query);
   expect(selectRows([row(1, 5_000_000)], filters)).toEqual({
@@ -139,16 +139,39 @@ it.each(['priceFrom', 'priceTo', 'areaFrom', 'areaTo', 'unitTo'] as const)(
   }
 );
 
+it('includes both ruble limits and reports a one-ruble overrun', () => {
+  const filters = defaultFilters();
+  filters.priceFrom = '7 000 000';
+  filters.priceTo = '7 000 001';
+  const rows = [row(1, 6_999_999), row(2, 7_000_000), row(3, 7_000_001)];
+  expect(selectRows(rows, filters).rows).toEqual(rows.slice(1));
+  expect(selectRows([row(4, 7_000_002)], filters).excess).toBe(1);
+});
+
+it.each(['7,5', '7.5', '9007199254740992'])('rejects invalid ruble amounts: %s', (priceTo) => {
+  const filters = defaultFilters();
+  filters.priceTo = priceTo;
+  expect(selectRows([row(1, 7)], filters).error).toBeDefined();
+  expect(writeFilters(filters).has('priceTo')).toBe(false);
+});
+
+it('uses whole rubles in links without guessing the scale', () => {
+  const query = 'priceFrom=7&priceTo=7000001';
+  const filters = read(query);
+  expect(filters).toMatchObject({ priceFrom: '7', priceTo: '7\u00a0000\u00a0001' });
+  expect(writeFilters(filters).toString()).toBe(query);
+});
+
 it('suggests the smallest overrun only on empty results and respects other constraints', () => {
   const rows = [row(1, 4_100_000), row(2, 4_800_000), row(20, 4_350_000), row(21)];
-  const result = selectRows(rows, read('priceTo=4,2&q=A2&sort=-price'));
+  const result = selectRows(rows, read('priceTo=4200000&q=A2&sort=-price'));
   expect(result).toMatchObject({
     rows: [],
     nearest: { parcel: { code: 'SHR-A20' } },
     excess: 150_000
   });
-  expect(selectRows(rows, read('priceTo=4,2')).nearest).toBeUndefined();
-  expect(selectRows(rows, read('priceTo=4&areaFrom=11')).nearest).toBeUndefined();
+  expect(selectRows(rows, read('priceTo=4200000')).nearest).toBeUndefined();
+  expect(selectRows(rows, read('priceTo=4000000&areaFrom=11')).nearest).toBeUndefined();
 });
 
 it('keeps unknowns last in both directions and sorts numbers naturally', () => {
