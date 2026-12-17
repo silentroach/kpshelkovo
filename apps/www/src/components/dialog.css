@@ -1,0 +1,80 @@
+html:has(.ui-dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.ui-dialog {
+  --inset: clamp(12px, 4vw, 1.5rem);
+
+  inline-size: 35rem;
+  max-inline-size: 96vw;
+  max-block-size: 88dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-2);
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+
+.ui-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.ui-dialog.wide {
+  inline-size: 66.875rem;
+}
+
+.ui-dialog::backdrop {
+  background: #10241c66;
+  backdrop-filter: blur(1px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ui-dialog[data-pointer][open],
+  .ui-dialog[data-pointer][open]::backdrop {
+    transition: opacity 200ms var(--site-menu-ease);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
+.ui-dialog > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--inset);
+  padding: var(--inset) var(--inset) 0.5rem;
+}
+
+.ui-dialog > header > h2 {
+  min-inline-size: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+@media (width < 23rem) {
+  .ui-dialog > header > h2 {
+    font-size: 1.125rem;
+  }
+}
+
+.ui-dialog > header > form > button {
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.5rem;
+}
+
+.ui-dialog > .content {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem var(--inset) var(--inset);
+  outline-offset: -3px;
+}

@@ -1,32 +1,9 @@
 ---
+import './toast.css';
+
 interface Props {
   readonly id?: string;
 }
 ---
 
 <span id={Astro.props.id} data-toast role="status" aria-atomic="true"></span>
-
-<style>
-  [data-toast] {
-    position: fixed;
-    z-index: 100;
-    inset-inline: 8px;
-    inset-block-start: calc(0.625rem + env(safe-area-inset-top));
-    margin-inline: auto;
-    inline-size: fit-content;
-    max-inline-size: min(32rem, 100% - 16px);
-    pointer-events: none;
-    overflow-wrap: anywhere;
-    white-space: normal;
-    text-align: center;
-    font: 400 0.9375rem/1.5 var(--font-body);
-  }
-
-  [data-toast]:not(:empty) {
-    padding: 12px 16px;
-    border-radius: var(--radius-lg);
-    background: var(--color-text);
-    color: var(--color-surface);
-    box-shadow: var(--shadow-2);
-  }
-</style>

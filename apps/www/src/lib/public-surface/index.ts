@@ -5,6 +5,7 @@ import { inventoryPublicSurfaceSlice } from '@/lib/inventory/public-surface';
 import { kbPublicSurfaceSlice } from '@/lib/kb/public-surface';
 import { meetingsPublicSurfaceSlice } from '@/lib/meetings/public-surface';
 import { newsPublicSurfaceSlice } from '@/lib/news/public-surface';
+import { buyPublicSurfaceSlice } from '@/lib/parcels/public-surface';
 import { peoplePublicSurfaceSlice } from '@/lib/people/public-surface';
 import { placesPublicSurfaceSlice } from '@/lib/places/public-surface';
 import { reglamentPublicSurfaceSlice } from '@/lib/reglament/public-surface';
@@ -98,6 +99,7 @@ export const publicSurfaceRegistry = createPublicSurfaceRegistry([
   meetingsPublicSurfaceSlice,
   peoplePublicSurfaceSlice,
   placesPublicSurfaceSlice,
+  buyPublicSurfaceSlice,
   reviewsPublicSurfaceSlice,
   tariffPublicSurfaceSlice,
   reglamentPublicSurfaceSlice,

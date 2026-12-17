@@ -7,25 +7,29 @@
   brotli: 10109
   gzip: 11360
 - file: static/BaseLayout.astro_astro_type_script_index_0_lang.XXXXXXXX.js
-  bytes: 11277
-  brotli: 3568
-  gzip: 4111
+  bytes: 11307
+  brotli: 3584
+  gzip: 4124
 - file: static/Breadcrumbs.XXXXXXXX.css
   bytes: 2418
   brotli: 534
   gzip: 628
+- file: static/Catalog.XXXXXXXX.js
+  bytes: 44788
+  brotli: 13498
+  gzip: 15519
 - file: static/ClientRouter.astro_astro_type_script_index_0_lang.XXXXXXXX.js
   bytes: 14229
   brotli: 4334
   gzip: 4849
 - file: static/CommonSpacesTable.XXXXXXXX.js
   bytes: 1325
-  brotli: 639
-  gzip: 783
+  brotli: 655
+  gzip: 781
 - file: static/ComparisonTable.XXXXXXXX.js
-  bytes: 3691
-  brotli: 1445
-  gzip: 1711
+  bytes: 3001
+  brotli: 1219
+  gzip: 1434
 - file: static/ContactListItem.XXXXXXXX.css
   bytes: 700
   brotli: 244
@@ -34,6 +38,22 @@
   bytes: 1657
   brotli: 421
   gzip: 518
+- file: static/Details.XXXXXXXX.css
+  bytes: 4426
+  brotli: 1258
+  gzip: 1483
+- file: static/Details.XXXXXXXX.js
+  bytes: 13269
+  brotli: 4846
+  gzip: 5633
+- file: static/DifferencesToggle.XXXXXXXX.css
+  bytes: 244
+  brotli: 131
+  gzip: 171
+- file: static/DifferencesToggle.XXXXXXXX.js
+  bytes: 845
+  brotli: 479
+  gzip: 568
 - file: static/EditorialMapScript.astro_astro_type_script_index_0_lang.XXXXXXXX.js
   bytes: 3422
   brotli: 1312
@@ -60,7 +80,7 @@
   gzip: 968
 - file: static/InfrastructureTable.XXXXXXXX.js
   bytes: 2536
-  brotli: 954
+  brotli: 956
   gzip: 1147
 - file: static/InventoryKindList.XXXXXXXX.css
   bytes: 461
@@ -107,9 +127,9 @@
   brotli: 290
   gzip: 371
 - file: static/PlaceMap.XXXXXXXX.js
-  bytes: 37035
-  brotli: 11959
-  gzip: 13316
+  bytes: 37017
+  brotli: 11869
+  gzip: 13210
 - file: static/PlaceOpeningHours.astro_astro_type_script_index_0_lang.XXXXXXXX.js
   bytes: 78
   brotli: 72
@@ -117,10 +137,14 @@
   bytes: 863
   brotli: 267
   gzip: 324
+- file: static/Search.XXXXXXXX.js
+  bytes: 453
+  brotli: 275
+  gzip: 331
 - file: static/ServiceTable.XXXXXXXX.js
   bytes: 923
-  brotli: 491
-  gzip: 562
+  brotli: 492
+  gzip: 560
 - file: static/ShelkovoArea.XXXXXXXX.css
   bytes: 217
   brotli: 126
@@ -170,7 +194,7 @@
   gzip: 549
 - file: static/async.XXXXXXXX.js
   bytes: 126
-  brotli: 110
+  brotli: 111
 - file: static/calculator-controller.XXXXXXXX.js
   bytes: 11596
   brotli: 3643
@@ -180,13 +204,17 @@
   brotli: 977
   gzip: 1120
 - file: static/client-2.XXXXXXXX.js
-  bytes: 55852
-  brotli: 19354
-  gzip: 21348
+  bytes: 59638
+  brotli: 20539
+  gzip: 22645
 - file: static/client.XXXXXXXX.js
   bytes: 1005
-  brotli: 476
-  gzip: 552
+  brotli: 470
+  gzip: 549
+- file: static/currency.XXXXXXXX.js
+  bytes: 198
+  brotli: 154
+  gzip: 183
 - file: static/editorial-map.XXXXXXXX.css
   bytes: 3946
   brotli: 900
@@ -206,25 +234,25 @@
   brotli: 2108
   gzip: 2432
 - file: static/explorer-component.XXXXXXXX.js
-  bytes: 23605
-  brotli: 7835
-  gzip: 8970
+  bytes: 23512
+  brotli: 7804
+  gzip: 8940
 - file: static/format-date.XXXXXXXX.js
   bytes: 429
   brotli: 235
   gzip: 267
 - file: static/index-client.XXXXXXXX.js
-  bytes: 2092
-  brotli: 867
-  gzip: 956
+  bytes: 2096
+  brotli: 853
+  gzip: 949
 - file: static/index-1.XXXXXXXX.css
   bytes: 15491
   brotli: 2672
   gzip: 3044
 - file: static/index-2.XXXXXXXX.css
-  bytes: 14728
-  brotli: 2361
-  gzip: 2743
+  bytes: 14296
+  brotli: 2296
+  gzip: 2667
 - file: static/index-3.XXXXXXXX.css
   bytes: 3272
   brotli: 623
@@ -242,155 +270,167 @@
   brotli: 281
   gzip: 336
 - file: static/index-7.XXXXXXXX.css
+  bytes: 17519
+  brotli: 3461
+  gzip: 3905
+- file: static/index-8.XXXXXXXX.css
   bytes: 6265
   brotli: 1239
   gzip: 1454
-- file: static/index-8.XXXXXXXX.css
+- file: static/index-9.XXXXXXXX.css
   bytes: 9449
   brotli: 1677
   gzip: 1948
-- file: static/index-9.XXXXXXXX.css
+- file: static/index-10.XXXXXXXX.css
   bytes: 16186
   brotli: 3082
   gzip: 3510
-- file: static/index-10.XXXXXXXX.css
+- file: static/index-11.XXXXXXXX.css
   bytes: 7000
   brotli: 1209
   gzip: 1396
-- file: static/index-11.XXXXXXXX.css
+- file: static/index-12.XXXXXXXX.css
   bytes: 1109
   brotli: 296
   gzip: 362
-- file: static/index-12.XXXXXXXX.css
+- file: static/index-13.XXXXXXXX.css
   bytes: 5690
   brotli: 1151
   gzip: 1365
-- file: static/index-13.XXXXXXXX.css
+- file: static/index-14.XXXXXXXX.css
   bytes: 1785
   brotli: 438
   gzip: 520
-- file: static/index-14.XXXXXXXX.css
+- file: static/index-15.XXXXXXXX.css
   bytes: 1872
   brotli: 439
   gzip: 524
-- file: static/index-15.XXXXXXXX.css
+- file: static/index-16.XXXXXXXX.css
   bytes: 453
   brotli: 149
   gzip: 192
-- file: static/index-16.XXXXXXXX.css
+- file: static/index-17.XXXXXXXX.css
   bytes: 655
   brotli: 206
   gzip: 240
-- file: static/index-17.XXXXXXXX.css
+- file: static/index-18.XXXXXXXX.css
   bytes: 539
   brotli: 202
   gzip: 239
-- file: static/index-18.XXXXXXXX.css
+- file: static/index-19.XXXXXXXX.css
   bytes: 4751
   brotli: 917
   gzip: 1063
-- file: static/index-19.XXXXXXXX.css
+- file: static/index-20.XXXXXXXX.css
   bytes: 1459
   brotli: 346
   gzip: 417
-- file: static/index-20.XXXXXXXX.css
+- file: static/index-21.XXXXXXXX.css
   bytes: 2177
   brotli: 538
   gzip: 643
-- file: static/index-21.XXXXXXXX.css
+- file: static/index-22.XXXXXXXX.css
   bytes: 457
   brotli: 150
   gzip: 187
-- file: static/index-22.XXXXXXXX.css
+- file: static/index-23.XXXXXXXX.css
   bytes: 3369
   brotli: 747
   gzip: 918
-- file: static/index-23.XXXXXXXX.css
+- file: static/index-24.XXXXXXXX.css
   bytes: 663
   brotli: 213
   gzip: 251
-- file: static/index-24.XXXXXXXX.css
+- file: static/index-25.XXXXXXXX.css
   bytes: 2410
   brotli: 629
   gzip: 751
-- file: static/index-25.XXXXXXXX.css
+- file: static/index-26.XXXXXXXX.css
   bytes: 1204
   brotli: 337
   gzip: 412
-- file: static/index-26.XXXXXXXX.css
+- file: static/index-27.XXXXXXXX.css
   bytes: 5423
   brotli: 1038
   gzip: 1263
-- file: static/index-27.XXXXXXXX.css
+- file: static/index-28.XXXXXXXX.css
   bytes: 1685
   brotli: 345
   gzip: 418
-- file: static/index-28.XXXXXXXX.css
+- file: static/index-29.XXXXXXXX.css
   bytes: 724
   brotli: 201
   gzip: 250
-- file: static/index-29.XXXXXXXX.css
+- file: static/index-30.XXXXXXXX.css
   bytes: 513
   brotli: 176
   gzip: 212
-- file: static/index-30.XXXXXXXX.css
+- file: static/index-31.XXXXXXXX.css
   bytes: 6093
   brotli: 1026
   gzip: 1180
-- file: static/index-31.XXXXXXXX.css
+- file: static/index-32.XXXXXXXX.css
   bytes: 654
   brotli: 217
   gzip: 269
-- file: static/index-32.XXXXXXXX.css
+- file: static/index-33.XXXXXXXX.css
   bytes: 909
   brotli: 276
   gzip: 339
-- file: static/index-33.XXXXXXXX.css
+- file: static/index-34.XXXXXXXX.css
   bytes: 1607
   brotli: 443
   gzip: 531
-- file: static/index-34.XXXXXXXX.css
+- file: static/index-35.XXXXXXXX.css
   bytes: 1425
   brotli: 417
   gzip: 516
-- file: static/index-35.XXXXXXXX.css
+- file: static/index-36.XXXXXXXX.css
   bytes: 120
   brotli: 104
 - file: static/index.astro_astro_type_script_index_0_lang-2.XXXXXXXX.js
+  bytes: 686
+  brotli: 387
+  gzip: 486
+- file: static/index.astro_astro_type_script_index_0_lang-3.XXXXXXXX.js
   bytes: 7465
   brotli: 3263
   gzip: 3623
-- file: static/index.astro_astro_type_script_index_0_lang-3.XXXXXXXX.js
+- file: static/index.astro_astro_type_script_index_0_lang-4.XXXXXXXX.js
   bytes: 1429
   brotli: 640
   gzip: 711
-- file: static/index.astro_astro_type_script_index_0_lang-4.XXXXXXXX.js
+- file: static/index.astro_astro_type_script_index_0_lang-5.XXXXXXXX.js
   bytes: 380
   brotli: 219
   gzip: 290
-- file: static/index.astro_astro_type_script_index_0_lang-5.XXXXXXXX.js
+- file: static/index.astro_astro_type_script_index_0_lang-6.XXXXXXXX.js
   bytes: 2828
   brotli: 969
   gzip: 1118
-- file: static/index.astro_astro_type_script_index_0_lang-6.XXXXXXXX.js
+- file: static/index.astro_astro_type_script_index_0_lang-7.XXXXXXXX.js
   bytes: 77
   brotli: 69
 - file: static/index.astro_astro_type_script_index_0_lang.XXXXXXXX.js
-  bytes: 2146
-  brotli: 1016
-  gzip: 1177
+  bytes: 2178
+  brotli: 1029
+  gzip: 1190
 - file: static/lazy.XXXXXXXX.css
   bytes: 2417
   brotli: 619
   gzip: 765
 - file: static/lazy.XXXXXXXX.js
-  bytes: 18657
-  brotli: 6710
-  gzip: 7619
+  bytes: 18345
+  brotli: 6600
+  gzip: 7465
 - file: static/lifecycle.XXXXXXXX.js
   bytes: 631
   brotli: 296
   gzip: 350
+- file: static/load-detail.XXXXXXXX.js
+  bytes: 20410
+  brotli: 6213
+  gzip: 6807
 - file: static/locale.XXXXXXXX.js
   bytes: 52
 - file: static/map-gestures.XXXXXXXX.js
@@ -452,10 +492,22 @@
   brotli: 1012
   gzip: 1178
 - file: static/schema.XXXXXXXX.js
-  bytes: 250
-  brotli: 197
-  gzip: 221
+  bytes: 481
+  brotli: 297
+  gzip: 325
+- file: static/scheme.XXXXXXXX.css
+  bytes: 139
+  brotli: 91
+  gzip: 132
+- file: static/scheme.XXXXXXXX.js
+  bytes: 4483
+  brotli: 2155
+  gzip: 2443
 - file: static/timeline.dom.XXXXXXXX.js
   bytes: 3913
   brotli: 1483
   gzip: 1719
+- file: static/toast.XXXXXXXX.js
+  bytes: 367
+  brotli: 192
+  gzip: 242

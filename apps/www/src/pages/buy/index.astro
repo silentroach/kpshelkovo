@@ -1,0 +1,47 @@
+---
+import {
+  ForestIcon,
+  ParkIcon,
+  RiverIcon,
+  VillageIcon,
+} from '@shelkovo/ui/icons';
+
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Catalog from '@/components/buy/Catalog.svelte';
+import '@/components/copy-button.css';
+import '@/components/toast.css';
+import { getBuyRows } from '@/components/buy/data';
+import { buyPath } from '@/lib/parcels/public-surface';
+import '@/styles/fields.css';
+---
+
+<BaseLayout
+  title="Участки в продаже — Шелково Онлайн"
+  description="Сравните участки в четырёх частях Шелково по площади, расположению и цене за сотку. Посмотрите, как менялась цена и сколько метров по прямой до ближайшего открытого КПП."
+  canonical={buyPath}
+  markdownAlternate={false}
+>
+  <main class="ui-page">
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <defs>
+        <symbol id="buy-shf" viewBox="0 0 32 16">
+          <ForestIcon />
+        </symbol>
+        <symbol id="buy-shr" viewBox="0 0 32 16">
+          <RiverIcon />
+        </symbol>
+        <symbol id="buy-shv" viewBox="0 0 32 16">
+          <VillageIcon />
+        </symbol>
+        <symbol id="buy-shp" viewBox="0 0 32 16">
+          <ParkIcon />
+        </symbol>
+      </defs>
+    </svg>
+    <Catalog rows={await getBuyRows()} client:load />
+  </main>
+</BaseLayout>
+
+<script>
+  import '@/components/copy-button';
+</script>

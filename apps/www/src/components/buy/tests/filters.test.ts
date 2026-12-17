@@ -1,0 +1,125 @@
+import { expect, it } from 'vitest';
+
+import {
+  defaultFilters,
+  partCounts,
+  readFilters,
+  selectRows,
+  sortMetric,
+  writeFilters
+} from '../filters';
+import type { BuySummary } from '../types';
+
+const row = (n: number, price?: number): BuySummary => ({
+  parcel: {
+    code: `SHR-A${n}`,
+    part: 'shr',
+    aliases: [],
+    features: ['trees'],
+    cadastralNumbers: [`50:33:0010101:${n}`],
+    areaM2: 1000
+  },
+  offer: { source: 'developer', status: 'available', price },
+  unitPrice: price && price / 10,
+  scheme: { rings: [], neighborCount: 2, soldCount: 0, sharedBoundaryM: 50 },
+  comparison: undefined,
+  checkpoints: { open: undefined, closed: undefined }
+});
+
+const read = (query: string) => readFilters(new URLSearchParams(query));
+const codes = (rows: readonly BuySummary[], query = '') =>
+  selectRows(rows, read(query)).rows.map(({ parcel }) => parcel.code);
+
+it('round-trips the public selection and omits defaults, private state and invalid options', () => {
+  const filters = read(
+    'q=A2&parts=shr,shf&features=trees,pond&areaFrom=0&areaTo=12&priceFrom=3,5&priceTo=5&unitTo=400&movement=up&type=plot&status=reserved&source=developer&resale=1&deal=1&sort=-median'
+  );
+  expect(readFilters(writeFilters(filters))).toEqual(filters);
+  expect(writeFilters(defaultFilters()).toString()).toBe('');
+  expect(
+    writeFilters(
+      read(
+        'favorites=1&parts=shp,shp,no&sort=constructor&areaTo=-1&unitTo=1e3&status=sold&features=bogus'
+      )
+    ).toString()
+  ).toBe('parts=shp');
+});
+
+it.each(['а2', 'shr-a2', '50:33:0010101:2', 'B2', 'SHR-B2'])(
+  'ranks exact matches before cheaper partial matches for %s',
+  (q) => {
+    const rows = [2, 20, 21].map((n) => {
+      const item = row(n, 100 - n);
+      return { ...item, parcel: { ...item.parcel, aliases: [`SHR-B${n}`] } };
+    });
+    expect(codes(rows, `q=${q}`)).toEqual(['SHR-A2', 'SHR-A21', 'SHR-A20']);
+  }
+);
+
+it('includes both bounds, counts a multi-feature match once and ignores only part for counters', () => {
+  const item = row(2, 4_000_000);
+  const rows: BuySummary[] = [
+    row(1, 3_500_000),
+    { ...item, parcel: { ...item.parcel, features: ['trees', 'pond'] } },
+    row(3, 3_499_999),
+    row(4, 4_000_001),
+    row(5),
+    { ...item, parcel: { ...item.parcel, code: 'SHP-A2', part: 'shp', features: ['pond'] } }
+  ];
+  const query =
+    'parts=shr&features=pond,trees&areaFrom=10&areaTo=10&priceFrom=3,5&priceTo=4&unitTo=400';
+  expect(codes(rows, query)).toEqual(['SHR-A1', 'SHR-A2']);
+  expect(partCounts(rows, read(query))).toMatchObject({ shr: 2, shp: 1, all: 3 });
+  expect(codes(rows, 'features=pond&unitTo=399,99')).toEqual([]);
+});
+
+it('never borrows reservation, resale or price history from the other source', () => {
+  const rows: BuySummary[] = [
+    {
+      ...row(1),
+      offer: {
+        source: 'private',
+        price: 4_000_000,
+        publishedOn: '2026-01-02',
+        url: 'https://example.org',
+        house: {}
+      }
+    },
+    {
+      ...row(2),
+      offer: { source: 'developer', price: 5_000_000, status: 'reserved', secondarySale: true }
+    }
+  ];
+  expect(codes(rows, 'source=private&type=house')).toEqual(['SHR-A1']);
+  for (const constraint of ['status=reserved', 'movement=single', 'resale=1']) {
+    expect(codes(rows, constraint)).toEqual(['SHR-A2']);
+    expect(codes(rows, `source=private&${constraint}`)).toEqual([]);
+  }
+});
+
+it('suggests the smallest overrun only on empty results and respects other constraints', () => {
+  const rows = [row(1, 4_100_000), row(2, 4_800_000), row(20, 4_350_000), row(21)];
+  const result = selectRows(rows, read('priceTo=4,2&q=A2&sort=-price'));
+  expect(result).toMatchObject({
+    rows: [],
+    nearest: { parcel: { code: 'SHR-A20' } },
+    excess: 150_000
+  });
+  expect(selectRows(rows, read('priceTo=4,2')).nearest).toBeUndefined();
+  expect(selectRows(rows, read('priceTo=4&areaFrom=11')).nearest).toBeUndefined();
+});
+
+it('keeps unknowns last in both directions and sorts numbers naturally', () => {
+  const rows = [row(1), row(10, 2), row(2, 3)];
+  expect(codes(rows)).toEqual(['SHR-A10', 'SHR-A2', 'SHR-A1']);
+  expect(codes(rows, 'sort=-unit')).toEqual(['SHR-A2', 'SHR-A10', 'SHR-A1']);
+  expect(codes(rows, 'sort=code')).toEqual(['SHR-A1', 'SHR-A2', 'SHR-A10']);
+});
+
+it('breaks neighbor ties by total shared length and exposes only the current metric', () => {
+  const item = row(2);
+  const rows = [row(1), { ...item, scheme: { ...item.scheme, sharedBoundaryM: 40 } }];
+  expect(codes(rows, 'sort=neighbors')).toEqual(['SHR-A2', 'SHR-A1']);
+  expect(sortMetric('-neighbors')).toBe('neighbors');
+  expect(sortMetric('price')).toBeUndefined();
+});

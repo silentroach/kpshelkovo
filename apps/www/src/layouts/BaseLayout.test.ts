@@ -91,6 +91,17 @@ describe('BaseLayout markdown discovery', () => {
     );
   });
 
+  it('keeps the canonical URL of an HTML-only catalog without advertising Markdown', async () => {
+    const container = await createAstroContainer();
+    const html = await container.renderToString(BaseLayout, {
+      request: new Request('https://example.com/buy/?area=10'),
+      props: { markdownAlternate: false }
+    });
+
+    expect(html).toContain('<link rel="canonical" href="https://kpshelkovo.online/buy/">');
+    expect(html).not.toContain('/buy/index.md');
+  });
+
   it('does not advertise a nonexistent companion for an error page', async () => {
     const container = await createAstroContainer();
     const html = await container.renderToString(BaseLayout, {

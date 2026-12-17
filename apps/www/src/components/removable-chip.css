@@ -1,0 +1,24 @@
+[data-removable-chip] {
+  min-inline-size: 44px;
+  max-inline-size: 100%;
+  border-radius: var(--radius-2xl);
+  text-align: start;
+  white-space: normal;
+}
+
+[data-removable-chip] [data-removable-chip-label] {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-removable-chip] [aria-hidden] {
+  flex-shrink: 0;
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+@media (any-pointer: coarse) {
+  [data-removable-chip] {
+    min-block-size: 44px;
+  }
+}

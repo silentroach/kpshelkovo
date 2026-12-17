@@ -35,7 +35,7 @@ interface Props {
   schema?: SchemaDoc | readonly SchemaDoc[];
   preconnectYandexMaps?: boolean;
   bodyClass?: string;
-  markdownAlternate?: string;
+  markdownAlternate?: string | false;
   showSiteHeader?: boolean;
   buildNow?: number;
   showSiteFooter?: boolean;
@@ -71,7 +71,7 @@ const markdownPath =
     ? '/index.md'
     : `${Astro.url.pathname.replace(/\/$/u, '')}/index.md`;
 const markdownAlternate =
-  robots === 'noindex, nofollow'
+  robots === 'noindex, nofollow' || markdownAlternatePath === false
     ? undefined
     : absoluteUrl(markdownAlternatePath ?? markdownPath);
 const keywordContent = collectKeywords(keywords, BRAND_KEYWORDS).join(', ');
