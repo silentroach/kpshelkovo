@@ -91,12 +91,9 @@ export const readFilters = (
   };
   const bound = (key: Bound) => {
     const text = params.get(key) ?? '';
-    const field = parseNumberField(text);
+    const field = parseNumberField(text, isPrice(key));
     if (field.kind !== 'value') return '';
-    if (!isPrice(key)) return text;
-    // В ссылках цена указана в миллионах рублей.
-    const rubles = Math.round(field.value * 1e6);
-    return Number.isSafeInteger(rubles) ? formatRubles(rubles) : '';
+    return isPrice(key) ? formatRubles(field.value) : text;
   };
   const code = params.get('p')?.toUpperCase() ?? '';
   return {
@@ -140,8 +137,7 @@ export const writeFilters = (filters: Filters): URLSearchParams => {
   }
   for (const key of bounds) {
     const field = parseNumberField(filters[key], isPrice(key));
-    if (field.kind === 'value')
-      params.set(key, isPrice(key) ? String(field.value / 1e6) : filters[key]);
+    if (field.kind === 'value') params.set(key, isPrice(key) ? String(field.value) : filters[key]);
   }
   if (filters.deal) params.set('deal', '1');
   if (filters.resale) params.set('resale', '1');

@@ -43,7 +43,7 @@ it('formats a pasted price before filtering and sharing the budget', async () =>
   const input = await view.findByRole('textbox', { name: /Цена до/ });
   await fireEvent.input(input, { target: { value: '3\u202f999 999 ₽' } });
   expect(view.getByDisplayValue('3 999 999')).toBe(input);
-  expect(location.search).toBe('?priceTo=3.999999');
+  expect(location.search).toBe('?priceTo=3999999');
   expect(view.queryByRole('button', { name: /В избранное:/ })).toBeNull();
 });
 
