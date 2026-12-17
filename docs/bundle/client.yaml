@@ -13,11 +13,11 @@ static/BaseLayout.astro_astro_type_script_index_0_lang.XXXXXXXX.js:
     rendered: 15650
 static/Catalog.XXXXXXXX.js:
   apps/www/src/components/buy/Catalog.svelte:
-    rendered: 8482
+    rendered: 8897
   apps/www/src/components/buy/Catalog.svelte?svelte&type=style&lang.css:
     rendered: 0
   apps/www/src/components/buy/Compare.svelte:
-    rendered: 10327
+    rendered: 10512
   apps/www/src/components/buy/Compare.svelte?svelte&type=style&lang.css:
     rendered: 0
   apps/www/src/components/buy/CompareTable.svelte:
@@ -31,15 +31,15 @@ static/Catalog.XXXXXXXX.js:
   apps/www/src/components/buy/filters.ts:
     rendered: 8100
   apps/www/src/components/buy/Median.svelte:
-    rendered: 3936
+    rendered: 4110
   apps/www/src/components/buy/Median.svelte?svelte&type=style&lang.css:
     rendered: 0
   apps/www/src/components/buy/Offers.svelte:
-    rendered: 16648
+    rendered: 16652
   apps/www/src/components/buy/Offers.svelte?svelte&type=style&lang.css:
     rendered: 0
   apps/www/src/components/buy/selection.ts:
-    rendered: 1561
+    rendered: 1948
   apps/www/src/components/buy/Silhouette.svelte:
     rendered: 901
   apps/www/src/components/buy/Silhouette.svelte?svelte&type=style&lang.css:
@@ -592,7 +592,7 @@ static/load-detail.XXXXXXXX.js:
   apps/www/src/components/buy/detail-schema.ts:
     rendered: 519
   apps/www/src/components/buy/load-detail.ts:
-    rendered: 650
+    rendered: 673
   node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/api.js:
     rendered: 1234
   node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/checks.js:

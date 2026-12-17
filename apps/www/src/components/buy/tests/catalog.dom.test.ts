@@ -66,6 +66,40 @@ it('keeps the shared selection on reload after closing the dialog without replac
   `);
 });
 
+it('keeps an incomplete shared comparison ahead of the local pair on reload', async () => {
+  localStorage.setItem('buy.compared', 'SHR-A2,SHR-A3');
+  history.replaceState(null, '', '/buy/?compare=SHR-A1,SHR-A4');
+  render(Catalog, { props: { rows } }).unmount();
+  expect(new URL(location.href).searchParams.get('compare')).toBe('SHR-A1,SHR-A4');
+  const view = render(Catalog, { props: { rows } });
+  const chip = await view.findByRole('button', { name: /Убрать A1, Ривер из сравнения/ });
+  await fireEvent.click(chip);
+  expect(new URL(location.href).searchParams.has('compare')).toBe(false);
+});
+
+it('applies the visible favorite action to the latest list from another tab', async () => {
+  const view = render(Catalog, { props: { rows } });
+  const star = await view.findByRole('button', { name: 'В избранное: SHR-A1' });
+  localStorage.setItem('buy.favorites', 'SHR-A2,SHR-A1');
+  await fireEvent.click(star);
+  expect(localStorage.getItem('buy.favorites')).toBe('SHR-A2,SHR-A1');
+  localStorage.setItem('buy.favorites', 'SHR-A3');
+  await fireEvent.click(star);
+  expect(localStorage.getItem('buy.favorites')).toBe('SHR-A3');
+});
+
+it('keeps favorites in the tab after a failed write', async () => {
+  const view = render(Catalog, { props: { rows } });
+  const first = await view.findByRole('button', { name: 'В избранное: SHR-A1' });
+  using write = vi.spyOn(localStorage, 'setItem').mockImplementationOnce(() => {
+    throw new Error('Storage full');
+  });
+  await fireEvent.click(first);
+  await fireEvent.click(view.getByRole('button', { name: 'В избранное: SHR-A2' }));
+  expect(view.getAllByRole('button', { name: /В избранное:/, pressed: true })).toHaveLength(2);
+  expect(write).toHaveBeenCalledTimes(1);
+});
+
 it('restores the expanded row and selection at each level of similar offers', async () => {
   history.replaceState(null, '', '/buy/?q=A1&sort=-area');
   vi.stubGlobal('fetch', async (url: string) =>

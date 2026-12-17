@@ -3754,8 +3754,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               )
             : new Map();
           $('results').innerHTML = rows.length
-            ? `<div class="reg${metrics[k] ? ' with-metric' : ''}" data-sort="${esc(k)}"><div class="gridrow heading">${header}<span></span></div>${rows.slice(0, limit).map(record).join('')}</div>`
+            ? `<div class="reg${metrics[k] ? ' with-metric' : ''}"><div class="gridrow heading">${header}<span></span></div>${rows.slice(0, limit).map(record).join('')}</div>`
             : empty();
+          if (rows.length) $('results').firstElementChild.dataset.sort = k;
           if (prev.size && !expanded)
             for (const el of all('.record').slice(0, 32)) {
               const y = prev.get(el.dataset.row) - el.offsetTop;
@@ -3821,12 +3822,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             resale: 'Вторичная продажа',
             deal: 'Сотка дешевле медианы'
           };
-          $('active').innerHTML = active
-            .map(
-              (k) =>
-                `<button data-remove="${k}">${esc(labels[k] || $(k).selectedOptions[0].textContent)} ${icon('close')}</button>`
-            )
-            .join('');
+          const buttons = active.map((k) => {
+            const button = document.createElement('button');
+            button.dataset.remove = k;
+            button.textContent = (labels[k] || $(k).selectedOptions[0].textContent) + ' ';
+            button.insertAdjacentHTML('beforeend', icon('close'));
+            return button;
+          });
+          $('active').replaceChildren(...buttons);
           $('xCount').textContent = active.length || '';
         }
         function refresh(restart = false) {

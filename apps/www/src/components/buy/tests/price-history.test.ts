@@ -10,7 +10,7 @@ it('hides the entire price history until there are two observations', () => {
   const { body } = render(PriceHistory, {
     props: { offer: { source: 'developer', status: 'available', history: [observation] } }
   });
-  expect(body.replace(/<!--.*?-->/gs, '').trim()).toBe('');
+  expect(body).toMatch(/^(?:\s|<!--(?:(?!-->).)*-->)*$/s);
   const updated = render(PriceHistory, {
     props: {
       offer: { source: 'developer', status: 'available', history: [observation, observation] }

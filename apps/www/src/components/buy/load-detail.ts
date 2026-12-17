@@ -2,7 +2,7 @@ import { detailSchema } from './detail-schema';
 import type { BuyRow, BuySummary } from './types';
 
 export const loadDetail = async (row: BuySummary): Promise<BuyRow> => {
-  const response = await fetch(`/buy/details/${row.parcel.code}.json`);
+  const response = await fetch(`/buy/details/${row.parcel.code}.json`, { cache: 'no-cache' });
   if (!response.ok) throw new Error(String(response.status));
   const detail = detailSchema.parse(await response.json());
   if (detail.code !== row.parcel.code) throw new Error(detail.code);

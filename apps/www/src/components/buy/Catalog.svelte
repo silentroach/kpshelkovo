@@ -152,6 +152,9 @@
           ? 'В избранном пока нет участков'
           : (result.error ?? 'Подходящих участков нет')}
       </h2>
+      {#if onlyFavorites && !favorites.length}
+        <p>Чтобы добавить участок в избранное, нажмите на звёздочку в его строке.</p>
+      {/if}
       {#if result.nearest}
         {@const row = result.nearest}
         <p>

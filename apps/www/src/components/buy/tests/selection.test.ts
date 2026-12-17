@@ -7,7 +7,8 @@ import {
   replaceComparison,
   restoreSelection,
   saveSelection,
-  toggleCode
+  toggleCode,
+  updateFavorites
 } from '../selection';
 
 const catalog = new Map(
@@ -21,6 +22,13 @@ afterEach(() => {
 });
 
 describe('Выбор участков', () => {
+  it('старая вкладка сохраняет в избранном участки из нового каталога, но не показывает их', () => {
+    saveSelection('favorites', ['SHV-A7']);
+    const result = updateFavorites(catalog, [], 'SHV-A2');
+    expect(result.favorites).toEqual(['SHV-A2']);
+    expect(localStorage.getItem('buy.favorites')).toBe('SHV-A7,SHV-A2');
+  });
+
   it('восстанавливает актуальные позиции по ссылке независимо от личных списков', () => {
     saveSelection('favorites', ['SHV-A2', 'SHV-A7']);
     saveSelection('compared', ['SHR-A3', 'SHR-A4']);
@@ -56,6 +64,8 @@ describe('Выбор участков', () => {
     const selection = restoreSelection(catalog, new URL(location.href).searchParams.get('compare'));
     replaceComparison(toggleCode(selection.compared, 'SHF-A1'));
     expect(new URL(location.href).searchParams.get('compare')).toBe('SHP-A1,SHV-A2');
+    replaceComparison(['SHV-A2']);
+    expect(new URL(location.href).searchParams.get('compare')).toBe('SHV-A2');
     replaceComparison([]);
     expect(location.href).toBe(`${location.origin}/buy/?sort=area#offers`);
     expect(history.state).toEqual({ page: 2 });

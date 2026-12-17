@@ -17,7 +17,8 @@
     replaceComparison,
     restoreSelection,
     saveSelection,
-    toggleCode
+    toggleCode,
+    updateFavorites
   } from './selection';
   import type { BuySummary } from './types';
 
@@ -42,6 +43,7 @@
   let visible = $state(false);
   let differences = $state(false);
   let lastTrigger: HTMLElement | undefined;
+  let favoritesInMemory = false;
 
   onMount(() => {
     setupDialogs(document);
@@ -52,8 +54,8 @@
     if (selection.missing) warning = 'Некоторых предложений уже нет в каталоге';
     if (selection.truncated) warning = 'Показаны первые шесть доступных участков';
     if (shared !== null) {
-      replaceComparison(compared);
       if (compared.length >= 2) {
+        replaceComparison(compared);
         open();
         return;
       }
@@ -67,8 +69,14 @@
 
   export function toggleFavorite(code: string) {
     if (!catalog.has(code)) return;
-    favorites = toggleCode(favorites, code);
-    if (!saveSelection('favorites', favorites)) {
+    if (favoritesInMemory) {
+      favorites = toggleCode(favorites, code);
+      return;
+    }
+    const result = updateFavorites(catalog, favorites, code);
+    favorites = result.favorites;
+    if (!result.saved) {
+      favoritesInMemory = true;
       showToast(notice, 'Избранное доступно только в этой вкладке');
     }
   }

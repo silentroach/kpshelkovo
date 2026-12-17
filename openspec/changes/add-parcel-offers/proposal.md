@@ -26,4 +26,4 @@
 
 Затронуты `apps/www`: импорт и снимки генпланов, публикация данных участков, общая карта, новая страница, реестр публичных разделов и база знаний.
 
-За основу интерфейса взяли [макет v4](/openspec/changes/add-parcel-offers/preview-v4.html). Для сравнения сохранили [v3](/openspec/changes/add-parcel-offers/preview.html). Пока в [черновом PR #1635](https://github.com/silentroach/kpshelkovo/pull/1635) только план и автономные макеты. Разработка продолжится по отдельному поручению владельца.
+За основу интерфейса взяли [макет v4](preview-v4.html). Для сравнения сохранили [v3](preview.html). Реализация в [PR #1635](https://github.com/silentroach/kpshelkovo/pull/1635).
