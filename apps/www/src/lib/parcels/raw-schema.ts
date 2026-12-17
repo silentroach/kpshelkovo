@@ -31,6 +31,8 @@ export const RawParcelSchema = z
       .optional(),
     status: z.enum(PARCEL_STATUSES).optional(),
     features: z.array(z.enum(PARCEL_FEATURES)).default([]),
+    secondary_sale: z.literal(true).optional(),
+    house: z.object({ area_m2: z.number().positive().optional() }).strict().optional(),
     price_history: z
       .array(z.object({ on: z.iso.date(), price: z.number().int().positive() }).strict())
       .default([])

@@ -2,6 +2,8 @@ import type { RawParcel } from './raw-schema.ts';
 import type { RawNspdFeature, ParcelMatches } from './source-schemas.ts';
 import type { MappedGenplanPlot, MappedGenplanSnapshot } from './source-types.ts';
 
+export type RawOfferFields = Pick<RawParcel, 'secondary_sale' | 'house'>;
+
 export interface ParcelCandidate {
   readonly cadastralNumber: string;
   readonly feature: RawNspdFeature;

@@ -106,7 +106,9 @@ export const GenplanSnapshotSchema = z
             cadastralReference: z.string().optional(),
             status: z.string().trim().pipe(z.enum(GENPLAN_STATUSES)),
             location: z.string().trim().pipe(z.enum(GENPLAN_LOCATIONS)),
-            objectprice: z.number().int().nonnegative().optional()
+            objectprice: z.number().int().nonnegative().optional(),
+            secondary_sale: z.literal('Да').optional(),
+            house: z.object({ areaM2: z.number().positive().optional() }).strict().optional()
           })
           .strict()
       )
@@ -222,12 +224,11 @@ export type GenplanSnapshot = z.output<typeof GenplanSnapshotSchema>;
 export type ParcelMatches = z.output<typeof ParcelMatchesSchema>;
 
 /** Only the source fields we retain; other fields may contain private details. */
-export const GenplanPagePlotSchema = z
-  .object({
-    id: z.string().min(1),
-    cadastral_number: z.string().nullable(),
-    status: z.string().trim().pipe(z.enum(GENPLAN_STATUSES)),
-    location: z.string().trim().pipe(z.enum(GENPLAN_LOCATIONS)),
-    objectprice: z.number().int().nonnegative().nullable()
-  })
-  .passthrough();
+export const GenplanPagePlotSchema = z.object({
+  id: z.string().min(1),
+  cadastral_number: z.string().nullable(),
+  status: z.string().trim().pipe(z.enum(GENPLAN_STATUSES)),
+  location: z.string().trim().pipe(z.enum(GENPLAN_LOCATIONS)),
+  objectprice: z.number().int().nonnegative().nullable(),
+  secondary_sale: z.enum(['Да', 'Нет']).nullish()
+});

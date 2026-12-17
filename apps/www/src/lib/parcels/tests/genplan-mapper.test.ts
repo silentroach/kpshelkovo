@@ -76,7 +76,9 @@ describe('genplan mapping', () => {
         "features": [
           "meadow",
         ],
+        "house": undefined,
         "priceRub": 4500000,
+        "secondarySale": undefined,
         "sourceId": "АК43",
         "status": "available",
       }
