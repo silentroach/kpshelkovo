@@ -13,7 +13,14 @@
   import '@/components/number-range.css';
   import '@/components/removable-chip.css';
 
-  import { hasConditions, offerTypes, partCounts, sortGroups } from './filters';
+  import {
+    formatRubles,
+    hasConditions,
+    isPrice,
+    offerTypes,
+    partCounts,
+    sortGroups
+  } from './filters';
   import type { Bound, FilterProps } from './filters.types';
   import { featureName, partName } from './format';
 
@@ -63,6 +70,33 @@
     return items;
   });
 
+  function skipSeparator(input: HTMLInputElement, action: string) {
+    const pos = input.selectionStart;
+    if (pos === null || pos !== input.selectionEnd) return;
+    if (action === 'deleteContentBackward' && input.value[pos - 1] === '\u00a0')
+      input.setSelectionRange(pos - 1, pos - 1);
+    if (action === 'deleteContentForward' && input.value[pos] === '\u00a0')
+      input.setSelectionRange(pos + 1, pos + 1);
+  }
+
+  function groupPrice(input: HTMLInputElement) {
+    const text = input.value.trim().replace(/₽$/u, '').trimEnd();
+    const field = parseNumberField(text, true);
+    if (field.kind === 'invalid' || (field.kind === 'empty' && input.value.includes('₽'))) return;
+    const formatted = field.kind === 'empty' ? '' : formatRubles(field.value);
+    if (formatted === input.value) return;
+    // При вставке и правке в середине сохраняем число цифр справа от курсора.
+    const right = input.value
+      .slice(input.selectionStart ?? input.value.length)
+      .replace(/\D/gu, '').length;
+    let pos = formatted.length;
+    for (let left = formatted === '0' ? 0 : right; left && pos > 0;) {
+      if (formatted[--pos] !== '\u00a0') left--;
+    }
+    input.value = formatted;
+    input.setSelectionRange(pos, pos);
+  }
+
   async function removeChip(
     button: HTMLButtonElement,
     remove: () => void,
@@ -77,6 +111,7 @@
 
 {#snippet field(key: Bound, prefix: string, label: string)}
   {@const range = key !== 'unitTo'}
+  {@const price = isPrice(key)}
   <ui-number-field class:bound={range} {@attach (node) => syncNumberField(node, filters[key])}>
     <label>
       {#if !range}
@@ -88,7 +123,12 @@
           class="ui-input"
           id="{id}-{key}"
           type="text"
-          inputmode="decimal"
+          inputmode={price ? 'numeric' : 'decimal'}
+          data-integer={price ? '' : undefined}
+          onbeforeinput={price
+            ? (event) => skipSeparator(event.currentTarget, event.inputType)
+            : undefined}
+          oninputcapture={price ? (event) => groupPrice(event.currentTarget) : undefined}
           autocomplete="off"
           aria-label={label}
           bind:value={filters[key]}
@@ -96,7 +136,11 @@
       </span>
     </label>
     <p class="ui-field-error" id="{id}-{key}-error" hidden>
-      {range ? 'Введите число не меньше нуля.' : 'Введите число не меньше нуля, например 399,9.'}
+      {price
+        ? 'Введите целое число от нуля.'
+        : range
+          ? 'Введите число не меньше нуля.'
+          : 'Введите число не меньше нуля, например 399,9.'}
     </p>
   </ui-number-field>
 {/snippet}
@@ -153,11 +197,11 @@
     </label>
   </div>
   <div class="grid">
-    <div class="number-range" role="group" aria-labelledby="{id}-price-label">
-      <span id="{id}-price-label">Цена, <span class="unit">млн ₽</span></span>
+    <div class="number-range price" role="group" aria-labelledby="{id}-price-label">
+      <span id="{id}-price-label">Цена, ₽</span>
       <div class="bounds">
-        {@render field('priceFrom', 'от', 'Цена от, в миллионах рублей')}
-        {@render field('priceTo', 'до', 'Цена до, в миллионах рублей')}
+        {@render field('priceFrom', 'от', 'Цена от, в рублях')}
+        {@render field('priceTo', 'до', 'Цена до, в рублях')}
       </div>
     </div>
     <div class="number-range" role="group" aria-labelledby="{id}-area-label">
@@ -383,6 +427,12 @@
     grid-template-columns: 1.5fr 1.5fr 1fr var(--right-column);
     gap: 0.75rem;
     align-items: start;
+  }
+  .price > span {
+    min-inline-size: auto;
+  }
+  .price .bounds {
+    flex-basis: 16rem;
   }
   .checks {
     grid-column: span 2;

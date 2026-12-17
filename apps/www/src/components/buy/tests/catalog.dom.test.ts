@@ -38,6 +38,26 @@ afterEach(() => {
   localStorage.clear();
 });
 
+it('formats a pasted price before filtering and sharing the budget', async () => {
+  const view = render(Catalog, { props: { rows } });
+  const input = await view.findByRole('textbox', { name: /Цена до/ });
+  await fireEvent.input(input, { target: { value: '3\u202f999 999 ₽' } });
+  expect(view.getByDisplayValue('3 999 999')).toBe(input);
+  expect(location.search).toBe('?priceTo=3.999999');
+  expect(view.queryByRole('button', { name: /В избранное:/ })).toBeNull();
+});
+
+it('keeps the remaining zero erasable after deleting the leading digit', async () => {
+  const view = render(Catalog, { props: { rows } });
+  const input = await view.findByRole('textbox', { name: /Цена до/ });
+  if (!(input instanceof HTMLInputElement)) throw new Error('Expected price input');
+  input.value = '\u00a0000';
+  input.setSelectionRange(0, 0);
+  await fireEvent.input(input);
+  expect(input.value).toBe('0');
+  expect(input.selectionStart).toBe(1);
+});
+
 it('removes the map filter separately and preserves the search', async () => {
   history.replaceState(null, '', '/buy/?p=SHR-A2&q=A');
   const view = render(Catalog, { props: { rows } });

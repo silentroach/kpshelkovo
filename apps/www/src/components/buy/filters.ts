@@ -1,3 +1,5 @@
+import { createNumberFormatterRu } from '@shelkovo/format';
+
 import { parseNumberField } from '@/components/number-field';
 import {
   PARCEL_CODE,
@@ -53,15 +55,17 @@ export const offerTypes = [
 ] as const;
 
 const bounds = ['priceFrom', 'priceTo', 'areaFrom', 'areaTo', 'unitTo'] as const;
+export const isPrice = (key: Bound) => key === 'priceFrom' || key === 'priceTo';
+export const formatRubles = createNumberFormatterRu({ useGrouping: 'always' });
 
 const parseBounds = (filters: Filters) => {
   const values: Partial<Record<Bound, number>> = {};
   for (const key of bounds) {
-    const field = parseNumberField(filters[key]);
+    const field = parseNumberField(filters[key], isPrice(key));
     if (field.kind === 'invalid') {
       if (key === 'unitTo') return 'Проверьте цену сотки в разделе «Ещё фильтры».';
-      return key === 'priceFrom' || key === 'priceTo'
-        ? 'Укажите цену участка числом в миллионах рублей.'
+      return isPrice(key)
+        ? 'Укажите цену участка в целых рублях, не меньше нуля.'
         : 'Укажите площадь участка числом в сотках.';
     }
     if (field.kind === 'value') values[key] = field.value;
@@ -85,9 +89,14 @@ export const readFilters = (
     const selected = params.get(key)?.split(',');
     return values.filter((value) => selected?.includes(value));
   };
-  const bound = (key: string) => {
+  const bound = (key: Bound) => {
     const text = params.get(key) ?? '';
-    return parseNumberField(text).kind === 'value' ? text : '';
+    const field = parseNumberField(text);
+    if (field.kind !== 'value') return '';
+    if (!isPrice(key)) return text;
+    // В ссылках цена указана в миллионах рублей.
+    const rubles = Math.round(field.value * 1e6);
+    return Number.isSafeInteger(rubles) ? formatRubles(rubles) : '';
   };
   const code = params.get('p')?.toUpperCase() ?? '';
   return {
@@ -130,7 +139,9 @@ export const writeFilters = (filters: Filters): URLSearchParams => {
     if (filters[key].length) params.set(key, filters[key].join(','));
   }
   for (const key of bounds) {
-    if (parseNumberField(filters[key]).kind === 'value') params.set(key, filters[key]);
+    const field = parseNumberField(filters[key], isPrice(key));
+    if (field.kind === 'value')
+      params.set(key, isPrice(key) ? String(field.value / 1e6) : filters[key]);
   }
   if (filters.deal) params.set('deal', '1');
   if (filters.resale) params.set('resale', '1');
@@ -183,14 +194,13 @@ function* candidates(
     if (areaTo !== undefined && (parcel.areaM2 === undefined || parcel.areaM2 / 100 > areaTo))
       continue;
     if (unitTo !== undefined && (unitPrice === undefined || unitPrice / 1000 > unitTo)) continue;
-    if (priceFrom !== undefined && (offer.price === undefined || offer.price / 1e6 < priceFrom))
-      continue;
+    if (priceFrom !== undefined && (offer.price === undefined || offer.price < priceFrom)) continue;
     const rank = matchNumber(row, query);
     if (!rank) continue;
     let over = 0;
     if (priceTo !== undefined) {
       if (offer.price === undefined) continue;
-      over = Math.max(0, offer.price - Math.round(priceTo * 1e6));
+      over = Math.max(0, offer.price - priceTo);
     }
     yield { row, rank, over };
   }

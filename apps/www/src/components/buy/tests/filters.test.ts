@@ -139,6 +139,30 @@ it.each(['priceFrom', 'priceTo', 'areaFrom', 'areaTo', 'unitTo'] as const)(
   }
 );
 
+it('includes both ruble limits and reports a one-ruble overrun', () => {
+  const filters = defaultFilters();
+  filters.priceFrom = '7 000 000';
+  filters.priceTo = '7 000 001';
+  const rows = [row(1, 6_999_999), row(2, 7_000_000), row(3, 7_000_001)];
+  expect(selectRows(rows, filters).rows).toEqual(rows.slice(1));
+  expect(selectRows([row(4, 7_000_002)], filters).excess).toBe(1);
+});
+
+it.each(['7,5', '7.5', '9007199254740992'])('rejects invalid ruble amounts: %s', (priceTo) => {
+  const filters = defaultFilters();
+  filters.priceTo = priceTo;
+  expect(selectRows([row(1, 7)], filters).error).toBeDefined();
+  expect(writeFilters(filters).has('priceTo')).toBe(false);
+});
+
+it('keeps old million-based links and round-trips single rubles', () => {
+  const filters = read('priceFrom=3,5&priceTo=7');
+  expect(filters.priceFrom).toBe('3\u00a0500\u00a0000');
+  filters.priceFrom = '7';
+  filters.priceTo = '7\u00a0000\u00a0001';
+  expect(readFilters(writeFilters(filters))).toEqual(filters);
+});
+
 it('suggests the smallest overrun only on empty results and respects other constraints', () => {
   const rows = [row(1, 4_100_000), row(2, 4_800_000), row(20, 4_350_000), row(21)];
   const result = selectRows(rows, read('priceTo=4,2&q=A2&sort=-price'));

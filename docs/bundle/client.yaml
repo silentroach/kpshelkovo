@@ -94,7 +94,7 @@ static/PlaceMap.XXXXXXXX.js:
   apps/www/src/components/places/place-marker-badge.css:
     rendered: 0
   apps/www/src/components/places/PlaceMap.svelte:
-    rendered: 71286
+    rendered: 71811
   apps/www/src/components/places/PlaceMap.svelte?svelte&type=style&lang.css:
     rendered: 0
   apps/www/src/lib/parcels/parcel-url.ts:
@@ -501,11 +501,11 @@ static/index.astro_astro_type_script_index_0_lang-2.XXXXXXXX.js:
   apps/www/src/components/buy/decode-snapshot.ts:
     rendered: 1388
   apps/www/src/components/buy/Filters.svelte:
-    rendered: 18966
+    rendered: 20900
   apps/www/src/components/buy/Filters.svelte?svelte&type=style&lang.css:
     rendered: 0
   apps/www/src/components/buy/filters.ts:
-    rendered: 8100
+    rendered: 8636
   apps/www/src/components/buy/format.ts:
     rendered: 950
   apps/www/src/components/buy/hydrate.ts:
@@ -543,11 +543,11 @@ static/index.astro_astro_type_script_index_0_lang-2.XXXXXXXX.js:
   apps/www/src/components/multi-select.css:
     rendered: 0
   apps/www/src/components/number-field-element.ts:
-    rendered: 738
+    rendered: 774
   apps/www/src/components/number-field.css:
     rendered: 0
   apps/www/src/components/number-field.ts:
-    rendered: 294
+    rendered: 409
   apps/www/src/components/number-range.css:
     rendered: 0
   apps/www/src/components/removable-chip.css:
