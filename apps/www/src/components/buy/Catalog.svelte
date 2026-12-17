@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { count } from '@shelkovo/format';
   import { onMount, tick } from 'svelte';
 
   import Compare from './Compare.svelte';
@@ -33,6 +34,26 @@
     origin?: BuySummary;
     expanded: string;
   }[] = [];
+
+  const summary = $derived.by(() => {
+    if (!rows.length) return 'В каталоге пока нет предложений.';
+
+    let minPrice: number | undefined;
+    let minUnitPrice: number | undefined;
+    for (const { offer, unitPrice } of rows) {
+      if (offer.house) continue;
+      if (offer.price !== undefined && (minPrice === undefined || offer.price < minPrice))
+        minPrice = offer.price;
+      if (unitPrice !== undefined && (minUnitPrice === undefined || unitPrice < minUnitPrice))
+        minUnitPrice = unitPrice;
+    }
+
+    const total = count(rows.length, ['предложение', 'предложения', 'предложений']);
+    const prices = [];
+    if (minPrice !== undefined) prices.push(`от ${money(minPrice)} за участок`);
+    if (minUnitPrice !== undefined) prices.push(`от ${money(minUnitPrice)} за сотку`);
+    return `В каталоге ${total}.${prices.length ? ` Цены ${prices.join(' и ')}.` : ''}`;
+  });
 
   const features = $derived(availableFeatures(rows));
   const pool = $derived.by(() => {
@@ -98,7 +119,10 @@
 
 <div class="catalog">
   <div class="ui-page-header title">
-    <h1 class="ui-page-title" tabindex="-1" bind:this={heading}>Участки в продаже</h1>
+    <div class="intro">
+      <h1 class="ui-page-title" tabindex="-1" bind:this={heading}>Участки в продаже в Шелково</h1>
+      <p>{summary}</p>
+    </div>
     {#if ready}
       <button
         class="ui-btn ui-btn-md ui-btn-outline"
@@ -207,7 +231,9 @@
     flex-wrap: wrap;
     gap: 0.75rem;
   }
-  h1 {
+  .intro {
+    display: grid;
+    gap: 0.5rem;
     margin-right: auto;
   }
   .title button {
@@ -249,8 +275,10 @@
       gap: 0.5rem;
       padding-bottom: 0.875rem;
     }
-    h1 {
+    .intro {
       width: 100%;
+    }
+    h1 {
       font-size: clamp(1.75rem, 9.5cqi, 2.125rem);
     }
     .title button {

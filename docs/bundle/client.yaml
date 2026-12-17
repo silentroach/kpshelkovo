@@ -11,59 +11,6 @@ static/BaseLayout.astro_astro_type_script_index_0_lang.XXXXXXXX.js:
     rendered: 169
   apps/www/src/scripts/site-runtime.ts:
     rendered: 15650
-static/Catalog.XXXXXXXX.js:
-  apps/www/src/components/buy/Catalog.svelte:
-    rendered: 8897
-  apps/www/src/components/buy/Catalog.svelte?svelte&type=style&lang.css:
-    rendered: 0
-  apps/www/src/components/buy/Compare.svelte:
-    rendered: 10512
-  apps/www/src/components/buy/Compare.svelte?svelte&type=style&lang.css:
-    rendered: 0
-  apps/www/src/components/buy/CompareTable.svelte:
-    rendered: 8890
-  apps/www/src/components/buy/CompareTable.svelte?svelte&type=style&lang.css:
-    rendered: 0
-  apps/www/src/components/buy/Filters.svelte:
-    rendered: 18966
-  apps/www/src/components/buy/Filters.svelte?svelte&type=style&lang.css:
-    rendered: 0
-  apps/www/src/components/buy/filters.ts:
-    rendered: 8100
-  apps/www/src/components/buy/Median.svelte:
-    rendered: 4110
-  apps/www/src/components/buy/Median.svelte?svelte&type=style&lang.css:
-    rendered: 0
-  apps/www/src/components/buy/Offers.svelte:
-    rendered: 16652
-  apps/www/src/components/buy/Offers.svelte?svelte&type=style&lang.css:
-    rendered: 0
-  apps/www/src/components/buy/selection.ts:
-    rendered: 1948
-  apps/www/src/components/buy/Silhouette.svelte:
-    rendered: 901
-  apps/www/src/components/buy/Silhouette.svelte?svelte&type=style&lang.css:
-    rendered: 0
-  apps/www/src/components/dialog.css:
-    rendered: 0
-  apps/www/src/components/dialog.ts:
-    rendered: 1345
-  apps/www/src/components/field-error.ts:
-    rendered: 302
-  apps/www/src/components/multi-select-element.ts:
-    rendered: 2926
-  apps/www/src/components/multi-select.css:
-    rendered: 0
-  apps/www/src/components/number-field-element.ts:
-    rendered: 738
-  apps/www/src/components/number-field.css:
-    rendered: 0
-  apps/www/src/components/number-field.ts:
-    rendered: 294
-  apps/www/src/components/number-range.css:
-    rendered: 0
-  apps/www/src/components/removable-chip.css:
-    rendered: 0
 static/ClientRouter.astro_astro_type_script_index_0_lang.XXXXXXXX.js:
   astro:transitions/client:
     rendered: 0
@@ -257,7 +204,67 @@ static/client.XXXXXXXX.js:
     rendered: 322
   node_modules/.pnpm/@astrojs+svelte@9.1.6_@types+node@26.5.0_astro@7.4.14_@types+node@26.5.0_esbuild@0.28.2_9eb8df474bce4830898b237fd4cae2fa/node_modules/@astrojs/svelte/dist/client.js:
     rendered: 0
-static/client-2.XXXXXXXX.js:
+static/currency.XXXXXXXX.js:
+  packages/format/src/currency.ts:
+    rendered: 282
+static/editorial-map.XXXXXXXX.js:
+  apps/www/src/components/maps/editorial-map.css:
+    rendered: 0
+  apps/www/src/components/maps/editorial-map.ts:
+    rendered: 3733
+static/esm.XXXXXXXX.js:
+  node_modules/.pnpm/@yandex+ymaps3-clusterer@0.0.13/node_modules/@yandex/ymaps3-clusterer/dist/esm/index.js:
+    rendered: 0
+  node_modules/.pnpm/@yandex+ymaps3-clusterer@0.0.13/node_modules/@yandex/ymaps3-clusterer/dist/esm/YMapClusterer/helpers/throttle.js:
+    rendered: 620
+  node_modules/.pnpm/@yandex+ymaps3-clusterer@0.0.13/node_modules/@yandex/ymaps3-clusterer/dist/esm/YMapClusterer/helpers/utils.js:
+    rendered: 524
+  node_modules/.pnpm/@yandex+ymaps3-clusterer@0.0.13/node_modules/@yandex/ymaps3-clusterer/dist/esm/YMapClusterer/index.js:
+    rendered: 0
+  node_modules/.pnpm/@yandex+ymaps3-clusterer@0.0.13/node_modules/@yandex/ymaps3-clusterer/dist/esm/YMapClusterer/methods/clusterByGrid.js:
+    rendered: 3388
+  node_modules/.pnpm/@yandex+ymaps3-clusterer@0.0.13/node_modules/@yandex/ymaps3-clusterer/dist/esm/YMapClusterer/react/YMapClusterer.js:
+    rendered: 941
+  node_modules/.pnpm/@yandex+ymaps3-clusterer@0.0.13/node_modules/@yandex/ymaps3-clusterer/dist/esm/YMapClusterer/vue/YMapClusterer.js:
+    rendered: 1471
+  node_modules/.pnpm/@yandex+ymaps3-clusterer@0.0.13/node_modules/@yandex/ymaps3-clusterer/dist/esm/YMapClusterer/YMapClusterer.js:
+    rendered: 3635
+static/events.XXXXXXXX.js:
+  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/events/index.js:
+    rendered: 0
+static/explorer-component.XXXXXXXX.js:
+  apps/www/src/compare/client/explorer-component.ts:
+    rendered: 254
+  apps/www/src/compare/components/SettlementCard.svelte:
+    rendered: 4395
+  apps/www/src/compare/components/SettlementCard.svelte?svelte&type=style&lang.css:
+    rendered: 0
+  apps/www/src/compare/components/SettlementMap.svelte:
+    rendered: 16577
+  apps/www/src/compare/components/SettlementMap.svelte?svelte&type=style&lang.css:
+    rendered: 0
+  apps/www/src/compare/components/SettlementsExplorer.svelte:
+    rendered: 15818
+  apps/www/src/compare/components/SettlementsExplorer.svelte?svelte&type=style&lang.css:
+    rendered: 0
+  apps/www/src/compare/lib/format.ts:
+    rendered: 526
+  apps/www/src/compare/lib/rating.ts:
+    rendered: 770
+  apps/www/src/compare/lib/url.ts:
+    rendered: 1281
+  node_modules/.pnpm/@turf+distance@7.5.1/node_modules/@turf/distance/dist/esm/index.js:
+    rendered: 663
+  node_modules/.pnpm/@turf+helpers@7.5.1/node_modules/@turf/helpers/dist/esm/index.js:
+    rendered: 1099
+  node_modules/.pnpm/@turf+invariant@7.5.1/node_modules/@turf/invariant/dist/esm/index.js:
+    rendered: 600
+  packages/geo/src/distance.ts:
+    rendered: 169
+static/format-date.XXXXXXXX.js:
+  packages/format/src/format-date.ts:
+    rendered: 715
+static/index-client.XXXXXXXX.js:
   node_modules/.pnpm/clsx@2.1.1/node_modules/clsx/dist/clsx.mjs:
     rendered: 549
   node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/attachments/index.js:
@@ -454,67 +461,7 @@ static/client-2.XXXXXXXX.js:
     rendered: 0
   node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/utils.js:
     rendered: 1267
-static/currency.XXXXXXXX.js:
-  packages/format/src/currency.ts:
-    rendered: 282
-static/editorial-map.XXXXXXXX.js:
-  apps/www/src/components/maps/editorial-map.css:
-    rendered: 0
-  apps/www/src/components/maps/editorial-map.ts:
-    rendered: 3733
-static/esm.XXXXXXXX.js:
-  node_modules/.pnpm/@yandex+ymaps3-clusterer@0.0.13/node_modules/@yandex/ymaps3-clusterer/dist/esm/index.js:
-    rendered: 0
-  node_modules/.pnpm/@yandex+ymaps3-clusterer@0.0.13/node_modules/@yandex/ymaps3-clusterer/dist/esm/YMapClusterer/helpers/throttle.js:
-    rendered: 620
-  node_modules/.pnpm/@yandex+ymaps3-clusterer@0.0.13/node_modules/@yandex/ymaps3-clusterer/dist/esm/YMapClusterer/helpers/utils.js:
-    rendered: 524
-  node_modules/.pnpm/@yandex+ymaps3-clusterer@0.0.13/node_modules/@yandex/ymaps3-clusterer/dist/esm/YMapClusterer/index.js:
-    rendered: 0
-  node_modules/.pnpm/@yandex+ymaps3-clusterer@0.0.13/node_modules/@yandex/ymaps3-clusterer/dist/esm/YMapClusterer/methods/clusterByGrid.js:
-    rendered: 3388
-  node_modules/.pnpm/@yandex+ymaps3-clusterer@0.0.13/node_modules/@yandex/ymaps3-clusterer/dist/esm/YMapClusterer/react/YMapClusterer.js:
-    rendered: 941
-  node_modules/.pnpm/@yandex+ymaps3-clusterer@0.0.13/node_modules/@yandex/ymaps3-clusterer/dist/esm/YMapClusterer/vue/YMapClusterer.js:
-    rendered: 1471
-  node_modules/.pnpm/@yandex+ymaps3-clusterer@0.0.13/node_modules/@yandex/ymaps3-clusterer/dist/esm/YMapClusterer/YMapClusterer.js:
-    rendered: 3635
-static/events.XXXXXXXX.js:
-  node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/events/index.js:
-    rendered: 0
-static/explorer-component.XXXXXXXX.js:
-  apps/www/src/compare/client/explorer-component.ts:
-    rendered: 254
-  apps/www/src/compare/components/SettlementCard.svelte:
-    rendered: 4395
-  apps/www/src/compare/components/SettlementCard.svelte?svelte&type=style&lang.css:
-    rendered: 0
-  apps/www/src/compare/components/SettlementMap.svelte:
-    rendered: 16577
-  apps/www/src/compare/components/SettlementMap.svelte?svelte&type=style&lang.css:
-    rendered: 0
-  apps/www/src/compare/components/SettlementsExplorer.svelte:
-    rendered: 15818
-  apps/www/src/compare/components/SettlementsExplorer.svelte?svelte&type=style&lang.css:
-    rendered: 0
-  apps/www/src/compare/lib/format.ts:
-    rendered: 526
-  apps/www/src/compare/lib/rating.ts:
-    rendered: 770
-  apps/www/src/compare/lib/url.ts:
-    rendered: 1281
-  node_modules/.pnpm/@turf+distance@7.5.1/node_modules/@turf/distance/dist/esm/index.js:
-    rendered: 663
-  node_modules/.pnpm/@turf+helpers@7.5.1/node_modules/@turf/helpers/dist/esm/index.js:
-    rendered: 1099
-  node_modules/.pnpm/@turf+invariant@7.5.1/node_modules/@turf/invariant/dist/esm/index.js:
-    rendered: 600
-  packages/geo/src/distance.ts:
-    rendered: 169
-static/format-date.XXXXXXXX.js:
-  packages/format/src/format-date.ts:
-    rendered: 715
-static/index-client.XXXXXXXX.js:
+static/index-client-2.XXXXXXXX.js:
   node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/reactivity/date.js:
     rendered: 0
   node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/reactivity/index-client.js:
@@ -539,8 +486,76 @@ static/index.astro_astro_type_script_index_0_lang.XXXXXXXX.js:
   apps/www/src/pages/815/compare/index.astro?astro&type=script&index=0&lang.ts:
     rendered: 101
 static/index.astro_astro_type_script_index_0_lang-2.XXXXXXXX.js:
+  apps/www/src/components/buy/Catalog.svelte:
+    rendered: 10052
+  apps/www/src/components/buy/Catalog.svelte?svelte&type=style&lang.css:
+    rendered: 0
+  apps/www/src/components/buy/Compare.svelte:
+    rendered: 10512
+  apps/www/src/components/buy/Compare.svelte?svelte&type=style&lang.css:
+    rendered: 0
+  apps/www/src/components/buy/CompareTable.svelte:
+    rendered: 8890
+  apps/www/src/components/buy/CompareTable.svelte?svelte&type=style&lang.css:
+    rendered: 0
+  apps/www/src/components/buy/decode-snapshot.ts:
+    rendered: 1388
+  apps/www/src/components/buy/Filters.svelte:
+    rendered: 18966
+  apps/www/src/components/buy/Filters.svelte?svelte&type=style&lang.css:
+    rendered: 0
+  apps/www/src/components/buy/filters.ts:
+    rendered: 8100
+  apps/www/src/components/buy/format.ts:
+    rendered: 950
+  apps/www/src/components/buy/hydrate.ts:
+    rendered: 1314
+  apps/www/src/components/buy/Median.svelte:
+    rendered: 4110
+  apps/www/src/components/buy/Median.svelte?svelte&type=style&lang.css:
+    rendered: 0
+  apps/www/src/components/buy/Offers.svelte:
+    rendered: 16652
+  apps/www/src/components/buy/Offers.svelte?svelte&type=style&lang.css:
+    rendered: 0
+  apps/www/src/components/buy/scheme.ts:
+    rendered: 5434
+  apps/www/src/components/buy/selection.ts:
+    rendered: 1948
+  apps/www/src/components/buy/Silhouette.svelte:
+    rendered: 901
+  apps/www/src/components/buy/Silhouette.svelte?svelte&type=style&lang.css:
+    rendered: 0
   apps/www/src/components/copy-button.ts:
-    rendered: 1130
+    rendered: 1134
+  apps/www/src/components/CopyButton.svelte:
+    rendered: 1424
+  apps/www/src/components/CopyButton.svelte?svelte&type=style&lang.css:
+    rendered: 0
+  apps/www/src/components/dialog.css:
+    rendered: 0
+  apps/www/src/components/dialog.ts:
+    rendered: 1345
+  apps/www/src/components/field-error.ts:
+    rendered: 302
+  apps/www/src/components/multi-select-element.ts:
+    rendered: 2926
+  apps/www/src/components/multi-select.css:
+    rendered: 0
+  apps/www/src/components/number-field-element.ts:
+    rendered: 738
+  apps/www/src/components/number-field.css:
+    rendered: 0
+  apps/www/src/components/number-field.ts:
+    rendered: 294
+  apps/www/src/components/number-range.css:
+    rendered: 0
+  apps/www/src/components/removable-chip.css:
+    rendered: 0
+  apps/www/src/components/toast.ts:
+    rendered: 608
+  apps/www/src/lib/areas.ts:
+    rendered: 199
   apps/www/src/pages/buy/index.astro?astro&type=script&index=0&lang.ts:
     rendered: 0
 static/index.astro_astro_type_script_index_0_lang-3.XXXXXXXX.js:
@@ -589,32 +604,8 @@ static/lifecycle.XXXXXXXX.js:
   apps/www/src/lib/status/lifecycle.ts:
     rendered: 1307
 static/load-detail.XXXXXXXX.js:
-  apps/www/src/components/buy/detail-schema.ts:
-    rendered: 519
   apps/www/src/components/buy/load-detail.ts:
-    rendered: 673
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/api.js:
-    rendered: 1234
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/checks.js:
-    rendered: 1928
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/core.js:
-    rendered: 2844
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/errors.js:
-    rendered: 1429
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/parse.js:
-    rendered: 2412
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js:
-    rendered: 484
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:
-    rendered: 17417
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js:
-    rendered: 6524
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/versions.js:
-    rendered: 126
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/mini/iso.js:
-    rendered: 317
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/mini/schemas.js:
-    rendered: 3948
+    rendered: 775
 static/locale.XXXXXXXX.js:
   packages/format/src/locale.ts:
     rendered: 95
@@ -675,23 +666,9 @@ static/runtime.XXXXXXXX.js:
     rendered: 3635
 static/schema.XXXXXXXX.js:
   apps/www/src/lib/parcels/schema.ts:
-    rendered: 430
+    rendered: 352
   packages/format/src/plural.ts:
     rendered: 410
-static/scheme.XXXXXXXX.js:
-  apps/www/src/components/buy/format.ts:
-    rendered: 950
-  apps/www/src/components/buy/scheme.ts:
-    rendered: 5424
-  apps/www/src/components/CopyButton.svelte:
-    rendered: 1420
-  apps/www/src/components/CopyButton.svelte?svelte&type=style&lang.css:
-    rendered: 0
-  apps/www/src/lib/areas.ts:
-    rendered: 199
 static/timeline.dom.XXXXXXXX.js:
   apps/www/src/lib/status/timeline.dom.ts:
     rendered: 5825
-static/toast.XXXXXXXX.js:
-  apps/www/src/components/toast.ts:
-    rendered: 608

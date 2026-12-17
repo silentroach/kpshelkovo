@@ -10,13 +10,15 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Catalog from '@/components/buy/Catalog.svelte';
 import '@/components/copy-button.css';
 import '@/components/toast.css';
-import { getBuyRows } from '@/components/buy/data';
+import { getBuySnapshot } from '@/components/buy/data';
 import { buyPath } from '@/lib/parcels/public-surface';
 import '@/styles/fields.css';
+
+const { rows, url, integrity } = await getBuySnapshot();
 ---
 
 <BaseLayout
-  title="Участки в продаже — Шелково Онлайн"
+  title="Участки в продаже: цены и площади — Шелково Онлайн"
   description="Сравните участки в четырёх частях Шелково по площади, расположению и цене за сотку. Посмотрите, как менялась цена и сколько метров по прямой до ближайшего открытого КПП."
   canonical={buyPath}
   markdownAlternate={false}
@@ -38,10 +40,19 @@ import '@/styles/fields.css';
         </symbol>
       </defs>
     </svg>
-    <Catalog rows={await getBuyRows()} client:load />
+    <p data-buy-error hidden role="alert">
+      Не удалось загрузить фильтры и сравнение.
+      <button type="button" class="ui-btn ui-btn-sm ui-btn-outline">
+        Повторить загрузку
+      </button>
+    </p>
+    <div data-buy-catalog={url} data-integrity={integrity}>
+      <Catalog {rows} />
+    </div>
   </main>
 </BaseLayout>
 
 <script>
   import '@/components/copy-button';
+  import '@/components/buy/hydrate';
 </script>

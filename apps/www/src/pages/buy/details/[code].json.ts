@@ -1,17 +1,11 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 
 import { getCatalog } from '@/components/buy/data';
-import { detailSchema } from '@/components/buy/detail-schema';
+import { buildDetail } from '@/components/buy/detail-public';
 
 export const getStaticPaths = (async () =>
   (await getCatalog()).map(({ parcel, scheme, offer }) => {
-    const detail = detailSchema.parse({
-      code: parcel.code,
-      labelM: scheme.labelM,
-      sides: scheme.sides,
-      neighbors: scheme.neighbors,
-      history: offer.source === 'developer' ? offer.history : []
-    });
+    const detail = buildDetail(parcel.code, scheme, offer);
     return { params: { code: parcel.code }, props: { body: JSON.stringify(detail) } };
   })) satisfies GetStaticPaths;
 

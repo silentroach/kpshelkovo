@@ -33,30 +33,22 @@ it('keeps both labels west of a split boundary and north above the plot', () => 
       {
         code: 'SHV-A1',
         status: 'sold',
-        rings: [rectangle(-40, 10, 40, 30)],
-        labelM: [-20, 25],
-        lengthM: 20
+        rings: [rectangle(-40, 10, 40, 30)]
       },
       {
         code: 'SHV-A2',
         status: 'sold',
-        rings: [rectangle(-40, -20, 40, 30)],
-        labelM: [-20, -5],
-        lengthM: 10
+        rings: [rectangle(-40, -20, 40, 30)]
       },
       {
         code: 'SHV-A3',
         status: 'reserved',
-        rings: [rectangle(0, 30, 35, 30)],
-        labelM: [17.5, 45],
-        lengthM: 35
+        rings: [rectangle(0, 30, 35, 30)]
       },
       {
         code: 'SHV-A4',
         status: undefined,
-        rings: [rectangle(0, -30, 35, 30)],
-        labelM: [17.5, -15],
-        lengthM: 35
+        rings: [rectangle(0, -30, 35, 30)]
       }
     ]
   });
@@ -74,7 +66,7 @@ it('keeps both labels west of a split boundary and north above the plot', () => 
   ).toEqual(['northwest', 'southwest', 'north', 'south']);
 });
 
-it('centers a cropped neighbor away from the sloping boundary, even with its anchor off screen', () => {
+it('centers a cropped neighbor away from the sloping boundary', () => {
   const ring: readonly Point[] = [
     [-20, -20],
     [20, -20],
@@ -100,9 +92,7 @@ it('centers a cropped neighbor away from the sloping boundary, even with its anc
             [0, 90],
             [-20, 20]
           ]
-        ],
-        labelM: [42, 60],
-        lengthM: Math.hypot(40, 10)
+        ]
       }
     ]
   });
