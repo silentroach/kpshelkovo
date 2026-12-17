@@ -49,8 +49,8 @@
     const selection = restoreSelection(catalog, shared);
     favorites = selection.favorites;
     compared = selection.compared;
-    if (selection.missing) warning = 'Некоторых предложений уже нет в каталоге.';
-    if (selection.truncated) warning = 'Показаны первые шесть доступных участков.';
+    if (selection.missing) warning = 'Некоторых предложений уже нет в каталоге';
+    if (selection.truncated) warning = 'Показаны первые шесть доступных участков';
     if (shared !== null) {
       replaceComparison(compared);
       if (compared.length >= 2) {
@@ -60,7 +60,7 @@
       warning = 'По этой ссылке осталось меньше двух предложений. Выберите участки для сравнения.';
     }
     if (warning || selection.unavailable) {
-      showToast(notice, warning || 'Браузер не разрешил прочитать сохранённые участки.');
+      showToast(notice, warning || 'Браузер не разрешил прочитать сохранённые участки');
       warning = '';
     }
   });
@@ -69,7 +69,7 @@
     if (!catalog.has(code)) return;
     favorites = toggleCode(favorites, code);
     if (!saveSelection('favorites', favorites)) {
-      showToast(notice, 'Избранное доступно только в этой вкладке.');
+      showToast(notice, 'Избранное доступно только в этой вкладке');
     }
   }
 
@@ -80,7 +80,7 @@
     replaceComparison(compared);
     if (dialog.open && compared.length < 2) dialog.close();
     if (!saveSelection('compared', compared)) {
-      showToast(dialog.open ? dialog : notice, 'Сравнение доступно только в этой вкладке.');
+      showToast(dialog.open ? dialog : notice, 'Сравнение доступно только в этой вкладке');
     }
   }
 
@@ -95,13 +95,11 @@
     update(next);
   }
 
-  export function open(event?: MouseEvent) {
+  function open(event?: MouseEvent) {
     if (compared.length < 2) {
       showToast(
         notice,
-        compared.length
-          ? 'Выберите ещё один участок.'
-          : 'Выберите хотя бы два участка для сравнения.'
+        compared.length ? 'Выберите ещё один участок' : 'Выберите хотя бы два участка для сравнения'
       );
       return;
     }
@@ -115,7 +113,6 @@
     differences = false;
     warning = '';
     link = '';
-    replaceComparison([]);
     if (document.activeElement === document.body || dialog.contains(document.activeElement)) {
       tray?.querySelector<HTMLButtonElement>('[aria-controls="buy-compare"]')?.focus();
     }
@@ -219,23 +216,23 @@
   <!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard scrolling at large text sizes) -->
   <div class="content" tabindex="0">
     {#if visible && selected.length >= 2}
-      <div hidden={!!link}>
+      <div class="comparison" hidden={!!link}>
         {#if warning}<p>{warning}</p>{/if}
         <div class="tools">
-          <DifferencesToggle bind:pressed={differences} />
           <button
             type="button"
             class="ui-btn ui-btn-sm ui-btn-outline"
             data-share
             onclick={() => showLink(true)}>Получить ссылку</button
           >
+          <DifferencesToggle bind:pressed={differences} />
         </div>
         <CompareTable rows={selected} {remove} {differences} />
       </div>
       {#if link}
         <div class="share">
           <p>{link}</p>
-          <CopyButton value={link} label="Скопировать ссылку" success="Ссылка скопирована." />
+          <CopyButton value={link} label="Скопировать ссылку" success="Ссылка скопирована" />
           <button
             type="button"
             class="ui-btn ui-btn-sm ui-btn-outline"
@@ -280,13 +277,18 @@
   .chips button {
     flex-shrink: 0;
   }
-  section > button,
-  .content button {
-    min-block-size: 44px;
+  .content,
+  .comparison:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+  }
+  .comparison {
+    min-block-size: 12rem;
   }
   .tools {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     flex-wrap: wrap;
     gap: 0.75rem;
   }

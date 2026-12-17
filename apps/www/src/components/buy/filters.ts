@@ -1,103 +1,128 @@
 import { parseNumberField } from '@/components/number-field';
-import { PARCEL_FEATURES, PARCEL_PARTS } from '@/lib/parcels/schema';
+import { PARCEL_FEATURES, PARCEL_PARTS, type ParcelFeature } from '@/lib/parcels/schema';
 
-import type { Filters, Selection, Sort } from './filters.types';
+import type { Bound, Filters, Selection, Sort } from './filters.types';
 import { featureName, numberLabel } from './format';
 import type { BuySummary } from './types';
 
-export const sorts = [
-  ['price', 'Сначала дешевле'],
-  ['-price', 'Сначала дороже'],
-  ['unit', 'Дешевле сотка'],
-  ['-unit', 'Дороже сотка'],
-  ['-area', 'Больше площадь'],
-  ['area', 'Меньше площадь'],
-  ['median', 'Сначала дешевле медианы'],
-  ['-median', 'Сначала дороже медианы'],
-  ['change', 'Сначала снижение цены'],
-  ['-change', 'Сначала рост цены'],
-  ['code', 'По номеру ↑'],
-  ['-code', 'По номеру ↓'],
-  ['feature', 'По особенности ↑'],
-  ['-feature', 'По особенности ↓'],
-  ['checkpoint', 'Ближе к открытому КПП'],
-  ['-checkpoint', 'Дальше от открытого КПП'],
-  ['neighbors', 'Меньше соседей'],
-  ['-neighbors', 'Больше соседей']
+export const sortGroups = [
+  {
+    label: 'Цена',
+    options: [
+      ['price', 'Цена участка'],
+      ['unit', 'Цена сотки']
+    ]
+  },
+  {
+    label: 'Сравнение цен',
+    options: [
+      ['median', 'К медиане, %'],
+      ['change', 'Сначала снижение цены', 'Сначала рост цены']
+    ]
+  },
+  {
+    label: 'Участок',
+    options: [
+      ['area', 'Площадь'],
+      ['code', 'Номер'],
+      ['feature', 'Особенности']
+    ]
+  },
+  {
+    label: 'Открытый КПП и соседи',
+    options: [
+      ['checkpoint', 'До открытого КПП'],
+      ['neighbors', 'Число соседей']
+    ]
+  }
 ] as const;
 
-export const choices = {
-  movement: [
-    ['', 'Изменение цены'],
-    ['down', 'Подешевели'],
-    ['up', 'Подорожали'],
-    ['single', 'Известна одна цена']
-  ],
-  type: [
-    ['', 'С домом и без'],
-    ['house', 'С домом'],
-    ['plot', 'Только земля']
-  ],
-  status: [
-    ['', 'Любой статус'],
-    ['available', 'Свободные'],
-    ['reserved', 'Забронированные']
-  ],
-  source: [
-    ['', 'Все источники'],
-    ['developer', 'Застройщик'],
-    ['private', 'Частные объявления']
-  ]
-} as const;
+const sorts = sortGroups.flatMap(({ options }) =>
+  options.flatMap(([id]) => [id, `-${id}`] as const)
+);
+
+export const offerTypes = [
+  ['', 'С домом и без'],
+  ['house', 'С домом'],
+  ['plot', 'Только земля']
+] as const;
 
 const bounds = ['priceFrom', 'priceTo', 'areaFrom', 'areaTo', 'unitTo'] as const;
 
-const numeric = (text: string) => {
-  const field = parseNumberField(text);
-  if (field.kind !== 'value' || !Number.isFinite(field.value)) return;
-  return field.value;
+const parseBounds = (filters: Filters) => {
+  const values: Partial<Record<Bound, number>> = {};
+  for (const key of bounds) {
+    const field = parseNumberField(filters[key]);
+    if (field.kind === 'invalid') {
+      if (key === 'unitTo') return 'Проверьте цену сотки в разделе «Ещё фильтры».';
+      return key === 'priceFrom' || key === 'priceTo'
+        ? 'Укажите цену участка числом в миллионах рублей.'
+        : 'Укажите площадь участка числом в сотках.';
+    }
+    if (field.kind === 'value') values[key] = field.value;
+  }
+  const { priceFrom, priceTo, areaFrom, areaTo } = values;
+  if (priceFrom !== undefined && priceTo !== undefined && priceFrom > priceTo)
+    return 'Минимальная цена не может быть выше максимальной.';
+  if (areaFrom !== undefined && areaTo !== undefined && areaFrom > areaTo)
+    return 'Минимальная площадь не может быть больше максимальной.';
+  return values;
 };
 
-export const readFilters = (params: URLSearchParams): Filters => {
+export const availableFeatures = (rows: readonly BuySummary[]) =>
+  PARCEL_FEATURES.filter((feature) => rows.some(({ parcel }) => parcel.features.includes(feature)));
+
+export const readFilters = (
+  params: URLSearchParams,
+  features: readonly ParcelFeature[] = PARCEL_FEATURES
+): Filters => {
   const list = <T extends string>(key: string, values: readonly T[]) => {
     const selected = params.get(key)?.split(',');
     return values.filter((value) => selected?.includes(value));
   };
   const bound = (key: string) => {
     const text = params.get(key) ?? '';
-    return numeric(text) === undefined ? '' : text;
+    return parseNumberField(text).kind === 'value' ? text : '';
   };
   return {
     q: params.get('q') ?? '',
     parts: list('parts', PARCEL_PARTS),
-    features: list('features', PARCEL_FEATURES),
+    features: list('features', features),
     priceFrom: bound('priceFrom'),
     priceTo: bound('priceTo'),
     areaFrom: bound('areaFrom'),
     areaTo: bound('areaTo'),
     unitTo: bound('unitTo'),
-    movement: choices.movement.find(([id]) => id === params.get('movement'))?.[0] ?? '',
-    type: choices.type.find(([id]) => id === params.get('type'))?.[0] ?? '',
-    status: choices.status.find(([id]) => id === params.get('status'))?.[0] ?? '',
-    source: choices.source.find(([id]) => id === params.get('source'))?.[0] ?? '',
+    type: offerTypes.find(([id]) => id === params.get('type'))?.[0] ?? '',
     deal: params.get('deal') === '1',
     resale: params.get('resale') === '1',
-    sort: sorts.find(([id]) => id === params.get('sort'))?.[0] ?? 'price'
+    sort: sorts.find((id) => id === params.get('sort')) ?? 'price'
   };
 };
 
 export const defaultFilters = (): Filters => readFilters(new URLSearchParams());
 
+export const hasConditions = (filters: Filters) =>
+  Boolean(
+    filters.q ||
+    filters.parts.length ||
+    filters.features.length ||
+    bounds.some((key) => filters[key]) ||
+    filters.type ||
+    filters.deal ||
+    filters.resale
+  );
+
 export const writeFilters = (filters: Filters): URLSearchParams => {
   const params = new URLSearchParams();
-  for (const key of ['q', 'movement', 'type', 'status', 'source'] as const) {
+  for (const key of ['q', 'type'] as const) {
     if (filters[key]) params.set(key, filters[key]);
   }
   for (const key of ['parts', 'features'] as const) {
     if (filters[key].length) params.set(key, filters[key].join(','));
   }
   for (const key of bounds) {
-    if (numeric(filters[key]) !== undefined) params.set(key, filters[key]);
+    if (parseNumberField(filters[key]).kind === 'value') params.set(key, filters[key]);
   }
   if (filters.deal) params.set('deal', '1');
   if (filters.resale) params.set('resale', '1');
@@ -130,32 +155,20 @@ const matchNumber = ({ parcel }: BuySummary, query: string) => {
     : 0;
 };
 
-const movement = ({ offer }: BuySummary) => {
-  if (offer.source !== 'developer') return;
-  if (offer.price !== undefined && !offer.lastChange) return 'single';
-  const amount = offer.lastChange?.amount;
-  if (!amount) return;
-  return amount < 0 ? 'down' : 'up';
-};
-
-function* candidates(rows: readonly BuySummary[], filters: Filters) {
+function* candidates(
+  rows: readonly BuySummary[],
+  filters: Filters,
+  limits: Readonly<Partial<Record<Bound, number>>>
+) {
   const query = normalize(filters.q);
-  const priceFrom = numeric(filters.priceFrom);
-  const priceTo = numeric(filters.priceTo);
-  const areaFrom = numeric(filters.areaFrom);
-  const areaTo = numeric(filters.areaTo);
-  const unitTo = numeric(filters.unitTo);
+  const { priceFrom, priceTo, areaFrom, areaTo, unitTo } = limits;
   for (const row of rows) {
     const { parcel, offer, comparison, unitPrice } = row;
     if (filters.features.length && !parcel.features.some((f) => filters.features.includes(f)))
       continue;
-    if (filters.status && (offer.source !== 'developer' || offer.status !== filters.status))
-      continue;
-    if (filters.source && offer.source !== filters.source) continue;
     if (filters.type && Boolean(offer.house) !== (filters.type === 'house')) continue;
     if (filters.resale && (offer.source !== 'developer' || !offer.secondarySale)) continue;
     if (filters.deal && (!comparison || comparison.difference >= 0)) continue;
-    if (filters.movement && movement(row) !== filters.movement) continue;
     if (areaFrom !== undefined && (parcel.areaM2 === undefined || parcel.areaM2 / 100 < areaFrom))
       continue;
     if (areaTo !== undefined && (parcel.areaM2 === undefined || parcel.areaM2 / 100 > areaTo))
@@ -176,7 +189,9 @@ function* candidates(rows: readonly BuySummary[], filters: Filters) {
 
 export const partCounts = (rows: readonly BuySummary[], filters: Filters) => {
   const counts = { shr: 0, shf: 0, shp: 0, shv: 0, all: 0 };
-  for (const { row, over } of candidates(rows, filters)) {
+  const limits = parseBounds(filters);
+  if (typeof limits === 'string') return counts;
+  for (const { row, over } of candidates(rows, filters, limits)) {
     if (over) continue;
     counts[row.parcel.part]++;
     counts.all++;
@@ -219,10 +234,12 @@ const sortValue = (row: BuySummary, sort: Sort) => {
 };
 
 export const selectRows = (rows: readonly BuySummary[], filters: Filters): Selection => {
+  const limits = parseBounds(filters);
+  if (typeof limits === 'string') return { rows: [], error: limits };
   let nearest: BuySummary | undefined;
   let excess: number | undefined;
   const selected = [];
-  for (const { row, rank, over } of candidates(rows, filters)) {
+  for (const { row, rank, over } of candidates(rows, filters, limits)) {
     if (filters.parts.length && !filters.parts.includes(row.parcel.part)) continue;
     if (over) {
       if (excess === undefined || over < excess) {

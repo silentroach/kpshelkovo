@@ -65,36 +65,41 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard scrolling for wide comparisons) -->
-<div class="scroll" role="region" aria-label="Характеристики участков" tabindex="0">
-  <table class={{ pair: rows.length === 2 }}>
+<div
+  class="scroll ui-sticky-table-surface"
+  role="region"
+  aria-label="Характеристики участков"
+  tabindex="0"
+>
+  <table class={['ui-table', { pair: rows.length === 2 }]}>
     <thead>
-      <tr>
+      <tr class="ui-table-head">
         <th scope="col">Участок</th>
         {#each rows as row (row.parcel.code)}
           <th scope="col">
             <button
               type="button"
-              class="ui-btn ui-btn-sm ui-btn-primary ui-btn-soft"
+              class="ui-btn ui-btn-sm ui-btn-ghost"
               data-remove
               aria-label={`Убрать ${numberLabel(row)}, ${partName(row.parcel.part)} из сравнения`}
               onclick={() => remove(row.parcel.code)}
             >
-              {numberLabel(row)} <span aria-hidden="true">×</span>
+              {numberLabel(row)}
+              {partName(row.parcel.part)} <span aria-hidden="true">×</span>
             </button>
-            <div>{partName(row.parcel.part)}</div>
           </th>
         {/each}
       </tr>
     </thead>
     <tbody>
-      <tr>
+      <tr class="ui-table-row">
         <th scope="row">Контуры в одном масштабе</th>
         {#each rows as row (row.parcel.code)}
           <td><div class="shape"><Silhouette {row} {size} /></div></td>
         {/each}
       </tr>
       {#if !differences || rows.some(({ offer }) => offer.price !== rows[0]?.offer.price)}
-        <tr>
+        <tr class="ui-table-row">
           <th scope="row">Цена</th>
           {#each rows as row, i (row.parcel.code)}
             <td>
@@ -105,7 +110,7 @@
         </tr>
       {/if}
       {#each metrics as metric (metric.label)}
-        <tr>
+        <tr class="ui-table-row">
           <th scope="row">{metric.label}</th>
           {#each rows as row, i (row.parcel.code)}
             <td>{metric.cells[i] || '—'}</td>
@@ -113,7 +118,7 @@
         </tr>
       {/each}
       {#if !differences || rows.some(({ offer }) => offer.source === 'private')}
-        <tr>
+        <tr class="ui-table-row">
           <th scope="row">Источник цены</th>
           {#each rows as { offer, parcel } (parcel.code)}
             <td>
@@ -128,7 +133,7 @@
           {/each}
         </tr>
       {/if}
-      <tr>
+      <tr class="ui-table-row">
         <th scope="row">На карте</th>
         {#each rows as row (row.parcel.code)}
           <td
@@ -148,35 +153,53 @@
     overflow: auto;
     outline-offset: -3px;
     font-variant-numeric: tabular-nums;
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
   }
-  table {
-    inline-size: 100%;
-    border-spacing: 0;
+  thead {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    box-shadow: 0 1px var(--color-border);
+  }
+  thead th {
+    vertical-align: middle;
+    padding-block: 0;
+    background: var(--color-surface-muted);
+  }
+  tbody th {
+    font-weight: 400;
+  }
+  tbody tr:not(:hover) th {
+    background: var(--color-surface);
   }
   th,
   td {
     min-inline-size: 10rem;
-    padding: 0.625rem;
-    border-block-end: 1px solid var(--color-border);
     text-align: center;
     overflow-wrap: anywhere;
+  }
+  tbody :is(th, td) {
+    padding: 0.625rem 1rem;
   }
   th:first-child {
     position: sticky;
     inset-inline-start: 0;
-    background: var(--color-surface);
     text-align: start;
-    color: var(--color-text-muted);
-    font-weight: 400;
-    min-inline-size: min(10rem, 32vw);
-    width: min(10rem, 32vw);
+    min-inline-size: min(13rem, 32vw);
+    width: min(13rem, 32vw);
   }
   button {
-    min-block-size: 44px;
+    min-block-size: var(--buy-control-height);
     max-inline-size: 100%;
     white-space: normal;
-    border-radius: var(--radius-2xl);
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    color: inherit;
+  }
+  button span {
+    font-size: 1.125rem;
   }
   .shape {
     inline-size: min(6rem, 28vw);
@@ -203,8 +226,14 @@
       grid-column: 1 / -1;
       width: auto;
       text-align: center;
-      border: none;
       position: static;
+    }
+    .pair td {
+      border: none;
+    }
+    .pair tbody th {
+      color: var(--color-text-muted);
+      padding-block-end: 0;
     }
   }
 </style>

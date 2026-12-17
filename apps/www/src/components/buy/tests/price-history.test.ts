@@ -6,12 +6,17 @@ import PriceHistory from '../PriceHistory.svelte';
 
 const observation = { on: '2026-12-17', price: 2500000 };
 
-it('shows the only observation date without drawing a trend', () => {
+it('hides the entire price history until there are two observations', () => {
   const { body } = render(PriceHistory, {
     props: { offer: { source: 'developer', status: 'available', history: [observation] } }
   });
-  expect(body).toContain('17.12.2026');
-  expect(body).not.toContain('<polyline');
+  expect(body.replace(/<!--.*?-->/gs, '').trim()).toBe('');
+  const updated = render(PriceHistory, {
+    props: {
+      offer: { source: 'developer', status: 'available', history: [observation, observation] }
+    }
+  });
+  expect(updated.body).toContain('<polyline');
 });
 
 it('keeps observations on the same day in order and at distinct positions even for equal prices', () => {

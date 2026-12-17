@@ -51,7 +51,7 @@ describe('Выбор участков', () => {
     expect(restoreSelection(catalog, codes.join(',')).compared).toEqual(codes.slice(0, 6));
   });
 
-  it('сохраняет фильтр, фрагмент и состояние истории при удалении и закрытии', () => {
+  it('сохраняет фильтр, фрагмент и состояние истории при удалении и очистке', () => {
     history.replaceState({ page: 2 }, '', '/buy/?sort=area&compare=SHP-A1,SHF-A1,SHV-A2#offers');
     const selection = restoreSelection(catalog, new URL(location.href).searchParams.get('compare'));
     replaceComparison(toggleCode(selection.compared, 'SHF-A1'));

@@ -2,7 +2,13 @@
   import { onMount, tick } from 'svelte';
 
   import Compare from './Compare.svelte';
-  import { defaultFilters, readFilters, selectRows, sortMetric, writeFilters } from './filters';
+  import {
+    availableFeatures,
+    defaultFilters,
+    readFilters,
+    selectRows,
+    writeFilters
+  } from './filters';
   import Filters from './Filters.svelte';
   import { money, numberLabel, partName } from './format';
   import Median from './Median.svelte';
@@ -28,6 +34,7 @@
     expanded: string;
   }[] = [];
 
+  const features = $derived(availableFeatures(rows));
   const pool = $derived.by(() => {
     const codes = origin?.comparison?.codes;
     return rows.filter(
@@ -40,7 +47,7 @@
 
   onMount(() => {
     const params = new URLSearchParams(location.search);
-    filters = readFilters(params);
+    filters = readFilters(params, features);
     const code = params.get('similar');
     origin = rows.find((row) => row.comparison && row.parcel.code === code);
     ready = true;
@@ -96,15 +103,13 @@
       <button
         class="ui-btn ui-btn-md ui-btn-outline"
         aria-pressed={onlyFavorites}
-        onclick={() => (onlyFavorites = !onlyFavorites)}>Избранное · {favorites.length}</button
+        onclick={() => (onlyFavorites = !onlyFavorites)}
       >
-      <button
-        class="ui-btn ui-btn-md ui-btn-solid"
-        disabled={compared.length < 2}
-        aria-haspopup="dialog"
-        aria-controls="buy-compare"
-        onclick={(event) => comparison?.open(event)}>Сравнить · {compared.length}</button
-      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m12 2 3.1 6.4 7 1-5.1 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-5 7-1Z" />
+        </svg>
+        Избранное <span>{favorites.length}</span>
+      </button>
     {/if}
   </div>
   {#if ready}
@@ -119,12 +124,19 @@
         <Median row={origin} />
       </div>
     {/if}
-    <Filters rows={pool} bind:filters count={result.rows.length} onreset={reset} />
+    <Filters
+      rows={pool}
+      {features}
+      bind:filters
+      count={result.rows.length}
+      narrowed={onlyFavorites || !!origin}
+      onreset={reset}
+    />
   {/if}
   {#if result.rows.length}
     <Offers
       rows={result.rows}
-      metric={sortMetric(filters.sort)}
+      sort={filters.sort}
       {ready}
       {favorites}
       {compared}
@@ -138,7 +150,7 @@
       <h2 class="ui-card-title">
         {onlyFavorites && !favorites.length
           ? 'В избранном пока нет участков'
-          : 'Подходящих участков нет'}
+          : (result.error ?? 'Подходящих участков нет')}
       </h2>
       {#if result.nearest}
         {@const row = result.nearest}
@@ -167,12 +179,23 @@
 
 <style>
   .catalog {
+    --buy-control-height: 2rem;
     container-type: inline-size;
     padding-inline: var(--page-content-inset);
     padding-bottom: 2rem;
   }
+  @media (any-pointer: coarse) {
+    .catalog {
+      --buy-control-height: 2.75rem;
+    }
+  }
+  .catalog :global(:is(.ui-btn, .ui-input, .ui-select, .ui-checkbox, .ui-pill)) {
+    min-block-size: var(--buy-control-height);
+    padding-block: 0.25rem;
+  }
   .title {
     padding-inline: 0;
+    padding-bottom: 1.5rem;
   }
   .title,
   .similar {
@@ -183,6 +206,25 @@
   }
   h1 {
     margin-right: auto;
+  }
+  .title button {
+    color: var(--color-primary);
+    padding-inline: 0.75rem;
+  }
+  .title svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linejoin: round;
+  }
+  .title span {
+    min-width: 1.25rem;
+    padding: 0.125rem 0.25rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-primary-soft);
+    font-variant-numeric: tabular-nums;
   }
   .title [aria-pressed='true'] {
     color: var(--color-primary);
@@ -200,12 +242,17 @@
     padding: 2rem 0;
   }
   @container (width < 46rem) {
+    .title {
+      gap: 0.5rem;
+      padding-bottom: 0.875rem;
+    }
     h1 {
       width: 100%;
+      font-size: clamp(1.75rem, 9.5cqi, 2.125rem);
     }
     .title button {
-      flex: auto;
-      padding-inline: 0.5rem;
+      padding-inline: 0.375rem;
+      gap: 0.25rem;
     }
   }
 </style>

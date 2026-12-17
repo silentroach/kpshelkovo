@@ -13,29 +13,29 @@ static/BaseLayout.astro_astro_type_script_index_0_lang.XXXXXXXX.js:
     rendered: 15650
 static/Catalog.XXXXXXXX.js:
   apps/www/src/components/buy/Catalog.svelte:
-    rendered: 8475
+    rendered: 8482
   apps/www/src/components/buy/Catalog.svelte?svelte&type=style&lang.css:
     rendered: 0
   apps/www/src/components/buy/Compare.svelte:
-    rendered: 10392
+    rendered: 10327
   apps/www/src/components/buy/Compare.svelte?svelte&type=style&lang.css:
     rendered: 0
   apps/www/src/components/buy/CompareTable.svelte:
-    rendered: 8850
+    rendered: 8890
   apps/www/src/components/buy/CompareTable.svelte?svelte&type=style&lang.css:
     rendered: 0
   apps/www/src/components/buy/Filters.svelte:
-    rendered: 16180
+    rendered: 18966
   apps/www/src/components/buy/Filters.svelte?svelte&type=style&lang.css:
     rendered: 0
   apps/www/src/components/buy/filters.ts:
-    rendered: 8224
+    rendered: 8100
   apps/www/src/components/buy/Median.svelte:
-    rendered: 3660
+    rendered: 3936
   apps/www/src/components/buy/Median.svelte?svelte&type=style&lang.css:
     rendered: 0
   apps/www/src/components/buy/Offers.svelte:
-    rendered: 15078
+    rendered: 16648
   apps/www/src/components/buy/Offers.svelte?svelte&type=style&lang.css:
     rendered: 0
   apps/www/src/components/buy/selection.ts:
@@ -91,17 +91,17 @@ static/ComparisonTable.XXXXXXXX.js:
     rendered: 0
 static/Details.XXXXXXXX.js:
   apps/www/src/components/buy/Details.svelte:
-    rendered: 6931
+    rendered: 7472
   apps/www/src/components/buy/Details.svelte?svelte&type=style&lang.css:
     rendered: 0
   apps/www/src/components/buy/price-chart.ts:
     rendered: 495
   apps/www/src/components/buy/PriceHistory.svelte:
-    rendered: 6279
+    rendered: 6056
   apps/www/src/components/buy/PriceHistory.svelte?svelte&type=style&lang.css:
     rendered: 0
   apps/www/src/components/buy/Scheme.svelte:
-    rendered: 7311
+    rendered: 6820
   apps/www/src/components/buy/Scheme.svelte?svelte&type=style&lang.css:
     rendered: 0
   apps/www/src/components/tooltip.css:
@@ -498,7 +498,7 @@ static/explorer-component.XXXXXXXX.js:
   apps/www/src/compare/components/SettlementsExplorer.svelte?svelte&type=style&lang.css:
     rendered: 0
   apps/www/src/compare/lib/format.ts:
-    rendered: 527
+    rendered: 526
   apps/www/src/compare/lib/rating.ts:
     rendered: 770
   apps/www/src/compare/lib/url.ts:

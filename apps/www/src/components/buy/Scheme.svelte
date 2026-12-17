@@ -67,13 +67,15 @@
     {/each}
     <g class="labels">
       {#each plan.measures as measure (measure)}
-        <text transform={`translate(${measure.x} ${measure.y}) rotate(${measure.angle})`} y="4.5">
+        <text transform={`translate(${measure.x} ${measure.y}) rotate(${measure.angle})`} y="3">
           {measure.text}
         </text>
       {/each}
       {#each plan.neighbors as { code, text, label } (code)}
         {#if label}
-          <text x={label.x} y={label.y + 4} font-size="12" fill="#455661">{text}</text>
+          <text x={label.x} y={label.y + 4} font-size="12" font-weight="600" fill="#455661"
+            >{text}</text
+          >
         {/if}
       {/each}
     </g>
@@ -81,24 +83,17 @@
       <text x={plan.area[0]} y={plan.area[1] + 6} font-size="19" font-weight="600">{area}</text>
     {/if}
   </svg>
-  <div class="legend">
-    {#if neighbors.length}
-      <span>Соседних участков: {neighbors.length}</span>
-      <span class="sold">Продано: {row.scheme.soldCount}</span>
-    {:else}
-      <span>Нет смежных участков</span>
-    {/if}
-    <a
-      class="ui-link"
-      href={`/map/?p=${encodeURIComponent(row.parcel.code)}`}
-      target="_blank"
-      rel="noopener"
-    >
-      На карте <span aria-hidden="true">↗</span>
-    </a>
-  </div>
   {#if neighbors.length}
-    <div>Общая граница с соседями: {lengthLabel(row.scheme.sharedBoundaryM)} м</div>
+    <dl>
+      <dt>Соседних участков</dt>
+      <dd>{neighbors.length}</dd>
+      <dt class="sold">Из них продано</dt>
+      <dd>{row.scheme.soldCount}</dd>
+      <dt>Общая граница с соседями</dt>
+      <dd>{lengthLabel(row.scheme.sharedBoundaryM)} м</dd>
+    </dl>
+  {:else}
+    <p>Нет смежных участков</p>
   {/if}
 </div>
 
@@ -106,7 +101,6 @@
   .scheme {
     color: var(--color-text-muted);
     font-size: 0.8125rem;
-    container-type: inline-size;
   }
 
   svg {
@@ -119,42 +113,34 @@
   }
 
   .labels {
-    font-size: 13px;
+    font-size: 9px;
     paint-order: stroke;
     stroke: var(--color-surface);
     stroke-width: 3.5px;
     pointer-events: none;
   }
 
-  .legend,
-  .sold {
-    display: flex;
-    align-items: center;
-    gap: 0.3125rem;
+  dl {
+    display: grid;
+    grid-template-columns: 1fr max-content;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
   }
 
-  .legend {
-    flex-wrap: wrap;
-    justify-content: space-between;
-    column-gap: 0.625rem;
-    margin-bottom: 0.375rem;
+  dd {
+    color: var(--color-text);
+    text-align: right;
+    font-weight: 600;
   }
 
-  .sold::before {
+  .sold::after {
     content: '';
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 0.375rem;
     width: 0.875rem;
     height: 0.875rem;
     border: 1px solid #85989f;
     background: repeating-linear-gradient(-45deg, #9aabaa 0 1px, #e1e6e5 1px 4px);
-  }
-
-  @container (max-width: 20rem) {
-    .legend {
-      justify-content: center;
-    }
-
-    .legend + div {
-      text-align: center;
-    }
   }
 </style>

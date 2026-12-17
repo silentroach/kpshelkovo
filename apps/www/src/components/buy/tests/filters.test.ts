@@ -32,7 +32,7 @@ const codes = (rows: readonly BuySummary[], query = '') =>
 
 it('round-trips the public selection and omits defaults, private state and invalid options', () => {
   const filters = read(
-    'q=A2&parts=shr,shf&features=trees,pond&areaFrom=0&areaTo=12&priceFrom=3,5&priceTo=5&unitTo=400&movement=up&type=plot&status=reserved&source=developer&resale=1&deal=1&sort=-median'
+    'q=A2&parts=shr,shf&features=trees,pond&areaFrom=0&areaTo=12&priceFrom=3,5&priceTo=5&unitTo=400&type=plot&resale=1&deal=1&sort=-median'
   );
   expect(readFilters(writeFilters(filters))).toEqual(filters);
   expect(writeFilters(defaultFilters()).toString()).toBe('');
@@ -73,7 +73,16 @@ it('includes both bounds, counts a multi-feature match once and ignores only par
   expect(codes(rows, 'features=pond&unitTo=399,99')).toEqual([]);
 });
 
-it('never borrows reservation, resale or price history from the other source', () => {
+it('keeps the budget and sort but ignores retired filters in shared links', () => {
+  const query = 'movement=up&status=reserved&source=private&priceTo=5&sort=-price';
+  expect(codes([row(1, 3_000_000), row(2, 4_000_000), row(3, 6_000_000)], query)).toEqual([
+    'SHR-A2',
+    'SHR-A1'
+  ]);
+  expect(writeFilters(read(query)).toString()).toBe('priceTo=5&sort=-price');
+});
+
+it('filters private listings by house and price without borrowing the developer resale mark', () => {
   const rows: BuySummary[] = [
     {
       ...row(1),
@@ -90,12 +99,35 @@ it('never borrows reservation, resale or price history from the other source', (
       offer: { source: 'developer', price: 5_000_000, status: 'reserved', secondarySale: true }
     }
   ];
-  expect(codes(rows, 'source=private&type=house')).toEqual(['SHR-A1']);
-  for (const constraint of ['status=reserved', 'movement=single', 'resale=1']) {
-    expect(codes(rows, constraint)).toEqual(['SHR-A2']);
-    expect(codes(rows, `source=private&${constraint}`)).toEqual([]);
-  }
+  expect(codes(rows, 'type=house&priceTo=4')).toEqual(['SHR-A1']);
+  expect(codes(rows, 'resale=1')).toEqual(['SHR-A2']);
 });
+
+it.each([
+  ['priceFrom=5&priceTo=3', /цен/],
+  ['areaFrom=12&areaTo=8', /площад/],
+  ['priceFrom=0,5&priceTo=0', /цен/]
+] as const)('rejects reversed bounds without a budget suggestion: %s', (query, field) => {
+  const filters = read(query);
+  expect(selectRows([row(1, 5_000_000)], filters)).toEqual({
+    rows: [],
+    error: expect.stringMatching(field)
+  });
+});
+
+it.each(['priceFrom', 'priceTo', 'areaFrom', 'areaTo', 'unitTo'] as const)(
+  'blocks results and counters until invalid input in %s is corrected',
+  (key) => {
+    const filters = defaultFilters();
+    const rows = [row(1, 4_000_000)];
+    filters[key] = 'abc';
+    expect(selectRows(rows, filters)).toEqual({ rows: [], error: expect.any(String) });
+    expect(partCounts(rows, filters).all).toBe(0);
+    expect(writeFilters(filters).has(key)).toBe(false);
+    filters[key] = '';
+    expect(selectRows(rows, filters).rows).toEqual(rows);
+  }
+);
 
 it('suggests the smallest overrun only on empty results and respects other constraints', () => {
   const rows = [row(1, 4_100_000), row(2, 4_800_000), row(20, 4_350_000), row(21)];

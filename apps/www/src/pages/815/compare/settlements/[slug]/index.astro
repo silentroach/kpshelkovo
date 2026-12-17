@@ -79,7 +79,7 @@ const { settlement, comparison, baseline, distanceFromMkad } = Astro.props;
 const tariffDate = settlement.tariff.date;
 const tariffMonth = dateTimeFromISO(tariffDate).toFormat('LLLL yyyy');
 const tariffDateHint =
-  'Возле тарифа указан месяц из источника или месяц, когда эту сумму внесли в сравнение.';
+  'Возле тарифа указан месяц из источника или месяц, когда эту сумму внесли в сравнение';
 const isBaseline = settlement.slug === baseline.slug;
 
 // Calculate distance from Shelkovo
@@ -109,7 +109,7 @@ const obman = settlement.rabstvo === true;
 const obmanUrl = telegram('obmandachniki');
 const hasLabels = waterInc || obman || isBaseline;
 const waterTitle =
-  'Центральная вода уже включена в тариф и доступна без отдельной доплаты.';
+  'Центральная вода уже включена в тариф и доступна без отдельной доплаты';
 const hasDelta = !isBaseline && !!comparison && comparison.tariffDelta !== 0;
 const pageUrl = canon(`/settlements/${settlement.slug}/`);
 const pageMeta = settlementPageMeta(settlement, comparison);
@@ -559,7 +559,7 @@ const assumption = tariffCalc?.assumption;
     {settlement.sources.length > 0 && (
       <section class="settlement-sources-section" data-testid="sources-section">
         <h2 class="settlement-sources-title">Источники</h2>
-        <p>{tariffDateHint}</p>
+        <p>{tariffDateHint}.</p>
         <SourcesList sources={settlement.sources} />
       </section>
     )}

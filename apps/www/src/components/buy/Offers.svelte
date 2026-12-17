@@ -1,14 +1,15 @@
 <script lang="ts">
   import { count, formatNumberUnitRu } from '@shelkovo/format';
 
-  import type { sortMetric } from './filters';
+  import { sortMetric } from './filters';
+  import type { Sort } from './filters.types';
   import { featureName, money, numberLabel, partName } from './format';
   import Silhouette from './Silhouette.svelte';
   import type { BuyRow, BuySummary } from './types';
 
   let {
     rows,
-    metric,
+    sort,
     ready,
     expanded = $bindable(),
     favorites,
@@ -18,7 +19,7 @@
     onsimilar
   }: {
     readonly rows: readonly BuySummary[];
-    readonly metric: ReturnType<typeof sortMetric>;
+    readonly sort: Sort;
     readonly ready: boolean;
     expanded?: string;
     readonly favorites: readonly string[];
@@ -28,8 +29,9 @@
     readonly onsimilar: (row: BuySummary) => void;
   } = $props();
 
+  const metric = $derived(sortMetric(sort));
   const headings = {
-    change: 'Изменение цены',
+    change: 'Последнее изменение цены',
     median: 'К медиане',
     checkpoint: 'До КПП по прямой',
     neighbors: 'Соседи'
@@ -81,15 +83,24 @@
   {/if}
 {/snippet}
 
+{#snippet heading(column: Sort, title: string)}
+  {@const direction =
+    sort === column ? 'ascending' : sort === `-${column}` ? 'descending' : undefined}
+  <th scope="col" class={{ features: column === 'feature' }} aria-sort={direction}>
+    {title}{#if direction}<span aria-hidden="true"> {direction === 'ascending' ? '↑' : '↓'}</span
+      >{/if}
+  </th>
+{/snippet}
+
 <table aria-label="Участки в продаже">
   <thead>
     <tr>
-      <th>Участок</th>
-      <th class="features">Особенности</th>
-      <th>Площадь</th>
-      <th>Цена</th>
-      <th>За сотку</th>
-      {#if metric}<th>{headings[metric]}</th>{/if}
+      {@render heading('code', 'Участок')}
+      {@render heading('feature', 'Особенности')}
+      {@render heading('area', 'Площадь')}
+      {@render heading('price', 'Цена')}
+      {@render heading('unit', 'За сотку')}
+      {#if metric}{@render heading(metric, headings[metric])}{/if}
       <th class="actions"></th>
     </tr>
   </thead>
@@ -102,7 +113,7 @@
       <tr class={['summary', { open }]}>
         <th scope="row">
           <div class="identity">
-            <span class="shape"><Silhouette {row} /></span>
+            <span class="shape" aria-hidden="true"><Silhouette {row} /></span>
             {#if ready}
               <button
                 id={`offer-${code}`}
@@ -114,7 +125,7 @@
             {:else}
               <span class="number">{label}</span>
             {/if}
-            <span class="area">
+            <span class="area" aria-hidden={ready}>
               <svg width="28" height="14" aria-hidden="true"
                 ><use href={`#buy-${parcel.part}`} /></svg
               >
@@ -191,6 +202,9 @@
                   ><path d="M3 9h6v12H3zM15 3h6v18h-6z" /></svg
                 >
               </button>
+              <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
             </div>
           {:else}
             <a class="ui-link" href={`/map/?p=${code}`}>На карте</a>
@@ -222,37 +236,53 @@
 <style>
   table {
     width: 100%;
-    border-collapse: collapse;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: clip;
+    background: var(--color-surface);
+    color: var(--color-text);
+    border-collapse: separate;
     border-spacing: 0;
     font-variant-numeric: tabular-nums;
     line-height: 1.35;
   }
-  thead,
+  thead th,
   .summary {
     text-align: right;
-    font-size: 0.9375rem;
   }
   thead,
   small,
-  .area,
-  .unit,
-  .features {
+  .area {
     color: var(--color-text-muted);
   }
-  thead,
-  .area,
-  .features,
+  thead th {
+    background: var(--color-surface-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+    padding: 0.75rem 0.6rem;
+  }
+  th[aria-sort] {
+    color: var(--color-primary);
+  }
+  th[aria-sort] span {
+    font-size: 1rem;
+    line-height: 1;
+  }
+  .summary .features,
   .unit {
     font-size: 0.875rem;
   }
-  thead th,
   .summary > * {
-    padding: 0.45rem 0.6rem;
+    padding: 0.5rem 0.6rem;
+    border-top: 1px solid var(--color-border);
   }
-  thead,
-  .summary,
-  .details {
-    border-bottom: 1px solid var(--color-border);
+  tr > :where(:first-child) {
+    padding-left: 1rem;
+  }
+  tr > :where(:last-child) {
+    padding-right: 1rem;
   }
   thead th:first-child,
   .summary th,
@@ -261,6 +291,7 @@
   }
   .summary {
     position: relative;
+    font-size: 0.9375rem;
   }
   .open,
   .summary:has(.toggle:hover) {
@@ -269,6 +300,7 @@
   .identity,
   .actions div,
   .area {
+    font-size: 0.8125rem;
     display: flex;
     align-items: center;
     gap: 0.4rem;
@@ -281,16 +313,22 @@
     gap: 0.2rem;
   }
   .shape {
-    width: 2rem;
+    width: 3rem;
   }
   .toggle,
   .actions button {
     cursor: pointer;
+  }
+  .actions button,
+  .toggle,
+  .number {
     color: var(--color-primary);
   }
   .toggle,
   .number {
     flex: 0 0 4ch;
+    font-size: 1.0625rem;
+    font-weight: 600;
     text-align: left;
     overflow-wrap: anywhere;
   }
@@ -305,13 +343,26 @@
     position: relative;
   }
   .actions {
-    width: 6rem;
+    width: 8.5rem;
+  }
+  .actions div {
+    justify-content: flex-end;
+    gap: 0.125rem;
+  }
+  .chevron {
+    margin-left: 0.375rem;
+    color: var(--color-text-muted);
+    pointer-events: none;
+  }
+  .open .chevron {
+    transform: rotate(180deg);
   }
   .actions button {
     display: grid;
+    flex: none;
     place-items: center;
     width: 2.5rem;
-    height: 2.5rem;
+    height: var(--buy-control-height);
     border-radius: var(--radius-lg);
   }
   .actions svg {
@@ -338,17 +389,20 @@
     font-weight: 400;
   }
   .price {
+    font-size: 1rem;
     font-weight: 600;
   }
   .price svg {
-    display: inline;
+    display: inline-block;
+    vertical-align: -0.1em;
   }
   .unit span,
   .metric span {
     display: none;
   }
   .details > td {
-    padding-block: 1rem;
+    padding: 0;
+    border-top: 1px solid var(--color-border);
     text-align: left;
   }
   @container (width < 62rem) {
@@ -370,10 +424,14 @@
       grid-template-areas: 'name price actions' 'features unit actions' 'size metric metric';
       gap: 0.25rem 0.6rem;
       align-items: center;
-      padding-block: 0.75rem;
+      padding: 0.75rem 1rem;
+    }
+    tbody + tbody {
+      border-top: 1px solid var(--color-border);
     }
     .summary > * {
       padding: 0;
+      border: 0;
     }
     .summary th {
       grid-area: name;
@@ -410,16 +468,26 @@
   @container (width < 36rem) {
     .summary {
       grid-template-columns: minmax(0, 1fr) auto;
-      grid-template-areas: 'name actions' 'features features' 'size price' 'size unit' 'metric metric';
+      grid-template-areas: 'name actions' 'size price' 'features unit';
+      gap: 0.1875rem 0.25rem;
+      padding: 0.375rem 0.625rem 0.5rem;
     }
     .metric {
+      grid-area: auto / 1 / auto / -1;
       text-align: left;
+    }
+    .size {
+      font-weight: 600;
     }
     .identity {
       gap: 0.3rem;
     }
     .shape {
-      width: 1.5rem;
+      width: 2.25rem;
+    }
+    .summary .features,
+    .unit {
+      font-size: 0.8125rem;
     }
     .features {
       display: flex;
@@ -428,15 +496,15 @@
       gap: 0.25rem 0.625rem;
     }
   }
-  @container (width < 19rem) {
-    .summary {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
+  @container (width < 21rem) {
+    .shape {
+      width: 1.5rem;
     }
-    .summary th,
-    .features {
-      width: 100%;
+    .actions button {
+      width: 2.25rem;
+    }
+    .area svg {
+      width: 1.25rem;
     }
   }
 </style>

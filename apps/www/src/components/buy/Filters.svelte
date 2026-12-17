@@ -4,26 +4,21 @@
   import { tick } from 'svelte';
 
   import { syncMultiSelectLabel } from '@/components/multi-select-element';
+  import { parseNumberField } from '@/components/number-field';
   import { syncNumberField } from '@/components/number-field-element';
-  import { PARCEL_FEATURES, PARCEL_PARTS } from '@/lib/parcels/schema';
+  import { PARCEL_PARTS } from '@/lib/parcels/schema';
 
   import '@/components/multi-select.css';
   import '@/components/number-field.css';
   import '@/components/number-range.css';
   import '@/components/removable-chip.css';
 
-  import { choices, partCounts, sorts } from './filters';
+  import { hasConditions, offerTypes, partCounts, sortGroups } from './filters';
   import type { Bound, FilterProps } from './filters.types';
   import { featureName, partName } from './format';
 
-  let { rows, filters = $bindable(), count, onreset }: FilterProps = $props();
+  let { rows, features, filters = $bindable(), count, narrowed, onreset }: FilterProps = $props();
   const id = $props.id();
-  const selects = [
-    ['movement', 'Последнее изменение цены'],
-    ['type', 'Тип предложения'],
-    ['status', 'Статус'],
-    ['source', 'Источник']
-  ] as const;
   const checks = [
     ['deal', 'Сотка дешевле медианы'],
     ['resale', 'Вторичная продажа']
@@ -31,11 +26,14 @@
   let more = $state(false);
   let trigger = $state<HTMLButtonElement>();
   let expand = $state<HTMLButtonElement>();
+  let summary: HTMLHeadingElement;
   let counts = $derived(partCounts(rows, filters));
+  const unitPrice = $derived(parseNumberField(filters.unitTo));
+  const hiddenUnitError = $derived(!more && unitPrice.kind === 'invalid');
   const locationLabel = 'Расположение';
   let extras = $derived.by(() => {
     const items = [];
-    if (filters.unitTo)
+    if (unitPrice.kind === 'value')
       items.push({
         key: 'unitTo',
         label: `Сотка до ${filters.unitTo} тыс. ₽`,
@@ -43,14 +41,12 @@
           filters.unitTo = '';
         }
       });
-    for (const [key] of selects) {
-      if (!filters[key]) continue;
-      const label = choices[key].find(([value]) => value === filters[key])![1];
+    if (filters.type) {
       items.push({
-        key,
-        label,
+        key: 'type',
+        label: offerTypes.find(([value]) => value === filters.type)![1],
         remove: () => {
-          filters[key] = '';
+          filters.type = '';
         }
       });
     }
@@ -139,6 +135,7 @@
               ? filters.parts.filter((p) => p !== part)
               : [...filters.parts, part])}
         >
+          <svg width="28" height="14" aria-hidden="true"><use href={`#buy-${part}`} /></svg>
           {partName(part)} <span>{counts[part]}</span>
         </button>
       {/each}
@@ -193,7 +190,7 @@
         }}
       >
         <legend class="ui-visually-hidden">{locationLabel}</legend>
-        {#each PARCEL_FEATURES as feature (feature)}
+        {#each features as feature (feature)}
           <label class="ui-checkbox">
             <input type="checkbox" value={feature} bind:group={filters.features} />
             <span>{featureName(feature)}</span>
@@ -210,6 +207,7 @@
       type="button"
       bind:this={expand}
       aria-controls="{id}-extra"
+      aria-describedby={hiddenUnitError ? `${id}-unit-error` : undefined}
       aria-expanded={more}
       onclick={() => (more = !more)}
     >
@@ -231,17 +229,24 @@
       Ещё фильтры {#if extras.length}<span>{extras.length}</span>{/if}
     </button>
   </div>
+  {#if hiddenUnitError}
+    <p class="ui-field-error" id="{id}-unit-error">
+      Цена сотки: введите число не меньше нуля, например 399,9.
+    </p>
+  {/if}
   <div id="{id}-extra" class="grid extra" hidden={!more}>
     {@render field('unitTo', 'до', 'Цена сотки до, в тысячах рублей')}
-    {#each selects as [key, label] (key)}
-      <div class="ui-select-wrap">
-        <select class="ui-select ui-select-filter" aria-label={label} bind:value={filters[key]}>
-          {#each choices[key] as [value, text] (value)}
-            <option {value}>{text}</option>
-          {/each}
-        </select>
-      </div>
-    {/each}
+    <div class="ui-select-wrap">
+      <select
+        class="ui-select ui-select-filter"
+        aria-label="Тип предложения"
+        bind:value={filters.type}
+      >
+        {#each offerTypes as [value, text] (value)}
+          <option {value}>{text}</option>
+        {/each}
+      </select>
+    </div>
     <div class="checks">
       {#each checks as [key, label] (key)}
         <label class="ui-checkbox"
@@ -269,17 +274,42 @@
       {/if}
     </div>
   {/if}
-  <div class="bar results">
-    <div class="summary">
-      <strong aria-live="polite">{quantity(count, ['участок', 'участка', 'участков'])}</strong>
-      <button type="button" class="ui-btn ui-btn-sm ui-btn-ghost" onclick={onreset}
-        >Сбросить всё</button
-      >
+  <div
+    class={[
+      'results',
+      { wide: filters.sort.endsWith('change') || filters.sort.endsWith('checkpoint') }
+    ]}
+  >
+    <div class="result-count">
+      <h2 tabindex="-1" bind:this={summary} aria-live="polite">
+        {quantity(count, ['участок', 'участка', 'участков'])}
+      </h2>
+      {#if narrowed || hasConditions(filters)}
+        <button
+          type="button"
+          class="ui-btn ui-btn-sm ui-btn-ghost"
+          onclick={async () => {
+            onreset();
+            await tick();
+            summary.focus();
+          }}>Сбросить всё</button
+        >
+      {/if}
     </div>
     <div class="ui-select-wrap">
       <select class="ui-select" aria-label="Сортировка" bind:value={filters.sort}>
-        {#each sorts as [value, label] (value)}
-          <option {value}>{label}</option>
+        {#each sortGroups as group (group.label)}
+          <optgroup label={group.label}>
+            {#each group.options as [value, label, descending] (value)}
+              {#if descending}
+                <option {value}>{label}</option>
+                <option value="-{value}">{descending}</option>
+              {:else}
+                <option {value} aria-label="{label}, по возрастанию">{label} ↑</option>
+                <option value="-{value}" aria-label="{label}, по убыванию">{label} ↓</option>
+              {/if}
+            {/each}
+          </optgroup>
         {/each}
       </select>
     </div>
@@ -288,6 +318,7 @@
 
 <style>
   section {
+    --right-column: 14rem;
     container-type: inline-size;
     display: grid;
     gap: 0.875rem;
@@ -298,7 +329,6 @@
   }
   .bar,
   .parts,
-  .summary,
   .checks,
   .chips {
     display: flex;
@@ -310,18 +340,28 @@
     justify-content: space-between;
   }
   .bar > :last-child {
-    flex: 0 1 16rem;
+    flex: 0 1 var(--right-column);
   }
   .parts button {
-    min-block-size: 2.5rem;
-    padding: 0.375rem 0.75rem;
+    display: grid;
+    grid-auto-flow: column;
+    align-content: center;
+    align-items: baseline;
+    gap: 0.4375rem;
+    min-block-size: var(--buy-control-height);
+    padding: 0.25rem 0.75rem;
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-2xl);
+    border-radius: var(--radius-lg);
     background: var(--color-surface);
     color: var(--color-text);
     cursor: pointer;
   }
+  .parts svg {
+    align-self: center;
+  }
   .parts span {
+    color: var(--color-text-muted);
+    font-weight: 400;
     font-variant-numeric: tabular-nums;
     font-size: 0.875em;
   }
@@ -330,59 +370,138 @@
   }
   .parts [aria-pressed='true'],
   .more[aria-expanded='true'] {
+    font-weight: 600;
     background: var(--color-primary-soft);
     color: var(--color-primary);
     border-color: currentColor;
   }
   .grid {
     display: grid;
-    grid-template-columns: 1.5fr 1.5fr 1fr minmax(11rem, 0.9fr);
+    grid-template-columns: 1.5fr 1.5fr 1fr var(--right-column);
     gap: 0.75rem;
     align-items: start;
   }
-  .extra {
-    grid-template-columns: 1.5fr 1fr 0.8fr 1fr 1.1fr;
-  }
   .checks {
-    grid-column: 1 / -1;
+    grid-column: span 2;
+    align-self: center;
     column-gap: 1.5rem;
   }
-  .more {
-    min-block-size: 2.5rem;
-  }
   .results {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 1fr var(--right-column);
+    gap: 0.5rem;
     border-block-start: 1px solid var(--color-border);
     padding-block: 0.75rem;
   }
-  .summary strong {
-    font-size: 1.125rem;
+  .result-count {
+    display: flex;
+    min-block-size: calc(var(--buy-control-height) + 0.375rem);
+    align-self: start;
+    align-items: baseline;
+    flex-wrap: wrap;
+    column-gap: 0.875rem;
+  }
+  .results h2 {
+    margin: 0;
+    font: 700 1.5rem / var(--buy-control-height) var(--font-heading);
+    letter-spacing: -0.015em;
   }
   @container (max-width: 66rem) {
     .grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .extra > ui-number-field {
-      grid-column: 1 / -1;
-    }
   }
   @container (max-width: 36rem) {
-    .grid {
-      grid-template-columns: minmax(0, 1fr);
+    .number-range,
+    .extra > * {
+      grid-column: 1 / -1;
     }
     .bar > :last-child {
       flex-basis: 100%;
     }
     .parts {
+      display: grid;
+      grid-template-columns: auto repeat(2, minmax(0, 1fr));
+      flex-basis: 100%;
       gap: 0.375rem;
     }
+    .parts button:first-child {
+      grid-row: 1 / 3;
+      align-self: stretch;
+      grid-auto-flow: row;
+      justify-items: center;
+      min-inline-size: 2.75rem;
+    }
+    .parts button:not(:first-child) span {
+      margin-inline-start: auto;
+    }
+    .parts button:not(:first-child) {
+      grid-template-columns: auto 1fr auto;
+      text-align: start;
+    }
     .parts button {
-      padding-inline: 0.5rem;
+      padding-inline: 0.375rem;
+      gap: 0.25rem;
+      font-size: 0.875rem;
+    }
+    .parts svg {
+      inline-size: 1.55em;
+    }
+    .results {
+      grid-template-columns: auto minmax(0, 1fr);
+      row-gap: 0;
+    }
+    .results h2 {
+      font-size: 1.1875rem;
+    }
+    .results:has(.result-count button) {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0.375rem;
+    }
+    .result-count {
+      justify-content: space-between;
+    }
+    .results .ui-select-wrap {
+      inline-size: min(100%, var(--right-column));
+      justify-self: end;
+    }
+    .results:has(.result-count button) .ui-select-wrap {
+      inline-size: 100%;
     }
   }
-  @media (any-pointer: coarse) {
-    .parts button,
-    .ui-btn {
-      min-block-size: 2.75rem;
+  @container (max-width: 23rem) {
+    .results.wide {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0.375rem;
+    }
+    .results.wide .ui-select-wrap {
+      inline-size: 100%;
+    }
+  }
+  @container (max-width: 22rem) {
+    .grid {
+      column-gap: 0.375rem;
+    }
+    .parts button {
+      font-size: 0.8125rem;
+      padding-inline: 0.1875rem;
+      gap: 0.125rem;
+    }
+    .ui-select-wrap > .ui-select,
+    .more {
+      font-size: 0.875rem;
+      padding-inline-start: 0.375rem;
+    }
+    .more {
+      padding-inline-end: 0.375rem;
+      gap: 0.25rem;
+    }
+    .ui-select-wrap > .ui-select {
+      padding-inline-end: 1.5rem;
+    }
+    .ui-select-wrap::after {
+      inset-inline-end: 0.625rem;
     }
   }
 </style>
