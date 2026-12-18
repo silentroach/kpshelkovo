@@ -189,8 +189,8 @@ importers:
   .:
     devDependencies:
       '@fission-ai/openspec':
-        specifier: 2.3.0
-        version: 2.3.0(@types/node@26.5.0)
+        specifier: 2.4.1
+        version: 2.4.1(@types/node@26.5.0)
       '@lhci/cli':
         specifier: ^0.16.1
         version: 0.16.1(@types/node@26.5.0)(supports-color@8.1.1)(yauzl@2.10.0)
@@ -983,8 +983,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fission-ai/openspec@2.3.0':
-    resolution: {integrity: sha512-WhV/S7DBDKW0ukNjfIXV8nNpmUCK6u/1xGvpudWBgztnBNbwMsBCjuwL56InmIwhXQI9iEC8IWo9wrfrcLs6VQ==}
+  '@fission-ai/openspec@2.4.1':
+    resolution: {integrity: sha512-sHQEVw9/o4K4CVLONr8kt2zIAUqruOw8snOz7AS4SdaXuecGLLJgkyO0/GXC5pD6ad2SLltXkm57+Cs4gGlI+A==}
     engines: {node: '>=22.20.0'}
     hasBin: true
 
@@ -4221,8 +4221,8 @@ packages:
     engines: {node: '>=22.20.0'}
     hasBin: true
 
-  skills@1.9.0:
-    resolution: {integrity: sha512-8p27fa6SnpDLrGIpqbhNIHg8+uukR2lg/0qDoKPk85pU3/zyXiU67tEjvXHLrzybBefIAWpWZ2Oc+enlvSSVqg==}
+  skills@1.9.1:
+    resolution: {integrity: sha512-apCGOld13FyVhv3282T/PmDKdtaH/UI5idOGvzAfhOEsFu5lR5ih+oaYk8QbruH8Zyxh2DgBJORnnmOpz5s1Rw==}
     engines: {node: '>=22.20.0'}
     hasBin: true
 
@@ -5211,7 +5211,7 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@fission-ai/openspec@2.3.0(@types/node@26.5.0)':
+  '@fission-ai/openspec@2.4.1(@types/node@26.5.0)':
     dependencies:
       '@inquirer/core': 12.0.3(@types/node@26.5.0)
       '@inquirer/prompts': 8.7.2(@types/node@26.5.0)
@@ -5222,7 +5222,7 @@ snapshots:
       diff: 9.0.0
       ora: 9.4.1
       picomatch: 4.0.7
-      skills: 1.9.0
+      skills: 1.9.1
       tinyglobby: 0.2.17
       yaml: 2.9.1
       zod: 4.6.7
@@ -8491,7 +8491,7 @@ snapshots:
       tar: 7.5.24
       yaml: 2.9.1
 
-  skills@1.9.0:
+  skills@1.9.1:
     dependencies:
       nostics: 1.4.0
       tar: 7.5.24
