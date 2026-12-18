@@ -19,6 +19,7 @@ const runtimeHours = z.strictObject({
 });
 
 const interactivePlace = PlaceMapPublicItemSchema.safeExtend({
+  showGeometryByDefault: z.boolean().optional(),
   closure: z
     .strictObject({
       initialClosed: z.boolean(),

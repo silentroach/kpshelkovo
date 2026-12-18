@@ -207,6 +207,21 @@ describe('PlaceMap infrastructure layer', () => {
     expect(screen.queryByRole('link', { name: 'OpenStreetMap' })).toBeNull();
   });
 
+  it('shows default geometry only while its layer is enabled', async () => {
+    const trail = { ...infrastructure, showGeometryByDefault: true };
+    render(PlaceMap, { props: { places: [place, trail] } });
+    const checkbox = await ready();
+    const line = areaFeatures[0]!;
+    const additions = () => map.addChild.mock.calls.filter(([child]) => child === line).length;
+    expect(additions()).toBe(0);
+    await fireEvent.click(checkbox);
+    expect(additions()).toBe(1);
+    await fireEvent.click(checkbox);
+    expect(map.removeChild).toHaveBeenCalledWith(line);
+    await fireEvent.click(checkbox);
+    expect(additions()).toBe(2);
+  });
+
   it('starts hidden and toggles the scene independently without moving the camera', async () => {
     render(PlaceMap, { props: { places: [place, infrastructure] } });
     const checkbox = await ready();

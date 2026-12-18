@@ -85,6 +85,8 @@ export type PlaceBacklinks = SiteBacklinks;
 
 export interface Place {
   readonly showOnMap: boolean;
+  /** Keep the extra geometry visible while the place is visible on the main map. */
+  readonly showGeometryByDefault?: boolean;
   readonly mapLayer?: PlaceMapLayer;
   readonly mapPreview?: 'square';
   readonly slug: string;

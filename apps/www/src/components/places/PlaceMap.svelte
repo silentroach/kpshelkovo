@@ -41,6 +41,7 @@
   import type { LoadedPlaceMapLayer, PlaceMapLayerLoad } from './place-map-data-types';
   import {
     createMapFeatures,
+    createPlaceGeometryObjects,
     fromPublicEditorialGeometry,
     getInitialPlaceLocation,
     getMarkerScale,
@@ -102,6 +103,7 @@
     statusLabel: place.status_label,
     coordinates: { lng: place.coordinates[0], lat: place.coordinates[1] },
     geometry: place.geometry ? fromPublicEditorialGeometry(place.geometry) : undefined,
+    showGeometryByDefault: place.showGeometryByDefault,
     openingHours: place.opening_hours
       ? {
           description: place.opening_hours.description,
@@ -287,7 +289,8 @@
 
     const show =
       isPlaceVisible(place) &&
-      (markerHoveredGeometry.has(place.slug) ||
+      (place.showGeometryByDefault ||
+        markerHoveredGeometry.has(place.slug) ||
         focusedGeometry.has(place.slug) ||
         highlightedGeometry.has(place.slug) ||
         setPlaces.has(place.slug));
@@ -688,24 +691,14 @@
         if (place.geometry && (content.dataset.selectionSet === 'true') !== isMember) {
           if (visibleGeometry.delete(place.slug))
             for (const object of mapEditorialObjects.get(place.slug) ?? []) map.removeChild(object);
-          const color =
-            getComputedStyle(mapContainer!).getPropertyValue('--parcel-map-set').trim() ||
-            document.documentElement.style.getPropertyValue('--parcel-map-set').trim();
-          const geometry = isMember
-            ? {
-                type: 'FeatureCollection' as const,
-                features: place.geometry.features.map((feature) => ({
-                  ...feature,
-                  markerColor: color,
-                  stroke: color,
-                  strokeWidth: 3,
-                  strokeOpacity: 1,
-                  fill: color,
-                  fillOpacity: 0.22
-                }))
-              }
-            : place.geometry;
-          mapEditorialObjects.set(place.slug, createEditorialMapObjects(window.ymaps3, geometry));
+          const color = isMember
+            ? getComputedStyle(mapContainer!).getPropertyValue('--parcel-map-set').trim() ||
+              document.documentElement.style.getPropertyValue('--parcel-map-set').trim()
+            : undefined;
+          mapEditorialObjects.set(
+            place.slug,
+            createPlaceGeometryObjects(window.ymaps3, place.geometry, place.marker, color)
+          );
         }
         if (isMember) content.dataset.selectionSet = 'true';
         else delete content.dataset.selectionSet;
@@ -1313,11 +1306,12 @@
     const registerPlaces = (items: readonly PlaceMapItem[]): void => {
       for (const place of items) {
         markerContents.push([place, createMarkerContent(place)]);
-        if (place.geometry)
-          mapEditorialObjects.set(
-            place.slug,
-            createEditorialMapObjects(window.ymaps3, place.geometry)
-          );
+        if (!place.geometry) continue;
+        mapEditorialObjects.set(
+          place.slug,
+          createPlaceGeometryObjects(window.ymaps3, place.geometry, place.marker)
+        );
+        updateGeometryVisibility(place);
       }
     };
 

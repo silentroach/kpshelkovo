@@ -69,6 +69,19 @@ describe('RawPlaceSchema', () => {
     expect(mapRawPlace({ id: 'preview-place', body: '', data }).mapPreview).toBe(mapPreview);
   });
 
+  it.each([true, false, undefined])(
+    'maps the geometry setting %s without enabling show_on_map',
+    (showGeometryByDefault) => {
+      const data = RawPlaceSchema.parse({
+        ...place,
+        show_geometry_by_default: showGeometryByDefault
+      });
+      const mapped = mapRawPlace({ id: 'trail', body: '', data });
+      expect(mapped.showGeometryByDefault).toBe(showGeometryByDefault);
+      expect(mapped.showOnMap).toBe(false);
+    }
+  );
+
   it.each([undefined, 'infra', 'club'] as const)(
     'maps layer %s independently of category and publication',
     (mapLayer) => {

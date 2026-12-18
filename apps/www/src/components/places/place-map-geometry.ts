@@ -1,13 +1,51 @@
 import type { Feature } from '@yandex/ymaps3-clusterer';
-import type { LngLat, LngLatBounds, YMapLocationRequest } from '@yandex/ymaps3-types';
+import type {
+  LngLat,
+  LngLatBounds,
+  YMapFeature,
+  YMapLocationRequest,
+  YMapMarker
+} from '@yandex/ymaps3-types';
 
-import { getEditorialMapBounds } from '@/components/maps/editorial-map';
+import { createEditorialMapObjects, getEditorialMapBounds } from '@/components/maps/editorial-map';
 import type { EditorialPublicGeometry } from '@/lib/geometry/editorial-public-schema';
 import type { EditorialFeatureCollection } from '@/lib/geometry/editorial-types';
 import type { PlaceMapItem } from '@/lib/places/map-types';
-import { PLACE_MAP_BOUNDS } from '@/lib/places/schema';
+import { PLACE_MAP_BOUNDS, type PlaceMarker } from '@/lib/places/schema';
 
 import type { ParcelMapItem } from './parcel-layer-types';
+
+export const createPlaceGeometryObjects = (
+  maps: typeof ymaps3,
+  geometry: EditorialFeatureCollection,
+  marker?: PlaceMarker,
+  setColor?: string
+): (YMapFeature | YMapMarker)[] => {
+  if (setColor === undefined) {
+    // Yandex draws the first stroke on top, leaving two 1.25 px tracks.
+    const tracks =
+      marker === 'skis'
+        ? [
+            { color: '#ffffff', width: 2 },
+            { color: '#cf605b', width: 4.5 }
+          ]
+        : undefined;
+    return createEditorialMapObjects(maps, geometry, tracks);
+  }
+
+  return createEditorialMapObjects(maps, {
+    type: 'FeatureCollection',
+    features: geometry.features.map((feature) => ({
+      ...feature,
+      markerColor: setColor,
+      stroke: setColor,
+      strokeWidth: 3,
+      strokeOpacity: 1,
+      fill: setColor,
+      fillOpacity: 0.22
+    }))
+  });
+};
 
 export const getSelectionSetBounds = (
   parcels: readonly ParcelMapItem[],
