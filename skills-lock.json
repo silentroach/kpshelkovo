@@ -25,6 +25,14 @@
       "skillPath": "skills/animate/SKILL.md",
       "computedHash": "c622e29fa956aea703dc4e2b8726d9a017d438beb284a60bc3fdb2540c602102"
     },
+    "api-security-review": {
+      "source": "OWASP/secure-agent-playbook",
+      "ref": "65d4efd2cd0b081d52101e9708792b944e4ddebb",
+      "commit": "65d4efd2cd0b081d52101e9708792b944e4ddebb",
+      "sourceType": "github",
+      "skillPath": "plugins/code-security-skills/skills/api-security-review/SKILL.md",
+      "computedHash": "3278d70ea006ffb3c0457114fae4fa45263fefadec48d08487969aba195aa673"
+    },
     "apple-design": {
       "source": "emilkowalski/skills",
       "ref": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
@@ -136,6 +144,14 @@
       "sourceType": "github",
       "skillPath": "skills/engineering/research/SKILL.md",
       "computedHash": "7662666af51f8b1672ed7d88360d4b82656da21bb7b11c49e956eeb3036b85d5"
+    },
+    "secrets-scan": {
+      "source": "OWASP/secure-agent-playbook",
+      "ref": "65d4efd2cd0b081d52101e9708792b944e4ddebb",
+      "commit": "65d4efd2cd0b081d52101e9708792b944e4ddebb",
+      "sourceType": "github",
+      "skillPath": "plugins/code-security-skills/skills/secrets-scan/SKILL.md",
+      "computedHash": "c85fa870d7e71754d4c7ac4f206b914969282a2a836bda5dfd1a6429340a6cfd"
     },
     "seo": {
       "source": "AgriciDaniel/claude-seo",
@@ -368,6 +384,14 @@
       "sourceType": "github",
       "skillPath": "skills/seo-technical/SKILL.md",
       "computedHash": "6f45e40bff3179ba8a43da3016f59e9b096e0fb4befbf8c503847612a928de61"
+    },
+    "sharp-edges": {
+      "source": "trailofbits/skills",
+      "ref": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+      "commit": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+      "sourceType": "github",
+      "skillPath": "plugins/sharp-edges/skills/sharp-edges/SKILL.md",
+      "computedHash": "fa36c2d4f9fa315eebcf03b4687dc760ff6b5805de69a3d2614a6b0fce695c6d"
     },
     "svelte-code-writer": {
       "source": "sveltejs/ai-tools",

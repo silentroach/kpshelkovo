@@ -211,6 +211,10 @@ pnpm openspec:generate
 
 Несовместимый метод исключай из набора по согласованию с владельцем. Для обновления установщика `skills` также сохраняй точную версию и проверяй совместимость lock-формата и алгоритма хеша. Глобальный набор этим способом не обновляется.
 
+### Материалы OWASP
+
+Для `api-security-review` и `secrets-scan` установщик копирует только `SKILL.md`. Подробные инструкции `plays/<имя скилла>.md` и шаблон `templates/finding.md` доступны в `https://github.com/OWASP/secure-agent-playbook/tree/<commit>/plugins/code-security-skills/`. Подставь `commit` нужного скилла из [skills-lock.json](/skills-lock.json).
+
 ### Сканер humanizer-ru
 
 `pnpm agents:setup` восстанавливает весь skill, включая сканер, но не устанавливает его Python-зависимости. Для сканера нужны Python 3.10+ и пакеты `razdel>=0.5`, `pymorphy3>=2.0`. Из корня checkout проверь запуск:
