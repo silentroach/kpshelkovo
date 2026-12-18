@@ -21,6 +21,7 @@ export interface PlaceMapItem {
   readonly statusLabel?: string;
   readonly coordinates: PlaceCoordinates;
   readonly geometry?: PlaceGeometry;
+  readonly showGeometryByDefault?: boolean;
   readonly openingHours?: PlaceOpeningHours;
   readonly url: string;
 }

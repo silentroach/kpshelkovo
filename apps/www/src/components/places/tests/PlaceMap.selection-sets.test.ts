@@ -247,6 +247,47 @@ describe('PlaceMap selection sets', () => {
     ).toBe(true);
   });
 
+  it('restores the visible double stroke after clearing a set and expiring the URL highlight', async () => {
+    const trail = {
+      ...pondsPlace,
+      marker: 'skis',
+      showGeometryByDefault: true,
+      geometry: {
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            geometry: pondsPlace.geometry!.features[1]!.geometry,
+            stroke: '#123456',
+            strokeWidth: 3
+          }
+        ]
+      }
+    } as const;
+    vi.stubGlobal('fetch', requestSet({ ...definition, parcels: [], places: [trail.slug] }));
+    const timeout = vi.spyOn(window, 'setTimeout');
+    window.history.replaceState({}, '', `/map/?set=test-set&h=${trail.slug}`);
+    render(PlaceMap, { props: { places: [place, trail] } });
+    await waitFor(() => expect(areaFeatures).toHaveLength(2));
+    const [original, selected] = areaFeatures;
+    const strokes = [
+      { color: '#ffffff', width: 2 },
+      { color: '#cf605b', width: 4.5 }
+    ];
+    expect(original?.props.style?.stroke).toEqual(strokes);
+    expect(map.removeChild).toHaveBeenCalledWith(original);
+    expect(selected?.props.style?.stroke).toMatchObject([{ width: 3 }]);
+    await fireEvent.click(screen.getByRole('button', { name: 'Снять набор' }));
+    const restored = areaFeatures.at(-1)!;
+    expect(map.removeChild).toHaveBeenCalledWith(selected);
+    expect(restored.props.style?.stroke).toEqual(strokes);
+    const expire = timeout.mock.calls.find(([, delay]) => delay === 5_000)?.[0];
+    if (typeof expire !== 'function') throw new Error('Highlight timer missing');
+    expire();
+    expect(map.addChild.mock.calls.filter(([child]) => child === restored)).toHaveLength(1);
+    expect(map.removeChild).not.toHaveBeenCalledWith(restored);
+  });
+
   it('keeps a member place and all its mixed geometry out of clusters until removed', async () => {
     const set = { ...definition, parcels: [], places: [pondsPlace.slug] };
     vi.stubGlobal('fetch', requestSet(set));

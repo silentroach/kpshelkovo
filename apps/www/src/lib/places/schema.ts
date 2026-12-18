@@ -26,6 +26,7 @@ export const PLACE_MARKERS = [
   'ktp',
   'park',
   'racket',
+  'skis',
   'vzu'
 ] as const;
 export type PlaceMarker = (typeof PLACE_MARKERS)[number];

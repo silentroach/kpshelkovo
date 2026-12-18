@@ -5,6 +5,7 @@ import type { PlaceMarkerClosure } from './place-marker-types';
 import type { PlaceMapLayer } from './schema';
 
 export interface PlaceMapLayerItemDto extends PlaceMapPublicItemDto {
+  readonly showGeometryByDefault?: boolean;
   readonly closure?: PlaceMarkerClosure;
 }
 

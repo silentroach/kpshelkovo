@@ -28,6 +28,28 @@ const geometry = parseEditorialGeometry(
 );
 
 describe('place map layer routes', () => {
+  it('sends geometry defaults only for visible places in interactive layers', async () => {
+    const trail = { showOnMap: true, showGeometryByDefault: true, geometry };
+    const places = [
+      testPlace({ ...trail, slug: 'trail' }),
+      testPlace({ slug: 'ordinary', showOnMap: true, geometry }),
+      testPlace({ ...trail, slug: 'club-trail', mapLayer: 'club' }),
+      testPlace({ ...trail, slug: 'hidden', showOnMap: false })
+    ];
+    vi.mocked(loadPlaces).mockResolvedValue(places);
+
+    const baseLayer = PlaceMapBasePayloadSchema.parse(await (await getBase()).json());
+    const clubLayer = PlaceMapLayerPayloadSchema.parse(await (await getClub()).json());
+    const visible = [...baseLayer.places, ...clubLayer.places];
+    expect(visible.map((place) => [place.slug, place.showGeometryByDefault])).toEqual([
+      ['trail', true],
+      ['ordinary', undefined],
+      ['club-trail', true]
+    ]);
+    const catalog = buildPlaceMapPublicPayload(places);
+    expect(JSON.stringify(catalog)).not.toContain('showGeometryByDefault');
+  });
+
   it('restores hours after a nearby closure without adding its schedule to the public catalog', async () => {
     const buildMs = Date.parse('2026-12-08T07:00:00Z');
     const reopen = Date.parse('2026-12-08T11:00:00Z');

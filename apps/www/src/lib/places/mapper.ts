@@ -81,6 +81,7 @@ export const mapRawPlace = (
 
   return {
     showOnMap: entry.data.show_on_map === true,
+    showGeometryByDefault: entry.data.show_geometry_by_default,
     mapLayer: entry.data.map_layer,
     mapPreview: entry.data.map_preview,
     slug: entry.id,

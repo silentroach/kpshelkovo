@@ -41,7 +41,10 @@ const toMapGeometry = (
   }
 };
 
-const drawingStyle = (feature: EditorialFeature): DrawingStyle => {
+const drawingStyle = (
+  feature: EditorialFeature,
+  solidLineStroke?: DrawingStyle['stroke']
+): DrawingStyle => {
   const style: DrawingStyle = { interactive: false, simplificationRate: 0, fillRule: 'evenodd' };
   if (feature.fill !== undefined) style.fill = feature.fill;
   if (feature.fillOpacity !== undefined) style.fillOpacity = feature.fillOpacity;
@@ -56,7 +59,14 @@ const drawingStyle = (feature: EditorialFeature): DrawingStyle => {
     if (feature.strokeWidth !== undefined) stroke.width = feature.strokeWidth;
     if (feature.strokeOpacity !== undefined) stroke.opacity = feature.strokeOpacity;
     if (feature.strokeDasharray !== undefined) stroke.dash = [...feature.strokeDasharray];
-    style.stroke = [stroke];
+    style.stroke =
+      solidLineStroke &&
+      feature.geometry.type === 'LineString' &&
+      !stroke.dash &&
+      stroke.width &&
+      stroke.opacity !== 0
+        ? solidLineStroke
+        : [stroke];
   }
   return style;
 };
@@ -64,7 +74,8 @@ const drawingStyle = (feature: EditorialFeature): DrawingStyle => {
 /** Build independent objects: callers own their visibility, lifetime and map controls. */
 export const createEditorialMapObjects = (
   maps: typeof ymaps3,
-  collection: EditorialFeatureCollection
+  collection: EditorialFeatureCollection,
+  solidLineStroke?: DrawingStyle['stroke']
 ): (YMapFeature | YMapMarker)[] =>
   collection.features.map((feature) => {
     if (feature.geometry.type === 'Point') {
@@ -96,7 +107,7 @@ export const createEditorialMapObjects = (
     }
     return new maps.YMapFeature({
       geometry: toMapGeometry(feature.geometry),
-      style: drawingStyle(feature)
+      style: drawingStyle(feature, solidLineStroke)
     });
   });
 

@@ -360,6 +360,7 @@ describe('buildPlacesDataset', () => {
         "searchAliases": [
           "где поесть в Форесте",
         ],
+        "showGeometryByDefault": undefined,
         "showOnMap": false,
         "slug": "burzhuyka",
         "status": "existing",

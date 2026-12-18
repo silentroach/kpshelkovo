@@ -14,6 +14,7 @@ import type { Place } from './types';
 
 const toInteractivePlace = (place: Place): PlaceMapLayerItemDto => ({
   ...toPublicPlace(place),
+  showGeometryByDefault: place.showGeometryByDefault,
   closure: toPlaceMarkerClosure(place)
 });
 

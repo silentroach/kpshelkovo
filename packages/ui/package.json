@@ -53,6 +53,7 @@
     "./markers/Ktp.webp": "./src/markers/Ktp.webp",
     "./markers/Park.webp": "./src/markers/Park.webp",
     "./markers/Racket.webp": "./src/markers/Racket.webp",
+    "./markers/Skis.webp": "./src/markers/Skis.webp",
     "./markers/Titanic.webp": "./src/markers/Titanic.webp",
     "./markers/TubingSlide.webp": "./src/markers/TubingSlide.webp",
     "./markers/Vzu.webp": "./src/markers/Vzu.webp",

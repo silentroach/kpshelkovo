@@ -15,6 +15,7 @@ import {
   mapElements,
   mapUpdateHandlers,
   areaFeatures,
+  baseLayerUrl,
   schemeLayerProps,
   mapProps,
   place,
@@ -340,6 +341,7 @@ describe('PlaceMap', () => {
     'ktp',
     'park',
     'racket',
+    'skis',
     'titanic',
     'tubing-slide',
     'vzu'
@@ -547,6 +549,40 @@ describe('PlaceMap', () => {
     expect(map.addChild.mock.calls.slice(-3).map(([child]) => child)).toEqual(shown);
     await fireEvent.keyDown(link, { key: 'Escape' });
     expect(map.removeChild).toHaveBeenCalledTimes(6);
+  });
+
+  it('shows the route and caption once before focus and keeps them through clustering', async () => {
+    const trail = { ...publicPondsPlace, showGeometryByDefault: true };
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    vi.stubGlobal('fetch', async () => Response.json({ places: [trail, publicPlace] }));
+    render(PlaceMap, {
+      props: { dataUrl: baseLayerUrl, initialBounds: getPlaceBounds([place]) }
+    });
+    await waitFor(() => expect(map.addChild).toHaveBeenCalledWith(nativeControl));
+
+    const props = clustererProps[0]!;
+    const link = markerElements.find((element) => element.getAttribute('href') === pondsPlace.url)!;
+    const caption = vi.mocked(window.ymaps3!.YMapMarker).mock.results[0]!.value;
+    const additions = () =>
+      [caption, ...areaFeatures].map(
+        (object) => map.addChild.mock.calls.filter(([child]) => child === object).length
+      );
+    expect(additions()).toEqual([1, 1, 1]);
+
+    await fireEvent.mouseEnter(link);
+    await fireEvent.focus(link);
+    await fireEvent.mouseLeave(link);
+    await fireEvent.blur(link);
+    props.onRender?.([
+      {
+        clusterId: 'group',
+        world: { x: 0, y: 0 },
+        lnglat: [37.74, 55.06],
+        features: props.features
+      }
+    ]);
+    expect(additions()).toEqual([1, 1, 1]);
+    expect(map.removeChild).not.toHaveBeenCalled();
   });
 
   it('hides additional geometry when a focused marker becomes a cluster without a blur event', async () => {

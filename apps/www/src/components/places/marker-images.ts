@@ -11,6 +11,7 @@ import {
   KTP_MARKER,
   PARK_MARKER,
   RACKET_MARKER,
+  SKIS_MARKER,
   TITANIC_MARKER,
   TUBING_SLIDE_MARKER,
   VZU_MARKER
@@ -33,6 +34,7 @@ export const PLACE_MARKER_IMAGES = {
   ktp: KTP_MARKER,
   park: PARK_MARKER,
   racket: RACKET_MARKER,
+  skis: SKIS_MARKER,
   titanic: TITANIC_MARKER,
   'tubing-slide': TUBING_SLIDE_MARKER,
   vzu: VZU_MARKER

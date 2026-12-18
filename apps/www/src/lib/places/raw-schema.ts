@@ -140,6 +140,7 @@ export const RawPlaceSchema = z
     availability: z.literal('closed').optional(),
     closures: z.array(closure).optional(),
     show_on_map: z.boolean().optional(),
+    show_geometry_by_default: z.boolean().optional(),
     map_layer: z.enum(PLACE_MAP_LAYERS).optional(),
     map_preview: z.literal('square').optional(),
     summary: nonBlankText,

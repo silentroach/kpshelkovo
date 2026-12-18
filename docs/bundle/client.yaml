@@ -86,15 +86,15 @@ static/MapPreview.astro_astro_type_script_index_0_lang.XXXXXXXX.js:
     rendered: 171
 static/PlaceMap.XXXXXXXX.js:
   apps/www/src/components/places/marker-images.ts:
-    rendered: 450
+    rendered: 470
   apps/www/src/components/places/place-map-geometry.ts:
-    rendered: 3138
+    rendered: 3670
   apps/www/src/components/places/place-map-url.ts:
     rendered: 1387
   apps/www/src/components/places/place-marker-badge.css:
     rendered: 0
   apps/www/src/components/places/PlaceMap.svelte:
-    rendered: 71811
+    rendered: 71688
   apps/www/src/components/places/PlaceMap.svelte?svelte&type=style&lang.css:
     rendered: 0
   apps/www/src/lib/parcels/parcel-url.ts:
@@ -126,7 +126,7 @@ static/PlaceMap.XXXXXXXX.js:
   packages/ui/src/markers/Foodtruck.webp?url:
     rendered: 111
   packages/ui/src/markers/index.ts:
-    rendered: 1148
+    rendered: 1217
   packages/ui/src/markers/Kpp.webp?url:
     rendered: 93
   packages/ui/src/markers/Ktp.webp?url:
@@ -135,6 +135,8 @@ static/PlaceMap.XXXXXXXX.js:
     rendered: 96
   packages/ui/src/markers/Racket.webp?url:
     rendered: 102
+  packages/ui/src/markers/Skis.webp?url:
+    rendered: 96
   packages/ui/src/markers/Titanic.webp?url:
     rendered: 105
   packages/ui/src/markers/TubingSlide.webp?url:
@@ -211,7 +213,7 @@ static/editorial-map.XXXXXXXX.js:
   apps/www/src/components/maps/editorial-map.css:
     rendered: 0
   apps/www/src/components/maps/editorial-map.ts:
-    rendered: 3733
+    rendered: 3918
 static/esm.XXXXXXXX.js:
   node_modules/.pnpm/@yandex+ymaps3-clusterer@0.0.13/node_modules/@yandex/ymaps3-clusterer/dist/esm/index.js:
     rendered: 0
