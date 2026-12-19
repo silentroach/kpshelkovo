@@ -6,6 +6,7 @@ tools/oxlint/rules/**
 .agents/skills/accessibility/**
 .agents/skills/agent-browser/**
 .agents/skills/animate/**
+.agents/skills/api-security-review/**
 .agents/skills/apple-design/**
 .agents/skills/astro/**
 .agents/skills/best-practices/**
@@ -18,7 +19,9 @@ tools/oxlint/rules/**
 .agents/skills/performance/**
 .agents/skills/ponytail-audit/**
 .agents/skills/ponytail-review/**
+.agents/skills/secrets-scan/**
 .agents/skills/seo/**
+.agents/skills/sharp-edges/**
 .agents/skills/svelte-code-writer/**
 .agents/skills/svelte-core-bestpractices/**
 .agents/skills/wayfinder/**
