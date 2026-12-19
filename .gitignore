@@ -9,6 +9,8 @@ apps/*/.astro/
 .cache/bundle/
 .cache/roads/
 .agents/skills/*
+!.agents/skills/api-security-review/
+!.agents/skills/api-security-review/**
 !.agents/skills/backlog/
 !.agents/skills/backlog/**
 !.agents/skills/news-maker/
@@ -17,6 +19,8 @@ apps/*/.astro/
 !.agents/skills/project-issues/**
 !.agents/skills/public-media-publisher/
 !.agents/skills/public-media-publisher/**
+!.agents/skills/secrets-scan/
+!.agents/skills/secrets-scan/**
 !.agents/skills/site-search/
 !.agents/skills/site-search/**
 logs/

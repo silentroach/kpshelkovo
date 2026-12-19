@@ -35,7 +35,8 @@ pnpm agents:setup
 Если старая глобальная версия pnpm выдаёт `Failed to switch pnpm` с `ENOEXEC`, запусти закреплённую версию через npm: `npx --yes "$(node -p 'require("./package.json").packageManager')" agents:setup`.
 
 - Собственные skills хранятся в Git под `.agents/skills/`.
-- Внешние skills восстанавливаются в тот же каталог из `skills-lock.json` версии 2 в исходном upstream-виде. Полный Git SHA в `commit` закрепляет ревизию, `computedHash` позволяет сверить установленные файлы.
+- Там же храним `api-security-review` и `secrets-scan` из [OWASP Secure Agent Playbook v0.2.11](https://github.com/OWASP/secure-agent-playbook/releases/tag/v0.2.11) без изменений ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [источники OWASP](https://github.com/OWASP/secure-agent-playbook/blob/65d4efd2cd0b081d52101e9708792b944e4ddebb/THIRD_PARTY_NOTICES.md)).
+- Остальные внешние skills восстанавливаются в тот же каталог из `skills-lock.json` версии 2 в исходном upstream-виде. Полный Git SHA в `commit` закрепляет ревизию, `computedHash` позволяет сверить установленные файлы.
 - OpenSpec устанавливает маршрутизатор в `.agents/skills/openspec/`, остальные скиллы в `.agents/skills/openspec-*/` и регистрирует цель `agents` в `.agents/skills/.openspec-target`. Git игнорирует и скиллы релиза, и маркер.
 - Личные глобальные skills и их lock-файлы не участвуют в восстановлении. Установщик запускается с временным домашним каталогом, а генератор OpenSpec — с временным профилем.
 
@@ -207,7 +208,9 @@ pnpm openspec:generate
 
 ### Внешние skills
 
-Обновляй выбранный upstream в отдельном временном проекте штатным `skills` CLI из локально закреплённого пакета. В качестве источника используй `<owner>/<repo>#<full-git-sha>`, указывай `--agent opencode --skill <name> --yes`. Проверь совместимость метода с проектной политикой, сверь `commit`, `skillPath` и `computedHash` и перенеси нужные записи в проектный lock. Затем выполни `pnpm skills:install` и `pnpm skills:check`.
+Для скиллов OWASP замени оба каталога целиком из одноимённых ZIP-архивов нового релиза и обнови ссылки в разделе [«Чистый checkout»](#чистый-checkout). При установке через `skills` CLI теряются инструкции и шаблоны.
+
+Скиллы из `skills-lock.json` обновляй в отдельном временном проекте штатным `skills` CLI из локально закреплённого пакета. В качестве источника используй `<owner>/<repo>#<full-git-sha>`, указывай `--agent opencode --skill <name> --yes`. Проверь совместимость метода с проектной политикой, сверь `commit`, `skillPath` и `computedHash` и перенеси нужные записи в проектный lock. Затем выполни `pnpm skills:install` и `pnpm skills:check`.
 
 Несовместимый метод исключай из набора по согласованию с владельцем. Для обновления установщика `skills` также сохраняй точную версию и проверяй совместимость lock-формата и алгоритма хеша. Глобальный набор этим способом не обновляется.
 
