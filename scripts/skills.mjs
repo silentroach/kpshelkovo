@@ -11,7 +11,7 @@ import {
   rmSync
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, relative, resolve } from 'node:path';
+import { join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { z } from 'zod';
@@ -123,10 +123,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const temp = mkdtempSync(join(tmpdir(), 'shelkovo-skills-'));
     try {
       const staged = join(temp, '.agents/skills');
-      const groups = Map.groupBy(
-        Object.entries(lock.skills),
-        ([, entry]) => `${entry.source}#${entry.commit}`
-      );
+      const groups = Map.groupBy(Object.entries(lock.skills), ([, entry]) => {
+        // Standalone skills can share a name with a plugin in the same repository.
+        if (entry.skillPath.startsWith('standalone/')) {
+          return `https://github.com/${entry.source}/tree/${entry.commit}/${posix.dirname(entry.skillPath)}`;
+        }
+        return `${entry.source}#${entry.commit}`;
+      });
       const cli = join(root, 'node_modules/skills/bin/cli.mjs');
       for (const [source, entries] of groups) {
         console.log(`Installing ${entries.length} skills from ${source}`);

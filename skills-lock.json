@@ -99,7 +99,7 @@
     "mex": {
       "commit": "8905b1c5f1c38c31f0e06921bbbf9c9f5fcfeff3",
       "computedHash": "1d1ca021d2b4f90fd2b27d17a5bd1af53c84b52a166a70c2f035aa4d3f87a500",
-      "ref": "plugin",
+      "ref": "8905b1c5f1c38c31f0e06921bbbf9c9f5fcfeff3",
       "skillPath": "standalone/mex/SKILL.md",
       "source": "evilmartians/martian-explainer",
       "sourceType": "github"
