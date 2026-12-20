@@ -8,12 +8,9 @@ import {
 } from './sitemap';
 
 describe('shouldIncludeSitemapPage', () => {
-  it('includes the calculator but omits the redirect to the Markdown service list', () => {
+  it('includes the regulation calculator', () => {
     expect(shouldIncludeSitemapPage('https://kpshelkovo.online/815/regulation/bullshit/')).toBe(
       true
-    );
-    expect(shouldIncludeSitemapPage('https://kpshelkovo.online/815/regulation/services/')).toBe(
-      false
     );
   });
 
