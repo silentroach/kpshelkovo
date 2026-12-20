@@ -77,7 +77,7 @@ exports[`reglament markdown companions > keeps full-reglament thematic files as 
 - JSON-набор данных: <https://example.com/815/regulation/data/full-2026.json>
 - PDF полного регламента: <https://media.kpshelkovo.online/815/regulation/full.pdf>
 - Общее имущество: <https://example.com/815/regulation/assets/>
-- Услуги регламента: <https://example.com/815/regulation/services/>
+- Услуги регламента: <https://example.com/815/regulation/services/index.md>
 
 ## Тематические файлы
 

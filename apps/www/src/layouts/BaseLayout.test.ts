@@ -68,7 +68,7 @@ describe('BaseLayout markdown discovery', () => {
     ['/status/incidents/2026/05/example/', '/status/llms.txt'],
     ['/people/example/', '/people/llms.txt'],
     ['/815/compare/settlements/example/', '/815/compare/llms.txt'],
-    ['/815/regulation/services/', '/815/regulation/llms.txt'],
+    ['/815/regulation/bullshit/', '/815/regulation/llms.txt'],
     ['/kb/example/', '/llms.txt'],
     ['/map/example/', '/llms.txt'],
     ['/meetings/example/', '/llms.txt'],

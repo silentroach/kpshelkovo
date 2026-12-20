@@ -183,22 +183,6 @@ static/async.XXXXXXXX.js:
     rendered: 116
   node_modules/.pnpm/svelte@5.60.2/node_modules/svelte/src/internal/init-operations.js:
     rendered: 113
-static/calculator-controller.XXXXXXXX.js:
-  apps/www/src/lib/reglament/calculate.ts:
-    rendered: 8956
-  apps/www/src/lib/reglament/calculator-controller.ts:
-    rendered: 16143
-  apps/www/src/lib/reglament/format.ts:
-    rendered: 793
-  apps/www/src/lib/reglament/schema.ts:
-    rendered: 285
-  rolldown/runtime.js:
-    rendered: 400
-static/calculator-details.XXXXXXXX.js:
-  apps/www/src/lib/reglament/calculator-details.ts:
-    rendered: 200
-  apps/www/src/lib/reglament/calculator-editor.ts:
-    rendered: 5198
 static/client.XXXXXXXX.js:
   node_modules/.pnpm/@astrojs+svelte-renderer@0.1.2_svelte@5.60.2_vite@8.4.2_@types+node@26.5.0_esbuild@0.28.2_yaml@2.9.1_/node_modules/@astrojs/svelte-renderer/dist/client.svelte.js:
     rendered: 2024
@@ -209,6 +193,8 @@ static/client.XXXXXXXX.js:
 static/currency.XXXXXXXX.js:
   packages/format/src/currency.ts:
     rendered: 282
+  packages/format/src/number.ts:
+    rendered: 857
 static/editorial-map.XXXXXXXX.js:
   apps/www/src/components/maps/editorial-map.css:
     rendered: 0
@@ -572,20 +558,18 @@ static/index.astro_astro_type_script_index_0_lang-3.XXXXXXXX.js:
   packages/geo/src/solar.ts:
     rendered: 414
 static/index.astro_astro_type_script_index_0_lang-4.XXXXXXXX.js:
-  apps/www/src/lib/reglament/calculator-loader.ts:
-    rendered: 2753
-  apps/www/src/pages/815/regulation/index.astro?astro&type=script&index=0&lang.ts:
-    rendered: 290
-static/index.astro_astro_type_script_index_0_lang-5.XXXXXXXX.js:
   apps/www/src/lib/status/month-calendar.dom.ts:
     rendered: 788
   apps/www/src/pages/status/calendar/[year]/[month]/index.astro?astro&type=script&index=0&lang.ts:
     rendered: 125
-static/index.astro_astro_type_script_index_0_lang-6.XXXXXXXX.js:
+static/index.astro_astro_type_script_index_0_lang-5.XXXXXXXX.js:
   apps/www/src/lib/status/year-calendar.dom.ts:
     rendered: 5906
   apps/www/src/pages/status/calendar/[year]/index.astro?astro&type=script&index=0&lang.ts:
     rendered: 124
+static/index.astro_astro_type_script_index_0_lang-6.XXXXXXXX.js:
+  apps/www/src/pages/815/regulation/bullshit/index.astro?astro&type=script&index=0&lang.ts:
+    rendered: 1529
 static/index.astro_astro_type_script_index_0_lang-7.XXXXXXXX.js:
   apps/www/src/pages/map/[slug]/index.astro?astro&type=script&index=0&lang.ts:
     rendered: 124
@@ -616,9 +600,6 @@ static/locale.XXXXXXXX.js:
 static/map-gestures.XXXXXXXX.js:
   apps/www/src/components/maps/map-gestures.ts:
     rendered: 1329
-static/number.XXXXXXXX.js:
-  packages/format/src/number.ts:
-    rendered: 857
 static/opening-hours.XXXXXXXX.js:
   apps/www/src/lib/places/opening-hours.ts:
     rendered: 1766

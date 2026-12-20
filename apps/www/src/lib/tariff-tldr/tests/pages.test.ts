@@ -1,5 +1,6 @@
 /// <reference types="astro/client" />
 
+import { within } from '@testing-library/svelte';
 import { Window } from 'happy-dom';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
@@ -7,9 +8,10 @@ import { z } from 'zod';
 // @ts-expect-error Astro page modules are resolved by Astro/Vitest at test time.
 import AssetsPage from '@/pages/815/regulation/assets/index.astro';
 // @ts-expect-error Astro page modules are resolved by Astro/Vitest at test time.
-import RegulationPage from '@/pages/815/regulation/index.astro';
+import ScenariosPage from '@/pages/815/regulation/bullshit/index.astro';
+import { GET } from '@/pages/815/regulation/bullshit/index.md';
 // @ts-expect-error Astro page modules are resolved by Astro/Vitest at test time.
-import ServicesPage from '@/pages/815/regulation/services/index.astro';
+import RegulationPage from '@/pages/815/regulation/index.astro';
 // @ts-expect-error Astro page modules are resolved by Astro/Vitest at test time.
 import OverviewPage from '@/pages/815/tldr/index.astro';
 import { createAstroContainer } from '@/test/astro-container';
@@ -20,7 +22,7 @@ vi.mock('@/lib/mentions/registry', async (importOriginal) => {
     ...actual,
     loadSiteMentionRegistry: async () =>
       actual.buildSiteMentionRegistry(
-        [],
+        [{ id: 'ykizilov', data: { name: 'Юрий Кизилов', contacts: [] } }],
         [
           { id: 'beach', data: { title: 'Пляж' } },
           { id: 'river-dam', data: { title: 'Дамба через Лопасню' } },
@@ -54,6 +56,32 @@ const tariffParents = [
 ] as const;
 const regulationParents = [...tariffParents, ['Регламент', '/815/regulation/']] as const;
 
+it('names each scenario checkbox by its visible heading and describes the current condition', async () => {
+  const container = await createAstroContainer();
+  const request = new Request(new URL('/815/regulation/bullshit/', import.meta.env.SITE));
+  window.document.body.innerHTML = await container.renderToString(ScenariosPage, { request });
+  const page = within(window.document.body as typeof window.document.body & HTMLElement);
+  const controls = page.getAllByRole('checkbox', { checked: true });
+  expect(controls).toHaveLength(4);
+  for (const control of controls) {
+    const description = window.document
+      .getElementById(control.getAttribute('aria-describedby') ?? '')
+      ?.textContent.trim();
+    const name = control.closest('h3')?.textContent?.replace(/\s+/gu, ' ').trim();
+    if (!name || !description) throw new Error('Missing scenario heading or condition');
+    expect(page.getByRole('checkbox', { name, description })).toBe(control);
+    expect(description).not.toContain(name);
+  }
+});
+
+it('resolves the person mention and inventory link to absolute URLs in scenario Markdown', async () => {
+  const response = await GET({} as never);
+  const markdown = await response.text();
+  const site = import.meta.env.SITE;
+  expect(markdown).toContain(`[Юрий Кизилов](${new URL('/people/ykizilov/', site)})`);
+  expect(markdown).toContain(`](${new URL('/815/regulation/assets/', site)})`);
+});
+
 describe('tariff section page breadcrumbs', () => {
   it.each([
     {
@@ -67,9 +95,9 @@ describe('tariff section page breadcrumbs', () => {
       expected: regulationParents
     },
     {
-      path: '/815/regulation/services/',
-      page: ServicesPage,
-      expected: [...regulationParents, ['Услуги', '/815/regulation/services/']]
+      path: '/815/regulation/bullshit/',
+      page: ScenariosPage,
+      expected: [...regulationParents, ['Аномалии сметы', '/815/regulation/bullshit/']]
     },
     {
       path: '/815/regulation/assets/',

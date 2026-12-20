@@ -23,7 +23,9 @@ import {
   reglamentFullServiceMapMarkdownPath,
   reglamentFullServicesMarkdownPath,
   reglamentFullSourcePdfUrl,
-  reglamentServicesPath,
+  reglamentScenariosMarkdownPath,
+  reglamentScenariosPath,
+  reglamentServicesMarkdownPath,
   reglamentSourcePdfUrl
 } from './routes';
 
@@ -191,7 +193,7 @@ describe('reglament discovery route smoke', () => {
         name: 'markdown companion',
         load: () => import('../../pages/815/regulation/index.md'),
         contentType: 'text/markdown',
-        marker: '# Калькулятор тарифа по смете 2026'
+        marker: '/815/regulation/bullshit/index.md'
       },
       {
         name: 'json feed',
@@ -230,7 +232,7 @@ describe('reglament discovery route smoke', () => {
         marker: '# Полный регламент: услуги'
       },
       {
-        name: 'reglament services page markdown companion',
+        name: 'reglament services markdown',
         load: () => import('../../pages/815/regulation/services/index.md'),
         contentType: 'text/markdown',
         marker: '# Полный регламент: услуги'
@@ -311,7 +313,10 @@ describe('reglament discovery route smoke', () => {
       reglamentFullServiceMapMarkdownPath(),
       reglamentFullChecksMarkdownPath(),
       reglamentAssetsPath(),
-      reglamentServicesPath(),
+      reglamentScenariosPath(),
+      reglamentScenariosMarkdownPath(),
+      reglamentServicesMarkdownPath(),
+      '/815/regulation/services/',
       new URL(reglamentFullSourcePdfUrl()).pathname
     ]);
 
@@ -357,9 +362,19 @@ describe('reglament discovery route smoke', () => {
           "type": "text/html",
         },
         {
-          "href": "https://example.com/815/regulation/services/",
-          "title": "Страница услуг и сопоставления со сметой",
+          "href": "https://example.com/815/regulation/bullshit/",
+          "title": "Аномалии сметы",
           "type": "text/html",
+        },
+        {
+          "href": "https://example.com/815/regulation/bullshit/index.md",
+          "title": "Аномалии сметы в Markdown",
+          "type": "text/markdown",
+        },
+        {
+          "href": "https://example.com/815/regulation/services/index.md",
+          "title": "Перечень услуг регламента в Markdown",
+          "type": "text/markdown",
         },
         {
           "href": "https://media.kpshelkovo.online/815/regulation/full.pdf",
@@ -368,6 +383,20 @@ describe('reglament discovery route smoke', () => {
         },
       ]
     `);
+  });
+
+  it('links the calculator and service list directly from the section guide', async () => {
+    const guide = await import('../../pages/815/regulation/llms.txt');
+    const markdown = await (await guide.GET({} as never)).text();
+
+    for (const path of [
+      reglamentScenariosPath(),
+      reglamentScenariosMarkdownPath(),
+      reglamentServicesMarkdownPath()
+    ]) {
+      expect(markdown).toContain(`${path})`);
+    }
+    expect(markdown).not.toContain('/815/regulation/services/)');
   });
 
   it('exposes estimate detail JSON and markdown surfaces for automated reading', async () => {
@@ -413,13 +442,13 @@ describe('reglament discovery route smoke', () => {
     `);
   });
 
-  it('explains the short UI tariff unit without renaming machine fields', async () => {
+  it('documents the monthly tariff field shared with the estimate JSON', async () => {
     const markdownRoute = await import('../../pages/815/regulation/index.md');
     const jsonRoute = await import('../../pages/815/regulation/data/estimate-2026.json');
     const markdown = await (await markdownRoute.GET({} as never)).text();
     const json = await (await jsonRoute.GET({} as never)).text();
 
-    expect(markdown).toContain('В интерфейсе тариф показывается как ₽/сотка');
+    expect(markdown).toContain('`tariff_per_sotka_month`');
     expect(markdown).not.toContain('₽/сотка/мес');
     expect(json).toContain('tariff_per_sotka_month');
   });

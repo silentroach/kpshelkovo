@@ -26,6 +26,9 @@ describe('reglament markdown companions', () => {
     const markdown = buildReglamentMarkdown(estimate2026);
 
     for (const path of [
+      '/815/regulation/bullshit/',
+      '/815/regulation/bullshit/index.md',
+      '/815/regulation/full.md',
       '/815/regulation/data/estimate-2026.json',
       '/815/regulation/schemas/estimate-2026.schema.json',
       '/815/regulation/openapi/estimate-2026.openapi.json',

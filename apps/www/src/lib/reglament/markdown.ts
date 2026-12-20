@@ -13,7 +13,10 @@ import {
   reglamentEstimate2026DataUrl,
   reglamentEstimate2026OpenApiUrl,
   reglamentEstimate2026SchemaUrl,
+  reglamentFullMarkdownUrl,
   reglamentLlmsUrl,
+  reglamentScenariosMarkdownUrl,
+  reglamentScenariosUrl,
   reglamentUrl
 } from './routes';
 import type { Estimate } from './schema';
@@ -77,16 +80,18 @@ export function buildReglamentMarkdown(estimate: Estimate): string {
   const payload = buildReglamentPayload(estimate);
 
   return serialize([
-    md.heading(1, 'Калькулятор тарифа по смете 2026'),
-    md.paragraph('Текстовая версия интерактивной сметы регламента.'),
+    md.heading(1, payload.title),
     md.paragraph([
-      md.text('В интерфейсе тариф показывается как ₽/сотка; машинное поле '),
+      md.text('Здесь и в поле '),
       md.inlineCode('tariff_per_sotka_month'),
-      md.text(' остается месячным тарифом.')
+      md.text(' в JSON тариф указан в рублях за сотку в месяц.')
     ]),
     md.heading(2, 'Главные URL'),
     md.list([
-      linkedUrlRow('Раздел', reglamentUrl()),
+      linkedUrlRow('Обзор регламента', reglamentUrl()),
+      linkedUrlRow('Полный регламент', reglamentFullMarkdownUrl()),
+      linkedUrlRow('Аномалии сметы: калькулятор тарифа', reglamentScenariosUrl()),
+      linkedUrlRow('Условия расчёта и источники в Markdown', reglamentScenariosMarkdownUrl()),
       linkedUrlRow('JSON сметы', reglamentEstimate2026DataUrl()),
       linkedUrlRow('JSON Schema', reglamentEstimate2026SchemaUrl()),
       linkedUrlRow('OpenAPI', reglamentEstimate2026OpenApiUrl()),
@@ -97,14 +102,14 @@ export function buildReglamentMarkdown(estimate: Estimate): string {
     md.heading(2, 'Итог'),
     md.paragraph([
       md.inlineCode('official'),
-      md.text(' хранит значения исходной сметы, '),
+      md.text(' хранит значения исходной сметы. В разделе '),
       md.inlineCode('computed'),
       md.text(
-        ' — результат расчетного сценария. Опубликованный JSON показывает сценарий без изменений: движок сохраняет исходные суммы и округленный тариф, а не пересчитывает каждую составляющую заново по формуле.'
+        ' приведён расчёт без изменений. Он сохраняет исходные суммы и округлённый тариф. Выбор условий в калькуляторе не меняет JSON.'
       )
     ]),
     md.paragraph(
-      'При изменении объема, частоты или цены движок масштабирует исходную разбивку. При изменении отдельных затрат или коэффициентов он считает строку по формулам. Изменение годовых затрат переводится в месячную разницу за сотку и прибавляется к исходному тарифу; поэтому прямое деление годового итога может отличаться от сохраненного тарифа на величину округления.'
+      'Калькулятор делит разницу в годовых затратах на площадь участков в сотках и на 12 месяцев. Результат прибавляет к исходному тарифу. Если разделить весь годовой итог на площадь и на 12, из-за округления тариф может отличаться на копейку.'
     ),
     md.list([
       row('Официальный годовой итог', formatReglamentAnnualMoney(payload.official.annual_gross)),

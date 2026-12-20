@@ -21,8 +21,9 @@ import {
   reglamentLlmsPath,
   reglamentMarkdownPath,
   reglamentPath,
+  reglamentScenariosMarkdownPath,
+  reglamentScenariosPath,
   reglamentServicesMarkdownPath,
-  reglamentServicesPath,
   reglamentEstimateDetails2026DataPath
 } from './routes';
 
@@ -65,7 +66,7 @@ export const reglamentPublicSurfaceSlice = {
   surfaces: [
     {
       id: 'reglament:index',
-      label: 'Калькулятор тарифа по смете 2026',
+      label: 'Регламент ОК Комфорт на 2026 год',
       path: reglamentPath(),
       mediaType: 'text/html',
       cacheClass: 'html',
@@ -82,7 +83,7 @@ export const reglamentPublicSurfaceSlice = {
     },
     markdownSurface(
       'reglament:index-markdown',
-      'Markdown-версия регламента',
+      'Смета регламента на 2026 год в Markdown',
       reglamentMarkdownPath()
     ),
     markdownSurface(
@@ -155,9 +156,9 @@ export const reglamentPublicSurfaceSlice = {
       reglamentAssetsMarkdownPath()
     ),
     {
-      id: 'reglament:services',
-      label: 'Страница услуг и сопоставления со сметой',
-      path: reglamentServicesPath(),
+      id: 'reglament:scenarios',
+      label: 'Аномалии сметы',
+      path: reglamentScenariosPath(),
       mediaType: 'text/html',
       cacheClass: 'html',
       discoveryRoles: ['detail-page'],
@@ -165,15 +166,20 @@ export const reglamentPublicSurfaceSlice = {
       linkRelations: [
         {
           rel: 'alternate',
-          href: reglamentServicesMarkdownPath(),
+          href: reglamentScenariosMarkdownPath(),
           mediaType: 'text/markdown'
         }
       ],
       acceptsNegotiation: 'required'
     },
     markdownSurface(
+      'reglament:scenarios-markdown',
+      'Аномалии сметы в Markdown',
+      reglamentScenariosMarkdownPath()
+    ),
+    markdownSurface(
       'reglament:services-markdown',
-      'Markdown-версия услуг и сопоставления со сметой',
+      'Перечень услуг регламента в Markdown',
       reglamentServicesMarkdownPath()
     ),
     {

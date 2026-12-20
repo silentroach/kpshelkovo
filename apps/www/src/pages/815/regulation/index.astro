@@ -3,30 +3,14 @@ import PageHeading from '@/components/PageHeading.astro';
 import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
 import ResourceLink from '@shelkovo/ui/ResourceLink.astro';
 
-import StickyTableScript from '@/components/common/StickyTableScript.astro';
-import { estimate2026 } from '@/data/reglament/estimate-2026';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { collectionPageSchema } from '@/lib/json-ld';
-import { projectEstimateCalculationInput } from '@/lib/reglament/calculation-projection';
-import type { ReglamentEditorConfig } from '@/lib/reglament/calculator-editor.types';
-import { buildReglamentPayload } from '@/lib/reglament/discovery';
-import {
-  formatReglamentAnnualMoney,
-  formatReglamentInputNumber,
-  formatReglamentMoneyDelta,
-  formatReglamentNumber,
-  formatReglamentSignedNumber,
-  formatReglamentTariff,
-  formatReglamentTariffValue,
-} from '@/lib/reglament/format';
 import {
   reglamentAssetsUrl,
-  reglamentServicesUrl,
+  reglamentFullSourcePdfUrl,
+  reglamentScenariosUrl,
   reglamentUrl,
 } from '@/lib/reglament/routes';
-import { reglamentSectionsByOfficialTariff } from '@/lib/reglament/section-order';
-import type { CostBreakdown, EditableFieldKey } from '@/lib/reglament/schema';
-import { formatEstimateSourceRefLabel } from '@/lib/reglament/source-labels';
 import { SEARCH_SECTIONS } from '@/lib/search/sections';
 import type { SearchDocument } from '@/lib/search/types';
 import {
@@ -36,32 +20,16 @@ import {
 
 export const prerender = true;
 
-const payload = buildReglamentPayload(estimate2026);
-const calculationInputJson = JSON.stringify(
-  projectEstimateCalculationInput(estimate2026),
-).replaceAll('<', '\\u003c');
-const htmlSections = reglamentSectionsByOfficialTariff(payload.sections);
-const title = 'Смета 2026: калькулятор тарифа — Шелково Онлайн';
+const title = 'Регламент на 2026 год — Тариф 815 — Шелково Онлайн';
 const description =
-  'Интерактивная смета регламента 2026: тариф за сотку в месяц, строки расходов, источники из PDF и быстрый пересчет итогов.';
+  'Как ОК Комфорт обосновывает тариф 815 ₽ за сотку в месяц. Полный регламент, опись общего имущества и варианты пересчёта сметы на 2026 год.';
 const search = {
   scope: 'manual',
-  title: 'Тариф 815: калькулятор по смете 2026',
+  title: 'Регламент на 2026 год',
   description,
   section: SEARCH_SECTIONS.regulation,
   aliases: ['815 рублей за сотку'],
 } satisfies SearchDocument;
-const keywords = [
-  'смета 2026 Шелково',
-  'калькулятор тарифа Шелково',
-  'регламент Шелково',
-  'тариф 815 Шелково',
-  'КП Шелково тариф',
-  'ОК Комфорт Шелково тариф',
-  'регламент Шелково 2026',
-  'публичный договор ОК Шелково',
-  'спор по тарифу Шелково',
-];
 const breadcrumbs = [
   ...tariffBreadcrumbs(),
   { label: 'Регламент', href: reglamentUrl() },
@@ -71,1805 +39,215 @@ const schema = collectionPageSchema({
   description,
   url: reglamentUrl(),
   breadcrumbs: tariffSchemaBreadcrumbs(breadcrumbs),
-  items: htmlSections.map((section) => ({
-    name: section.title,
-    url: `${reglamentUrl()}#${section.id}`,
-  })),
+  items: [
+    { name: 'Аномалии сметы', url: reglamentScenariosUrl() },
+    { name: 'Полный регламент', url: reglamentFullSourcePdfUrl() },
+    { name: 'Общее имущество', url: reglamentAssetsUrl() },
+  ],
 });
-
-type ReglamentPayload = ReturnType<typeof buildReglamentPayload>;
-type PayloadRow = ReglamentPayload['sections'][number]['rows'][number];
-type DisplayValue =
-  ReglamentPayload['sections'][number]['rows'][number]['baseline']['base'];
-type BasicDisplayFieldKey = 'base' | 'frequency' | 'price';
-type BasicNumberFieldKey = Extract<
-  EditableFieldKey,
-  'volume' | 'frequency' | 'rate'
->;
-type ExpertNumberFieldKey = Exclude<
-  EditableFieldKey,
-  'enabled' | BasicNumberFieldKey
->;
-type BreakdownFieldKey = keyof CostBreakdown;
-
-interface NumberControl<Key extends EditableFieldKey = BasicNumberFieldKey> {
-  readonly key: Key;
-  readonly label: string;
-  readonly value: number;
-  readonly unit?: string;
-}
-
-interface MissingFieldHint {
-  readonly label: string;
-  readonly reason: string;
-  readonly detail?: string;
-  readonly tooltipId: string;
-}
-
-const formatDisplayValue = (value: NonNullable<DisplayValue>): string =>
-  `${formatReglamentNumber(value.value)} ${value.unit}${value.label ? `, ${value.label}` : ''}`;
-const estimateRowSearchText = (row: PayloadRow): string =>
-  [
-    row.description,
-    row.baseline.base
-      ? `База по исходной смете: ${formatDisplayValue(row.baseline.base)}.`
-      : undefined,
-    row.baseline.frequency
-      ? `Периодичность по исходной смете: ${formatDisplayValue(row.baseline.frequency)}.`
-      : undefined,
-    row.baseline.price
-      ? `Ставка по исходной смете: ${formatDisplayValue(row.baseline.price)}.`
-      : undefined,
-    `Вклад в тариф по исходной смете: ${formatReglamentTariffValue(row.baseline.tariff_per_sotka_month)}.`,
-    `Сумма за год по исходной смете: ${formatReglamentAnnualMoney(row.baseline.annual_gross)}.`,
-  ]
-    .filter((part): part is string => Boolean(part))
-    .join(' ');
-const estimateRowSearchSources = (row: PayloadRow): string =>
-  `Источники: ${row.source_refs.map(formatEstimateSourceRefLabel).join('; ')}.`;
-const missingFieldHint = (
-  row: PayloadRow,
-  key: BasicDisplayFieldKey,
-): MissingFieldHint => {
-  const tooltipId = `reglament-missing-${key}-${row.id}`;
-
-  if (key === 'price') {
-    return {
-      label: 'нет ставки',
-      reason:
-        'В исходной смете нет отдельной цены за единицу. Позиция хранится как официальная годовая сумма; менять ее можно в деталях через состав расчета.',
-      detail: formatReglamentAnnualMoney(row.baseline.annual_gross),
-      tooltipId,
-    };
-  }
-
-  if (key === 'frequency') {
-    return {
-      label: 'нет кратности',
-      reason:
-        'В исходной смете нет одной периодичности для всей строки. Строка считается по годовому расчету или составу работ.',
-      tooltipId,
-    };
-  }
-
-  return {
-    label: 'нет единой базы',
-    reason:
-      'В исходной смете эта позиция собрана из нескольких работ или объектов, поэтому нет одного объема, который можно безопасно менять как множитель',
-    tooltipId,
-  };
-};
-const breakdownFields = [
-  { key: 'primary_salary', label: 'Основная зарплата' },
-  { key: 'machinist_salary', label: 'Зарплата машинистов' },
-  { key: 'fot', label: 'ФОТ' },
-  { key: 'machines', label: 'Машины и механизмы' },
-  { key: 'materials', label: 'Материалы' },
-  { key: 'contractors', label: 'Услуги подрядчиков' },
-  { key: 'insurance', label: 'Страховые взносы' },
-  { key: 'overhead', label: 'Общеэксплуатационные расходы' },
-  { key: 'profit', label: 'Прибыль' },
-  { key: 'usn', label: 'УСН' },
-  { key: 'income', label: 'Доходы всего' },
-  { key: 'vat', label: 'НДС' },
-  { key: 'gross', label: 'Итого с НДС' },
-] as const satisfies readonly {
-  readonly key: BreakdownFieldKey;
-  readonly label: string;
-}[];
-const inlineBreakdownFieldKeys = [
-  'primary_salary',
-  'machinist_salary',
-  'machines',
-  'materials',
-  'contractors',
-] as const satisfies readonly ExpertNumberFieldKey[];
-const inlineBreakdownFieldKeySet: ReadonlySet<EditableFieldKey> = new Set(
-  inlineBreakdownFieldKeys,
-);
-const expertFieldKeys = [
-  'fixed_price',
-  'primary_salary',
-  'machinist_salary',
-  'machines',
-  'materials',
-  'contractors',
-  'insurance_rate',
-  'overhead_rate',
-  'profit_rate',
-  'usn_rate',
-  'vat_rate',
-] as const satisfies readonly ExpertNumberFieldKey[];
-const expertFieldKeySet: ReadonlySet<EditableFieldKey> = new Set(
-  expertFieldKeys,
-);
-const isExpertNumberFieldKey = (
-  value: EditableFieldKey,
-): value is ExpertNumberFieldKey => expertFieldKeySet.has(value);
-const isInlineBreakdownControl = (
-  control: NumberControl<ExpertNumberFieldKey>,
-): boolean => inlineBreakdownFieldKeySet.has(control.key);
-const fieldValue = (
-  row: PayloadRow,
-  key: BasicNumberFieldKey,
-): number | undefined => {
-  if (key === 'volume') {
-    return row.baseline.base?.value;
-  }
-
-  if (key === 'frequency') {
-    return row.baseline.frequency?.value;
-  }
-
-  if (key === 'rate') {
-    return row.baseline.price?.value;
-  }
-
-  return undefined;
-};
-const fieldUnit = (
-  row: PayloadRow,
-  key: BasicNumberFieldKey,
-  fieldUnitValue?: string,
-): string | undefined => {
-  if (key === 'volume') {
-    return row.baseline.base?.unit;
-  }
-
-  if (key === 'frequency') {
-    return row.baseline.frequency?.unit;
-  }
-
-  if (key === 'rate') {
-    return row.baseline.price?.unit;
-  }
-
-  return fieldUnitValue;
-};
-const numberControl = (
-  row: PayloadRow,
-  key: BasicNumberFieldKey,
-): NumberControl<BasicNumberFieldKey> | undefined => {
-  const field = row.editable_fields.find(
-    (item) => item.key === key && item.level === 'basic',
-  );
-  const value = fieldValue(row, key);
-
-  if (!field || value === undefined) {
-    return undefined;
-  }
-
-  return {
-    key,
-    label: field.label,
-    value,
-    unit: fieldUnit(row, key, field.unit),
-  };
-};
-const expertFieldValue = (
-  row: PayloadRow,
-  key: ExpertNumberFieldKey,
-): number => {
-  if (key === 'fixed_price') {
-    return row.baseline.annual_gross;
-  }
-
-  if (key === 'insurance_rate') {
-    return payload.coefficients.insurance_rate;
-  }
-
-  if (key === 'overhead_rate') {
-    return payload.coefficients.overhead_rate;
-  }
-
-  if (key === 'profit_rate') {
-    return payload.coefficients.profit_rate;
-  }
-
-  if (key === 'usn_rate') {
-    return payload.coefficients.usn_rate;
-  }
-
-  if (key === 'vat_rate') {
-    return payload.coefficients.vat_rate;
-  }
-
-  return row.baseline.breakdown[key];
-};
-const expertNumberControls = (
-  row: PayloadRow,
-): readonly NumberControl<ExpertNumberFieldKey>[] =>
-  row.editable_fields.flatMap((field) => {
-    if (field.level !== 'expert' || !isExpertNumberFieldKey(field.key)) {
-      return [];
-    }
-
-    const value = expertFieldValue(row, field.key);
-
-    return [
-      {
-        key: field.key,
-        label: field.label,
-        value,
-        unit: field.unit ?? (field.key.endsWith('_rate') ? 'доля' : '₽/год'),
-      },
-    ];
-  });
-const inlineBreakdownControls = (
-  controls: readonly NumberControl<ExpertNumberFieldKey>[],
-): readonly NumberControl<ExpertNumberFieldKey>[] =>
-  controls.filter(isInlineBreakdownControl);
-const extraExpertControls = (
-  controls: readonly NumberControl<ExpertNumberFieldKey>[],
-): readonly NumberControl<ExpertNumberFieldKey>[] =>
-  controls.filter((control) => !isInlineBreakdownControl(control));
-const hasEnabledControl = (row: PayloadRow): boolean =>
-  row.editable_fields.some(
-    (field) => field.key === 'enabled' && field.level === 'basic',
-  );
-const viewSections = htmlSections.map((section) => ({
-  ...section,
-  rows: section.rows.map((row) => {
-    const expert = expertNumberControls(row);
-
-    return {
-      ...row,
-      titleId: `reglament-row-title-${row.id}`,
-      searchText: estimateRowSearchText(row),
-      searchSources: estimateRowSearchSources(row),
-      controls: {
-        enabled: hasEnabledControl(row),
-        base: numberControl(row, 'volume'),
-        frequency: numberControl(row, 'frequency'),
-        rate: numberControl(row, 'rate'),
-        breakdown: inlineBreakdownControls(expert),
-        expert: extraExpertControls(expert),
-      },
-      missing: {
-        base: missingFieldHint(row, 'base'),
-        frequency: missingFieldHint(row, 'frequency'),
-        rate: missingFieldHint(row, 'price'),
-      },
-    };
-  }),
-}));
-const editorConfigJson = JSON.stringify({
-  rows: viewSections.flatMap((section) =>
-    section.rows.map((row) => ({
-      id: row.id,
-      breakdown: row.controls.breakdown,
-      expert: row.controls.expert,
-    })),
-  ),
-} satisfies ReglamentEditorConfig).replaceAll('<', '\\u003c');
-const inputErrorId = (rowId: string, key: EditableFieldKey): string =>
-  `reglament-error-${rowId}-${key}`;
 ---
 
 <BaseLayout
   title={title}
   description={description}
   canonical={reglamentUrl()}
-  keywords={keywords}
   schema={schema}
   search={search}
 >
-  <main class="ui-page reglament-page" data-reglament-calculator>
-    <script
-      type="application/json"
-      data-reglament-calculation-input
-      set:html={calculationInputJson}
-    />
-    <section class="ui-page-header">
-      <div class="reglament-header">
-        <div class="ui-page-header-stack">
-          <Breadcrumbs items={breadcrumbs} />
-
-          <div class="reglament-intro" data-pagefind-body>
-            <PageHeading
-              title="Калькулятор тарифа по смете 2026"
-              headingAttributes={{ id: 'tariff-calculator-title' }}
-            >
-              <Fragment slot="subtitle">
-                <p>
-                  Смета разложена на разделы и строки. Меняйте объемы,
-                  периодичность и цены: калькулятор сразу пересчитает тариф в{' '}
-                  <span class="reglament-emphasis" data-pagefind-weight="5">
-                    ₽/сотка за месяц
-                  </span>{' '}
-                  и покажет, как изменилась итоговая сумма.
-                </p>
-                <p>
-                  Для проверки по полному регламенту рядом есть справочники:{' '}
-                  <a
-                    class="site-text-link reglament-link"
-                    href={reglamentAssetsUrl()}
-                  >
-                    что входит в общее имущество
-                  </a>{' '}
-                  и{' '}
-                  <a
-                    class="site-text-link reglament-link"
-                    href={reglamentServicesUrl()}
-                  >
-                    какие услуги указаны в регламенте
-                  </a>
-                  .
-                </p>
-              </Fragment>
-            </PageHeading>
+  <main class="ui-page">
+    <div class="ui-page-header">
+      <div class="ui-page-header-stack">
+        <Breadcrumbs items={breadcrumbs} />
+        <div data-pagefind-body>
+          <PageHeading title="Регламент на 2026 год">
+            <p slot="subtitle">
+              ОК Комфорт обосновывает тариф регламентом. В смету компания
+              включила расходы на обслуживание нескольких посёлков.
+            </p>
+          </PageHeading>
+          <div class="overview">
+            <div class="comparison">
+              <dl class="rates">
+                <div>
+                  <dt>Было&nbsp;</dt>
+                  <dd>
+                    <strong>
+                      544&nbsp;<span class="ui-unit">₽</span>
+                    </strong>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Начисляют&nbsp;</dt>
+                  <dd>
+                    <strong>
+                      815&nbsp;<span class="ui-unit">₽</span>
+                    </strong>
+                  </dd>
+                </div>
+                <div>
+                  <dt>По смете&nbsp;</dt>
+                  <dd>
+                    <strong>
+                      902&nbsp;<span class="ui-unit">₽</span>
+                    </strong>
+                  </dd>
+                </div>
+              </dl>
+              <p>За сотку в месяц</p>
+            </div>
+            <div class="scenarios">
+              <p class="ui-copy">
+                На полив дорог и очистку канав в смете приходится{' '}
+                <strong>544&nbsp;₽</strong> за сотку в месяц. Да, как старый
+                тариф целиком.
+              </p>
+              <a
+                class="ui-btn ui-btn-md ui-btn-solid"
+                href={reglamentScenariosUrl()}
+              >
+                Аномалии сметы
+              </a>
+            </div>
           </div>
+          <ul class="resources">
+            <li>
+              <ResourceLink
+                class="ui-link"
+                href={reglamentFullSourcePdfUrl()}
+                type="application/pdf"
+                reload
+              >
+                Полный регламент (PDF)
+              </ResourceLink>
+              <p>
+                Перечень услуг и периодичность работ смотрите в приложении
+                №&nbsp;4 на странице&nbsp;135 регламента.
+              </p>
+            </li>
+            <li>
+              <a class="ui-link" href={reglamentAssetsUrl()}>
+                Общее имущество
+              </a>
+              <p>
+                В описи можно сравнить площадь дорог и длину ливневых траншей в
+                четырёх посёлках.
+              </p>
+            </li>
+          </ul>
         </div>
-
-        <div class="reglament-totals" aria-label="Итоги сметы">
-          <div class="reglament-total reglament-total--divided">
-            <p class="reglament-total__label">Официальный тариф</p>
-            <p class="reglament-total__value">
-              {formatReglamentNumber(payload.official.tariff_per_sotka_month)}
-              <span class="ui-unit">{'\u00a0₽/сотка'}</span>
-            </p>
-            <p class="reglament-total__note">
-              {formatReglamentAnnualMoney(payload.official.annual_gross)}
-            </p>
-          </div>
-          <div class="reglament-total reglament-total--divided reglament-total--current">
-            <p class="reglament-total__label">Текущий пересчет</p>
-            <p class="reglament-total__value" data-reglament-current-tariff>
-              {formatReglamentNumber(payload.computed.tariff_per_sotka_month)}
-              <span class="ui-unit">{'\u00a0₽/сотка'}</span>
-            </p>
-            <p class="reglament-total__note" data-reglament-current-annual>
-              {formatReglamentAnnualMoney(payload.computed.annual_gross)}
-            </p>
-          </div>
-          <div class="reglament-total">
-            <p class="reglament-total__label">Разница</p>
-            <p class="reglament-total__value" data-reglament-current-delta>
-              {formatReglamentSignedNumber(
-                payload.computed.delta_tariff_per_sotka_month,
-              )}
-              <span class="ui-unit">{'\u00a0₽'}</span>
-            </p>
-            <p class="reglament-total__note">к официальному тарифу</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="reglament-sticky-total">
-      <div class="reglament-sticky-total__inner">
-        <button
-          class="reglament-reset"
-          type="button"
-          data-reglament-reset
-          hidden
-        >
-          <span class="reglament-reset__long">Сбросить</span>
-          <span class="reglament-reset__short">Сброс</span>
-        </button>
-        <span class="ui-visually-hidden">Текущий тариф</span>
-        <span class="reglament-sticky-total__values">
-          <span
-            class="reglament-sticky-total-original"
-            data-reglament-current-original-tariff
-            hidden
-          >
-            {formatReglamentNumber(payload.official.tariff_per_sotka_month)}
-          </span>
-          <span
-            class="reglament-sticky-total-arrow"
-            data-reglament-current-tariff-arrow
-            aria-hidden="true"
-            hidden
-          >
-            →
-          </span>
-          <strong
-            class="reglament-sticky-total__current"
-            data-reglament-current-tariff
-            data-reglament-current-tariff-tone
-          >
-            {formatReglamentNumber(payload.computed.tariff_per_sotka_month)}
-            <span class="ui-unit">{'\u00a0₽/сотка'}</span>
-          </strong>
-        </span>
       </div>
     </div>
-
-    <section
-      class="reglament-sections"
-      aria-labelledby="estimate-sections-title"
-    >
-      <div class="reglament-sections__inner">
-        <div class="reglament-sections__intro" data-pagefind-body>
-          <h2 id="estimate-sections-title" class="ui-group-title">
-            Разделы сметы
-          </h2>
-          <p class="reglament-sections__description">
-            В строках главным числом показан вклад в тариф. Годовые суммы
-            оставлены в деталях и источниках, чтобы можно было свериться с PDF.
-          </p>
-        </div>
-
-        {viewSections.map((section) => (
-          <section aria-labelledby={section.id}>
-            <div class="reglament-section-header">
-              <div class="reglament-section-heading" data-pagefind-body>
-                <h3
-                  id={section.id}
-                  class="ui-card-title"
-                  data-pagefind-weight="1.5"
-                >
-                  {section.title}
-                </h3>
-                <p class="reglament-section-sources" data-pagefind-weight="0.3">
-                  Источники раздела:{' '}
-                  {section.source_refs.map((ref, index) => (
-                    <>
-                      {index > 0 && '; '}
-                      <ResourceLink
-                        class="ui-link reglament-source-link"
-                        href={ref.pdf_url}
-                        type="application/pdf"
-                        reload
-                      >
-                        {formatEstimateSourceRefLabel(ref)}
-                      </ResourceLink>
-                    </>
-                  ))}
-                </p>
-              </div>
-              <div class="reglament-section-total">
-                <p
-                  class="reglament-section-total__tariff"
-                  data-reglament-section-tariff={section.id}
-                >
-                  {formatReglamentNumber(
-                    section.official.tariff_per_sotka_month,
-                  )}
-                  <span class="ui-unit">{'\u00a0₽/сотка'}</span>
-                </p>
-                <p
-                  class="reglament-section-total__annual"
-                  data-reglament-section-annual={section.id}
-                >
-                  {formatReglamentAnnualMoney(section.official.annual_gross)}
-                </p>
-                <p
-                  class="reglament-section-total__delta"
-                  data-reglament-section-delta={section.id}
-                >
-                  {formatReglamentMoneyDelta(
-                    section.computed.delta_tariff_per_sotka_month,
-                  )}
-                </p>
-              </div>
-            </div>
-
-            <div
-              class="reglament-table-shell ui-sticky-table-shell"
-              data-ui-sticky-table-shell
-            >
-              <table class="reglament-table">
-                <caption class="ui-visually-hidden">{section.title}</caption>
-                <thead class="reglament-table__head">
-                  <tr>
-                    <th class="reglament-table__header reglament-table__header--work">
-                      Работа
-                    </th>
-                    <th class="reglament-table__header reglament-table__header--base">
-                      База
-                    </th>
-                    <th class="reglament-table__header reglament-table__header--frequency">
-                      Периодичность
-                    </th>
-                    <th class="reglament-table__header reglament-table__header--rate">
-                      Цена/ставка
-                    </th>
-                    <th class="reglament-table__header reglament-table__header--contribution">
-                      Вклад в тариф
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {section.rows.map((row) => (
-                    <>
-                      <tr>
-                        <td class="reglament-table__cell">
-                          <div class="reglament-row-copy" data-pagefind-body>
-                            <div class="reglament-row-heading">
-                              {row.controls.enabled && (
-                                <input
-                                  class="reglament-checkbox"
-                                  type="checkbox"
-                                  checked={row.baseline.is_enabled}
-                                  aria-labelledby={row.titleId}
-                                  data-pagefind-ignore="all"
-                                  data-reglament-field="enabled"
-                                  data-reglament-row-id={row.id}
-                                  data-reglament-baseline={String(
-                                    row.baseline.is_enabled,
-                                  )}
-                                />
-                              )}
-                              <h4
-                                id={row.titleId}
-                                class="reglament-table-text reglament-row-title"
-                                data-pagefind-weight="2"
-                              >
-                                {row.title}
-                              </h4>
-                            </div>
-                            <p class="ui-visually-hidden" aria-hidden="true">
-                              {row.searchText}
-                            </p>
-                            <p
-                              class="ui-visually-hidden"
-                              aria-hidden="true"
-                              data-pagefind-weight="0.3"
-                            >
-                              {row.searchSources}
-                            </p>
-                          </div>
-                        </td>
-                        <td class="reglament-table__cell reglament-table__cell--muted">
-                          {row.controls.base ? (
-                            <label
-                              class="reglament-control"
-                              data-pagefind-ignore="all"
-                            >
-                              <span class="reglament-input-shell">
-                                <input
-                                  class="reglament-input"
-                                  type="text"
-                                  inputmode="decimal"
-                                  value={formatReglamentInputNumber(
-                                    row.controls.base.value,
-                                  )}
-                                  aria-label={`${row.title}: ${row.controls.base.label}`}
-                                  aria-describedby={inputErrorId(
-                                    row.id,
-                                    row.controls.base.key,
-                                  )}
-                                  data-reglament-field={row.controls.base.key}
-                                  data-reglament-row-id={row.id}
-                                  data-reglament-baseline={String(
-                                    row.controls.base.value,
-                                  )}
-                                />
-                                {row.controls.base.unit && (
-                                  <span class="reglament-input-unit">
-                                    {row.controls.base.unit}
-                                  </span>
-                                )}
-                              </span>
-                              <span
-                                id={inputErrorId(row.id, row.controls.base.key)}
-                                class="reglament-input-error"
-                                aria-live="polite"
-                                aria-atomic="true"
-                                hidden
-                              />
-                            </label>
-                          ) : row.baseline.base ? (
-                            <span class="reglament-table-text">
-                              {formatDisplayValue(row.baseline.base)}
-                            </span>
-                          ) : (
-                            <span
-                              class="reglament-table-text reglament-missing"
-                              data-pagefind-ignore="all"
-                            >
-                              <span class="reglament-missing__label">
-                                <span class="reglament-semibold">
-                                  {row.missing.base.label}
-                                </span>
-                                <span class="reglament-missing-help">
-                                  <button
-                                    class="reglament-missing-help-button"
-                                    type="button"
-                                    aria-label="Почему здесь нет поля ввода"
-                                    aria-describedby={
-                                      row.missing.base.tooltipId
-                                    }
-                                  >
-                                    ?
-                                  </button>
-                                  <span
-                                    id={row.missing.base.tooltipId}
-                                    class="reglament-missing-tooltip"
-                                    role="tooltip"
-                                  >
-                                    {row.missing.base.reason}
-                                  </span>
-                                </span>
-                              </span>
-                            </span>
-                          )}
-                        </td>
-                        <td class="reglament-table__cell reglament-table__cell--muted">
-                          {row.controls.frequency ? (
-                            <label
-                              class="reglament-control"
-                              data-pagefind-ignore="all"
-                            >
-                              <span class="reglament-input-shell">
-                                <input
-                                  class="reglament-input"
-                                  type="text"
-                                  inputmode="decimal"
-                                  value={formatReglamentInputNumber(
-                                    row.controls.frequency.value,
-                                  )}
-                                  aria-label={`${row.title}: ${row.controls.frequency.label}`}
-                                  aria-describedby={inputErrorId(
-                                    row.id,
-                                    row.controls.frequency.key,
-                                  )}
-                                  data-reglament-field={
-                                    row.controls.frequency.key
-                                  }
-                                  data-reglament-row-id={row.id}
-                                  data-reglament-baseline={String(
-                                    row.controls.frequency.value,
-                                  )}
-                                />
-                                {row.controls.frequency.unit && (
-                                  <span class="reglament-input-unit">
-                                    {row.controls.frequency.unit}
-                                  </span>
-                                )}
-                              </span>
-                              <span
-                                id={inputErrorId(
-                                  row.id,
-                                  row.controls.frequency.key,
-                                )}
-                                class="reglament-input-error"
-                                aria-live="polite"
-                                aria-atomic="true"
-                                hidden
-                              />
-                            </label>
-                          ) : row.baseline.frequency ? (
-                            <span class="reglament-table-text">
-                              {formatDisplayValue(row.baseline.frequency)}
-                            </span>
-                          ) : (
-                            <span
-                              class="reglament-table-text reglament-missing"
-                              data-pagefind-ignore="all"
-                            >
-                              <span class="reglament-missing__label">
-                                <span class="reglament-semibold">
-                                  {row.missing.frequency.label}
-                                </span>
-                                <span class="reglament-missing-help">
-                                  <button
-                                    class="reglament-missing-help-button"
-                                    type="button"
-                                    aria-label="Почему здесь нет поля ввода"
-                                    aria-describedby={
-                                      row.missing.frequency.tooltipId
-                                    }
-                                  >
-                                    ?
-                                  </button>
-                                  <span
-                                    id={row.missing.frequency.tooltipId}
-                                    class="reglament-missing-tooltip"
-                                    role="tooltip"
-                                  >
-                                    {row.missing.frequency.reason}
-                                  </span>
-                                </span>
-                              </span>
-                            </span>
-                          )}
-                        </td>
-                        <td class="reglament-table__cell reglament-table__cell--muted">
-                          {row.controls.rate ? (
-                            <label
-                              class="reglament-control"
-                              data-pagefind-ignore="all"
-                            >
-                              <span class="reglament-input-shell">
-                                <input
-                                  class="reglament-input"
-                                  type="text"
-                                  inputmode="decimal"
-                                  value={formatReglamentInputNumber(
-                                    row.controls.rate.value,
-                                  )}
-                                  aria-label={`${row.title}: ${row.controls.rate.label}`}
-                                  aria-describedby={inputErrorId(
-                                    row.id,
-                                    row.controls.rate.key,
-                                  )}
-                                  data-reglament-field={row.controls.rate.key}
-                                  data-reglament-row-id={row.id}
-                                  data-reglament-baseline={String(
-                                    row.controls.rate.value,
-                                  )}
-                                />
-                                {row.controls.rate.unit && (
-                                  <span class="reglament-input-unit">
-                                    {row.controls.rate.unit}
-                                  </span>
-                                )}
-                              </span>
-                              <span
-                                id={inputErrorId(row.id, row.controls.rate.key)}
-                                class="reglament-input-error"
-                                aria-live="polite"
-                                aria-atomic="true"
-                                hidden
-                              />
-                            </label>
-                          ) : row.baseline.price ? (
-                            <span class="reglament-table-text">
-                              {formatDisplayValue(row.baseline.price)}
-                            </span>
-                          ) : (
-                            <span
-                              class="reglament-table-text reglament-missing"
-                              data-pagefind-ignore="all"
-                            >
-                              <span class="reglament-missing__label">
-                                <span class="reglament-semibold">
-                                  {row.missing.rate.label}
-                                </span>
-                                <span class="reglament-missing-help">
-                                  <button
-                                    class="reglament-missing-help-button"
-                                    type="button"
-                                    aria-label="Почему здесь нет поля ввода"
-                                    aria-describedby={
-                                      row.missing.rate.tooltipId
-                                    }
-                                  >
-                                    ?
-                                  </button>
-                                  <span
-                                    id={row.missing.rate.tooltipId}
-                                    class="reglament-missing-tooltip"
-                                    role="tooltip"
-                                  >
-                                    {row.missing.rate.reason}
-                                  </span>
-                                </span>
-                              </span>
-                              {row.missing.rate.detail && (
-                                <span class="reglament-missing__detail">
-                                  {row.missing.rate.detail}
-                                </span>
-                              )}
-                            </span>
-                          )}
-                        </td>
-                        <td
-                          class="reglament-table__cell reglament-table__cell--contribution"
-                          data-pagefind-ignore="all"
-                        >
-                          <span
-                            class="reglament-table-text"
-                            data-reglament-row-tariff={row.id}
-                          >
-                            {formatReglamentNumber(
-                              row.computed.tariff_per_sotka_month,
-                            )}
-                            <span class="ui-unit">{'\u00a0₽'}</span>
-                          </span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="reglament-details-cell" colspan="5">
-                          <details
-                            class="reglament-details"
-                            data-reglament-editor-row={row.id}
-                            data-reglament-editor-title-id={row.titleId}
-                          >
-                            <summary class="reglament-details-summary">
-                              <svg
-                                class="reglament-details-icon"
-                                viewBox="0 0 12 12"
-                                aria-hidden="true"
-                              >
-                                <path
-                                  d="M4.5 2.5 8 6l-3.5 3.5"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                  stroke-width="1.8"
-                                />
-                              </svg>
-                              <span>Детали расчета и источники</span>
-                            </summary>
-                            <div class="reglament-details__content">
-                              {row.description && (
-                                <p class="reglament-muted">{row.description}</p>
-                              )}
-
-                              <div class="reglament-details__summary">
-                                <div class="reglament-details__group">
-                                  <p class="reglament-details__label">
-                                    Источники
-                                  </p>
-                                  <ul class="reglament-details__list">
-                                    {row.source_refs.map((ref) => (
-                                      <li>
-                                        <ResourceLink
-                                          class="ui-link reglament-source-link"
-                                          href={ref.pdf_url}
-                                          type="application/pdf"
-                                          reload
-                                        >
-                                          {formatEstimateSourceRefLabel(ref)}
-                                        </ResourceLink>
-                                        {ref.note && (
-                                          <span class="reglament-source-note">
-                                            {ref.note}
-                                          </span>
-                                        )}
-                                      </li>
-                                    ))}
-                                  </ul>
-                                </div>
-                                <div
-                                  class="reglament-details__group"
-                                  data-pagefind-ignore="all"
-                                >
-                                  <p class="reglament-details__label">
-                                    Сумма за год
-                                  </p>
-                                  <p
-                                    class="reglament-details__annual"
-                                    data-reglament-row-annual={row.id}
-                                  >
-                                    {formatReglamentAnnualMoney(
-                                      row.computed.annual_gross,
-                                    )}
-                                  </p>
-                                </div>
-                              </div>
-
-                              <div
-                                data-reglament-editor-host={row.id}
-                                data-pagefind-ignore="all"
-                              />
-                            </div>
-                          </details>
-                        </td>
-                      </tr>
-                    </>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        ))}
-      </div>
-    </section>
-
-    <script
-      type="application/json"
-      data-reglament-editor-config
-      set:html={editorConfigJson}
-    />
-    <template data-reglament-editor-template data-pagefind-ignore="all">
-      <div class="reglament-editor" data-reglament-editor>
-        <div class="reglament-editor__section">
-          <p class="reglament-editor__label">Состав расчета</p>
-          <dl class="reglament-breakdown">
-            {breakdownFields.map((field) => (
-              <div
-                class="reglament-breakdown__row"
-                data-reglament-breakdown-row={field.key}
-              >
-                <dt class="reglament-breakdown__term">{field.label}</dt>
-                <dd
-                  class="reglament-breakdown__value"
-                  data-reglament-breakdown-value
-                />
-              </div>
-            ))}
-          </dl>
-        </div>
-
-        <fieldset class="reglament-expert-fields" data-reglament-expert-fields>
-          <legend class="reglament-editor__label">Дополнительные поля</legend>
-          <div
-            class="reglament-expert-fields__list"
-            data-reglament-expert-fields-list
-          ></div>
-        </fieldset>
-      </div>
-    </template>
-
-    <template data-reglament-inline-control-template data-pagefind-ignore="all">
-      <label class="reglament-control">
-        <span class="ui-visually-hidden" data-reglament-control-label></span>
-        <span class="reglament-input-shell">
-          <input
-            class="reglament-input reglament-input--inline"
-            type="text"
-            inputmode="decimal"
-          />
-          <span class="reglament-input-unit" data-reglament-control-unit></span>
-        </span>
-        <span
-          class="reglament-input-error"
-          aria-live="polite"
-          aria-atomic="true"
-          data-reglament-control-error
-          hidden
-        ></span>
-      </label>
-    </template>
-
-    <template data-reglament-expert-control-template data-pagefind-ignore="all">
-      <label class="reglament-control reglament-control--expert">
-        <span
-          class="reglament-control__label"
-          data-reglament-control-visible-label
-        ></span>
-        <span class="reglament-input-shell">
-          <input class="reglament-input" type="text" inputmode="decimal" />
-          <span class="reglament-input-unit" data-reglament-control-unit></span>
-        </span>
-        <span
-          class="reglament-input-error"
-          aria-live="polite"
-          aria-atomic="true"
-          data-reglament-control-error
-          hidden
-        ></span>
-      </label>
-    </template>
   </main>
-
-  <style>
-    .reglament-page {
-      padding-block-end: 2rem;
-    }
-
-    .reglament-header {
-      max-width: 64rem;
-    }
-
-    .reglament-header,
-    .reglament-editor,
-    .reglament-details__content {
-      display: grid;
-    }
-
-    .reglament-header {
-      gap: 1.5rem;
-    }
-
-    .reglament-editor,
-    .reglament-details__content {
-      gap: 1rem;
-    }
-
-    .reglament-intro {
-      max-width: 56rem;
-    }
-
-    .reglament-emphasis,
-    .reglament-semibold {
-      font-weight: 600;
-    }
-
-    .reglament-link {
-      font-weight: 400;
-    }
-
-    .reglament-emphasis {
-      color: var(--color-text);
-    }
-
-    .reglament-totals {
-      display: grid;
-      overflow: hidden;
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-xl);
-      background: var(--color-surface);
-    }
-
-    .reglament-total {
-      padding: 1rem 1.125rem;
-    }
-
-    .reglament-total--current {
-      background: var(--color-primary-soft);
-    }
-
-    .reglament-total--current .reglament-total__label {
-      color: var(--color-primary);
-      font-weight: 600;
-    }
-
-    .reglament-total--current .reglament-total__value {
-      font-size: 2rem;
-    }
-
-    .reglament-totals .ui-unit {
-      font-size: 0.875rem;
-    }
-
-    .reglament-total--divided {
-      border-block-end: 1px solid var(--color-border);
-    }
-
-    .reglament-total__label,
-    .reglament-details__label,
-    .reglament-editor__label {
-      color: var(--color-text-muted);
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
-    .reglament-total__label {
-      font-size: 0.875rem;
-      font-weight: 400;
-      line-height: 1.5;
-      letter-spacing: normal;
-      text-transform: none;
-    }
-
-    .reglament-total__value,
-    .reglament-section-total__tariff,
-    .reglament-sticky-total__values,
-    .reglament-table input,
-    .reglament-table__cell--contribution,
-    .reglament-total__note,
-    .reglament-section-total__annual {
-      font-variant-numeric: tabular-nums;
-    }
-
-    .reglament-total__value {
-      margin-block-start: 0.5rem;
-      color: var(--color-text);
-      font-size: 1.5rem;
-      font-weight: 600;
-      letter-spacing: normal;
-      line-height: 2.5rem;
-    }
-
-    .reglament-total__note {
-      margin-block-start: 0.25rem;
-      color: var(--color-text-muted);
-      font-size: 0.875rem;
-      line-height: 1.5;
-    }
-
-    .reglament-sticky-total {
-      position: sticky;
-      top: var(--site-sticky-offset);
-      z-index: 20;
-      padding: 0.25rem var(--page-content-inset);
-      border-block: 1px solid var(--color-border);
-      background: var(--surface-glass-muted);
-      -webkit-backdrop-filter: var(--surface-glass-filter);
-      backdrop-filter: var(--surface-glass-filter);
-      box-shadow: var(--shadow-1);
-    }
-
-    .reglament-sticky-total__inner {
-      display: flex;
-      width: 100%;
-      height: 2.25rem;
-      max-width: 72rem;
-      align-items: center;
-      gap: 0.75rem;
-      overflow: hidden;
-      color: var(--color-text-muted);
-      font-size: 0.75rem;
-      line-height: 1rem;
-      white-space: nowrap;
-    }
-
-    .reglament-reset {
-      flex-shrink: 0;
-      padding: 0.125rem 0.625rem;
-      border: 1px solid var(--color-border-strong);
-      border-radius: var(--radius-lg);
-      background: var(--color-surface);
-      color: var(--color-primary);
-      cursor: pointer;
-      font-size: 0.75rem;
-      font-weight: 600;
-      line-height: 1rem;
-    }
-
-    .reglament-reset:hover {
-      border-color: var(--color-primary);
-      background: var(--color-surface-muted);
-    }
-
-    .reglament-reset__long {
-      display: none;
-    }
-
-    .reglament-sticky-total__values {
-      display: flex;
-      min-width: 0;
-      margin-inline-start: auto;
-      align-items: baseline;
-      justify-content: flex-end;
-      gap: 0.375rem;
-      text-align: end;
-    }
-
-    .reglament-sticky-total-original {
-      flex-shrink: 0;
-      color: var(--color-text-muted);
-      font-size: 0.8125rem;
-      font-weight: 600;
-      opacity: 0.58;
-    }
-
-    .reglament-sticky-total-arrow {
-      flex-shrink: 0;
-      color: var(--color-text-muted);
-      font-size: 0.875rem;
-      font-weight: 600;
-      opacity: 0.52;
-      transform: translateY(-0.04em);
-    }
-
-    .reglament-sticky-total__current {
-      min-width: 0;
-      overflow: hidden;
-      color: var(--color-text);
-      font-size: 1rem;
-      line-height: 1.5rem;
-      text-overflow: ellipsis;
-      transition: color 150ms;
-      white-space: nowrap;
-    }
-
-    .reglament-sections {
-      padding-inline: var(--page-content-inset);
-    }
-
-    .reglament-sections__inner {
-      display: grid;
-      max-width: 72rem;
-      gap: 2.5rem;
-    }
-
-    .reglament-sections__intro {
-      display: grid;
-      max-width: 48rem;
-      gap: 0.5rem;
-    }
-
-    .reglament-sections__description {
-      color: var(--color-text-muted);
-      font-size: 0.875rem;
-      line-height: 1.5rem;
-    }
-
-    .reglament-section-header {
-      display: flex;
-      margin-block-end: 1rem;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-
-    .reglament-section-heading {
-      display: grid;
-      gap: 0.375rem;
-    }
-
-    .reglament-section-sources {
-      color: var(--color-text-muted);
-      font-size: 0.875rem;
-      line-height: 1.5;
-    }
-
-    .reglament-source-link {
-      color: var(--color-primary);
-    }
-
-    .reglament-section-total {
-      flex-shrink: 0;
-      text-align: start;
-    }
-
-    .reglament-section-total__tariff {
-      color: var(--color-text);
-      font-size: 1.125rem;
-      font-weight: 600;
-      letter-spacing: normal;
-      line-height: 1.75rem;
-    }
-
-    .reglament-section-total__annual,
-    .reglament-section-total__delta {
-      color: var(--color-text-muted);
-      font-size: 0.875rem;
-      line-height: 1.5;
-    }
-
-    .reglament-section-total__delta {
-      font-weight: 400;
-    }
-
-    .reglament-table-shell {
-      margin-inline: calc(-1 * var(--page-content-inset));
-      border-block: 1px solid var(--color-border);
-      background-color: var(--color-surface);
-    }
-
-    .reglament-table {
-      width: 100%;
-      min-width: 48rem;
-      border-spacing: 0;
-      border-collapse: separate;
-      font-size: 0.875rem;
-      line-height: 1.25rem;
-      text-align: start;
-    }
-
-    .reglament-table__head {
-      color: var(--color-text-muted);
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      line-height: 1rem;
-      text-transform: uppercase;
-    }
-
-    .reglament-table__header {
-      position: sticky;
-      top: var(--ui-sticky-table-header-top);
-      z-index: 10;
-      padding: 0.625rem 1rem;
-      border-block-end: 1px solid var(--color-border);
-      background: var(--color-surface-muted);
-      vertical-align: bottom;
-    }
-
-    .reglament-table__header--work {
-      width: 32%;
-    }
-
-    .reglament-table__header--base {
-      width: 18%;
-    }
-
-    .reglament-table__header--frequency,
-    .reglament-table__header--rate {
-      width: 14%;
-    }
-
-    .reglament-table__header--contribution {
-      width: 22%;
-      text-align: end;
-    }
-
-    .reglament-table__cell {
-      padding: 0.625rem 1rem;
-      border-block-start: 1px solid var(--color-border);
-      vertical-align: top;
-    }
-
-    .reglament-table__cell--muted,
-    .reglament-muted,
-    .reglament-source-note {
-      color: var(--color-text-muted);
-    }
-
-    .reglament-table__cell--contribution {
-      color: var(--color-text);
-      font-weight: 600;
-      text-align: end;
-    }
-
-    .reglament-row-copy {
-      display: grid;
-      gap: 0.375rem;
-    }
-
-    .reglament-row-heading {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.5rem;
-    }
-
-    .reglament-checkbox {
-      width: 1rem;
-      height: 1rem;
-      margin-block-start: 0.5rem;
-      flex-shrink: 0;
-      border-color: var(--color-border);
-      border-radius: var(--radius-sm);
-      accent-color: var(--color-primary);
-    }
-
-    .reglament-checkbox:focus-visible {
-      outline: 2px solid var(--color-focus);
-      outline-offset: 2px;
-    }
-
-    .reglament-table-text {
-      display: block;
-      padding-block-start: 0.4375rem;
-      line-height: 1.375;
-    }
-
-    .reglament-row-title {
-      min-width: 0;
-      flex: 1 1 0%;
-      color: var(--color-text);
-      font-family: var(--font-body);
-      font-weight: 600;
-    }
-
-    .reglament-control {
-      display: block;
-    }
-
-    .reglament-control--expert,
-    .reglament-missing,
-    .reglament-details__group,
-    .reglament-details__list {
-      display: grid;
-      gap: 0.25rem;
-    }
-
-    .reglament-input-shell {
-      display: inline-flex;
-      max-width: 100%;
-      overflow: hidden;
-      border: 1px solid var(--color-border-strong);
-      border-radius: var(--radius-lg);
-      background: var(--color-surface);
-      vertical-align: top;
-      transition:
-        border-color 150ms,
-        box-shadow 150ms;
-      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .reglament-input-shell:focus-within {
-      border-color: var(--color-primary);
-      outline: 2px solid var(--color-focus);
-      outline-offset: -2px;
-    }
-
-    .reglament-input-shell:has(.reglament-input[aria-invalid='true']) {
-      border-color: var(--color-danger);
-    }
-
-    .reglament-input {
-      width: 6.25rem;
-      min-width: 0;
-      padding: 0.375rem 0.625rem;
-      border: 0;
-      background: transparent;
-      color: var(--color-text);
-      font-size: 0.875rem;
-      font-weight: 600;
-      line-height: 1.25rem;
-      outline: none;
-    }
-
-    .reglament-input--inline {
-      width: 7.5rem;
-      text-align: end;
-    }
-
-    .reglament-input[aria-invalid='true'] {
-      color: var(--color-danger-text);
-    }
-
-    .reglament-input-unit {
-      display: flex;
-      flex-shrink: 0;
-      align-items: center;
-      padding-inline: 0.5rem;
-      border-inline-start: 1px solid var(--color-border);
-      background: var(--color-surface-muted);
-      color: var(--color-text-muted);
-      font-size: 0.6875rem;
-      font-weight: 600;
-      line-height: 1;
-    }
-
-    .reglament-input-error {
-      display: block;
-      max-width: 13rem;
-      margin-block-start: 0.25rem;
-      color: var(--color-danger);
-      font-size: 0.75rem;
-      font-weight: 600;
-      line-height: 1rem;
-    }
-
-    .reglament-input-error[hidden] {
-      display: none;
-    }
-
-    .reglament-missing__label {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.375rem;
-    }
-
-    .reglament-missing__detail {
-      display: block;
-      color: var(--color-text);
-      font-size: 0.75rem;
-      font-weight: 600;
-      line-height: 1rem;
-    }
-
-    .reglament-details-cell {
-      padding: 0 1rem 0.75rem;
-      vertical-align: top;
-    }
-
-    .reglament-details {
-      max-width: calc(100vw - 2.875rem);
-      margin-inline-start: 0.375rem;
-      color: var(--color-text-muted);
-      font-size: 0.75rem;
-      line-height: 1.25rem;
-    }
-
-    .reglament-details-summary {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.375rem;
-      color: var(--color-primary);
-      cursor: pointer;
-      font-weight: 600;
-      list-style: none;
-      outline: none;
-      border-radius: var(--radius-lg);
-    }
-
-    .reglament-details-summary:focus-visible {
-      box-shadow: 0 0 0 2px var(--color-focus);
-    }
-
-    .reglament-details-summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .reglament-details-icon {
-      width: 0.75rem;
-      height: 0.75rem;
-      flex-shrink: 0;
-      transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    details[open] .reglament-details-icon {
-      transform: rotate(90deg);
-    }
-
-    .reglament-details__content {
-      margin-block-start: 0.75rem;
-      padding-inline-start: 0.75rem;
-      border-inline-start: 1px solid var(--color-border);
-    }
-
-    .reglament-details__summary {
-      display: grid;
-      gap: 0.75rem;
-    }
-
-    .reglament-source-note {
-      display: block;
-    }
-
-    .reglament-details__annual {
-      color: var(--color-text);
-      font-weight: 600;
-    }
-
-    .reglament-editor__section {
-      display: grid;
-      gap: 0.5rem;
-    }
-
-    .reglament-breakdown {
-      display: grid;
-      column-gap: 0.75rem;
-      row-gap: 0.5rem;
-    }
-
-    .reglament-breakdown__row {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 0.75rem;
-      padding-block-end: 0.25rem;
-      border-block-end: 1px solid var(--color-border);
-    }
-
-    .reglament-breakdown__term,
-    .reglament-breakdown__value :global([data-reglament-row-breakdown]) {
-      padding-block-start: 0.375rem;
-    }
-
-    .reglament-breakdown__value {
-      min-width: 10rem;
-      color: var(--color-text);
-      font-weight: 600;
-      text-align: end;
-    }
-
-    .reglament-breakdown__value :global([data-reglament-row-breakdown]) {
-      display: block;
-    }
-
-    .reglament-expert-fields {
-      display: grid;
-      gap: 0.5rem;
-      padding-block-start: 0.75rem;
-      border-block-start: 1px solid var(--color-border);
-    }
-
-    .reglament-expert-fields__list {
-      display: grid;
-      gap: 0.5rem;
-    }
-
-    .reglament-control__label {
-      color: var(--color-text-muted);
-      font-weight: 600;
-    }
-
-    .reglament-missing-help {
-      position: relative;
-      display: inline-flex;
-      vertical-align: middle;
-    }
-
-    .reglament-missing-help-button {
-      display: inline-flex;
-      height: 1rem;
-      width: 1rem;
-      cursor: help;
-      align-items: center;
-      justify-content: center;
-      border-radius: var(--radius-full);
-      border: 1px solid var(--color-border-strong);
-      background: var(--color-surface);
-      color: var(--color-text-muted);
-      font-size: 0.6875rem;
-      font-weight: 600;
-      line-height: 1;
-    }
-
-    .reglament-missing-help-button:focus-visible {
-      outline: 2px solid var(--color-focus);
-      outline-offset: 2px;
-    }
-
-    .reglament-missing-tooltip {
-      position: absolute;
-      left: 0;
-      top: calc(100% + 0.35rem);
-      z-index: 30;
-      width: min(18rem, calc(100vw - 2rem));
-      border-radius: var(--radius-2xl);
-      border: 1px solid var(--color-border);
-      background: var(--surface-glass-reading);
-      -webkit-backdrop-filter: var(--surface-glass-filter);
-      backdrop-filter: var(--surface-glass-filter);
-      box-shadow: var(--surface-glass-highlight), var(--shadow-2);
-      color: var(--color-text);
-      font-size: 0.75rem;
-      font-weight: 600;
-      line-height: 1.45;
-      opacity: 0;
-      padding: 0.625rem 0.75rem;
-      pointer-events: none;
-      transform: translateY(-0.2rem);
-      transition:
-        opacity 120ms ease,
-        transform 120ms ease,
-        visibility 120ms ease;
-      visibility: hidden;
-    }
-
-    .reglament-missing-help:hover .reglament-missing-tooltip,
-    .reglament-missing-help:focus-within .reglament-missing-tooltip {
-      opacity: 1;
-      transform: translateY(0);
-      visibility: visible;
-    }
-
-    [data-reglament-delta-tone='negative'] {
-      color: var(--color-success);
-    }
-
-    [data-reglament-delta-tone='positive'] {
-      color: var(--color-danger);
-    }
-
-    [data-reglament-delta-tone='zero'] {
-      color: var(--color-text-muted);
-    }
-
-    @media (min-width: 40rem) {
-      .reglament-reset__long {
-        display: inline;
-      }
-
-      .reglament-reset__short {
-        display: none;
-      }
-
-      .reglament-table-shell {
-        margin-inline: 0;
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-xl);
-      }
-
-      .reglament-table__header--work {
-        border-start-start-radius: calc(var(--radius-xl) - 1px);
-      }
-
-      .reglament-table__header--contribution {
-        border-start-end-radius: calc(var(--radius-xl) - 1px);
-      }
-
-      .reglament-table-shell[data-ui-sticky-table-stuck]
-        .reglament-table__header--work {
-        border-start-start-radius: 0;
-      }
-
-      .reglament-table-shell[data-ui-sticky-table-stuck]
-        .reglament-table__header--contribution {
-        border-start-end-radius: 0;
-      }
-
-      .reglament-details {
-        max-width: calc(100vw - 6.375rem);
-      }
-
-      .reglament-details__summary,
-      .reglament-breakdown,
-      .reglament-expert-fields__list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    @media (min-width: 48rem) {
-      .reglament-page {
-        padding-block-end: 3rem;
-      }
-
-      .reglament-totals {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-
-      .reglament-total {
-        padding: 1.125rem 1.25rem;
-      }
-
-      .reglament-total--divided {
-        border-inline-end: 1px solid var(--color-border);
-        border-block-end: 0;
-      }
-
-      .reglament-sticky-total__inner,
-      .reglament-reset {
-        font-size: 0.875rem;
-        line-height: 1.25rem;
-      }
-
-      .reglament-reset {
-        padding-inline: 0.75rem;
-      }
-
-      .reglament-sticky-total-original {
-        font-size: 0.875rem;
-      }
-
-      .reglament-sticky-total-arrow,
-      .reglament-sticky-total__current {
-        font-size: 1rem;
-        line-height: 1.5rem;
-      }
-
-      .reglament-sticky-total__current {
-        font-size: 1.125rem;
-        line-height: 1.75rem;
-      }
-
-      .reglament-sections__description {
-        font-size: 1rem;
-        line-height: 1.75rem;
-      }
-
-      .reglament-section-header {
-        margin-block-end: 1.25rem;
-        flex-direction: row;
-        align-items: flex-end;
-        justify-content: space-between;
-      }
-
-      .reglament-section-total {
-        text-align: end;
-      }
-
-      .reglament-details__content {
-        padding-inline-start: 1rem;
-      }
-    }
-
-    @media (width < 64rem) {
-      .reglament-sections__inner > section {
-        position: relative;
-        min-width: 0;
-      }
-
-      .reglament-missing-help {
-        position: static;
-      }
-
-      .reglament-missing-tooltip {
-        left: 0;
-        top: auto;
-        width: min(18rem, 100%);
-        margin-top: 1.35rem;
-      }
-    }
-
-    @media (min-width: 64rem) {
-      .reglament-page {
-        padding-block-end: 4rem;
-      }
-
-      .reglament-table__header {
-        top: calc(var(--ui-sticky-table-header-top) + 2.875rem - 1px);
-      }
-
-      .reglament-details {
-        max-width: none;
-      }
-    }
-  </style>
-
-  <script>
-    import { bindReglamentCalculatorLazyHydration } from '@/lib/reglament/calculator-loader';
-
-    const hydrateCalculator = bindReglamentCalculatorLazyHydration();
-
-    hydrateCalculator();
-    document.addEventListener('astro:after-swap', hydrateCalculator);
-    document.addEventListener('astro:page-load', hydrateCalculator);
-  </script>
-  <StickyTableScript />
 </BaseLayout>
+
+<style>
+  .overview {
+    display: grid;
+    align-items: center;
+    gap: 1.25rem;
+    margin-block-start: 1.5rem;
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-primary-soft);
+  }
+
+  .rates {
+    display: grid;
+    grid-template-columns: auto auto auto;
+    justify-content: space-between;
+    gap: 0.375rem;
+    margin: 0;
+  }
+
+  .rates dt {
+    font-size: clamp(0.875rem, 4vw, 1rem);
+    font-weight: 600;
+  }
+
+  .rates dd {
+    margin: 0;
+  }
+
+  .comparison p {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+  }
+
+  .rates strong {
+    display: block;
+    margin-block: 0.375rem;
+    color: var(--color-text);
+    font-size: clamp(1.25rem, 7vw, 3.5rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+
+  .scenarios {
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .scenarios a {
+    width: 100%;
+    min-height: 3rem;
+    margin-block-start: 1rem;
+    font-size: 1.0625rem;
+  }
+
+  .resources {
+    display: grid;
+    gap: 1.25rem;
+    margin-block-start: 1.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .resources :global(.ui-link) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .resources p {
+    max-width: 48ch;
+    color: var(--color-text-muted);
+    line-height: 1.5;
+  }
+
+  @media (width >= 40rem) {
+    .resources {
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    .scenarios a {
+      width: auto;
+      padding-inline: 1.5rem;
+    }
+  }
+
+  @media (width >= 60rem) {
+    .overview {
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    .rates strong {
+      font-size: clamp(2rem, 3.6vw, 3rem);
+    }
+
+    .scenarios {
+      padding-block-start: 0;
+      padding-inline-start: 2rem;
+      border-block-start: 0;
+      border-inline-start: 1px solid var(--color-border);
+    }
+  }
+</style>

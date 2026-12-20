@@ -233,7 +233,7 @@ const estimateRow = (input: EstimateRowInput): EstimateRow => ({
 export const estimate2026 = {
   id: 'estimate-2026',
   year: 2026,
-  title: 'Калькулятор тарифа по смете 2026',
+  title: 'Смета регламента на 2026 год',
   tariff_area_sotki: TARIFF_AREA_SOTKI,
   coefficients,
   baseline: {

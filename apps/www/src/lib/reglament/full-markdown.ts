@@ -28,7 +28,7 @@ import {
   reglamentFull2026DataUrl,
   reglamentFullSourcePdfUrl,
   reglamentSourcePdfUrl,
-  reglamentServicesUrl
+  reglamentServicesMarkdownUrl
 } from './routes';
 
 type MarkdownNode = Parameters<typeof createMarkdownDocument>[0]['children'][number];
@@ -274,7 +274,7 @@ export const buildFullReglamentMarkdown = (): string =>
       linkedUrlRow('JSON-набор данных', reglamentFull2026DataUrl()),
       linkedUrlRow('PDF полного регламента', reglamentFullSourcePdfUrl()),
       linkedUrlRow('Общее имущество', reglamentAssetsUrl()),
-      linkedUrlRow('Услуги регламента', reglamentServicesUrl())
+      linkedUrlRow('Услуги регламента', reglamentServicesMarkdownUrl())
     ]),
     md.heading(2, 'Тематические файлы'),
     md.list([
@@ -367,7 +367,7 @@ export const buildFullReglamentServicesMarkdown = (): string =>
     md.list([
       linkedUrlRow('Индекс', reglamentFullMarkdownUrl()),
       linkedUrlRow('JSON-набор данных', reglamentFull2026DataUrl()),
-      linkedUrlRow('HTML-страница', reglamentServicesUrl())
+      linkedUrlRow('Сопоставление услуг со сметой', reglamentFullServiceMapMarkdownUrl())
     ]),
     md.heading(2, 'Сводка'),
     md.list([row('Услуг', String(fullReglamentDataset2026.services.length))]),

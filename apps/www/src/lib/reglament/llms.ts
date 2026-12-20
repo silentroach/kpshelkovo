@@ -12,7 +12,9 @@ import {
   reglamentFull2026DataUrl,
   reglamentFullMarkdownUrl,
   reglamentMarkdownUrl,
-  reglamentUrl
+  reglamentScenariosMarkdownUrl,
+  reglamentScenariosUrl,
+  reglamentServicesMarkdownUrl
 } from './routes';
 
 export const build = (): string =>
@@ -22,7 +24,7 @@ export const build = (): string =>
       'Обоснование тарифа по смете 2026: услуги, имущество, ресурсы и расчет с подтверждающими документами.',
     introduction: [
       md.paragraph(
-        'Смета описывает расчет затрат. Ее итог сам по себе не подтверждает сумму к оплате собственником. Для чтения и проверки выбирайте Markdown, для пересчета — JSON, для изменения параметров — калькулятор в браузере.'
+        'ОК Комфорт начисляет 815 ₽ за сотку в месяц. По смете получается 902,07 ₽. Калькулятор показывает, как меняется расчёт по смете при разных условиях. Начисления жителям он не пересчитывает.'
       )
     ],
     sections: [
@@ -44,9 +46,19 @@ export const build = (): string =>
             'индекс работ, материалов, машин, труда и контрольных итогов со ссылками на документы.'
           ),
           markdownLinkItem(
-            'Калькулятор в браузере',
-            absoluteUrl(reglamentUrl()),
-            'интерактивный пересчет при изменении параметров.'
+            'Услуги регламента',
+            absoluteUrl(reglamentServicesMarkdownUrl()),
+            'перечень работ и их периодичность.'
+          ),
+          markdownLinkItem(
+            'Аномалии сметы',
+            absoluteUrl(reglamentScenariosUrl()),
+            'калькулятор тарифа в браузере. Можно изменить площадь и частоту полива, ставки оплаты труда и учёт прибыли.'
+          ),
+          markdownLinkItem(
+            'Аномалии сметы в Markdown',
+            absoluteUrl(reglamentScenariosMarkdownUrl()),
+            'исходные условия, пояснения и источники для проверки расчёта.'
           ),
           markdownLinkItem(
             'Сравнение тарифов поселков',
@@ -65,7 +77,7 @@ export const build = (): string =>
               md.inlineCode('official'),
               md.text(' хранит итоги из документа, '),
               md.inlineCode('computed'),
-              md.text(' — пересчет движком, '),
+              md.text(' хранит расчёт без изменений, '),
               md.inlineCode('formulas'),
               md.text(' и '),
               md.inlineCode('caveats'),

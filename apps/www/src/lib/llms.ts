@@ -76,7 +76,7 @@ const sectionLinks = () =>
     markdownLinkItem(
       'Регламент и смета',
       registeredSurfaceUrl('reglament:llms'),
-      'расчет тарифа, услуги, имущество и ресурсы с источниками.'
+      'исходная смета, калькулятор тарифа, услуги, имущество и ресурсы с источниками.'
     ),
     markdownLinkItem(
       'База знаний',

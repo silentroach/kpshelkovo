@@ -33,8 +33,9 @@ import {
   reglamentLlmsPath,
   reglamentMarkdownPath,
   reglamentPath,
+  reglamentScenariosMarkdownPath,
+  reglamentScenariosPath,
   reglamentServicesMarkdownPath,
-  reglamentServicesPath,
   reglamentSourcePdfUrl
 } from './routes';
 import type {
@@ -670,7 +671,7 @@ export function catalog(root: string): Record<string, unknown> {
           {
             href: abs(root, reglamentMarkdownPath()),
             type: 'text/markdown',
-            'title*': star('Markdown-версия калькулятора тарифа по смете 2026')
+            'title*': star('Смета регламента на 2026 год в Markdown')
           },
           {
             href: abs(root, reglamentFullMarkdownPath()),
@@ -750,14 +751,19 @@ export function catalog(root: string): Record<string, unknown> {
             'title*': star('Markdown-версия общего имущества из полного регламента')
           },
           {
-            href: abs(root, reglamentServicesPath()),
+            href: abs(root, reglamentScenariosPath()),
             type: 'text/html',
-            'title*': star('Страница услуг и сопоставления со сметой')
+            'title*': star('Аномалии сметы')
+          },
+          {
+            href: abs(root, reglamentScenariosMarkdownPath()),
+            type: 'text/markdown',
+            'title*': star('Аномалии сметы в Markdown')
           },
           {
             href: abs(root, reglamentServicesMarkdownPath()),
             type: 'text/markdown',
-            'title*': star('Markdown-версия услуг и сопоставления со сметой')
+            'title*': star('Перечень услуг регламента в Markdown')
           },
           {
             href: reglamentFullSourcePdfUrl(),

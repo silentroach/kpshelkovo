@@ -8,6 +8,15 @@ import {
 } from './sitemap';
 
 describe('shouldIncludeSitemapPage', () => {
+  it('includes the calculator but omits the redirect to the Markdown service list', () => {
+    expect(shouldIncludeSitemapPage('https://kpshelkovo.online/815/regulation/bullshit/')).toBe(
+      true
+    );
+    expect(shouldIncludeSitemapPage('https://kpshelkovo.online/815/regulation/services/')).toBe(
+      false
+    );
+  });
+
   it('includes inventory contents but excludes offers and owners in every normalized URL form', () => {
     const contents = ['/ukogo/', '/ukogo/construction/', '/ukogo/construction/drill/'];
     const details = ['/ukogo/construction/drill/paid/', '/ukogo/owners/anna/'];

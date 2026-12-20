@@ -4,12 +4,7 @@ const stickyTableSelector = '[data-ui-sticky-table-shell]';
 const browserSessionKey = '__stickyTableBrowserSession';
 const scrollListenerCountKey = '__stickyTableScrollListenerCount';
 const resizeListenerCountKey = '__stickyTableResizeListenerCount';
-const stickyRoutes = [
-  '/815/regulation/',
-  '/815/regulation/services/',
-  '/815/regulation/assets/',
-  '/815/compare/settlements/shelkovo/'
-] as const;
+const stickyRoutes = ['/815/regulation/assets/', '/815/compare/settlements/shelkovo/'] as const;
 
 test.beforeEach(async ({ page }) => {
   // Count site lifecycle listeners without Metrika's delayed scroll/resize listeners.
@@ -145,14 +140,14 @@ test('keeps one sticky lifecycle across every sticky route and releases it after
 
 test('updates sticky state on direct load and a fresh client destination', async ({ page }) => {
   await installWindowListenerTracker(page);
-  await page.goto('/815/regulation/services/', { waitUntil: 'networkidle' });
+  await page.goto('/815/regulation/assets/', { waitUntil: 'networkidle' });
   const browserSession = await getBrowserSession(page);
 
   await scrollIntoStickyState(page.locator(stickyTableSelector).first());
   await navigateWithClientRouter(page, '/');
   const baseline = await getWindowListenerCounts(page);
 
-  await navigateWithClientRouter(page, '/815/regulation/');
+  await navigateWithClientRouter(page, '/815/compare/settlements/shelkovo/');
 
   const shell = page.locator(stickyTableSelector).first();
   await expect(shell).toBeVisible();
