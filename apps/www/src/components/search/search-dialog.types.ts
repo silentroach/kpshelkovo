@@ -17,18 +17,3 @@ export interface SearchDialogResultRow {
   readonly result: SearchResult;
   readonly url: string;
 }
-
-export type SearchDialogRequestMode = 'initial' | 'more';
-
-export interface SearchDialogRetry {
-  readonly mode: SearchDialogRequestMode;
-  readonly limit: number;
-}
-
-export type SearchDialogState =
-  | 'initial'
-  | 'loading'
-  | 'results'
-  | 'empty'
-  | 'error'
-  | 'dev-unavailable';
