@@ -127,14 +127,17 @@ describe('estimate2026 baseline data', () => {
     ).toMatchSnapshot();
   });
 
-  it('keeps fixed annual price outside basic main-table controls', () => {
-    const rows = flattenRows(estimate2026.sections.flatMap((section) => section.rows));
-    const fixedPriceFields = rows.flatMap((row) =>
-      row.editable_fields.filter((field) => field.key === 'fixed_price')
-    );
-
-    expect(fixedPriceFields.length).toBeGreaterThan(0);
-    expect(fixedPriceFields.every((field) => field.level === 'expert')).toBe(true);
+  it('keeps missing costs absent and explicit zeros intact in source data', () => {
+    expect(findRow('lighting-electricity').baseline.sourceBreakdown).toStrictEqual({
+      materials: 1_374_097.6
+    });
+    expect(findRow('waste-operator-service').baseline.sourceBreakdown).toMatchInlineSnapshot(`
+      {
+        "contractors": 7623207.58,
+        "income": 7623207.58,
+        "usn": 0,
+      }
+    `);
   });
 
   it('keeps the disputed improvement repair source caveat explicit', () => {
@@ -143,9 +146,8 @@ describe('estimate2026 baseline data', () => {
     expect({
       title: row.title,
       annual_gross: row.baseline.annual_gross,
-      materials: row.baseline.breakdown.materials,
+      breakdown: row.baseline.sourceBreakdown,
       description: row.description,
-      tags: row.tags,
       source_refs: row.source_refs
     }).toMatchSnapshot();
   });

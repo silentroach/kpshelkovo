@@ -4,9 +4,8 @@ export const validEstimateRow = {
   id: 'cleaning-sample',
   title: 'Sample row',
   kind: 'work',
-  coefficient_policy: 'fot',
   baseline: {
-    is_enabled: true,
+    sourceBreakdown: { primary_salary: 10 },
     annual_gross: 120,
     tariff_per_sotka_month: 10,
     breakdown: {
@@ -25,27 +24,22 @@ export const validEstimateRow = {
       gross: 78.351
     }
   },
-  source_refs: [{ pdf: 'final', page: 1 }],
-  editable_fields: []
+  source_refs: [{ pdf: 'final', page: 1 }]
 } satisfies EstimateRow;
 
 export const estimateRowWithoutId = {
   title: 'Missing id',
   kind: 'work',
-  coefficient_policy: 'fot',
   baseline: validEstimateRow.baseline,
-  source_refs: validEstimateRow.source_refs,
-  editable_fields: []
-  // @ts-expect-error id is required for stable row-level edits and deltas.
+  source_refs: validEstimateRow.source_refs
+  // @ts-expect-error id is required to link rows to detailed sources.
 } satisfies EstimateRow;
 
 export const estimateRowWithoutTitle = {
   id: 'without-title',
   kind: 'work',
-  coefficient_policy: 'fot',
   baseline: validEstimateRow.baseline,
-  source_refs: validEstimateRow.source_refs,
-  editable_fields: []
+  source_refs: validEstimateRow.source_refs
   // @ts-expect-error title is required for human-readable UI and data payloads.
 } satisfies EstimateRow;
 
@@ -53,9 +47,7 @@ export const estimateRowWithoutSourceRefs = {
   id: 'without-source-refs',
   title: 'Missing source refs',
   kind: 'work',
-  coefficient_policy: 'fot',
-  baseline: validEstimateRow.baseline,
-  editable_fields: []
+  baseline: validEstimateRow.baseline
   // @ts-expect-error source_refs are required for PDF traceability.
 } satisfies EstimateRow;
 
@@ -63,19 +55,15 @@ export const estimateRowWithEmptySourceRefs = {
   id: 'empty-source-refs',
   title: 'Empty source refs',
   kind: 'work',
-  coefficient_policy: 'fot',
   baseline: validEstimateRow.baseline,
   // @ts-expect-error source_refs must include at least one PDF reference.
-  source_refs: [],
-  editable_fields: []
+  source_refs: []
 } satisfies EstimateRow;
 
 export const estimateRowWithoutBaseline = {
   id: 'without-baseline',
   title: 'Missing baseline',
   kind: 'work',
-  coefficient_policy: 'fot',
-  source_refs: validEstimateRow.source_refs,
-  editable_fields: []
+  source_refs: validEstimateRow.source_refs
   // @ts-expect-error baseline is required for official comparisons.
 } satisfies EstimateRow;

@@ -19,7 +19,7 @@ import {
   reglamentScenariosUrl,
   reglamentUrl
 } from './routes';
-import type { Estimate } from './schema';
+import type { Estimate, EstimateDisplayValue } from './schema';
 
 type MarkdownNode = Parameters<typeof createMarkdownDocument>[0]['children'][number];
 type MarkdownListItem = ReturnType<typeof md.listItem>;
@@ -45,36 +45,43 @@ const source = (
 ): ReturnType<typeof md.link> => {
   const fragment = ref.fragment ? `, ${ref.fragment}` : '';
 
-  return md.link(absoluteUrl(ref.pdf_url), `${ref.pdf}.pdf, стр. ${ref.page}${fragment}`, ref.note);
+  return md.link(absoluteUrl(ref.pdf_url), `${ref.pdf}.pdf, стр. ${ref.page}${fragment}`);
 };
 
 const sourcePhrasing = (
   refs: readonly ReturnType<typeof buildReglamentPayload>['source_refs'][number][]
 ): MarkdownPhrasingNodes =>
-  refs.flatMap((ref, index) => [...(index > 0 ? [md.text('; ')] : []), source(ref)]);
+  refs.flatMap((ref, index) => [
+    ...(index > 0 ? [md.text('; ')] : []),
+    source(ref),
+    ...(ref.note ? [md.text(` (${ref.note})`)] : [])
+  ]);
+
+const measure = (label: string, item?: EstimateDisplayValue): string =>
+  item ? `; ${item.label ?? label}, ${item.unit}: ${formatReglamentNumber(item.value)}` : '';
+
+const percent = (rate: number): string => `${formatReglamentNumber(rate * 100)}%`;
 
 const reglamentRow = (
   row: ReturnType<typeof buildReglamentPayload>['sections'][number]['rows'][number]
-): MarkdownListItem =>
-  md.listItem([
+): MarkdownListItem => {
+  const { base, frequency, price } = row.baseline;
+
+  return md.listItem([
     md.paragraph([
       md.text(
-        `${row.title} — ${formatReglamentTariff(row.baseline.tariff_per_sotka_month)}; ${formatReglamentAnnualMoney(row.baseline.annual_gross)}; источник: `
+        `${row.title}: ${formatReglamentTariff(row.baseline.tariff_per_sotka_month)}; ${formatReglamentAnnualMoney(row.baseline.annual_gross)}`
       ),
+      md.text(
+        measure('объём', base) + measure('периодичность', frequency) + measure('цена', price)
+      ),
+      md.text('; источники: '),
       ...sourcePhrasing(row.source_refs)
     ]),
     ...(row.description ? [md.paragraph(row.description)] : []),
-    ...(row.tags && row.tags.length > 0
-      ? [
-          md.paragraph(
-            row.tags.flatMap((tag, index) => [
-              md.text(index === 0 ? 'Теги: ' : ', '),
-              md.inlineCode(tag)
-            ])
-          )
-        ]
-      : [])
+    ...(row.children?.length ? [md.list(row.children.map(reglamentRow))] : [])
   ]);
+};
 
 export function buildReglamentMarkdown(estimate: Estimate): string {
   const payload = buildReglamentPayload(estimate);
@@ -99,33 +106,27 @@ export function buildReglamentMarkdown(estimate: Estimate): string {
       linkedUrlRow('llms.txt', reglamentLlmsUrl()),
       ...payload.sources.map((item) => linkedUrlRow(`Исходный PDF ${item.pdf}.pdf`, item.pdf_url))
     ]),
-    md.heading(2, 'Итог'),
+    md.heading(2, 'Итоги сметы'),
     md.paragraph([
+      md.text('В JSON итоги сметы и её разделов записаны в поле '),
       md.inlineCode('official'),
-      md.text(' хранит значения исходной сметы. В разделе '),
-      md.inlineCode('computed'),
-      md.text(
-        ' приведён расчёт без изменений. Он сохраняет исходные суммы и округлённый тариф. Выбор условий в калькуляторе не меняет JSON.'
-      )
+      md.text(', исходные значения каждой строки в поле '),
+      md.inlineCode('baseline'),
+      md.text('.')
     ]),
-    md.paragraph(
-      'Калькулятор делит разницу в годовых затратах на площадь участков в сотках и на 12 месяцев. Результат прибавляет к исходному тарифу. Если разделить весь годовой итог на площадь и на 12, из-за округления тариф может отличаться на копейку.'
-    ),
     md.list([
-      row('Официальный годовой итог', formatReglamentAnnualMoney(payload.official.annual_gross)),
-      row('Официальный тариф', formatReglamentTariff(payload.official.tariff_per_sotka_month)),
-      row(
-        'Расчетная база в JSON',
-        `${formatReglamentAnnualMoney(payload.computed.annual_gross)}; ${formatReglamentTariff(payload.computed.tariff_per_sotka_month)}`
-      ),
-      row('Тарифицируемая площадь', `${formatReglamentNumber(payload.tariff_area_sotki)} сотки`)
+      row('Затраты за год', formatReglamentAnnualMoney(payload.official.annual_gross)),
+      row('Тариф по смете', formatReglamentTariff(payload.official.tariff_per_sotka_month)),
+      row('Тарифицируемая площадь', `${formatReglamentNumber(payload.tariff_area_sotki)} сотки`),
+      row('Источники', sourcePhrasing(payload.source_refs))
     ]),
-    md.heading(2, 'Формулы'),
+    md.heading(2, 'Коэффициенты сметы'),
     md.list([
-      row('Тариф', [md.inlineCode(payload.formulas.tariff_per_sotka_month)]),
-      row('ФОТ', [md.inlineCode(payload.formulas.row_breakdown.fot)]),
-      row('Доходы всего', [md.inlineCode(payload.formulas.row_breakdown.income)]),
-      row('Сумма с НДС', [md.inlineCode(payload.formulas.row_breakdown.gross)])
+      row('Страховые взносы', percent(payload.coefficients.insurance_rate)),
+      row('Накладные расходы', percent(payload.coefficients.overhead_rate)),
+      row('Плановая прибыль', percent(payload.coefficients.profit_rate)),
+      row('Надбавка по УСН', percent(payload.coefficients.usn_rate)),
+      row('НДС', percent(payload.coefficients.vat_rate))
     ]),
     md.heading(2, 'Ограничения'),
     md.list(payload.caveats.map((item) => md.listItem(item))),
@@ -136,6 +137,7 @@ export function buildReglamentMarkdown(estimate: Estimate): string {
           'Итог раздела',
           `${formatReglamentAnnualMoney(section.official.annual_gross)}; ${formatReglamentTariff(section.official.tariff_per_sotka_month)}`
         ),
+        row('Источники раздела', sourcePhrasing(section.source_refs)),
         ...section.rows.map(reglamentRow)
       ])
     ])

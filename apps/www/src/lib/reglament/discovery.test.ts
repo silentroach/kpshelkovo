@@ -107,7 +107,7 @@ describe('reglament discovery payload', () => {
     }
   );
 
-  it('publishes baseline formulas, source refs and computed values', () => {
+  it('publishes the source totals, coefficients and references without editor data', () => {
     const payload = buildReglamentPayload(estimate2026);
     const rows = payload.sections.flatMap((section) => section.rows);
 
@@ -119,27 +119,12 @@ describe('reglament discovery payload', () => {
         annual_gross: 221_264_198,
         tariff_per_sotka_month: 902.07
       },
-      computed: {
-        annual_gross: 221_264_198,
-        tariff_per_sotka_month: 902.07,
-        delta_annual_gross: 0,
-        delta_tariff_per_sotka_month: 0
-      }
+      coefficients: estimate2026.coefficients
     });
-    expect(payload.formulas.tariff_per_sotka_month).toContain('annual_gross');
-    expect(payload.formulas.row_breakdown).toMatchObject({
-      fot: 'primary_salary + machinist_salary',
-      gross: 'income * (1 + vat_rate)'
-    });
-    expect(payload.caveats).toEqual(expect.arrayContaining([expect.stringContaining('PDF')]));
-    expect(payload.sections).toHaveLength(7);
-    expect(rows.length).toBeGreaterThan(10);
-    expect(
-      rows.every(
-        (row) =>
-          row.source_refs.length > 0 && row.computed.annual_gross === row.baseline.annual_gross
-      )
-    ).toBe(true);
+    expect(JSON.stringify(payload)).not.toMatch(
+      /"(?:computed|formulas|editable_fields|is_enabled|coefficient_policy|delta_[^"]+)":/
+    );
+    expect(rows.every((row) => row.source_refs.length > 0)).toBe(true);
     expect(payload.sections[0]?.rows[0]?.source_refs[0]).toMatchObject({
       pdf: 'final',
       pdf_key: '815/regulation/final.pdf',
@@ -155,6 +140,23 @@ describe('reglament discovery payload', () => {
         })
       ])
     );
+  });
+
+  it('preserves explicit zeroes and omits inferred costs even in nested rows', () => {
+    const section = estimate2026.sections[0];
+    const parent = section?.rows[0];
+    const child = estimate2026.sections
+      .flatMap((item) => item.rows)
+      .find((row) => row.id === 'waste-operator-service');
+    if (!section || !parent || !child) throw new Error('Missing estimate rows');
+    const payload = buildReglamentPayload({
+      ...estimate2026,
+      sections: [{ ...section, rows: [{ ...parent, children: [child] }] }]
+    });
+    const nested = payload.sections[0]?.rows[0]?.children?.[0];
+    expect(nested?.baseline.breakdown).toStrictEqual(child.baseline.sourceBreakdown);
+    expect(nested?.baseline.breakdown.usn).toBe(0);
+    expect(nested?.baseline).not.toHaveProperty('sourceBreakdown');
   });
 
   it('keeps schema, openapi and catalog aligned with public routes', () => {

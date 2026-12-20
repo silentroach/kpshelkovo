@@ -1,13 +1,12 @@
 import type {
   CostBreakdown,
-  EditableField,
   Estimate,
-  EstimateCoefficientPolicy,
   EstimateRow,
   EstimateRowKind,
   EstimateSourcePdf,
   EstimateSourceRef,
-  NonEmptyReadonlyArray
+  NonEmptyReadonlyArray,
+  SourceCostBreakdown
 } from '@/lib/reglament/schema';
 
 const TARIFF_AREA_SOTKI = 20_440.54;
@@ -20,141 +19,19 @@ const coefficients = {
   vat_rate: 0.05
 } as const;
 
-const enabledEditableField = {
-  key: 'enabled',
-  label: 'Включить позицию',
-  level: 'basic'
-} satisfies EditableField;
-
-const volumeEditableField = {
-  key: 'volume',
-  label: 'Объем',
-  level: 'basic',
-  min: 0
-} satisfies EditableField;
-
-const frequencyEditableField = {
-  key: 'frequency',
-  label: 'Кратность',
-  level: 'basic',
-  min: 0
-} satisfies EditableField;
-
-const rateEditableField = {
-  key: 'rate',
-  label: 'Цена/ставка',
-  level: 'basic',
-  min: 0
-} satisfies EditableField;
-
-const fixedPriceEditableField = {
-  key: 'fixed_price',
-  label: 'Годовая стоимость',
-  level: 'expert',
-  unit: '₽/год',
-  min: 0,
-  step: 1
-} satisfies EditableField;
-
-const expertCostEditableFields = [
-  {
-    key: 'primary_salary',
-    label: 'Основная зарплата',
-    level: 'expert',
-    unit: '₽/год',
-    min: 0,
-    step: 1
-  },
-  {
-    key: 'machinist_salary',
-    label: 'Зарплата машинистов',
-    level: 'expert',
-    unit: '₽/год',
-    min: 0,
-    step: 1
-  },
-  {
-    key: 'machines',
-    label: 'Машины и механизмы',
-    level: 'expert',
-    unit: '₽/год',
-    min: 0,
-    step: 1
-  },
-  {
-    key: 'materials',
-    label: 'Материалы',
-    level: 'expert',
-    unit: '₽/год',
-    min: 0,
-    step: 1
-  },
-  {
-    key: 'contractors',
-    label: 'Подрядчики',
-    level: 'expert',
-    unit: '₽/год',
-    min: 0,
-    step: 1
-  }
-] satisfies readonly EditableField[];
-
-type EditableFieldsInput = {
-  readonly base?: EstimateRow['baseline']['base'];
-  readonly frequency?: EstimateRow['baseline']['frequency'];
-  readonly price?: EstimateRow['baseline']['price'];
-};
-
-const basicEditableFieldsForInput = (input: EditableFieldsInput): readonly EditableField[] =>
-  [
-    enabledEditableField,
-    ...(input.base ? [volumeEditableField] : []),
-    ...(input.frequency ? [frequencyEditableField] : []),
-    ...(input.price ? [rateEditableField] : [])
-  ] satisfies readonly EditableField[];
-
-const compactEditableFieldsForInput = (input: EditableFieldsInput): readonly EditableField[] =>
-  [
-    ...basicEditableFieldsForInput(input),
-    fixedPriceEditableField
-  ] satisfies readonly EditableField[];
-
-const expertEditableFieldsForInput = (input: EditableFieldsInput): readonly EditableField[] =>
-  [
-    ...basicEditableFieldsForInput(input),
-    fixedPriceEditableField,
-    ...expertCostEditableFields
-  ] satisfies readonly EditableField[];
-
-type BreakdownInput = {
-  readonly gross: number;
-  readonly income?: number;
-  readonly primary_salary?: number;
-  readonly machinist_salary?: number;
-  readonly machines?: number;
-  readonly materials?: number;
-  readonly contractors?: number;
-  readonly insurance?: number;
-  readonly overhead?: number;
-  readonly profit?: number;
-  readonly usn?: number;
-};
-
 type EstimateRowInput = {
   readonly id: string;
   readonly title: string;
   readonly kind: EstimateRowKind;
-  readonly coefficient_policy: EstimateCoefficientPolicy;
   readonly annual_gross: number;
   readonly tariff_per_sotka_month: number;
-  readonly breakdown: Omit<BreakdownInput, 'gross'>;
+  readonly breakdown: SourceCostBreakdown;
   readonly source_refs: NonEmptyReadonlyArray<EstimateSourceRef>;
   readonly base?: EstimateRow['baseline']['base'];
   readonly frequency?: EstimateRow['baseline']['frequency'];
   readonly price?: EstimateRow['baseline']['price'];
-  readonly editable_fields?: readonly EditableField[] | 'basic';
   readonly description?: string;
-  readonly tags?: readonly string[];
+  readonly unverifiedBreakdown?: boolean;
 };
 
 const round2 = (value: number): number => Math.round(value * 100) / 100;
@@ -166,7 +43,7 @@ const source = (
   note?: string
 ): EstimateSourceRef => ({ pdf, page, fragment, note });
 
-const costBreakdown = (input: BreakdownInput): CostBreakdown => {
+const costBreakdown = (input: SourceCostBreakdown, gross: number): CostBreakdown => {
   const primarySalary = input.primary_salary ?? 0;
   const machinistSalary = input.machinist_salary ?? 0;
   const machines = input.machines ?? 0;
@@ -175,7 +52,7 @@ const costBreakdown = (input: BreakdownInput): CostBreakdown => {
   const insurance = input.insurance ?? 0;
   const overhead = input.overhead ?? 0;
   const profit = input.profit ?? 0;
-  const income = input.income ?? round2(input.gross / (1 + coefficients.vat_rate));
+  const income = input.income ?? round2(gross / (1 + coefficients.vat_rate));
   const usn =
     input.usn ??
     round2(
@@ -202,8 +79,8 @@ const costBreakdown = (input: BreakdownInput): CostBreakdown => {
     profit,
     usn,
     income,
-    vat: round2(input.gross - income),
-    gross: input.gross
+    vat: round2(gross - income),
+    gross
   };
 };
 
@@ -211,23 +88,18 @@ const estimateRow = (input: EstimateRowInput): EstimateRow => ({
   id: input.id,
   title: input.title,
   kind: input.kind,
-  coefficient_policy: input.coefficient_policy,
   baseline: {
-    is_enabled: true,
     base: input.base,
     frequency: input.frequency,
     price: input.price,
     annual_gross: input.annual_gross,
     tariff_per_sotka_month: input.tariff_per_sotka_month,
-    breakdown: costBreakdown({ ...input.breakdown, gross: input.annual_gross })
+    sourceBreakdown: input.unverifiedBreakdown ? {} : input.breakdown,
+    breakdown: costBreakdown(input.breakdown, input.annual_gross)
   },
   source_refs: input.source_refs,
-  editable_fields:
-    input.editable_fields === 'basic'
-      ? compactEditableFieldsForInput(input)
-      : (input.editable_fields ?? expertEditableFieldsForInput(input)),
   description: input.description,
-  tags: input.tags
+  unverifiedBreakdown: input.unverifiedBreakdown
 });
 
 export const estimate2026 = {
@@ -262,7 +134,6 @@ export const estimate2026 = {
           title:
             'Перемещение мусора из мест временного накопления от частных домовладений на мусорную площадку',
           kind: 'work',
-          coefficient_policy: 'fot',
           annual_gross: 12_851_178,
           tariff_per_sotka_month: 52.39,
           base: {
@@ -286,8 +157,7 @@ export const estimate2026 = {
             source('waste', 13, 'калькуляция стоимости услуг')
           ],
           description:
-            'В строку включены погрузка мусора, работа «Газели», зарплата рабочего и зарплата машиниста.',
-          tags: ['ручной труд', 'машино-часы', 'крупная статья']
+            'В строку включены погрузка мусора, работа «Газели», зарплата рабочего и зарплата машиниста.'
         })
       ]
     },
@@ -307,7 +177,6 @@ export const estimate2026 = {
           id: 'cleaning-winter-mechanized',
           title: 'Зимняя механизированная уборка территории',
           kind: 'work',
-          coefficient_policy: 'fot',
           annual_gross: 21_469_119,
           tariff_per_sotka_month: 87.53,
           base: { value: 81_778, unit: 'м²', label: 'дороги и проезды' },
@@ -325,14 +194,12 @@ export const estimate2026 = {
             source('cleaning', 12, 'итого по разделу зимней механизированной уборки')
           ],
           description:
-            'Песок и служебная спецодежда отнесены к материалам; техника отнесена к машинам и механизмам, а труд механизаторов к зарплате машинистов.',
-          tags: ['машино-часы', 'крупная статья']
+            'Песок и служебная спецодежда отнесены к материалам; техника отнесена к машинам и механизмам, а труд механизаторов к зарплате машинистов.'
         }),
         estimateRow({
           id: 'cleaning-winter-manual',
           title: 'Зимняя ручная уборка территории',
           kind: 'work',
-          coefficient_policy: 'fot',
           annual_gross: 3_138_719,
           tariff_per_sotka_month: 12.8,
           base: {
@@ -352,14 +219,12 @@ export const estimate2026 = {
             source('final', 1, 'строка 2.2'),
             source('cleaning', 17, 'итого по разделу зимней ручной уборки')
           ],
-          description: 'Песок, спецодежда и инвентарь отнесены к материалам этой строки.',
-          tags: ['ручной труд']
+          description: 'Песок, спецодежда и инвентарь отнесены к материалам этой строки.'
         }),
         estimateRow({
           id: 'cleaning-summer-mechanized',
           title: 'Летняя механизированная уборка',
           kind: 'work',
-          coefficient_policy: 'fot',
           annual_gross: 91_946_088,
           tariff_per_sotka_month: 374.85,
           base: { value: 81_778, unit: 'м²', label: 'дороги и проезды' },
@@ -377,14 +242,12 @@ export const estimate2026 = {
             source('cleaning', 19, 'итого по разделу летней механизированной уборки')
           ],
           description:
-            'Вода и спецодежда отнесены к материалам; поливомоечная техника отнесена к машинам и механизмам.',
-          tags: ['машино-часы', 'крупная статья']
+            'Вода и спецодежда отнесены к материалам; поливомоечная техника отнесена к машинам и механизмам.'
         }),
         estimateRow({
           id: 'cleaning-summer-manual',
           title: 'Летняя ручная уборка территории',
           kind: 'work',
-          coefficient_policy: 'fot',
           annual_gross: 42_457_933,
           tariff_per_sotka_month: 173.09,
           base: {
@@ -404,8 +267,7 @@ export const estimate2026 = {
             source('final', 1, 'строка 2.4'),
             source('cleaning', 24, 'итого по разделу летней ручной уборки')
           ],
-          description: 'Спецодежда и инвентарь отнесены к материалам этой строки.',
-          tags: ['ручной труд', 'крупная статья']
+          description: 'Спецодежда и инвентарь отнесены к материалам этой строки.'
         })
       ]
     },
@@ -425,7 +287,6 @@ export const estimate2026 = {
           id: 'landscaping-mowing-ditches',
           title: 'Кошение травостоя вдоль открытых ливневых траншей',
           kind: 'work',
-          coefficient_policy: 'fot',
           annual_gross: 1_816_356,
           tariff_per_sotka_month: 7.4,
           base: { value: 98_136, unit: 'м²', label: 'ливневые траншеи' },
@@ -442,15 +303,12 @@ export const estimate2026 = {
             source('final', 1, 'строка 3.1'),
             source('landscaping', 9, 'итого по разделу кошения травостоя')
           ],
-          description:
-            'Спецодежда отнесена к материалам; триммеры отнесены к машинам и механизмам.',
-          tags: ['ручной труд', 'машино-часы']
+          description: 'Спецодежда отнесена к материалам; триммеры отнесены к машинам и механизмам.'
         }),
         estimateRow({
           id: 'landscaping-trees-shrubs',
           title: 'Уход за деревьями, кустарниками',
           kind: 'work',
-          coefficient_policy: 'fot',
           annual_gross: 1_755_909,
           tariff_per_sotka_month: 7.16,
           base: { value: 970, unit: 'деревьев', label: 'лиственные деревья' },
@@ -469,14 +327,12 @@ export const estimate2026 = {
             source('landscaping', 17, 'итого по разделу ухода за деревьями')
           ],
           description:
-            'Удобрения, вода, спецодежда и инвентарь отнесены к материалам; поливочная техника отнесена к машинам и механизмам.',
-          tags: ['ручной труд', 'машино-часы']
+            'Удобрения, вода, спецодежда и инвентарь отнесены к материалам; поливочная техника отнесена к машинам и механизмам.'
         }),
         estimateRow({
           id: 'landscaping-ticks-hogweed',
           title: 'Обработка территорий от клещей, борьба с борщевиком',
           kind: 'contractor',
-          coefficient_policy: 'none',
           annual_gross: 6_207_773,
           tariff_per_sotka_month: 25.31,
           frequency: { value: 2, unit: 'раз/год' },
@@ -487,16 +343,13 @@ export const estimate2026 = {
             source('final', 2, 'строка 3.3'),
             source('landscaping', 18, 'обработка от клещей и борьба с борщевиком')
           ],
-          editable_fields: 'basic',
           description:
-            'Акарицидная обработка и борьба с борщевиком учтены одной суммой услуг подрядчиков.',
-          tags: ['подрядная услуга', 'крупная статья']
+            'Акарицидная обработка и борьба с борщевиком учтены одной суммой услуг подрядчиков.'
         }),
         estimateRow({
           id: 'landscaping-forest-care',
           title: 'Уход за лесом',
           kind: 'work',
-          coefficient_policy: 'fot',
           annual_gross: 438_041,
           tariff_per_sotka_month: 1.79,
           base: { value: 129_606, unit: 'м²', label: 'площадь леса' },
@@ -510,8 +363,7 @@ export const estimate2026 = {
           source_refs: [
             source('final', 2, 'строка 3.4'),
             source('landscaping', 19, 'итого по услуге ухода за лесом')
-          ],
-          tags: ['ручной труд']
+          ]
         })
       ]
     },
@@ -531,7 +383,6 @@ export const estimate2026 = {
           id: 'improvement-objects-maintenance',
           title: 'Содержание объектов благоустройства',
           kind: 'work',
-          coefficient_policy: 'fot',
           annual_gross: 4_366_756,
           tariff_per_sotka_month: 17.8,
           frequency: { value: 300, unit: 'раз/год' },
@@ -547,15 +398,14 @@ export const estimate2026 = {
             source('improvement', 6, 'локальный ресурсный сметный расчет')
           ],
           description:
-            'Объединяет работы по детским и спортивным площадкам, акватории, бордюрам, спецодежде и инвентарю.',
-          tags: ['ручной труд']
+            'Объединяет работы по детским и спортивным площадкам, акватории, бордюрам, спецодежде и инвентарю.'
         }),
         estimateRow({
           id: 'improvement-road-surface-repair',
           title: 'Текущий ремонт покрытия дорог и площадок',
           kind: 'material',
-          coefficient_policy: 'none',
           annual_gross: 320_424,
+          unverifiedBreakdown: true,
           tariff_per_sotka_month: 1.31,
           frequency: { value: 1, unit: 'раз/год' },
           breakdown: {
@@ -579,13 +429,11 @@ export const estimate2026 = {
               'improvement',
               12,
               'локальный расчет, материалы профнастила и итог 298 320 ₽',
-              'Страница продолжает строку ремонта периметрального ограждения и подтверждает материальную сумму, использованную в расчете строки.'
+              'В документе 298 320 ₽ за материалы относятся к ремонту ограждения. Связь с ремонтом дорог не подтверждена.'
             )
           ],
-          editable_fields: 'basic',
           description:
-            'Сопоставление с детализацией не подтверждено: в итоговой смете указано покрытие дорог и площадок, а в детализации благоустройства найдена только близкая по сумме строка ремонта периметрального ограждения. Официальная сумма сохранена по итоговой смете; строку нужно проверить по рабочей книге или у составителя сметы.',
-          tags: ['материалы', 'требует проверки']
+            'В итоговой смете указан ремонт покрытия дорог и площадок. В детализации благоустройства близкая сумма указана за ремонт периметрального ограждения. Связь между строками не подтверждена. Годовая сумма взята из итоговой сметы.'
         })
       ]
     },
@@ -606,7 +454,6 @@ export const estimate2026 = {
           title:
             'Осуществление круглосуточного пропускного режима и поддержание внутриобъектного порядка',
           kind: 'contractor',
-          coefficient_policy: 'none',
           annual_gross: 10_199_356,
           tariff_per_sotka_month: 41.59,
           base: {
@@ -623,16 +470,13 @@ export const estimate2026 = {
             source('final', 2, 'строка 5.1'),
             source('security', 5, 'раздел круглосуточного пропускного режима')
           ],
-          editable_fields: 'basic',
           description:
-            'Подрядная охрана и материальные расходы КПП отнесены к услугам подрядчиков и материалам.',
-          tags: ['подрядная услуга', 'крупная статья']
+            'Подрядная охрана и материальные расходы КПП отнесены к услугам подрядчиков и материалам.'
         }),
         estimateRow({
           id: 'security-equipment-maintenance',
           title: 'Техническое обслуживание средств охраны',
           kind: 'work',
-          coefficient_policy: 'fot',
           annual_gross: 1_811_185,
           tariff_per_sotka_month: 7.38,
           frequency: { value: 12, unit: 'раз/год' },
@@ -649,14 +493,12 @@ export const estimate2026 = {
             source('security', 10, 'итого по техническому обслуживанию средств охраны')
           ],
           description:
-            'Включает видеонаблюдение, СКУД, шлагбаумы, Домиленд и материальную замену видеокамер.',
-          tags: ['ручной труд', 'подрядная услуга']
+            'Включает видеонаблюдение, СКУД, шлагбаумы, Домиленд и материальную замену видеокамер.'
         }),
         estimateRow({
           id: 'security-dispatch',
           title: 'Диспетчерское обслуживание',
           kind: 'work',
-          coefficient_policy: 'fot',
           annual_gross: 2_742_409,
           tariff_per_sotka_month: 11.18,
           frequency: { value: 365, unit: 'дней/год' },
@@ -669,8 +511,7 @@ export const estimate2026 = {
           source_refs: [
             source('final', 2, 'строка 5.3'),
             source('security', 11, 'итого по диспетчерскому обслуживанию')
-          ],
-          tags: ['ручной труд']
+          ]
         })
       ]
     },
@@ -690,7 +531,6 @@ export const estimate2026 = {
           id: 'waste-operator-service',
           title: 'Организация работы с региональным оператором по вывозу мусора',
           kind: 'contractor',
-          coefficient_policy: 'none',
           annual_gross: 8_004_368,
           tariff_per_sotka_month: 32.63,
           base: {
@@ -713,9 +553,7 @@ export const estimate2026 = {
               'локальный ресурсный сметный расчет по работе с региональным оператором'
             ),
             source('waste', 5, 'калькуляция стоимости услуг по работе с региональным оператором')
-          ],
-          editable_fields: 'basic',
-          tags: ['подрядная услуга', 'крупная статья']
+          ]
         })
       ]
     },
@@ -735,7 +573,6 @@ export const estimate2026 = {
           id: 'lighting-street-maintenance',
           title: 'Техническое обслуживание уличного освещения',
           kind: 'work',
-          coefficient_policy: 'fot',
           annual_gross: 6_670_979,
           tariff_per_sotka_month: 27.2,
           base: {
@@ -755,14 +592,12 @@ export const estimate2026 = {
             source('final', 2, 'строка 7.1'),
             source('lighting', 7, 'обслуживание светильников и кабельных сетей')
           ],
-          description: 'Замена светильников отнесена к материалам этой строки.',
-          tags: ['ручной труд']
+          description: 'Замена светильников отнесена к материалам этой строки.'
         }),
         estimateRow({
           id: 'lighting-electricity',
           title: 'Оплата электроэнергии на уличное освещение',
           kind: 'material',
-          coefficient_policy: 'none',
           annual_gross: 1_473_084,
           tariff_per_sotka_month: 6.01,
           base: { value: 218_457.5, unit: 'кВт*час/год' },
@@ -775,15 +610,12 @@ export const estimate2026 = {
             source('final', 2, 'строка 7.2'),
             source('lighting', 6, 'нормативный расчет электроэнергии'),
             source('lighting', 8, 'локальный расчет электроэнергии')
-          ],
-          editable_fields: 'basic',
-          tags: ['материалы']
+          ]
         }),
         estimateRow({
           id: 'lighting-poles-repair',
           title: 'Текущий ремонт опор уличного освещения',
           kind: 'work',
-          coefficient_policy: 'fot',
           annual_gross: 869_527,
           tariff_per_sotka_month: 3.54,
           base: { value: 1_416.8, unit: 'м²', label: 'опоры освещения' },
@@ -798,14 +630,12 @@ export const estimate2026 = {
           source_refs: [
             source('final', 2, 'строка 7.3'),
             source('lighting', 9, 'текущий ремонт опор уличного освещения')
-          ],
-          tags: ['ручной труд', 'материалы']
+          ]
         }),
         estimateRow({
           id: 'lighting-power-system-repair',
           title: 'Текущий ремонт системы электроснабжения',
           kind: 'work',
-          coefficient_policy: 'fot',
           annual_gross: 2_724_995,
           tariff_per_sotka_month: 11.11,
           frequency: { value: 75, unit: 'раз/год' },
@@ -818,8 +648,7 @@ export const estimate2026 = {
           source_refs: [
             source('final', 2, 'строка 7.4'),
             source('lighting', 10, 'обслуживание КТП, КРН и трансформаторов')
-          ],
-          tags: ['ручной труд']
+          ]
         })
       ]
     }

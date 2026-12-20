@@ -22,7 +22,7 @@ beforeAll(async () => {
 });
 
 describe('reglament markdown companions', () => {
-  it('keeps overview URLs, source refs and formulas machine-readable', () => {
+  it('links the source estimate and separate scenarios without publishing a recalculation', () => {
     const markdown = buildReglamentMarkdown(estimate2026);
 
     for (const path of [
@@ -38,8 +38,30 @@ describe('reglament markdown companions', () => {
     expect(markdown).toContain(
       '[Исходный PDF final.pdf](https://media.kpshelkovo.online/815/regulation/final.pdf)'
     );
-    expect(markdown).toContain('`annual_gross / tariff_area_sotki / 12`');
+    expect(markdown).not.toMatch(/computed|formulas|annual_gross\s*\/|Теги:|## Формулы/u);
     expect(markdown).not.toMatch(/llms-full|apps\/www|repo:/u);
+  });
+
+  it('preserves source totals, rates and quantities with units', () => {
+    const markdown = buildReglamentMarkdown(estimate2026).replaceAll('\u00a0', '·');
+
+    expect(markdown.split('\n').filter((line) => /221·264·198|902,07|20·440,54|%$/u.test(line)))
+      .toMatchInlineSnapshot(`
+      [
+        "- Затраты за год: 221·264·198·₽/год",
+        "- Тариф по смете: 902,07·₽/сотка",
+        "- Тарифицируемая площадь: 20·440,54 сотки",
+        "- Страховые взносы: 30,2%",
+        "- Накладные расходы: 70%",
+        "- Плановая прибыль: 40%",
+        "- Надбавка по УСН: 15%",
+        "- НДС: 5%",
+      ]
+    `);
+    expect(markdown).toContain(
+      'м³/год: 6·201,6; периодичность, раз/год: 365; цена, ₽/день: 20·885,5'
+    );
+    expect(markdown).toContain('improvement.pdf, стр. 11');
   });
 
   it('keeps full-reglament thematic files as markdown links', () => {

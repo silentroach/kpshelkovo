@@ -93,7 +93,7 @@ const serviceTitleById = new Map(
 
 const manualEstimateRows = estimate2026.sections
   .flatMap((section) => flattenEstimateRows(section.rows))
-  .filter((row) => row.tags?.includes('требует проверки'));
+  .filter((row) => row.unverifiedBreakdown);
 
 const manualCommonAssets = fullReglamentDataset2026.common_assets.filter((asset) =>
   requiresManualCheck(asset.verification_note)
@@ -139,7 +139,7 @@ const estimateManualLine = (row: EstimateRow): MarkdownListItem =>
     md.paragraph([
       md.text(`estimate_rows:${row.id}: ${row.title}; источник: `),
       ...estimateSources(row.source_refs),
-      md.text(`; причина: ${row.description ?? row.tags?.join(', ') ?? 'требует проверки'}`)
+      md.text(`; причина: ${row.description ?? 'разбивка расходов не подтверждена'}`)
     ])
   ]);
 
@@ -403,7 +403,7 @@ export const buildFullReglamentChecksMarkdown = (): string =>
     md.heading(2, 'Сводка'),
     md.list([
       row('Всего позиций ручной перепроверки', String(manualCheckCount)),
-      row('Строк сметы с тегом «требует проверки»', String(manualEstimateRows.length)),
+      row('Строк сметы с неподтверждённой разбивкой расходов', String(manualEstimateRows.length)),
       row('Объектов общего имущества с открытой проверкой', String(manualCommonAssets.length)),
       row('Сопоставлений услуг, где нужна сверка', String(manualServiceMappings.length)),
       row('Расчетных допущений, требующих проверки', String(manualCalculationAssumptions.length)),
@@ -414,7 +414,7 @@ export const buildFullReglamentChecksMarkdown = (): string =>
     ]),
     md.heading(2, 'Ручная перепроверка'),
     ...optionalListSection(
-      'Строки сметы с тегом «требует проверки»',
+      'Строки сметы с неподтверждённой разбивкой расходов',
       manualEstimateRows.map(estimateManualLine)
     ),
     ...optionalListSection(

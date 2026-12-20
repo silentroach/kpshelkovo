@@ -16,49 +16,11 @@ export const ESTIMATE_ROW_KINDS = ['work', 'group', 'resource', 'material', 'con
 
 export type EstimateRowKind = (typeof ESTIMATE_ROW_KINDS)[number];
 
-export const ESTIMATE_COEFFICIENT_POLICIES = ['fot', 'none'] as const;
-
-export type EstimateCoefficientPolicy = (typeof ESTIMATE_COEFFICIENT_POLICIES)[number];
-
-export const EDITABLE_FIELD_KEYS = [
-  'enabled',
-  'volume',
-  'frequency',
-  'rate',
-  'fixed_price',
-  'primary_salary',
-  'machinist_salary',
-  'machines',
-  'materials',
-  'contractors',
-  'insurance_rate',
-  'overhead_rate',
-  'profit_rate',
-  'usn_rate',
-  'vat_rate'
-] as const;
-
-export type EditableFieldKey = (typeof EDITABLE_FIELD_KEYS)[number];
-
-export const EDITABLE_FIELD_LEVELS = ['basic', 'expert'] as const;
-
-export type EditableFieldLevel = (typeof EDITABLE_FIELD_LEVELS)[number];
-
 export interface EstimateSourceRef {
   readonly pdf: EstimateSourcePdf;
   readonly page: number;
   readonly fragment?: string;
   readonly note?: string;
-}
-
-export interface EditableField {
-  readonly key: EditableFieldKey;
-  readonly label: string;
-  readonly level: EditableFieldLevel;
-  readonly unit?: string;
-  readonly min?: number;
-  readonly max?: number;
-  readonly step?: number;
 }
 
 export interface EstimateCoefficients {
@@ -91,13 +53,28 @@ export interface CostBreakdown {
   readonly gross: number;
 }
 
+export interface SourceCostBreakdown {
+  readonly income?: number;
+  readonly primary_salary?: number;
+  readonly machinist_salary?: number;
+  readonly machines?: number;
+  readonly materials?: number;
+  readonly contractors?: number;
+  readonly insurance?: number;
+  readonly overhead?: number;
+  readonly profit?: number;
+  readonly usn?: number;
+}
+
 export interface EstimateRowBaseline {
-  readonly is_enabled: boolean;
   readonly base?: EstimateDisplayValue;
   readonly frequency?: EstimateDisplayValue;
   readonly price?: EstimateDisplayValue;
   readonly annual_gross: number;
   readonly tariff_per_sotka_month: number;
+  /** Только компоненты, указанные в источнике, включая явные нули. */
+  readonly sourceBreakdown: SourceCostBreakdown;
+  /** Для сценариев: включает восстановленные суммы и нули вместо пропусков. */
   readonly breakdown: CostBreakdown;
 }
 
@@ -105,12 +82,10 @@ export interface EstimateRow {
   readonly id: string;
   readonly title: string;
   readonly kind: EstimateRowKind;
-  readonly coefficient_policy: EstimateCoefficientPolicy;
   readonly baseline: EstimateRowBaseline;
   readonly source_refs: NonEmptyReadonlyArray<EstimateSourceRef>;
-  readonly editable_fields: readonly EditableField[];
   readonly description?: string;
-  readonly tags?: readonly string[];
+  readonly unverifiedBreakdown?: boolean;
   readonly children?: readonly EstimateRow[];
 }
 
