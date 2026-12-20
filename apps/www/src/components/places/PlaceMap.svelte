@@ -1726,28 +1726,32 @@
       <div class="parcel-map-popup__panel">
         <div class="parcel-map-popup__header">
           <div class="parcel-map-popup__title">
-            <strong
-              ><span class="ui-visually-hidden">Участок {selectedParcel.code}</span><span
-                aria-hidden="true">{selectedParcel.code.split('-')[1] ?? selectedParcel.code}</span
-              ></strong
-            >
+            <strong>
+              <span class="ui-visually-hidden">Участок {selectedParcel.code}</span><span
+                aria-hidden="true"
+              >
+                {selectedParcel.code.split('-')[1] ?? selectedParcel.code}
+              </span>
+            </strong>
             {#if !selectedParcel.listing && selectedParcel.status === 'reserved'}
               <span
                 class="parcel-map-popup__lock"
                 role="img"
                 aria-label="Забронирован"
                 title="Забронирован"
-                ><svg
+              >
+                <svg
                   viewBox="0 0 16 16"
                   fill="none"
                   stroke="currentColor"
                   stroke-width="1.5"
                   aria-hidden="true"
-                  ><rect x="3" y="7" width="10" height="7" rx="1" /><path
+                >
+                  <rect x="3" y="7" width="10" height="7" rx="1" /><path
                     d="M5 7V5a3 3 0 0 1 6 0v2"
-                  /></svg
-                ></span
-              >
+                  />
+                </svg>
+              </span>
             {/if}
             <span class="parcel-map-popup__part">{PARCEL_PART_NAMES[selectedParcel.part]}</span>
           </div>
@@ -1781,9 +1785,9 @@
           <p role="status">Загружаем сведения…</p>
         {:else if detailsError}
           <p role="alert">Не удалось загрузить сведения об участке.</p>
-          <button type="button" class="parcel-map-popup__retry" onclick={retryDetails}
-            >Повторить</button
-          >
+          <button type="button" class="parcel-map-popup__retry" onclick={retryDetails}>
+            Повторить
+          </button>
         {:else if selectedParcel.listing || selectedDetails}
           {@const area = selectedParcel.listing ? selectedParcel.area : selectedDetails?.area}
           <p class="parcel-map-popup__area">
@@ -1802,8 +1806,10 @@
           <a
             class="site-text-link"
             href={`/buy/?p=${selectedParcel.code}`}
-            aria-label={`Участок ${selectedParcel.code} в каталоге`}>в каталоге</a
+            aria-label={`Участок ${selectedParcel.code} в каталоге`}
           >
+            в каталоге
+          </a>
         </p>
         {#if selectedParcel.listing}
           <a class="site-text-link" href={selectedParcel.listing.url}>Частное объявление</a>
@@ -1893,14 +1899,17 @@
               {:else}
                 {PARCEL_PART_NAMES[part]}
               {/if}
-              {#if failedParts.includes(part)}<span class="parcel-map-error-icon" aria-hidden="true"
-                  >!</span
-                >{/if}
+              {#if failedParts.includes(part)}<span
+                  class="parcel-map-error-icon"
+                  aria-hidden="true"
+                >
+                  !
+                </span>{/if}
             </label>
             {#if failedParts.includes(part)}
-              <span id={`parcel-map-error-${part}`} class="ui-visually-hidden"
-                >Не удалось показать участки.</span
-              >
+              <span id={`parcel-map-error-${part}`} class="ui-visually-hidden">
+                Не удалось показать участки.
+              </span>
             {/if}
           {/each}
           <label class="parcel-map-layer">
@@ -1941,9 +1950,9 @@
         <a class="parcel-map-catalog" href="/buy/">Участки в продаже</a>
       {/if}
       {#each failedParts as part (part)}
-        <span class="ui-visually-hidden" role="alert"
-          >Не удалось показать участки: {PARCEL_PART_NAMES[part]}.</span
-        >
+        <span class="ui-visually-hidden" role="alert">
+          Не удалось показать участки: {PARCEL_PART_NAMES[part]}.
+        </span>
       {/each}
     </div>
   {/if}

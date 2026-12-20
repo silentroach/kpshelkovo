@@ -50,7 +50,9 @@
 
   <Fragment slot="subtitle">
     <p>{summary}</p>
-    <p><a href={detailsUrl}>Подробности</a></p>
+    <p>
+      <a href={detailsUrl}>Подробности</a>
+    </p>
   </Fragment>
 </PageHeading>
 ```

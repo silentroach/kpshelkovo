@@ -189,8 +189,10 @@
         type="button"
         aria-haspopup="dialog"
         aria-controls="buy-compare"
-        onclick={open}>Сравнить</button
+        onclick={open}
       >
+        Сравнить
+      </button>
     {:else}
       <span>Выберите ещё участок</span>
     {/if}
@@ -200,8 +202,10 @@
       onclick={() => {
         update([]);
         focusCatalog();
-      }}>Очистить</button
+      }}
     >
+      Очистить
+    </button>
   </section>
 {/if}
 
@@ -231,8 +235,10 @@
             type="button"
             class="ui-btn ui-btn-sm ui-btn-outline"
             data-share
-            onclick={() => showLink(true)}>Получить ссылку</button
+            onclick={() => showLink(true)}
           >
+            Получить ссылку
+          </button>
           <DifferencesToggle bind:pressed={differences} />
         </div>
         <CompareTable rows={selected} {remove} {differences} />
@@ -244,8 +250,10 @@
           <button
             type="button"
             class="ui-btn ui-btn-sm ui-btn-outline"
-            onclick={() => showLink(false)}>Вернуться к сравнению</button
+            onclick={() => showLink(false)}
           >
+            Вернуться к сравнению
+          </button>
         </div>
       {/if}
     {/if}

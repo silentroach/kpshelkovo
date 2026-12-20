@@ -82,8 +82,10 @@
         class="ui-link"
         href={`/map/?p=${encodeURIComponent(row.parcel.code)}`}
         target="_blank"
-        rel="noopener">Показать на карте</a
+        rel="noopener"
       >
+        Показать на карте
+      </a>
     </div>
     {#if showPriceInfo || comparison}
       <div class="prices">

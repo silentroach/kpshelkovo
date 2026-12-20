@@ -551,9 +551,9 @@
                       {row.result.excerptCutStart
                         ? '… '
                         : ''}{#each segments as segment, segmentIndex (segmentIndex)}
-                        {#if segment.breakBefore}<br />{/if}{#if segment.highlighted}<mark
-                            >{segment.text}</mark
-                          >{:else}{segment.text}{/if}
+                        {#if segment.breakBefore}<br />{/if}{#if segment.highlighted}<mark>
+                            {segment.text}
+                          </mark>{:else}{segment.text}{/if}
                       {/each}{row.result.excerptCutEnd ? ' …' : ''}
                     </p>
                   {:else if row.result.matchContext}

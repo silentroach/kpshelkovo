@@ -221,8 +221,9 @@
           aria-controls="{id}-locations-panel"
           {@attach (node) =>
             syncMultiSelectLabel(node, locationLabel, filters.features.map(featureName))}
-          >{locationLabel}</button
         >
+          {locationLabel}
+        </button>
       </div>
       <fieldset
         class="ui-floating-surface"
@@ -293,9 +294,9 @@
     </div>
     <div class="checks">
       {#each checks as [key, label] (key)}
-        <label class="ui-checkbox"
-          ><input type="checkbox" bind:checked={filters[key]} />{label}</label
-        >
+        <label class="ui-checkbox">
+          <input type="checkbox" bind:checked={filters[key]} />{label}
+        </label>
       {/each}
     </div>
   </div>
@@ -339,8 +340,10 @@
             onreset();
             await tick();
             summary.focus();
-          }}>Сбросить всё</button
+          }}
         >
+          Сбросить всё
+        </button>
       {/if}
     </div>
     <div class="ui-select-wrap">

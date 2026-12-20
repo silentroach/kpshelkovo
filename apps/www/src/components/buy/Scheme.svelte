@@ -73,9 +73,9 @@
       {/each}
       {#each plan.neighbors as { code, text, label } (code)}
         {#if label}
-          <text x={label.x} y={label.y + 4} font-size="12" font-weight="600" fill="#455661"
-            >{text}</text
-          >
+          <text x={label.x} y={label.y + 4} font-size="12" font-weight="600" fill="#455661">
+            {text}
+          </text>
         {/if}
       {/each}
     </g>
