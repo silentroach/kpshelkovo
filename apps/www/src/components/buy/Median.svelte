@@ -22,15 +22,17 @@
     class="ui-btn ui-btn-sm ui-btn-ghost"
     data-dialog-open
     aria-haspopup="dialog"
-    aria-controls={id}>Как считаем</button
+    aria-controls={id}
   >
+    Как считаем
+  </button>
   <dialog {id} class="ui-dialog" aria-labelledby={`${id}-title`}>
     <header>
       <h2 class="ui-card-title" id={`${id}-title`}>Как считаем медиану</h2>
       <form method="dialog">
-        <button type="submit" class="ui-btn ui-btn-ghost" aria-label="Закрыть"
-          ><span aria-hidden="true">×</span></button
-        >
+        <button type="submit" class="ui-btn ui-btn-ghost" aria-label="Закрыть">
+          <span aria-hidden="true">×</span>
+        </button>
       </form>
     </header>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard scrolling at large text sizes) -->

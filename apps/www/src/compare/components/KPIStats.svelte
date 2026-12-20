@@ -45,8 +45,10 @@
       <div class="metric-result">
         <div class="ui-num metric-value" data-testid="kpi-peer-median">
           {formatNumberRu(Math.round(stats.peerMedianTariff), { maximumFractionDigits: 0 })}<span
-            class="ui-unit">&nbsp;₽/сотка</span
+            class="ui-unit"
           >
+            &nbsp;₽/сотка
+          </span>
         </div>
         <div class={`ui-num metric-delta ${getMedianTone(stats.shelkovoVsPeerMedianPercent)}`}>
           {getDeltaText(stats.shelkovoVsPeerMedianPercent)}
@@ -62,8 +64,10 @@
       <div class="metric-result">
         <div class="ui-num metric-value">
           {formatNumberRu(Math.round(stats.medianTariff), { maximumFractionDigits: 0 })}<span
-            class="ui-unit">&nbsp;₽/сотка</span
+            class="ui-unit"
           >
+            &nbsp;₽/сотка
+          </span>
         </div>
         <div class={`ui-num metric-delta ${getMedianTone(stats.shelkovoVsMedianPercent)}`}>
           {getDeltaText(stats.shelkovoVsMedianPercent)}

@@ -139,9 +139,9 @@
   {#if ready}
     {#if origin}
       <div class="similar">
-        <button class="ui-btn ui-btn-outline ui-btn-sm" bind:this={back} onclick={restore}
-          >← Назад</button
-        >
+        <button class="ui-btn ui-btn-outline ui-btn-sm" bind:this={back} onclick={restore}>
+          ← Назад
+        </button>
         <h2 class="ui-card-title">
           Похожие на {numberLabel(origin)} ({partName(origin.parcel.part)})
         </h2>
@@ -183,8 +183,9 @@
         {@const row = result.nearest}
         <p>
           Ближайший по цене вариант:
-          <a href={`/map/?p=${row.parcel.code}`}>{numberLabel(row)} ({partName(row.parcel.part)})</a
-          >
+          <a href={`/map/?p=${row.parcel.code}`}>
+            {numberLabel(row)} ({partName(row.parcel.part)})
+          </a>
           за {money(row.offer.price)}. Это на {money(result.excess)} выше бюджета.
         </p>
       {/if}
@@ -194,8 +195,10 @@
           onclick={() => {
             reset();
             heading.focus();
-          }}>Вернуть все участки</button
+          }}
         >
+          Вернуть все участки
+        </button>
       {/if}
     </div>
   {/if}

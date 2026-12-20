@@ -56,22 +56,22 @@
 {#snippet indicator(row: BuySummary)}
   {#if metric === 'neighbors'}
     {count(row.scheme.neighborCount, ['сосед', 'соседа', 'соседей'])}
-    <small
-      >Общая граница: {formatNumberUnitRu(row.scheme.sharedBoundaryM, 'м', {
+    <small>
+      Общая граница: {formatNumberUnitRu(row.scheme.sharedBoundaryM, 'м', {
         maximumFractionDigits: 2
-      })}</small
-    >
+      })}
+    </small>
   {:else if metric === 'checkpoint' && row.checkpoints.open}
     {formatNumberUnitRu(Math.round(row.checkpoints.open.meters), 'м')}
     <small>{row.checkpoints.open.name}</small>
   {:else if metric === 'change' && row.offer.source === 'developer' && row.offer.lastChange}
     {signed(row.offer.lastChange.amount)}
-    <small
-      >{formatNumberUnitRu(row.offer.lastChange.percent, '%', {
+    <small>
+      {formatNumberUnitRu(row.offer.lastChange.percent, '%', {
         maximumFractionDigits: 1,
         signDisplay: 'exceptZero'
-      })}</small
-    >
+      })}
+    </small>
   {:else if metric === 'median' && row.comparison}
     {formatNumberUnitRu(row.comparison.percent, '%', {
       maximumFractionDigits: 1,
@@ -87,8 +87,9 @@
   {@const direction =
     sort === column ? 'ascending' : sort === `-${column}` ? 'descending' : undefined}
   <th scope="col" class={{ features: column === 'feature' }} aria-sort={direction}>
-    {title}{#if direction}<span aria-hidden="true"> {direction === 'ascending' ? '↑' : '↓'}</span
-      >{/if}
+    {title}{#if direction}<span aria-hidden="true">
+         {direction === 'ascending' ? '↑' : '↓'}
+      </span>{/if}
   </th>
 {/snippet}
 
@@ -120,15 +121,17 @@
                 class="toggle"
                 aria-label={`Участок ${label}, ${partName(parcel.part)}`}
                 aria-expanded={open}
-                onclick={() => (expanded = open ? undefined : code)}>{label}</button
+                onclick={() => (expanded = open ? undefined : code)}
               >
+                {label}
+              </button>
             {:else}
               <span class="number">{label}</span>
             {/if}
             <span class="area" aria-hidden={ready}>
-              <svg width="28" height="14" aria-hidden="true"
-                ><use href={`#buy-${parcel.part}`} /></svg
-              >
+              <svg width="28" height="14" aria-hidden="true">
+                <use href={`#buy-${parcel.part}`} />
+              </svg>
               {partName(parcel.part)}
             </span>
           </div>
@@ -136,25 +139,23 @@
         <td class="features">
           {parcel.features.map(featureName).join(' · ')}
           {#if offer.house}
-            <strong
-              >Дом{offer.house.areaM2
-                ? ` ${formatNumberUnitRu(offer.house.areaM2, 'м²')}`
-                : ''}</strong
-            >
+            <strong>
+              Дом{offer.house.areaM2 ? ` ${formatNumberUnitRu(offer.house.areaM2, 'м²')}` : ''}
+            </strong>
           {/if}
           {#if offer.source === 'developer' && offer.secondarySale}
             <small>Вторичная продажа</small>
           {/if}
         </td>
-        <td class="size"
-          >{parcel.areaM2
+        <td class="size">
+          {parcel.areaM2
             ? formatNumberUnitRu(parcel.areaM2 / 100, 'сот.', { maximumFractionDigits: 2 })
-            : '—'}</td
-        >
+            : '—'}
+        </td>
         <td class="price">
           {#if offer.source === 'developer' && offer.status === 'reserved'}
-            <span role="img" aria-label="Забронирован" title="Забронирован"
-              ><svg
+            <span role="img" aria-label="Забронирован" title="Забронирован">
+              <svg
                 width="14"
                 height="14"
                 viewBox="0 0 16 16"
@@ -162,20 +163,19 @@
                 stroke="currentColor"
                 stroke-width="1.6"
                 aria-hidden="true"
-                ><rect x="3" y="7" width="10" height="8" rx="2" /><path
-                  d="M5 7V4a3 3 0 0 1 6 0v3"
-                /></svg
-              ></span
-            >
+              >
+                <rect x="3" y="7" width="10" height="8" rx="2" /><path d="M5 7V4a3 3 0 0 1 6 0v3" />
+              </svg>
+            </span>
           {/if}
           {money(offer.price)}
           {#if offer.source === 'private'}
             <a class="ui-link" href={offer.url}>Частное объявление</a>
           {/if}
         </td>
-        <td class="unit"
-          >{money(row.unitPrice)}{#if row.unitPrice !== undefined}<span>/сот.</span>{/if}</td
-        >
+        <td class="unit">
+          {money(row.unitPrice)}{#if row.unitPrice !== undefined}<span>/сот.</span>{/if}
+        </td>
         {#if metric}
           <td class="metric"><span>{headings[metric]}: </span>{@render indicator(row)}</td>
         {/if}
@@ -188,9 +188,9 @@
                 title="Избранное"
                 onclick={() => onfavorite(code)}
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true"
-                  ><path d="m12 2 3.1 6.4 7 1-5.1 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-5 7-1Z" /></svg
-                >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m12 2 3.1 6.4 7 1-5.1 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-5 7-1Z" />
+                </svg>
               </button>
               <button
                 aria-pressed={compared.includes(code)}
@@ -198,9 +198,9 @@
                 title="Сравнить"
                 onclick={() => oncompare(code)}
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true"
-                  ><path d="M3 9h6v12H3zM15 3h6v18h-6z" /></svg
-                >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 9h6v12H3zM15 3h6v18h-6z" />
+                </svg>
               </button>
               <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="m6 9 6 6 6-6" />

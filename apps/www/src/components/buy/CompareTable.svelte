@@ -123,9 +123,9 @@
           {#each rows as { offer, parcel } (parcel.code)}
             <td>
               {#if offer.source === 'private'}
-                <a class="ui-link" href={offer.url} target="_blank" rel="noopener noreferrer"
-                  >Частное объявление</a
-                >
+                <a class="ui-link" href={offer.url} target="_blank" rel="noopener noreferrer">
+                  Частное объявление
+                </a>
               {:else}
                 Застройщик
               {/if}
@@ -136,11 +136,11 @@
       <tr class="ui-table-row">
         <th scope="row">На карте</th>
         {#each rows as row (row.parcel.code)}
-          <td
-            ><a class="ui-link" href={`/map/?p=${row.parcel.code}`} target="_blank" rel="noopener"
-              >Показать {numberLabel(row)}</a
-            ></td
-          >
+          <td>
+            <a class="ui-link" href={`/map/?p=${row.parcel.code}`} target="_blank" rel="noopener">
+              Показать {numberLabel(row)}
+            </a>
+          </td>
         {/each}
       </tr>
     </tbody>
