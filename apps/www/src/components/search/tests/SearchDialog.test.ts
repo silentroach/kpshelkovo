@@ -187,84 +187,75 @@ describe('SearchDialog', () => {
     }
   );
 
-  it('preserves a successful batch and the failed limit, stops automatic retries and focuses the first addition', async () => {
-    const intersections: Array<() => void> = [];
-    vi.stubGlobal(
-      'IntersectionObserver',
-      class {
-        readonly root = null;
-        readonly rootMargin = '0px';
-        readonly scrollMargin = '0px';
-        readonly thresholds: readonly number[] = [];
-        constructor(callback: IntersectionObserverCallback) {
-          intersections.push(() =>
-            callback([{ isIntersecting: true } as IntersectionObserverEntry], this)
-          );
+  it.each(['retry', 'existing link'] as const)(
+    'preserves the first batch, stops automatic retries and respects focus on %s during retry',
+    async (focusTarget) => {
+      const intersections: Array<() => void> = [];
+      vi.stubGlobal(
+        'IntersectionObserver',
+        class {
+          readonly root = null;
+          readonly rootMargin = '0px';
+          readonly scrollMargin = '0px';
+          readonly thresholds: readonly number[] = [];
+          constructor(callback: IntersectionObserverCallback) {
+            intersections.push(() =>
+              callback([{ isIntersecting: true } as IntersectionObserverEntry], this)
+            );
+          }
+          readonly observe = vi.fn();
+          readonly disconnect = vi.fn();
+          readonly takeRecords = (): IntersectionObserverEntry[] => [];
+          readonly unobserve = vi.fn();
         }
-        readonly observe = vi.fn();
-        readonly disconnect = vi.fn();
-        readonly takeRecords = (): IntersectionObserverEntry[] => [];
-        readonly unobserve = vi.fn();
-      }
-    );
-    const first = Array.from({ length: 8 }, (_, index) => resultAt(index + 1));
-    const more = [...first, resultAt(9), resultAt(10)];
-    const pendingFailure = deferred<SearchResponse | undefined>();
-    const pendingSuccess = deferred<SearchResponse | undefined>();
-    const error = new SearchResultLoadError(new Error('fragment failed'));
-    const search = vi
-      .fn<SearchClient['search']>()
-      .mockResolvedValueOnce(readyResponse('вода', first, 10))
-      .mockRejectedValueOnce(error)
-      .mockImplementationOnce(() => pendingFailure.promise)
-      .mockImplementationOnce(() => pendingSuccess.promise);
-    const view = render(SearchDialog, { props: { client: { search } } });
-    await requestOpen(addOpener('Поиск'));
-    await enterDebouncedQuery(view.getByRole('searchbox'), 'вода');
-    await waitFor(() => expect(view.getAllByRole('link')).toHaveLength(8));
-    const firstLink = view.getAllByRole('link')[0];
-    intersections[0]?.();
-    const retryButton = await waitFor(() => view.getByRole('button', { name: 'Повторить' }));
-    expect(view.getAllByRole('link')).toHaveLength(8);
-    intersections[0]?.();
-    expect(search).toHaveBeenCalledTimes(2);
-    retryButton.focus();
-    await fireEvent.click(retryButton);
-    await fireEvent.click(retryButton);
-    intersections[0]?.();
-    expect(search).toHaveBeenCalledTimes(3);
-    expect(view.getAllByRole('link')[0]).toBe(firstLink);
-    pendingFailure.reject(error);
-    await waitFor(() => expect(retryButton.getAttribute('aria-disabled')).toBe('false'));
-    expect(view.getAllByRole('link')).toHaveLength(8);
-    intersections[0]?.();
-    expect(search).toHaveBeenCalledTimes(3);
-    await fireEvent.click(retryButton);
-    pendingSuccess.resolve(readyResponse('вода', more, 10));
-    await waitFor(() => expect(document.activeElement).toBe(view.getAllByRole('link')[8]));
-    expect(view.getAllByRole('link')).toHaveLength(10);
-    expect(view.getAllByRole('link')[0]).toBe(firstLink);
-    expect(search.mock.calls).toMatchInlineSnapshot(`
-      [
-        [
-          "вода",
-          8,
-        ],
-        [
-          "вода",
-          16,
-        ],
-        [
-          "вода",
-          16,
-        ],
-        [
-          "вода",
-          16,
-        ],
-      ]
-    `);
-  });
+      );
+      const first = Array.from({ length: 8 }, (_, index) => resultAt(index + 1));
+      const more = [...first, resultAt(9), resultAt(10)];
+      const pendingFailure = deferred<SearchResponse | undefined>();
+      const pendingSuccess = deferred<SearchResponse | undefined>();
+      const error = new SearchResultLoadError(new Error('fragment failed'));
+      const search = vi
+        .fn<SearchClient['search']>()
+        .mockResolvedValueOnce(readyResponse('вода', first, 10))
+        .mockRejectedValueOnce(error)
+        .mockImplementationOnce(() => pendingFailure.promise)
+        .mockImplementationOnce(() => pendingSuccess.promise);
+      const view = render(SearchDialog, { props: { client: { search } } });
+      await requestOpen(addOpener('Поиск'));
+      await enterDebouncedQuery(view.getByRole('searchbox'), 'вода');
+      await waitFor(() => expect(view.getAllByRole('link')).toHaveLength(8));
+      const firstLink = view.getAllByRole('link')[0];
+      if (!firstLink) throw new Error('Missing first search result');
+      intersections[0]?.();
+      const retryButton = await waitFor(() => view.getByRole('button', { name: 'Повторить' }));
+      expect(view.getAllByRole('link')).toHaveLength(8);
+      intersections[0]?.();
+      expect(search).toHaveBeenCalledTimes(2);
+      retryButton.focus();
+      await fireEvent.click(retryButton);
+      await fireEvent.click(retryButton);
+      intersections[0]?.();
+      expect(search).toHaveBeenCalledTimes(3);
+      expect(view.getAllByRole('link')[0]).toBe(firstLink);
+      pendingFailure.reject(error);
+      await waitFor(() => expect(retryButton.getAttribute('aria-disabled')).toBe('false'));
+      expect(view.getAllByRole('link')).toHaveLength(8);
+      intersections[0]?.();
+      expect(search).toHaveBeenCalledTimes(3);
+      await fireEvent.click(retryButton);
+      expect(document.activeElement).toBe(retryButton);
+      if (focusTarget === 'existing link') firstLink.focus();
+      pendingSuccess.resolve(readyResponse('вода', more, 10));
+      await waitFor(() => expect(view.getAllByRole('link')).toHaveLength(10));
+      await waitFor(() =>
+        expect(document.activeElement).toBe(
+          focusTarget === 'retry' ? view.getAllByRole('link')[8] : firstLink
+        )
+      );
+      expect(view.getAllByRole('link')[0]).toBe(firstLink);
+      expect(search).toHaveBeenCalledTimes(4);
+    }
+  );
 
   it.each([
     ['change', 'resolve'],

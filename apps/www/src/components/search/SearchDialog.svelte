@@ -1,22 +1,20 @@
 <script lang="ts">
   import { count, formatDate, pluralize } from '@shelkovo/format';
   import SearchIcon from '@shelkovo/ui/icons/system/Search.svelte';
-  import { onMount, tick } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import { on } from 'svelte/events';
 
   import { pagefindSearchClient } from '@/lib/search/client';
   import type { SearchResult } from '@/lib/search/client.types';
-  import { SEARCH_QUERY_MAX_LENGTH, SEARCH_RESULT_DEFAULT_LIMIT } from '@/lib/search/client.types';
-  import { SearchResultLoadError } from '@/lib/search/result-load-error';
+  import { SEARCH_QUERY_MAX_LENGTH } from '@/lib/search/client.types';
+  import { SearchSession } from '@/lib/search/session.svelte';
+  import type { SearchCompleted } from '@/lib/search/session.types';
 
   import { SEARCH_DIALOG_OPEN_EVENT } from './search-dialog.events';
   import type {
     SearchDialogProps,
-    SearchDialogRequestMode,
     SearchDialogResultRow,
-    SearchDialogRetry,
-    SearchDialogState,
     SearchExcerptSegment
   } from './search-dialog.types';
 
@@ -42,17 +40,12 @@
   let openerElement: HTMLElement | undefined;
   let restoreFocusOnClose = true;
   let pendingSearchTimer: ReturnType<typeof setTimeout> | undefined;
-  let requestId = 0;
-
-  let query = $derived(initialQuery);
-  let viewState = $state<SearchDialogState>('initial');
-  let results = $state.raw<readonly SearchResult[]>([]);
-  let requestedLimit = $state(SEARCH_RESULT_DEFAULT_LIMIT);
-  let total = $state(0);
-  let isSearching = $state(false);
-  let isLoadingMore = $state(false);
-  let loadMoreFailed = $state(false);
-  let retry = $state.raw<SearchDialogRetry>();
+  const session = new SearchSession((query, limit) => client.search(query, limit));
+  session.reset(untrack(() => initialQuery));
+  const viewState = $derived(session.viewState);
+  const total = $derived(session.response?.total ?? 0);
+  const isSearching = $derived(session.pending?.mode === 'initial');
+  const retry = $derived(session.failure?.retryable);
 
   const reachMetrikaGoal = (
     target: string,
@@ -98,15 +91,14 @@
     };
   };
 
-  let resultRows = $derived(results.map((result) => resultRow(result)));
-  let hasMoreResults = $derived(!isSearching && requestedLimit < total);
+  let resultRows = $derived(session.response?.results.map(resultRow) ?? []);
   let emptyMessage = $derived(
-    query.trim().length > 30
+    session.query.trim().length > 30
       ? 'Ничего не нашли. Попробуйте другие слова или сократите запрос'
       : 'Ничего не нашли. Попробуйте другие слова'
   );
   let announcement = $derived.by(() => {
-    if (isSearching || isLoadingMore) return 'Ищем по сайту';
+    if (session.pending) return 'Ищем по сайту';
     if (retry) return `${SEARCH_DATA_ERROR_MESSAGE} Повторить`;
     switch (viewState) {
       case 'loading':
@@ -124,17 +116,6 @@
     }
   });
 
-  const clearResults = (): void => {
-    requestId += 1;
-    results = [];
-    requestedLimit = SEARCH_RESULT_DEFAULT_LIMIT;
-    total = 0;
-    isSearching = false;
-    isLoadingMore = false;
-    loadMoreFailed = false;
-    retry = undefined;
-  };
-
   const clearPendingSearch = (): void => {
     if (pendingSearchTimer === undefined) {
       return;
@@ -146,12 +127,11 @@
 
   const resetSearch = (): void => {
     clearPendingSearch();
-    query = '';
-    viewState = 'initial';
-    clearResults();
+    session.reset();
   };
 
   const finishClose = (): void => {
+    if (dialogElement?.open) return;
     const opener = openerElement;
     const shouldRestoreFocus = restoreFocusOnClose;
 
@@ -166,7 +146,7 @@
 
   const closeDialog = (shouldRestoreFocus = true): void => {
     restoreFocusOnClose = shouldRestoreFocus;
-    clearPendingSearch();
+    resetSearch();
     if (dialogElement?.open) {
       dialogElement.close();
       return;
@@ -185,13 +165,7 @@
     openerElement = opener;
     restoreFocusOnClose = true;
     resetSearch();
-    if (queryBeforeHydration) {
-      query = queryBeforeHydration;
-      if (query.trim()) {
-        void client.preload?.(query).catch(() => {});
-        scheduleSearch(query);
-      }
-    }
+    if (queryBeforeHydration) scheduleSearch(queryBeforeHydration);
     if (!shellAlreadyOpened) {
       dialogElement.showModal();
       inputElement?.focus();
@@ -200,162 +174,48 @@
     void client.init?.().catch(() => {});
   };
 
-  const isCurrentVisibleQuery = (requestedQuery: string): boolean =>
-    Boolean(dialogElement?.open && query === requestedQuery);
-
-  const beginSearch = (): void => {
-    requestId += 1;
-    isSearching = true;
-    isLoadingMore = false;
-    loadMoreFailed = false;
-    retry = undefined;
-    if (results.length === 0) {
-      viewState = 'loading';
-    }
+  const reportSearch: SearchCompleted = ({ query, searchQuery, total }, mode) => {
+    if (mode !== 'initial' || !dialogElement?.open) return;
+    reachMetrikaGoal(
+      SEARCH_GOAL,
+      query === searchQuery
+        ? { query, results_count: total }
+        : { query, normalized_query: searchQuery, results_count: total }
+    );
   };
 
-  const isCurrentRequest = (
-    requestedQuery: string,
-    mode: SearchDialogRequestMode,
-    currentRequestId: number
-  ): boolean =>
-    requestId === currentRequestId &&
-    isCurrentVisibleQuery(requestedQuery) &&
-    (mode === 'initial' ? isSearching : isLoadingMore);
-
-  const runSearch = async (
-    requestedQuery: string,
-    limit: number,
-    mode: SearchDialogRequestMode,
-    retryButton?: HTMLButtonElement
-  ): Promise<void> => {
-    if (!dialogElement?.open || !requestedQuery.trim()) {
-      return;
-    }
-
-    const currentRequestId = ++requestId;
-    try {
-      const response = await client.search(requestedQuery, limit);
-      if (!response) {
-        if (isCurrentRequest(requestedQuery, mode, currentRequestId) && mode === 'more') {
-          isLoadingMore = false;
-        }
-        return;
-      }
-      if (!isCurrentRequest(requestedQuery, mode, currentRequestId)) {
-        return;
-      }
-
-      if (response.state === 'devUnavailable') {
-        if (mode === 'more') {
-          isLoadingMore = false;
-          return;
-        }
-        clearResults();
-        viewState = 'dev-unavailable';
-        return;
-      }
-
-      const shouldFocusResult = retryButton && document.activeElement === retryButton;
-      const focusResult = shouldFocusResult
-        ? response.results.find(
-            (result) =>
-              mode === 'initial' || !results.some((previous) => previous.url === result.url)
-          )
-        : undefined;
-      results = response.results;
-      total = response.total;
-      requestedLimit = limit;
-      retry = undefined;
-      loadMoreFailed = false;
-      if (mode === 'initial') {
-        const goalParams =
-          response.searchQuery === response.query
-            ? {
-                query: response.query,
-                results_count: response.total
-              }
-            : {
-                query: response.query,
-                normalized_query: response.searchQuery,
-                results_count: response.total
-              };
-        reachMetrikaGoal(SEARCH_GOAL, goalParams);
-        isSearching = false;
-      } else {
-        isLoadingMore = false;
-      }
-      viewState = total > 0 ? 'results' : 'empty';
-      if (shouldFocusResult) {
-        await tick();
-        if (requestId === currentRequestId && isCurrentVisibleQuery(requestedQuery)) {
-          const focusTarget = focusResult
-            ? resultLinks()[response.results.indexOf(focusResult)]
-            : inputElement;
-          focusTarget?.focus();
-        }
-      }
-    } catch (error) {
-      if (!isCurrentRequest(requestedQuery, mode, currentRequestId)) {
-        return;
-      }
-      if (mode === 'more') {
-        isLoadingMore = false;
-        loadMoreFailed = true;
-        retry = error instanceof SearchResultLoadError ? { mode, limit } : undefined;
-        return;
-      }
-
-      clearResults();
-      retry = error instanceof SearchResultLoadError ? { mode, limit } : undefined;
-      viewState = 'error';
-    }
-  };
-
-  const scheduleSearch = (requestedQuery: string): void => {
+  const scheduleSearch = (query: string): void => {
     clearPendingSearch();
-    beginSearch();
-    const timer = setTimeout(() => {
-      if (pendingSearchTimer !== timer) {
-        return;
-      }
-
+    const start = session.prepare(query, reportSearch);
+    if (!start) return;
+    void client.preload?.(query).catch(() => {});
+    pendingSearchTimer = setTimeout(() => {
       pendingSearchTimer = undefined;
-      void runSearch(requestedQuery, SEARCH_RESULT_DEFAULT_LIMIT, 'initial');
+      if (dialogElement?.open) void start();
     }, SEARCH_DEBOUNCE_MS);
-    pendingSearchTimer = timer;
-  };
-
-  const loadMore = (): void => {
-    if (isLoadingMore || loadMoreFailed || retry || !hasMoreResults) {
-      return;
-    }
-
-    isLoadingMore = true;
-    loadMoreFailed = false;
-    void runSearch(query, requestedLimit + SEARCH_RESULT_DEFAULT_LIMIT, 'more');
   };
 
   const retrySearch = (event: MouseEvent): void => {
-    if (
-      !retry ||
-      isSearching ||
-      isLoadingMore ||
-      !(event.currentTarget instanceof HTMLButtonElement)
-    ) {
-      return;
-    }
-
-    if (retry.mode === 'initial') isSearching = true;
-    else isLoadingMore = true;
-    void runSearch(query, retry.limit, retry.mode, event.currentTarget);
+    const button = event.currentTarget;
+    if (!(button instanceof HTMLButtonElement)) return;
+    void session.retry(async (response, mode, previous) => {
+      reportSearch(response, mode, previous);
+      if (document.activeElement !== button) return;
+      const index = response.results.findIndex(
+        (result) => mode === 'initial' || !previous.some((item) => item.url === result.url)
+      );
+      await tick();
+      if (dialogElement?.open && session.response === response && !session.pending) {
+        (index < 0 ? inputElement : resultLinks()[index])?.focus();
+      }
+    });
   };
 
   const loadMoreOnIntersect: Attachment<HTMLElement> = (element) => {
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
-          loadMore();
+          void session.loadMore();
         }
       },
       { root: resultsElement, rootMargin: '0px 0px 25%' }
@@ -370,16 +230,7 @@
       return;
     }
 
-    query = event.currentTarget.value;
-    if (!query.trim()) {
-      clearPendingSearch();
-      viewState = 'initial';
-      clearResults();
-      return;
-    }
-
-    void client.preload?.(query).catch(() => {});
-    scheduleSearch(query);
+    scheduleSearch(event.currentTarget.value);
   };
 
   const resultLinks = (): readonly HTMLAnchorElement[] =>
@@ -562,7 +413,7 @@
 
     return () => {
       removeOpenListener();
-      clearPendingSearch();
+      resetSearch();
       restoreFocusOnClose = false;
       if (dialogElement?.open) {
         dialogElement.close();
@@ -576,7 +427,7 @@
   <button
     type="button"
     class="retry-button"
-    aria-disabled={isSearching || isLoadingMore}
+    aria-disabled={Boolean(session.pending)}
     onclick={retrySearch}
   >
     Повторить
@@ -602,7 +453,7 @@
       <label for={inputId} class="visually-hidden">Что найти на сайте</label>
       <input
         bind:this={inputElement}
-        bind:value={query}
+        value={session.query}
         id={inputId}
         type="search"
         name="site-search"
@@ -647,7 +498,7 @@
         class="site-search-dialog__results"
         role="region"
         aria-label="Результаты поиска"
-        aria-busy={isSearching || isLoadingMore}
+        aria-busy={Boolean(session.pending)}
       >
         {#if viewState === 'loading'}
           <p class="state-message">Ищем…</p>
@@ -719,8 +570,8 @@
             {/each}
           </ul>
 
-          {#if hasMoreResults}
-            {#if loadMoreFailed}
+          {#if session.hasMore}
+            {#if session.failure}
               <div class="action-row" role="status">
                 <p class="action-message">
                   {#if retry}{SEARCH_DATA_ERROR_MESSAGE}{:else}Не удалось загрузить остальные
@@ -729,7 +580,7 @@
                 {#if retry}{@render retryAction()}{/if}
               </div>
             {:else}
-              {#key requestedLimit}
+              {#key session.limit}
                 <div
                   class="load-more-sentinel"
                   aria-hidden="true"
