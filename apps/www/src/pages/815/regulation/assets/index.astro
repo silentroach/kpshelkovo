@@ -21,6 +21,7 @@ import {
 } from '@/lib/reglament/routes';
 import { SEARCH_SECTIONS } from '@/lib/search/sections';
 import type { SearchDocument } from '@/lib/search/types';
+import { withBase } from '@/lib/site';
 import {
   tariffBreadcrumbs,
   tariffSchemaBreadcrumbs,
@@ -136,13 +137,23 @@ const villageAreas = {
         <Breadcrumbs items={breadcrumbs} />
 
         <div class="assets-intro" data-pagefind-body>
-          <PageHeading title="Что входит в общее имущество">
+          <PageHeading title="Что входит в общее имущество*">
             <p slot="subtitle">
-              Справочник по Приложению №2 полного регламента: дороги, ливневые
-              траншеи, зеленые насаждения, благоустройство, электроснабжение и
-              охрана по поселкам.
+              В приложении №&nbsp;2 к регламенту ОК Комфорт перечислила объекты
+              по посёлкам.
             </p>
           </PageHeading>
+          <p class="ownership-note">
+            * На самом деле{' '}
+            <a
+              class="ui-link"
+              href={withBase('/news/2026/12/road-access-law/')}
+            >
+              дороги в Шелково принадлежат частным лицам
+            </a>
+            {', '}
+            аффилированным с застройщиком.
+          </p>
         </div>
       </div>
     </section>
@@ -259,6 +270,13 @@ const villageAreas = {
 
     .assets-intro {
       max-width: 56rem;
+    }
+
+    .ownership-note {
+      margin-block-start: 0.5rem;
+      color: var(--color-text-muted);
+      font-size: 0.875rem;
+      line-height: 1.5;
     }
 
     .assets-group-header {

@@ -11,7 +11,7 @@ export default defineConfig({
   testMatch: [
     'compare-controls.browser.spec.ts',
     'sticky-table-lifecycle.browser.spec.ts',
-    'regulation-tooltip.browser.spec.ts'
+    'regulation-scenarios.browser.spec.ts'
   ],
   fullyParallel: false,
   workers: 1,

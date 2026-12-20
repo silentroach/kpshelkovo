@@ -28,7 +28,7 @@ import {
   reglamentFull2026DataUrl,
   reglamentFullSourcePdfUrl,
   reglamentSourcePdfUrl,
-  reglamentServicesUrl
+  reglamentServicesMarkdownUrl
 } from './routes';
 
 type MarkdownNode = Parameters<typeof createMarkdownDocument>[0]['children'][number];
@@ -93,7 +93,7 @@ const serviceTitleById = new Map(
 
 const manualEstimateRows = estimate2026.sections
   .flatMap((section) => flattenEstimateRows(section.rows))
-  .filter((row) => row.tags?.includes('требует проверки'));
+  .filter((row) => row.unverifiedBreakdown);
 
 const manualCommonAssets = fullReglamentDataset2026.common_assets.filter((asset) =>
   requiresManualCheck(asset.verification_note)
@@ -139,7 +139,7 @@ const estimateManualLine = (row: EstimateRow): MarkdownListItem =>
     md.paragraph([
       md.text(`estimate_rows:${row.id}: ${row.title}; источник: `),
       ...estimateSources(row.source_refs),
-      md.text(`; причина: ${row.description ?? row.tags?.join(', ') ?? 'требует проверки'}`)
+      md.text(`; причина: ${row.description ?? 'разбивка расходов не подтверждена'}`)
     ])
   ]);
 
@@ -274,7 +274,7 @@ export const buildFullReglamentMarkdown = (): string =>
       linkedUrlRow('JSON-набор данных', reglamentFull2026DataUrl()),
       linkedUrlRow('PDF полного регламента', reglamentFullSourcePdfUrl()),
       linkedUrlRow('Общее имущество', reglamentAssetsUrl()),
-      linkedUrlRow('Услуги регламента', reglamentServicesUrl())
+      linkedUrlRow('Услуги регламента', reglamentServicesMarkdownUrl())
     ]),
     md.heading(2, 'Тематические файлы'),
     md.list([
@@ -367,7 +367,7 @@ export const buildFullReglamentServicesMarkdown = (): string =>
     md.list([
       linkedUrlRow('Индекс', reglamentFullMarkdownUrl()),
       linkedUrlRow('JSON-набор данных', reglamentFull2026DataUrl()),
-      linkedUrlRow('HTML-страница', reglamentServicesUrl())
+      linkedUrlRow('Сопоставление услуг со сметой', reglamentFullServiceMapMarkdownUrl())
     ]),
     md.heading(2, 'Сводка'),
     md.list([row('Услуг', String(fullReglamentDataset2026.services.length))]),
@@ -403,7 +403,7 @@ export const buildFullReglamentChecksMarkdown = (): string =>
     md.heading(2, 'Сводка'),
     md.list([
       row('Всего позиций ручной перепроверки', String(manualCheckCount)),
-      row('Строк сметы с тегом «требует проверки»', String(manualEstimateRows.length)),
+      row('Строк сметы с неподтверждённой разбивкой расходов', String(manualEstimateRows.length)),
       row('Объектов общего имущества с открытой проверкой', String(manualCommonAssets.length)),
       row('Сопоставлений услуг, где нужна сверка', String(manualServiceMappings.length)),
       row('Расчетных допущений, требующих проверки', String(manualCalculationAssumptions.length)),
@@ -414,7 +414,7 @@ export const buildFullReglamentChecksMarkdown = (): string =>
     ]),
     md.heading(2, 'Ручная перепроверка'),
     ...optionalListSection(
-      'Строки сметы с тегом «требует проверки»',
+      'Строки сметы с неподтверждённой разбивкой расходов',
       manualEstimateRows.map(estimateManualLine)
     ),
     ...optionalListSection(

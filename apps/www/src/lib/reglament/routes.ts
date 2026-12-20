@@ -18,7 +18,8 @@ const REGLAMENT_DATA_ESTIMATE_DETAILS_2026 = '/815/regulation/data/estimate-deta
 const REGLAMENT_DATA_FULL_2026 = '/815/regulation/data/full-2026.json';
 const REGLAMENT_ASSETS = '/815/regulation/assets/';
 const REGLAMENT_ASSETS_MARKDOWN = '/815/regulation/assets/index.md';
-const REGLAMENT_SERVICES = '/815/regulation/services/';
+const REGLAMENT_SCENARIOS = '/815/regulation/bullshit/';
+const REGLAMENT_SCENARIOS_MARKDOWN = '/815/regulation/bullshit/index.md';
 const REGLAMENT_SERVICES_MARKDOWN = '/815/regulation/services/index.md';
 const REGLAMENT_LLMS = '/815/regulation/llms.txt';
 const REGLAMENT_API_CATALOG = '/815/regulation/.well-known/api-catalog';
@@ -94,7 +95,9 @@ export const reglamentAssetsPath = (): string => REGLAMENT_ASSETS;
 
 export const reglamentAssetsMarkdownPath = (): string => REGLAMENT_ASSETS_MARKDOWN;
 
-export const reglamentServicesPath = (): string => REGLAMENT_SERVICES;
+export const reglamentScenariosPath = (): string => REGLAMENT_SCENARIOS;
+
+export const reglamentScenariosMarkdownPath = (): string => REGLAMENT_SCENARIOS_MARKDOWN;
 
 export const reglamentServicesMarkdownPath = (): string => REGLAMENT_SERVICES_MARKDOWN;
 
@@ -156,7 +159,9 @@ export const reglamentAssetsUrl = (): string => withBase(REGLAMENT_ASSETS);
 
 export const reglamentAssetsMarkdownUrl = (): string => withBase(REGLAMENT_ASSETS_MARKDOWN);
 
-export const reglamentServicesUrl = (): string => withBase(REGLAMENT_SERVICES);
+export const reglamentScenariosUrl = (): string => withBase(REGLAMENT_SCENARIOS);
+
+export const reglamentScenariosMarkdownUrl = (): string => withBase(REGLAMENT_SCENARIOS_MARKDOWN);
 
 export const reglamentServicesMarkdownUrl = (): string => withBase(REGLAMENT_SERVICES_MARKDOWN);
 

@@ -8,6 +8,12 @@ import {
 } from './sitemap';
 
 describe('shouldIncludeSitemapPage', () => {
+  it('includes the regulation calculator', () => {
+    expect(shouldIncludeSitemapPage('https://kpshelkovo.online/815/regulation/bullshit/')).toBe(
+      true
+    );
+  });
+
   it('includes inventory contents but excludes offers and owners in every normalized URL form', () => {
     const contents = ['/ukogo/', '/ukogo/construction/', '/ukogo/construction/drill/'];
     const details = ['/ukogo/construction/drill/paid/', '/ukogo/owners/anna/'];

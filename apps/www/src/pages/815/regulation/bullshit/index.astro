@@ -1,0 +1,438 @@
+---
+import { formatText } from '@shelkovo/typography';
+import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
+
+import PageHeading from '@/components/PageHeading.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { breadcrumbListSchema } from '@/lib/json-ld';
+import { renderMarkdown } from '@/lib/markdown/render';
+import { loadSiteMentionRegistry } from '@/lib/mentions/registry';
+import {
+  reglamentScenariosMarkdownPath,
+  reglamentScenariosUrl,
+  reglamentUrl,
+} from '@/lib/reglament/routes';
+import {
+  calculatorTitle,
+  examplesNote,
+  examplesTitle,
+  initialResult,
+  instructions,
+  results,
+  scenarioRows,
+  scenarioTitle,
+} from '@/lib/reglament/scenario-content';
+import { SEARCH_SECTIONS } from '@/lib/search/sections';
+import {
+  tariffBreadcrumbs,
+  tariffSchemaBreadcrumbs,
+} from '@/lib/tariff-tldr/breadcrumbs';
+
+const canonical = reglamentScenariosUrl();
+const title = `${calculatorTitle}: аномалии сметы`;
+const description =
+  'Как полив дорог, оплата труда и плановая прибыль влияют на тариф по смете ОК Комфорт на 2026 год. Сравните свой вариант с исходными 902,07 ₽ за сотку в месяц.';
+const breadcrumbs = [
+  ...tariffBreadcrumbs(),
+  { label: 'Регламент', href: reglamentUrl() },
+  { label: scenarioTitle, href: canonical },
+];
+const registry = await loadSiteMentionRegistry();
+const values = (field: 'rate' | 'difference') =>
+  Object.fromEntries(
+    results.map((result) => [`data-value-${result.key}`, result[field]]),
+  );
+---
+
+<BaseLayout
+  title={`${title} — Шелково Онлайн`}
+  description={description}
+  canonical={canonical}
+  markdownAlternate={reglamentScenariosMarkdownPath()}
+  schema={breadcrumbListSchema(tariffSchemaBreadcrumbs(breadcrumbs))}
+  search={{
+    scope: 'manual',
+    title,
+    description,
+    section: SEARCH_SECTIONS.regulation,
+  }}
+>
+  <main class="ui-page">
+    <header class="ui-page-header ui-page-header-stack">
+      <Breadcrumbs items={breadcrumbs} />
+      <PageHeading title={scenarioTitle} />
+    </header>
+    <section aria-labelledby="calculator" data-pagefind-body data-scenarios>
+      <div class="intro">
+        <h2 class="ui-group-title" id="calculator">
+          {calculatorTitle}
+        </h2>
+        <p class="ui-copy">{formatText(instructions)}</p>
+        <noscript>
+          <p>
+            Здесь показан исходный расчёт. Для пересчёта включите JavaScript.
+          </p>
+        </noscript>
+      </div>
+      <div class="result" role="status" aria-atomic="true" data-pagefind-ignore>
+        <p class="total">
+          Ваш расчёт{' '}
+          <strong id="rate" {...values('rate')}>
+            {initialResult.rate}
+          </strong>{' '}
+          за сотку в месяц
+        </p>
+        <p class="baseline">
+          <span>
+            По смете<span class="company"> ОК Комфорт на 2026 год</span>
+          </span>{' '}
+          <b>{initialResult.rate}</b>
+        </p>
+        <p>
+          Разница со сметой{' '}
+          <strong id="difference" {...values('difference')}>
+            {initialResult.difference}
+          </strong>
+        </p>
+      </div>
+      <div class="settings">
+        {scenarioRows.map((row) => (
+          <>
+            {row.id === 'time' && (
+              <>
+                <h2 class="divider ui-group-title">{examplesTitle}</h2>
+                <p class="ui-copy">{formatText(examplesNote)}</p>
+              </>
+            )}
+            <div class:list={['row', { example: !('checked' in row) }]}>
+              {'checked' in row ? (
+                <>
+                  <h3 class="ui-card-title" id={row.id}>
+                    <label>
+                      <input
+                        type="checkbox"
+                        name={row.id}
+                        checked
+                        autocomplete="off"
+                        aria-describedby={`${row.id}-condition`}
+                      />
+                      {row.title}
+                    </label>
+                  </h3>
+                  <div
+                    class="caption"
+                    id={`${row.id}-condition`}
+                    set:html={renderMarkdown(row.caption, {
+                      mentions: { context: `scenarios/${row.id}.md`, registry },
+                    })}
+                  />
+                  <p id={`${row.id}-alternative`} data-pagefind-ignore hidden>
+                    {formatText(row.unchecked)}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h3 class="example-title ui-card-title" id={row.id}>
+                    {row.title}
+                  </h3>
+                  <p>{formatText(row.caption)}</p>
+                </>
+              )}
+              <details>
+                <summary>{formatText(row.question)}</summary>
+                <div
+                  class="ui-prose"
+                  set:html={renderMarkdown(
+                    'short' in row ? row.short : row.body,
+                    {
+                      mentions: { context: `scenarios/${row.id}.md`, registry },
+                    },
+                  )}
+                />
+                {'short' in row && (
+                  <a
+                    class="ui-link"
+                    href={reglamentScenariosMarkdownPath()}
+                    data-astro-reload
+                  >
+                    Подробные расчёты обоих примеров (Markdown)
+                  </a>
+                )}
+              </details>
+            </div>
+          </>
+        ))}
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  declare global {
+    interface Window {
+      __shelkovoTariffScenarios?: () => void;
+    }
+  }
+
+  let active: AbortController | undefined;
+  const connect = () => {
+    active?.abort();
+    const root = document.querySelector('[data-scenarios]');
+    if (!root) return;
+    const inputs = Array.from(
+      root.querySelectorAll<HTMLInputElement>('input[type=checkbox]'),
+    );
+    const outputs = root.querySelectorAll('[role=status] strong');
+    const update = () => {
+      const key = inputs.map((input) => Number(input.checked)).join('');
+      root.toggleAttribute('data-comparing', key.includes('0'));
+      for (const input of inputs) {
+        const condition = document.getElementById(`${input.name}-condition`);
+        const alternative = document.getElementById(
+          `${input.name}-alternative`,
+        );
+        if (!condition || !alternative) continue;
+        condition.hidden = !input.checked;
+        alternative.hidden = input.checked;
+        input.setAttribute(
+          'aria-describedby',
+          input.checked ? condition.id : alternative.id,
+        );
+      }
+      for (const output of outputs) {
+        const text = output.getAttribute(`data-value-${key}`);
+        if (text && text !== output.textContent) output.textContent = text;
+      }
+    };
+
+    const controller = new AbortController();
+    active = controller;
+    const { signal } = controller;
+    root.addEventListener('change', update, { signal });
+    window.addEventListener('pageshow', update, { signal });
+    document.addEventListener('astro:before-swap', () => controller.abort(), {
+      signal,
+    });
+    update();
+  };
+
+  // ClientRouter может повторно выполнить скрипт при возврате на страницу.
+  if (!window.__shelkovoTariffScenarios) {
+    window.__shelkovoTariffScenarios = connect;
+    document.addEventListener('astro:page-load', connect);
+  }
+  export {};
+</script>
+
+<style>
+  section {
+    padding: 0 var(--page-content-inset) 3rem;
+    overflow-wrap: anywhere;
+  }
+
+  .ui-copy {
+    margin-block: 0.5rem 1rem;
+  }
+
+  .result {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    background: var(--color-primary-soft);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    border-radius: var(--radius-xl);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result strong {
+    display: block;
+    font-size: 1.375rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+
+  .baseline b {
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  section:not([data-comparing]) .result p:not(.total) {
+    display: none;
+  }
+
+  @media (width < 56rem) {
+    .result {
+      row-gap: 0;
+    }
+
+    section:not([data-comparing]) .total {
+      grid-column: 1 / -1;
+    }
+
+    .total {
+      grid-row: span 2;
+    }
+
+    .baseline {
+      grid-area: 2 / 2;
+    }
+
+    .company {
+      display: none;
+    }
+  }
+
+  #difference {
+    color: var(--color-text);
+  }
+
+  @media screen and (height >= 36rem) {
+    .result {
+      position: sticky;
+      top: var(--site-sticky-offset);
+      z-index: 1;
+    }
+
+    section :is(.divider, h3, input, summary, :global(a)) {
+      scroll-margin-top: calc(var(--site-sticky-offset) + 8rem);
+    }
+  }
+
+  #rate {
+    color: var(--color-primary);
+    font-size: clamp(1.5rem, 7vw, 2rem);
+  }
+
+  @media (width >= 56rem) {
+    section {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 34%;
+      column-gap: clamp(2rem, 5vw, 5rem);
+      align-items: start;
+    }
+
+    .result {
+      grid-area: 1 / 2 / 3 / 3;
+      grid-template-columns: 1fr;
+      padding: clamp(1.25rem, 2.3vw, 2rem);
+      gap: 1rem;
+      top: calc(var(--site-sticky-offset) + 1rem);
+    }
+
+    .result p:not(.total) {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .baseline {
+      border-top: 1px solid var(--color-border);
+      padding-top: 1.25rem;
+    }
+
+    .baseline b {
+      font-size: 1.125rem;
+    }
+
+    #rate {
+      font-size: clamp(2.5rem, 4vw, 3.5rem);
+      letter-spacing: -0.035em;
+    }
+
+    section :is(.divider, h3, input, summary, :global(a)) {
+      scroll-margin-top: calc(var(--site-sticky-offset) + 1rem);
+    }
+  }
+
+  .row {
+    position: relative;
+    padding: 0.625rem 0 0.25rem 2.25rem;
+  }
+
+  .caption,
+  .row p {
+    color: var(--color-text-muted);
+  }
+
+  .caption :global(a) {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+
+  .row:has(input:not(:checked)) p {
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+
+  .example {
+    padding-left: 0;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: -2.25rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+  }
+
+  input {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+  }
+
+  .divider {
+    margin-block: 1.25rem 0.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .example-title {
+    padding-block: 0.5rem;
+    font-weight: 600;
+  }
+
+  summary {
+    width: fit-content;
+    max-width: 100%;
+    padding-block: 0.625rem;
+    color: var(--color-primary);
+    font-size: 0.9375rem;
+    cursor: pointer;
+  }
+
+  @media (width >= 40rem) {
+    .row {
+      padding-block: 0.5rem 0.875rem;
+    }
+
+    .row h3 {
+      margin-right: 13rem;
+    }
+
+    summary {
+      position: absolute;
+      width: 12rem;
+      right: 0;
+      top: 0.5rem;
+    }
+  }
+
+  summary:hover {
+    text-decoration: underline;
+  }
+
+  .ui-prose {
+    margin-bottom: 1rem;
+  }
+</style>

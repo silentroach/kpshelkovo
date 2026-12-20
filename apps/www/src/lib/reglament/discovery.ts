@@ -1,7 +1,6 @@
 import { estimateDetails2026 } from '@/data/reglament/estimate-details-2026';
 import { formatApiCatalogLink } from '@/lib/api-catalog-response';
 
-import { calculateEstimate } from './calculate';
 import { buildPublicEstimateDetails2026Json } from './detail-json';
 import {
   buildPublicEstimateDetails2026JsonSchema,
@@ -33,25 +32,13 @@ import {
   reglamentLlmsPath,
   reglamentMarkdownPath,
   reglamentPath,
+  reglamentScenariosMarkdownPath,
+  reglamentScenariosPath,
   reglamentServicesMarkdownPath,
-  reglamentServicesPath,
   reglamentSourcePdfUrl
 } from './routes';
-import type {
-  CostBreakdown,
-  EditableField,
-  Estimate,
-  EstimateRow,
-  EstimateSourcePdf,
-  EstimateSourceRef
-} from './schema';
-import {
-  EDITABLE_FIELD_KEYS,
-  EDITABLE_FIELD_LEVELS,
-  ESTIMATE_COEFFICIENT_POLICIES,
-  ESTIMATE_ROW_KINDS,
-  ESTIMATE_SOURCE_PDFS
-} from './schema';
+import type { Estimate, EstimateRow, EstimateSourcePdf, EstimateSourceRef } from './schema';
+import { ESTIMATE_ROW_KINDS, ESTIMATE_SOURCE_PDFS } from './schema';
 
 export const OAS = 'application/vnd.oai.openapi+json';
 
@@ -62,57 +49,28 @@ const ESTIMATE_DETAILS_2026_SOURCE_IDS: readonly string[] = Object.keys(
   ).sources
 );
 
-const ROW_BREAKDOWN_FORMULAS = {
-  fot: 'primary_salary + machinist_salary',
-  direct: 'fot + machines + materials + contractors',
-  insurance: 'coefficient_policy == "fot" ? fot * insurance_rate : 0',
-  overhead: 'coefficient_policy == "fot" ? fot * overhead_rate : 0',
-  profit: 'coefficient_policy == "fot" ? fot * profit_rate : 0',
-  usn: 'coefficient_policy == "fot" ? profit * usn_rate : 0',
-  income: 'direct + insurance + overhead + profit + usn',
-  gross: 'income * (1 + vat_rate)',
-  tariff_per_sotka_month: 'gross / tariff_area_sotki / 12'
-} as const;
-
-export const REGLAMENT_FORMULAS = {
-  tariff_per_sotka_month: 'annual_gross / tariff_area_sotki / 12',
-  row_breakdown: ROW_BREAKDOWN_FORMULAS
-} as const;
-
 export const REGLAMENT_CAVEATS = [
-  'PDF-таблицы нормализованы вручную; исходные PDF опубликованы в публичном хранилище по адресам https://media.kpshelkovo.online/815/regulation/*.pdf.',
-  'final.pdf сходится с полной строкой «Доходов всего» из калькуляции, умноженной на НДС 5%, а не только с локальной строкой «Сметная стоимость».',
-  'Строки с тегом «требует проверки» стоит перепроверить по исходным PDF перед юридическими или финансовыми выводами.'
+  'Мы перенесли данные из таблиц PDF вручную. В source_refs указаны страницы документов и примечания к строкам.',
+  'В разбивке расходов пропуск не означает нулевую сумму. Нули указаны явно.'
 ] as const;
+
+const estimateDescription =
+  'Сводная смета на 2026 год: объёмы работ, расходы, коэффициенты, тариф за сотку в месяц и ссылки на документы.';
 
 export interface ReglamentDiscoverySourceRef extends EstimateSourceRef {
   readonly pdf_key: string;
   readonly pdf_url: string;
 }
 
-export interface ReglamentDiscoveryComputedTotals {
-  readonly annual_gross: number;
-  readonly tariff_per_sotka_month: number;
-  readonly delta_annual_gross: number;
-  readonly delta_tariff_per_sotka_month: number;
-}
-
-export interface ReglamentDiscoveryRowComputed extends ReglamentDiscoveryComputedTotals {
-  readonly is_enabled: boolean;
-  readonly breakdown: CostBreakdown;
-}
-
 export interface ReglamentDiscoveryRow {
   readonly id: string;
   readonly title: string;
   readonly kind: EstimateRow['kind'];
-  readonly coefficient_policy: EstimateRow['coefficient_policy'];
   readonly description?: string;
-  readonly tags?: readonly string[];
-  readonly baseline: EstimateRow['baseline'];
-  readonly computed: ReglamentDiscoveryRowComputed;
+  readonly baseline: Omit<EstimateRow['baseline'], 'sourceBreakdown' | 'breakdown'> & {
+    readonly breakdown: EstimateRow['baseline']['sourceBreakdown'];
+  };
   readonly source_refs: readonly ReglamentDiscoverySourceRef[];
-  readonly editable_fields: readonly EditableField[];
   readonly children?: readonly ReglamentDiscoveryRow[];
 }
 
@@ -120,7 +78,6 @@ export interface ReglamentDiscoverySection {
   readonly id: string;
   readonly title: string;
   readonly official: Estimate['sections'][number]['baseline'];
-  readonly computed: ReglamentDiscoveryComputedTotals;
   readonly source_refs: readonly ReglamentDiscoverySourceRef[];
   readonly rows: readonly ReglamentDiscoveryRow[];
 }
@@ -132,8 +89,6 @@ export interface ReglamentDiscoveryPayload {
   readonly tariff_area_sotki: number;
   readonly coefficients: Estimate['coefficients'];
   readonly official: Estimate['baseline'];
-  readonly computed: ReglamentDiscoveryComputedTotals;
-  readonly formulas: typeof REGLAMENT_FORMULAS;
   readonly source_refs: readonly ReglamentDiscoverySourceRef[];
   readonly sources: readonly {
     readonly pdf: EstimateSourcePdf;
@@ -167,8 +122,6 @@ const number = (minimum?: number): Record<string, unknown> => ({
   type: 'number',
   minimum
 });
-
-const flag = (): Record<string, unknown> => ({ type: 'boolean' });
 
 const list = (
   items: Record<string, unknown>,
@@ -224,96 +177,41 @@ const sources = (): ReglamentDiscoveryPayload['sources'] =>
     pdf_url: reglamentSourcePdfUrl(pdf)
   }));
 
-const computedTotals = (
-  item: ReglamentDiscoveryComputedTotals
-): ReglamentDiscoveryComputedTotals => ({
-  annual_gross: item.annual_gross,
-  tariff_per_sotka_month: item.tariff_per_sotka_month,
-  delta_annual_gross: item.delta_annual_gross,
-  delta_tariff_per_sotka_month: item.delta_tariff_per_sotka_month
+const rowPayload = (row: EstimateRow): ReglamentDiscoveryRow => ({
+  id: row.id,
+  title: row.title,
+  kind: row.kind,
+  description: row.description,
+  baseline: {
+    base: row.baseline.base,
+    frequency: row.baseline.frequency,
+    price: row.baseline.price,
+    annual_gross: row.baseline.annual_gross,
+    tariff_per_sotka_month: row.baseline.tariff_per_sotka_month,
+    breakdown: row.baseline.sourceBreakdown
+  },
+  source_refs: row.source_refs.map(sourceRef),
+  children: row.children?.map(rowPayload)
 });
 
-const expectItem = <T>(value: T | undefined, message: string): T => {
-  if (!value) {
-    throw new Error(message);
-  }
-
-  return value;
-};
-
-const rowPayload = (
-  row: EstimateRow,
-  calculated: ReturnType<typeof calculateEstimate>['sections'][number]['rows'][number]
-): ReglamentDiscoveryRow => {
-  const calculatedChildren = new Map(calculated.children?.map((child) => [child.id, child]) ?? []);
-  const children = row.children?.map((child) =>
-    rowPayload(
-      child,
-      expectItem(calculatedChildren.get(child.id), `Missing calculated child row ${child.id}`)
-    )
-  );
-
-  return {
-    id: row.id,
-    title: row.title,
-    kind: row.kind,
-    coefficient_policy: row.coefficient_policy,
-    description: row.description || undefined,
-    tags: row.tags ? [...row.tags] : undefined,
-    baseline: {
-      ...row.baseline,
-      breakdown: { ...row.baseline.breakdown }
-    },
-    computed: {
-      ...computedTotals(calculated),
-      is_enabled: calculated.is_enabled,
-      breakdown: { ...calculated.breakdown }
-    },
-    source_refs: row.source_refs.map(sourceRef),
-    editable_fields: row.editable_fields.map((field) => ({ ...field })),
-    children: children?.length ? children : undefined
-  };
-};
-
-export const buildReglamentPayload = (estimate: Estimate): ReglamentDiscoveryPayload => {
-  const calculated = calculateEstimate(estimate);
-  const calculatedSections = new Map(calculated.sections.map((section) => [section.id, section]));
-
-  return {
-    id: estimate.id,
-    year: estimate.year,
-    title: estimate.title,
-    tariff_area_sotki: estimate.tariff_area_sotki,
-    coefficients: { ...estimate.coefficients },
-    official: { ...estimate.baseline },
-    computed: computedTotals(calculated),
-    formulas: REGLAMENT_FORMULAS,
-    source_refs: estimate.source_refs.map(sourceRef),
-    sources: sources(),
-    caveats: [...REGLAMENT_CAVEATS],
-    sections: estimate.sections.map((section) => {
-      const calculatedSection = expectItem(
-        calculatedSections.get(section.id),
-        `Missing calculated section ${section.id}`
-      );
-      const calculatedRows = new Map(calculatedSection.rows.map((row) => [row.id, row]));
-
-      return {
-        id: section.id,
-        title: section.title,
-        official: { ...section.baseline },
-        computed: computedTotals(calculatedSection),
-        source_refs: section.source_refs.map(sourceRef),
-        rows: section.rows.map((row) =>
-          rowPayload(
-            row,
-            expectItem(calculatedRows.get(row.id), `Missing calculated row ${row.id}`)
-          )
-        )
-      };
-    })
-  };
-};
+export const buildReglamentPayload = (estimate: Estimate): ReglamentDiscoveryPayload => ({
+  id: estimate.id,
+  year: estimate.year,
+  title: estimate.title,
+  tariff_area_sotki: estimate.tariff_area_sotki,
+  coefficients: estimate.coefficients,
+  official: estimate.baseline,
+  source_refs: estimate.source_refs.map(sourceRef),
+  sources: sources(),
+  caveats: REGLAMENT_CAVEATS,
+  sections: estimate.sections.map((section) => ({
+    id: section.id,
+    title: section.title,
+    official: section.baseline,
+    source_refs: section.source_refs.map(sourceRef),
+    rows: section.rows.map(rowPayload)
+  }))
+});
 
 export function schema(root: string): Record<string, unknown> {
   const sourceRefSchema = { $ref: '#/$defs/sourceRef' };
@@ -323,8 +221,7 @@ export function schema(root: string): Record<string, unknown> {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     $id: abs(root, reglamentEstimate2026SchemaPath()),
     title: ESTIMATE_PAYLOAD_SCHEMA,
-    description:
-      'JSON сметы регламента 2026 только для чтения: базовая смета, формулы, ссылки на источники и расчетные значения в рублях за сотку в месяц.',
+    description: estimateDescription,
     type: 'object',
     additionalProperties: false,
     required: [
@@ -334,8 +231,6 @@ export function schema(root: string): Record<string, unknown> {
       'tariff_area_sotki',
       'coefficients',
       'official',
-      'computed',
-      'formulas',
       'source_refs',
       'sources',
       'caveats',
@@ -348,8 +243,6 @@ export function schema(root: string): Record<string, unknown> {
       tariff_area_sotki: number(0),
       coefficients: { $ref: '#/$defs/coefficients' },
       official: { $ref: '#/$defs/officialTotals' },
-      computed: { $ref: '#/$defs/computedTotals' },
-      formulas: { $ref: '#/$defs/formulas' },
       source_refs: list(sourceRefSchema, { minItems: 1 }),
       sources: list({ $ref: '#/$defs/sourcePdf' }, { minItems: 1 }),
       caveats: list(text(1), { minItems: 1 }),
@@ -361,15 +254,6 @@ export function schema(root: string): Record<string, unknown> {
       },
       rowKind: {
         enum: [...ESTIMATE_ROW_KINDS]
-      },
-      coefficientPolicy: {
-        enum: [...ESTIMATE_COEFFICIENT_POLICIES]
-      },
-      editableFieldKey: {
-        enum: [...EDITABLE_FIELD_KEYS]
-      },
-      editableFieldLevel: {
-        enum: [...EDITABLE_FIELD_LEVELS]
       },
       sourcePdf: obj(
         {
@@ -398,18 +282,6 @@ export function schema(root: string): Record<string, unknown> {
         },
         ['value', 'unit']
       ),
-      editableField: obj(
-        {
-          key: { $ref: '#/$defs/editableFieldKey' },
-          label: text(1),
-          level: { $ref: '#/$defs/editableFieldLevel' },
-          unit: text(1),
-          min: number(),
-          max: number(),
-          step: number()
-        },
-        ['key', 'label', 'level']
-      ),
       coefficients: obj(
         {
           insurance_rate: number(0),
@@ -424,7 +296,6 @@ export function schema(root: string): Record<string, unknown> {
         {
           primary_salary: number(0),
           machinist_salary: number(0),
-          fot: number(0),
           machines: number(0),
           materials: number(0),
           contractors: number(0),
@@ -432,25 +303,9 @@ export function schema(root: string): Record<string, unknown> {
           overhead: number(0),
           profit: number(0),
           usn: number(0),
-          income: number(0),
-          vat: number(0),
-          gross: number(0)
+          income: number(0)
         },
-        [
-          'primary_salary',
-          'machinist_salary',
-          'fot',
-          'machines',
-          'materials',
-          'contractors',
-          'insurance',
-          'overhead',
-          'profit',
-          'usn',
-          'income',
-          'vat',
-          'gross'
-        ]
+        []
       ),
       officialTotals: obj(
         {
@@ -459,23 +314,8 @@ export function schema(root: string): Record<string, unknown> {
         },
         ['annual_gross', 'tariff_per_sotka_month']
       ),
-      computedTotals: obj(
-        {
-          annual_gross: number(0),
-          tariff_per_sotka_month: number(0),
-          delta_annual_gross: number(),
-          delta_tariff_per_sotka_month: number()
-        },
-        [
-          'annual_gross',
-          'tariff_per_sotka_month',
-          'delta_annual_gross',
-          'delta_tariff_per_sotka_month'
-        ]
-      ),
       rowBaseline: obj(
         {
-          is_enabled: flag(),
           base: displayValueSchema,
           frequency: displayValueSchema,
           price: displayValueSchema,
@@ -483,72 +323,29 @@ export function schema(root: string): Record<string, unknown> {
           tariff_per_sotka_month: number(0),
           breakdown: { $ref: '#/$defs/costBreakdown' }
         },
-        ['is_enabled', 'annual_gross', 'tariff_per_sotka_month', 'breakdown']
-      ),
-      rowComputed: obj(
-        {
-          is_enabled: flag(),
-          annual_gross: number(0),
-          tariff_per_sotka_month: number(0),
-          delta_annual_gross: number(),
-          delta_tariff_per_sotka_month: number(),
-          breakdown: { $ref: '#/$defs/costBreakdown' }
-        },
-        [
-          'is_enabled',
-          'annual_gross',
-          'tariff_per_sotka_month',
-          'delta_annual_gross',
-          'delta_tariff_per_sotka_month',
-          'breakdown'
-        ]
-      ),
-      rowBreakdownFormulas: obj(
-        Object.fromEntries(Object.keys(ROW_BREAKDOWN_FORMULAS).map((key) => [key, text(1)])),
-        Object.keys(ROW_BREAKDOWN_FORMULAS)
-      ),
-      formulas: obj(
-        {
-          tariff_per_sotka_month: text(1),
-          row_breakdown: { $ref: '#/$defs/rowBreakdownFormulas' }
-        },
-        ['tariff_per_sotka_month', 'row_breakdown']
+        ['annual_gross', 'tariff_per_sotka_month', 'breakdown']
       ),
       row: obj(
         {
           id: text(1),
           title: text(1),
           kind: { $ref: '#/$defs/rowKind' },
-          coefficient_policy: { $ref: '#/$defs/coefficientPolicy' },
           description: text(1),
-          tags: list(text(1)),
           baseline: { $ref: '#/$defs/rowBaseline' },
-          computed: { $ref: '#/$defs/rowComputed' },
           source_refs: list(sourceRefSchema, { minItems: 1 }),
-          editable_fields: list({ $ref: '#/$defs/editableField' }),
           children: list({ $ref: '#/$defs/row' })
         },
-        [
-          'id',
-          'title',
-          'kind',
-          'coefficient_policy',
-          'baseline',
-          'computed',
-          'source_refs',
-          'editable_fields'
-        ]
+        ['id', 'title', 'kind', 'baseline', 'source_refs']
       ),
       section: obj(
         {
           id: text(1),
           title: text(1),
           official: { $ref: '#/$defs/officialTotals' },
-          computed: { $ref: '#/$defs/computedTotals' },
           source_refs: list(sourceRefSchema, { minItems: 1 }),
           rows: list({ $ref: '#/$defs/row' }, { minItems: 1 })
         },
-        ['id', 'title', 'official', 'computed', 'source_refs', 'rows']
+        ['id', 'title', 'official', 'source_refs', 'rows']
       )
     }
   };
@@ -566,9 +363,8 @@ export function openapi(root: string): Record<string, unknown> {
     jsonSchemaDialect: 'https://json-schema.org/draft/2020-12/schema',
     info: {
       title: 'Шелково Reglament Estimate 2026 JSON',
-      version: '1.0.0',
-      description:
-        'OpenAPI-описание JSON /815/regulation/data/estimate-2026.json только для чтения: базовая смета, формулы, ссылки на источники и расчетные значения.'
+      version: '2.0.0',
+      description: estimateDescription
     },
     servers: [
       {
@@ -580,8 +376,7 @@ export function openapi(root: string): Record<string, unknown> {
         get: {
           operationId: 'getReglamentEstimate2026',
           summary: 'Read reglament estimate 2026 JSON',
-          description:
-            'Возвращает нормализованную смету регламента 2026: официальную базу, формулы пересчета, секции, строки, ссылки на источники и расчетные тарифы.',
+          description: estimateDescription,
           responses: {
             200: {
               description: 'Полный JSON сметы регламента 2026',
@@ -670,7 +465,7 @@ export function catalog(root: string): Record<string, unknown> {
           {
             href: abs(root, reglamentMarkdownPath()),
             type: 'text/markdown',
-            'title*': star('Markdown-версия калькулятора тарифа по смете 2026')
+            'title*': star('Смета регламента на 2026 год в Markdown')
           },
           {
             href: abs(root, reglamentFullMarkdownPath()),
@@ -750,14 +545,19 @@ export function catalog(root: string): Record<string, unknown> {
             'title*': star('Markdown-версия общего имущества из полного регламента')
           },
           {
-            href: abs(root, reglamentServicesPath()),
+            href: abs(root, reglamentScenariosPath()),
             type: 'text/html',
-            'title*': star('Страница услуг и сопоставления со сметой')
+            'title*': star('Аномалии сметы')
+          },
+          {
+            href: abs(root, reglamentScenariosMarkdownPath()),
+            type: 'text/markdown',
+            'title*': star('Аномалии сметы в Markdown')
           },
           {
             href: abs(root, reglamentServicesMarkdownPath()),
             type: 'text/markdown',
-            'title*': star('Markdown-версия услуг и сопоставления со сметой')
+            'title*': star('Перечень услуг регламента в Markdown')
           },
           {
             href: reglamentFullSourcePdfUrl(),

@@ -12,7 +12,9 @@ import {
   reglamentFull2026DataUrl,
   reglamentFullMarkdownUrl,
   reglamentMarkdownUrl,
-  reglamentUrl
+  reglamentScenariosMarkdownUrl,
+  reglamentScenariosUrl,
+  reglamentServicesMarkdownUrl
 } from './routes';
 
 export const build = (): string =>
@@ -22,7 +24,7 @@ export const build = (): string =>
       'Обоснование тарифа по смете 2026: услуги, имущество, ресурсы и расчет с подтверждающими документами.',
     introduction: [
       md.paragraph(
-        'Смета описывает расчет затрат. Ее итог сам по себе не подтверждает сумму к оплате собственником. Для чтения и проверки выбирайте Markdown, для пересчета — JSON, для изменения параметров — калькулятор в браузере.'
+        'ОК Комфорт начисляет 815 ₽ за сотку в месяц. По смете получается 902,07 ₽. Калькулятор показывает, как меняется расчёт по смете при разных условиях. Начисления жителям он не пересчитывает.'
       )
     ],
     sections: [
@@ -31,7 +33,7 @@ export const build = (): string =>
           markdownLinkItem(
             'Смета в Markdown',
             absoluteUrl(reglamentMarkdownUrl()),
-            'официальные и пересчитанные итоги, формулы, строки и источники. Здесь объяснены различия итогов и ограничения расчета.'
+            'итоги и строки исходной сметы, объёмы работ, коэффициенты и ссылки на PDF с номерами страниц.'
           ),
           markdownLinkItem(
             'Полный регламент',
@@ -44,9 +46,19 @@ export const build = (): string =>
             'индекс работ, материалов, машин, труда и контрольных итогов со ссылками на документы.'
           ),
           markdownLinkItem(
-            'Калькулятор в браузере',
-            absoluteUrl(reglamentUrl()),
-            'интерактивный пересчет при изменении параметров.'
+            'Услуги регламента',
+            absoluteUrl(reglamentServicesMarkdownUrl()),
+            'перечень работ и их периодичность.'
+          ),
+          markdownLinkItem(
+            'Аномалии сметы',
+            absoluteUrl(reglamentScenariosUrl()),
+            'калькулятор тарифа в браузере. Можно изменить площадь и частоту полива, ставки оплаты труда и учёт прибыли.'
+          ),
+          markdownLinkItem(
+            'Аномалии сметы в Markdown',
+            absoluteUrl(reglamentScenariosMarkdownUrl()),
+            'исходные условия, пояснения и источники для проверки расчёта.'
           ),
           markdownLinkItem(
             'Сравнение тарифов поселков',
@@ -57,21 +69,15 @@ export const build = (): string =>
       ]),
       llmsSection('Обработать данные и проверить связи', [
         md.list([
-          markdownLinkItem(
-            'JSON агрегированной сметы',
-            absoluteUrl(reglamentEstimate2026DataUrl()),
-            [
-              md.text('все разделы и строки; '),
-              md.inlineCode('official'),
-              md.text(' хранит итоги из документа, '),
-              md.inlineCode('computed'),
-              md.text(' — пересчет движком, '),
-              md.inlineCode('formulas'),
-              md.text(' и '),
-              md.inlineCode('caveats'),
-              md.text(' объясняют расчет.')
-            ]
-          ),
+          markdownLinkItem('JSON сводной сметы', absoluteUrl(reglamentEstimate2026DataUrl()), [
+            md.text('итоги сметы и разделов в '),
+            md.inlineCode('official'),
+            md.text(', исходные значения строк в '),
+            md.inlineCode('baseline'),
+            md.text(', ограничения источников в '),
+            md.inlineCode('caveats'),
+            md.text('.')
+          ]),
           markdownLinkItem(
             'JSON полного регламента',
             absoluteUrl(reglamentFull2026DataUrl()),
