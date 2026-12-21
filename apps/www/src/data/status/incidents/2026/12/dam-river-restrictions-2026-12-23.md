@@ -1,5 +1,5 @@
 ---
-title: 23 декабря проезд через КПП Шелково Ривер ограничат
+title: Проезд через КПП Шелково Ривер ограничат
 service: dam
 kind: maintenance
 affected_places:
