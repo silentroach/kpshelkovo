@@ -75,6 +75,13 @@ export function verifySkillHashes(directory, skills, owned = new Set()) {
     if (lstatSync(installed).isSymbolicLink() || hashSkill(installed) !== entry.computedHash) {
       throw new Error(`Skill content differs from skills-lock.json: ${name}`);
     }
+    if (name === 'mex') {
+      for (const file of ['dist/cli.js', 'dist/ui/index.html']) {
+        if (!lstatSync(join(installed, file), { throwIfNoEntry: false })?.isFile()) {
+          throw new Error(`Missing mex/${file}: pin standalone/mex from the plugin branch`);
+        }
+      }
+    }
   }
   const extras = readdirSync(directory).filter(
     (name) => !owned.has(name) && !Object.keys(skills).includes(name)

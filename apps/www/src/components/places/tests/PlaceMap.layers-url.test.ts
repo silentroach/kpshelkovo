@@ -74,6 +74,7 @@ describe('PlaceMap initial layers from URL', () => {
     window.history.replaceState({}, '', '/map/?l=shf,shr');
     render(PlaceMap, { props: { places: [place] } });
     await ready();
+    expect(mapProps[0]).toMatchObject({ mode: 'auto' });
     const hidden = {
       customization: [
         { tags: { any: ['address', 'poi'] }, elements: 'label', stylers: { visibility: 'off' } }

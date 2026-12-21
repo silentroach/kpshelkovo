@@ -2,6 +2,7 @@ import type { LngLat, Margin, YMap, YMapLocationRequest } from '@yandex/ymaps3-t
 
 import type { EditorialParcelLabel } from '@/lib/geometry/editorial-map-labels.types';
 import type { EditorialFeatureCollection } from '@/lib/geometry/editorial-types';
+import { createYandexMap } from '@/lib/yandex-maps/create-map';
 import { createOpenMapsControl } from '@/lib/yandex-maps/open-maps-control';
 import { installYandexMapsRuntimeHeadPersistence, loadYandexMaps } from '@/lib/yandex-maps/runtime';
 
@@ -54,18 +55,13 @@ export class EditorialMapElement extends HTMLElement {
       if (!maps) throw new Error('Yandex Maps API is unavailable');
 
       const frame: YMapLocationRequest = { bounds, duration: 0 };
-      const map = new maps.YMap(
-        canvas,
-        {
-          location: frame,
-          margin: MAP_MARGIN,
-          behaviors: ['pinchZoom'],
-          mode: 'vector',
-          copyrightsPosition: 'bottom right',
-          distributionPosition: 'top right'
-        },
-        [new maps.YMapDefaultSchemeLayer({}), new maps.YMapDefaultFeaturesLayer({})]
-      );
+      const { map } = createYandexMap(maps, canvas, {
+        location: frame,
+        margin: MAP_MARGIN,
+        behaviors: ['pinchZoom'],
+        copyrightsPosition: 'bottom right',
+        distributionPosition: 'top right'
+      });
       this.map = map;
       this.gestures = installMapPreviewGestures(this, map);
       for (const object of createEditorialMapObjects(maps, collection)) map.addChild(object);

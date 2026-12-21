@@ -63,7 +63,7 @@ it('reloads Yandex Maps when the loaded API rejects its ready promise', async ()
   expect(requests).toBe(2);
 });
 
-it('shares one script request between concurrent callers on the normal path', async () => {
+it('starts one shared script request before the first layout frame', async () => {
   vi.stubEnv('PUBLIC_YANDEX_MAPS_API_KEY', 'test-key');
   let requests = 0;
   vi.spyOn(document.head, 'appendChild').mockImplementation((node) => {
@@ -74,7 +74,8 @@ it('shares one script request between concurrent callers on the normal path', as
   });
   const { loadYandexMaps } = await import('../runtime');
 
-  await Promise.all([loadYandexMaps(), loadYandexMaps()]);
-
+  const loading = Promise.all([loadYandexMaps(), loadYandexMaps()]);
+  expect(requests).toBe(1);
+  await loading;
   expect(requests).toBe(1);
 });
