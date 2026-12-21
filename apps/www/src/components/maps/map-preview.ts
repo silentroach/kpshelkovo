@@ -2,6 +2,7 @@ import type { LngLat, Margin, YMap, YMapLocationRequest } from '@yandex/ymaps3-t
 
 import { createEditorialMapObjects, getEditorialMapBounds } from '@/components/maps/editorial-map';
 import { getPlaceMarkerState } from '@/lib/places/place-marker-state';
+import { createYandexMap } from '@/lib/yandex-maps/create-map';
 import { createOpenMapsControl, OPEN_MAPS_BUTTON_TITLE } from '@/lib/yandex-maps/open-maps-control';
 import { installYandexMapsRuntimeHeadPersistence, loadYandexMaps } from '@/lib/yandex-maps/runtime';
 
@@ -118,26 +119,23 @@ export class MapPreviewElement extends HTMLElement {
       if (!maps) throw new Error('Yandex Maps API is unavailable');
 
       const location = getPreviewLocation(data);
-      const map = new maps.YMap(
+      const { map } = createYandexMap(
+        maps,
         canvas,
         {
           location,
           margin: getPreviewMargin(canvas.clientWidth, canvas.clientHeight, data.anchor),
           behaviors: data.interactive ? ['pinchZoom'] : [],
-          mode: 'vector',
-          copyrightsPosition: data.copyrightsPosition ?? 'bottom left',
+          copyrightsPosition: data.copyrightsPosition,
           distributionPosition: data.distributionPosition ?? 'top right'
         },
-        [
-          new maps.YMapDefaultSchemeLayer({
-            customization: [
-              {
-                stylers: data.muted ? { saturation: -0.4, lightness: 0.2 } : { saturation: -0.3 }
-              }
-            ]
-          }),
-          new maps.YMapDefaultFeaturesLayer({})
-        ]
+        {
+          customization: [
+            {
+              stylers: data.muted ? { saturation: -0.4, lightness: 0.2 } : { saturation: -0.3 }
+            }
+          ]
+        }
       );
       this.map = map;
 

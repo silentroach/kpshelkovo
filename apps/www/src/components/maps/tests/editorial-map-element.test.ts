@@ -143,6 +143,7 @@ it('registers without loading, then starts all below-fold instances eagerly and 
   expect(sdk.instances).toHaveLength(0);
   sdkReady.resolve();
   await vi.waitFor(() => expect(sdk.instances).toHaveLength(2));
+  expect(sdk.instances.map(({ props }) => props.mode)).toEqual(['auto', 'auto']);
   await vi.waitFor(() =>
     expect(sdk.instances.every(({ addChild }) => addChild.mock.calls.length === 4)).toBe(true)
   );

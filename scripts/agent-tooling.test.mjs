@@ -94,6 +94,23 @@ test('skill verification detects altered, missing and unexpected skills alongsid
   }
 });
 
+test('mex needs a built CLI and UI even when the pinned hash matches', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'mex-test-'));
+  try {
+    const mex = join(directory, 'mex');
+    mkdirSync(join(mex, 'dist/ui'), { recursive: true });
+    writeFileSync(join(mex, 'SKILL.md'), 'mex');
+    const check = () => verifySkillHashes(directory, { mex: { computedHash: hashSkill(mex) } });
+    assert.throws(check, /Missing mex\/dist\/cli\.js/);
+    writeFileSync(join(mex, 'dist/cli.js'), 'export {};');
+    assert.throws(check, /Missing mex\/dist\/ui\/index\.html/);
+    writeFileSync(join(mex, 'dist/ui/index.html'), '<main></main>');
+    check();
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 test('generated skills coexist with pinned skills without accepting unknown workflows', () => {
   const temp = mkdtempSync(join(tmpdir(), 'shared-skills-test-'));
   try {

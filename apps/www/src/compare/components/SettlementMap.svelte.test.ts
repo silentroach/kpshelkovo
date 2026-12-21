@@ -491,6 +491,7 @@ describe('SettlementMap', () => {
           ],
           "zoom": 9,
         },
+        "mode": "auto",
       }
     `);
     expect(mockMap.update).not.toHaveBeenCalled();

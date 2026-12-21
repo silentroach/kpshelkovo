@@ -205,7 +205,7 @@ describe('PlaceMap', () => {
     `);
     expect(mapProps[0]).toMatchObject({
       behaviors: ['drag', 'scrollZoom', 'pinchZoom', 'dblClick', 'oneFingerZoom'],
-      mode: 'vector',
+      mode: 'auto',
       copyrightsPosition: 'bottom left',
       distributionPosition: 'bottom right',
       location: {

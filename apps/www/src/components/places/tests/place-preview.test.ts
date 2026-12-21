@@ -337,6 +337,7 @@ it.each([
     approach(element);
     await Promise.resolve();
     const props = create.mock.calls[0]?.[1];
+    expect(props?.mode).toBe('auto');
     expect(props?.location).toEqual({ center: [37, 55], zoom: framing.zoom, duration: 0 });
     expect(props?.margin).toEqual([0, 0, framing.zoom === 16 ? 144 : 0, 320]);
     expect({
