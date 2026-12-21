@@ -212,6 +212,8 @@ pnpm openspec:generate
 
 Скиллы из `skills-lock.json` обновляй в отдельном временном проекте штатным `skills` CLI из локально закреплённого пакета. В качестве источника используй `<owner>/<repo>#<full-git-sha>`, указывай `--agent opencode --skill <name> --yes`. Проверь совместимость метода с проектной политикой, сверь `commit`, `skillPath` и `computedHash` и перенеси нужные записи в проектный lock. Затем выполни `pnpm skills:install` и `pnpm skills:check`.
 
+Для `mex` бери полный SHA из ветки `plugin` и передавай в `skills add` адрес `https://github.com/evilmartians/martian-explainer/tree/<full-git-sha>/standalone/mex` с `--skill mex --agent opencode --yes --full-depth`. В `main` лежат только исходники. Проверки установки и `pnpm skills:check` требуют готовые `dist/cli.js` и `dist/ui/index.html`.
+
 Несовместимый метод исключай из набора по согласованию с владельцем. Для обновления установщика `skills` также сохраняй точную версию и проверяй совместимость lock-формата и алгоритма хеша. Глобальный набор этим способом не обновляется.
 
 ### Сканер humanizer-ru
