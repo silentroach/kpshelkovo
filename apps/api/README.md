@@ -15,12 +15,18 @@ Docker, серверные секреты и хранилища для этог�
 
 ## Проверка образа
 
+Локально `Dockerfile.local` собирает приложение из исходников. Запустите из корня репозитория:
+
 ```sh
-docker build -f apps/api/Dockerfile -t kps-api:local .
+docker build -f apps/api/Dockerfile.local -t kps-api:local .
 docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges \
   -p 127.0.0.1:3000:3000 kps-api:local
 ```
 
 В контейнере `API_HOST=0.0.0.0`, поэтому публикуйте порт только на loopback хоста.
 В образе Distroless нет оболочки. Проверяйте ответ тем же `curl` с хоста.
-При обновлении Node.js обновите digest обеих баз в [Dockerfile](/apps/api/Dockerfile).
+
+При push в `master` [CI](/.github/workflows/ci.yml) берёт `dist` из общей сборки `pnpm build`.
+`pnpm deploy` готовит каталог с производственными зависимостями. Этот каталог служит контекстом
+для [Dockerfile](/apps/api/Dockerfile). При обновлении Node.js сверьте digest Distroless в обоих
+файлах и обновите образ сборки в [Dockerfile.local](/apps/api/Dockerfile.local).

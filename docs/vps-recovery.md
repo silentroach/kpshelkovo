@@ -1,17 +1,16 @@
 # Восстановление VPS с нуля
 
-Сверено с сервером 21 декабря 2026 года. На эту дату работают статический сайт и прокси для медиа. Podman и API ещё не установлены. Полное восстановление на пустой машине пока не проверяли.
+Сверено с сервером 21 декабря 2026 года. На эту дату работают статический сайт и прокси для медиа. Сервер подготовлен к первой поставке API. Полное восстановление сайта на пустой машине пока не проверяли.
 
 ## Что сохранить вне VPS
 
 - Доступ к панели провайдера, DNS, GitHub Actions и объектному хранилищу. Статику можно собрать из `master`. Оригиналы медиа хранятся в S3, локальный кеш nginx можно потерять.
 - Доступ администратора по SSH и ключ доставки. Если приватный ключ доставки утерян, выпустите новую пару и замените `DEPLOY_SSH_KEY` в Actions. Сохраните отдельно `YANDEX_MAPS_API_KEY` и `INDEXNOW_KEY`. Значения секретов из Actions прочитать обратно нельзя.
 - Для быстрого старта HTTPS пригодится зашифрованная копия `/etc/letsencrypt` целиком, включая `archive`, ссылки `live`, параметры TLS и хук обновления. Если ключи могли утечь, перевыпустите их.
-- На старой машине включён ещё `/etc/nginx/sites-available/sravni-shelkovo`. Сохраните его отдельно, если нужны старые редиректы. Текущий workflow его не доставляет, а сертификат основного сайта не покрывает старое имя. Не включайте этот хост без проверки DNS и отдельного сертификата.
 
 ## 1. Подготовить чистую машину
 
-Ориентир по действующему VPS: Ubuntu 26.04 LTS, x86-64, 2 vCPU, 1 ГиБ RAM без swap, диск 10 ГиБ. Это конфигурация до установки API. Оставьте место под кеш медиа (до 1 ГиБ), рабочий и предыдущий образы.
+Команды рассчитаны на Ubuntu 26.04 LTS.
 
 Откройте снаружи TCP 80 и 443, разрешите SSH администратору и исполнителю Actions. Проверьте отпечаток нового SSH-ключа хоста через консоль провайдера. Для диагностики используйте SSH-туннель. Команды ниже выполняет root на новой машине.
 
@@ -19,7 +18,7 @@
 apt-get update
 apt-get install nginx libnginx-mod-http-brotli-filter libnginx-mod-http-brotli-static \
   certbot python3-certbot-nginx rsync sudo ca-certificates openssh-server
-adduser --disabled-password --gecos '' deploy
+adduser --disabled-password --comment '' deploy
 install -d -o deploy -g deploy -m 700 /home/deploy/.ssh
 install -d -o deploy -g deploy -m 755 /var/www/kpshelkovo-online /var/www/media-kpshelkovo-online
 ```
@@ -52,4 +51,79 @@ install -d -o deploy -g deploy -m 755 /var/www/kpshelkovo-online /var/www/media-
 
 ## 4. API
 
-После внедрения API потребуется отдельно восстановить пользовательский systemd, rootless Podman, две реплики через Quadlet и проверку подписи образа из GHCR. Порты обеих реплик должны слушать только `127.0.0.1`. Ручной запуск поставки статики не обновляет API. [Граница сайта и API](/docs/decisions/044-site-api-boundary.md).
+Ручной запуск поставки статики не обновляет API. Для восстановления нужен проверенный digest из последней успешной поставки и доступ к образу и его подписи в GHCR. Сохраните их при настройке очистки реестра. См. [границу сайта и API](/docs/decisions/044-site-api-boundary.md).
+
+### Подготовить пользователя и Quadlet
+
+На новой машине из доверенной копии репозитория выполните от root:
+
+```sh
+apt-get install --no-install-recommends podman uidmap passt dbus-user-session curl jq
+adduser --disabled-password --comment '' kps-api
+grep '^kps-api:' /etc/subuid /etc/subgid
+loginctl enable-linger kps-api
+systemctl start "user@$(id -u kps-api).service"
+install -d -m 755 /usr/local/lib/kps-api
+install -m 644 ops/api/kps-api.container.in /usr/local/lib/kps-api/
+install -m 755 ops/api/release /usr/local/lib/kps-api/
+```
+
+Проверьте, что пользователю выделены диапазоны в обоих файлах. `linger` запускает пользовательский systemd при загрузке без входа по SSH. Для команд ниже в административной оболочке определите:
+
+```sh
+api() ( cd / && sudo -H -u kps-api env XDG_RUNTIME_DIR="/run/user/$(id -u kps-api)" "$@"; )
+api podman info --format '{{.Host.Security.Rootless}} {{.Host.CgroupsVersion}}'
+```
+
+Ожидается `true v2`. Установите [Cosign v3.1.7](https://github.com/sigstore/cosign/releases/tag/v3.1.7) в `/usr/local/bin/cosign`. Для `cosign-linux-amd64` проверьте SHA-256 `51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe` перед установкой. Проверьте `api cosign version`.
+
+Если пакет `ghcr.io/silentroach/kpshelkovo/api` закрытый, создайте отдельный токен с `read:packages` и доступом к пакету. Для первичной авторизации выполните `api install -d -m 700 /home/kps-api/.docker` и `api podman login --compat-auth-file /home/kps-api/.docker/config.json ghcr.io`. Введите логин и токен по запросу. Файл с правами `600` должны читать Podman и Cosign от имени `kps-api`. В контейнер он не передаётся.
+
+Через `visudo -f /etc/sudoers.d/kps-api` разрешите пользователю доставки запускать только установленный скрипт от имени `kps-api`:
+
+```sudoers
+deploy ALL=(kps-api) NOPASSWD: /usr/local/lib/kps-api/release
+```
+
+Проверьте `visudo -c` и `sudo -l -U deploy`. Оба файла в `/usr/local/lib/kps-api` обновляет администратор при изменении [скрипта](/ops/api/release) или [шаблона](/ops/api/kps-api.container.in). Доставка образа их не перезаписывает. Для `deploy-api` обязателен `DEPLOY_KNOWN_HOSTS` с проверенным ключом хоста.
+
+При push в `master` после общей сборки параллельно стартуют публикация статики и упаковка API. Образ подписывает `ci.yml` через GitHub OIDC. Переключение на VPS начинается после успеха обоих заданий. Если проверка подписи не прошла, проверьте доступ `kps-api` к GHCR, адрес репозитория, путь workflow и ветку в сертификате. Службы с рабочим образом продолжают работать.
+
+### Проверить реплики
+
+При первой поставке скрипт создаёт `~kps-api/.config/containers/systemd/kps-api-{3101,3102}.container`. Сгенерированные службы запускаются через `default.target`. Для диагностики:
+
+```sh
+api systemctl --user status kps-api-{3101,3102}.service
+api journalctl --user -u kps-api-3101 -u kps-api-3102 -n 60
+ss -lnt '( sport = :3101 or sport = :3102 )'
+api podman inspect --type container --format '{{.Name}} {{.ImageName}} {{.State.Status}}' kps-api-3101 kps-api-3102
+curl -i https://kpshelkovo.online/api/v1/ping
+```
+
+Обе реплики должны быть `running` с одним и тем же `@sha256:…`, порты открыты только на `127.0.0.1`. Проверьте извне, что оба порта недоступны. Ожидаемый ответ nginx: `200`, `Cache-Control: no-store`, `{"status":"ok"}`. В `/var/log/nginx/kps-api-access.log` после нескольких запросов должны встретиться оба порта. Если локально оба отвечают, а снаружи приходит ошибка, проверьте `nginx -t`, виртуальный хост и сертификат.
+
+### Вернуть рабочий образ
+
+Состояние хранится в `/home/kps-api/.local/state/kps-api`: `good` содержит подтверждённый digest, `previous` хранит предшествующий. До переключения сервер проверяет подпись и загружает образ. Прежний рабочий образ сохраняйте локально. При ошибке до подтверждения сервер возвращает `good`, при первой неудачной поставке останавливает обе реплики. Проверьте фактическое состояние обеих служб, особенно если во время поставки перезагрузился VPS.
+
+Дождитесь окончания активной поставки. Если GHCR недоступен, а обе конфигурации Quadlet уже указывают на `good`, перезапустите службы с локальным образом:
+
+```sh
+api cat /home/kps-api/.local/state/kps-api/good
+api grep '^Image=' /home/kps-api/.config/containers/systemd/kps-api-{3101,3102}.container
+```
+
+Только при совпадении обоих digest с `good` выполните `api systemctl --user restart kps-api-{3101,3102}.service`. `Pull=never` исключает загрузку из реестра. Проверьте обе реплики и ответ nginx.
+
+Для повторной поставки `good` или возврата к `previous` с проверкой подписи нужен доступ к GHCR. Сверьте нужный digest с журналом успешной поставки. На доверенной машине с Bash 5, SSH, curl и jq проверьте ключ хоста и загрузите ключ доставки в SSH-агент. Из корня репозитория выполните:
+
+```sh
+DEPLOY_HOST=kpshelkovo.online bash ops/api/deploy.sh "$digest"
+```
+
+В `digest` передайте полное значение с `sha256:`. По умолчанию используется `deploy` и порт 22. Скрипт проверяет публичный адрес с этой машины и подтверждает версию по тому же SSH-соединению. При отказе или отсутствии подтверждения в течение 60 секунд после готовности сервер запускает откат. Даже успешный откат оставляет поставку с ошибкой. Повторите проверку обеих реплик и публичного ответа.
+
+### Освободить место
+
+Вне поставки проверьте `api podman system df` и `api podman images --digests --no-trunc`. Сохраните образы `good` и `previous`, а также оба запущенных образа. Сверьте их ID через `api podman image inspect --format '{{.Id}}' "ghcr.io/silentroach/kpshelkovo/api@$digest"`. Более старые ненужные образы удаляйте по одному через `api podman rmi "$id"` без `--force`. Общая очистка неиспользуемых образов может удалить резервную версию.
