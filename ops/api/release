@@ -1,0 +1,99 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+cd "$HOME"
+
+export XDG_RUNTIME_DIR="/run/user/$UID"
+if [[ -f $HOME/.docker/config.json ]]; then
+    export REGISTRY_AUTH_FILE="$HOME/.docker/config.json"
+fi
+repo=ghcr.io/silentroach/kpshelkovo/api
+state="$HOME/.local/state/kps-api"
+units="$HOME/.config/containers/systemd"
+ports=(3101 3102)
+services=(kps-api-3101.service kps-api-3102.service)
+
+valid_digest() { [[ $1 =~ ^sha256:[a-f0-9]{64}$ ]]; }
+[[ $# == 1 ]] || exit 2
+valid_digest "$1" || exit 2
+candidate=$1
+mkdir -p "$state" "$units"
+exec 9>"$state/lock"
+flock -n 9 || { echo "Another release is active" >&2; exit 1; }
+
+previous=
+if [[ -e $state/good ]]; then
+    previous=$(<"$state/good")
+    valid_digest "$previous"
+    podman image exists "$repo@$previous"
+fi
+
+check_pair() {
+    local expected port status
+    expected=$(podman image inspect --format '{{.Id}}' "$repo@$1") || return 1
+    for port in "${ports[@]}"; do
+        status=$(podman inspect --type container --format '{{.State.Running}} {{.Image}} {{.ImageName}}' "kps-api-$port") || return 1
+        [[ $status == "true $expected $repo@$1" ]] || return 1
+        curl -fsS --max-time 2 "http://127.0.0.1:$port/api/v1/ping" |
+            jq -es '. == [{"status":"ok"}]' >/dev/null || return 1
+    done
+}
+
+activate() {
+    local port file
+    for port in "${ports[@]}"; do
+        file="$units/kps-api-$port.container"
+        sed -e "s/@PORT@/$port/g" -e "s|@IMAGE@|$repo@$1|" \
+            /usr/local/lib/kps-api/kps-api.container.in > "$file.new"
+        mv "$file.new" "$file"
+    done
+    systemctl --user daemon-reload
+    # A crash loop on the rejected image must not exhaust the rollback's start limit.
+    systemctl --user reset-failed "${services[@]}"
+    systemctl --user restart "${services[@]}"
+    for _ in {1..20}; do
+        if check_pair "$1" 2>/dev/null; then
+            return 0
+        fi
+        sleep 1
+    done
+    return 1
+}
+
+rollback() {
+    trap - EXIT
+    trap '' HUP INT TERM
+    trap 'echo "Rollback failed; inspect both units" >&2' ERR
+    if [[ -n $previous ]]; then
+        activate "$previous"
+        echo "RESTORED $previous"
+    else
+        systemctl --user stop "${services[@]}"
+        for port in "${ports[@]}"; do
+            rm -f "$units/kps-api-$port.container"
+        done
+        systemctl --user daemon-reload
+        echo STOPPED
+    fi
+    exit 1
+}
+
+cosign verify --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+    --certificate-identity https://github.com/silentroach/kpshelkovo/.github/workflows/ci.yml@refs/heads/master \
+    "$repo@$candidate" >/dev/null
+podman pull --quiet "$repo@$candidate" >/dev/null
+
+trap rollback EXIT
+trap 'exit 1' HUP INT TERM
+activate "$candidate"
+echo "READY $candidate"
+IFS= read -r -t 60 answer
+[[ $answer == "CONFIRM $candidate" ]]
+check_pair "$candidate"
+if [[ -n $previous && $candidate != "$previous" ]]; then
+    printf '%s\n' "$previous" > "$state/previous"
+fi
+printf '%s\n' "$candidate" > "$state/good.new"
+mv "$state/good.new" "$state/good"
+trap - EXIT
+echo "CONFIRMED $candidate"

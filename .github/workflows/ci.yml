@@ -74,20 +74,10 @@ jobs:
           path: .turbo/cache
           key: ${{ steps.restore-turbo-cache.outputs.cache-primary-key }}
 
-  deploy:
+  build:
     needs: test
     if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/master') || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
-    environment:
-      name: production
-      url: 'https://kpshelkovo.online'
-    env:
-      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-      DEPLOY_PORT: ${{ secrets.DEPLOY_PORT || '22' }}
-      DEPLOY_USER: ${{ secrets.DEPLOY_USER || 'deploy' }}
-      DEPLOY_WWW_PATH: ${{ secrets.DEPLOY_WWW_PATH }}
-      DEPLOY_MEDIA_PATH: /var/www/media-kpshelkovo-online
-      INDEXNOW_PENDING_PATH: .cache/kpshelkovo/indexnow-rsync-changes.txt
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -117,6 +107,140 @@ jobs:
         env:
           PUBLIC_YANDEX_MAPS_API_KEY: ${{ secrets.YANDEX_MAPS_API_KEY }}
         run: pnpm build
+
+      - name: Upload static sites and IndexNow manifest
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: static-sites
+          path: |
+            dist/www/
+            dist/media/
+            apps/www/dist/indexnow-urls.json
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+
+      - name: Upload compiled API
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: api-dist
+          path: apps/api/dist/
+          if-no-files-found: error
+          overwrite: true
+
+  package-api:
+    needs: build
+    if: ${{ github.repository == 'silentroach/kpshelkovo' && github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    env:
+      IMAGE: ghcr.io/silentroach/kpshelkovo/api
+    outputs:
+      digest: ${{ steps.publish.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: api-dist
+          path: apps/api/dist
+
+      - name: Package API image
+        run: |
+          pnpm --filter @shelkovo/api deploy --legacy --prod --ignore-scripts "$RUNNER_TEMP/api"
+          docker build -f apps/api/Dockerfile -t "$IMAGE:$GITHUB_SHA" "$RUNNER_TEMP/api"
+
+      - name: Smoke test API image
+        run: |
+          container=$(docker run -d --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+            -p 127.0.0.1:3000:3000 "$IMAGE:$GITHUB_SHA")
+          trap 'docker rm -f "$container" >/dev/null' EXIT
+          body="$RUNNER_TEMP/ping.json"
+          response=$(curl -sS --retry 10 --retry-all-errors --retry-delay 1 --max-time 2 \
+            -o "$body" -w '%{http_code}:%header{cache-control}' http://127.0.0.1:3000/api/v1/ping)
+          test "$response" = '200:no-store'
+          jq -es '. == [{"status":"ok"}]' "$body"
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.7
+
+      - name: Push and sign API image
+        id: publish
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          digest=$(docker push "$IMAGE:$GITHUB_SHA" | awk '$2 == "digest:" {print $3}')
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          cosign sign --yes "$IMAGE@$digest"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+  deploy-api:
+    needs: [package-api, deploy]
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.DEPLOY_SSH_KEY }}
+      - name: Switch replicas and verify public ping
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DIGEST: ${{ needs.package-api.outputs.digest }}
+        run: |
+          : "${DEPLOY_KNOWN_HOSTS:?Missing pinned SSH host key}"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          bash ops/api/deploy.sh "$DIGEST"
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: 'https://kpshelkovo.online'
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_PORT: ${{ secrets.DEPLOY_PORT || '22' }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER || 'deploy' }}
+      DEPLOY_WWW_PATH: ${{ secrets.DEPLOY_WWW_PATH }}
+      DEPLOY_MEDIA_PATH: /var/www/media-kpshelkovo-online
+      INDEXNOW_PENDING_PATH: .cache/kpshelkovo/indexnow-rsync-changes.txt
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Install IndexNow dependencies
+        run: pnpm --filter shelkovo-workspace install --frozen-lockfile --ignore-scripts
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: static-sites
 
       - name: Prepare IndexNow ownership file
         env:

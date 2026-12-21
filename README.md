@@ -53,6 +53,8 @@ pnpm build
 
 ## Деплой
 
+[Восстановление VPS с нуля](/docs/vps-recovery.md) · [Локальный запуск API](/apps/api/README.md)
+
 - `kpshelkovo.online` получает содержимое `dist/www`
 - `www.kpshelkovo.online` перенаправляет на основной сайт
 - `media.kpshelkovo.online` получает error app из `dist/media`, а остальные запросы проксирует в S3

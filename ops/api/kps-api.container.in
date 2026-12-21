@@ -1,0 +1,20 @@
+[Unit]
+Description=KPS API on 127.0.0.1:@PORT@
+
+[Container]
+Image=@IMAGE@
+Pull=never
+ContainerName=kps-api-@PORT@
+PublishPort=127.0.0.1:@PORT@:3000
+ReadOnly=true
+DropCapability=all
+NoNewPrivileges=true
+
+[Service]
+Restart=always
+RestartSec=3
+TimeoutStartSec=45
+TimeoutStopSec=20
+
+[Install]
+WantedBy=default.target

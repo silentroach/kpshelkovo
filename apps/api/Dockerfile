@@ -1,0 +1,13 @@
+FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:1999add58ac3e8267655ac284abb7a518edd4bc39c2d41fa77beb50844421661
+
+WORKDIR /app
+
+COPY package.json ./
+COPY dist ./dist
+COPY node_modules ./node_modules
+
+ENV NODE_ENV=production API_HOST=0.0.0.0
+
+USER 65532:65532
+
+CMD ["dist/main.js"]
