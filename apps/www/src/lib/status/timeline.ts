@@ -107,10 +107,10 @@ export const formatTimelineDay = (
     day.recordIds.length
       ? records
           .filter((record) => day.recordIds.includes(record.id))
-          .map(
-            (record) =>
-              `${record.kind === 'maintenance' ? 'Плановые работы' : 'Инцидент'}: ${record.title}`
-          )
+          .map(({ kind, title }) => {
+            const label = kind === 'maintenance' ? 'Плановые работы' : 'Инцидент';
+            return title === label || title.startsWith(`${label}:`) ? title : `${label}: ${title}`;
+          })
           .join('. ')
       : 'Нет записей'
   }`;
