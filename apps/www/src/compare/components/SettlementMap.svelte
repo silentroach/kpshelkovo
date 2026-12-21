@@ -3,6 +3,7 @@
   import { onMount, onDestroy, tick } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
 
+  import { createYandexMap } from '@/lib/yandex-maps/create-map';
   import { createOpenMapsControl } from '@/lib/yandex-maps/open-maps-control';
   import {
     installYandexMapsRuntimeHeadPersistence,
@@ -182,19 +183,8 @@
       await ymaps3.ready;
       if (destroyed || !mapContainer) return;
 
-      const { YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer } = ymaps3;
-
       const view = getInitialMapView();
-
-      map = new YMap(
-        mapContainer,
-        {
-          location: view.location,
-          copyrightsPosition: 'bottom left',
-          distributionPosition: 'bottom right'
-        },
-        [new YMapDefaultSchemeLayer(), new YMapDefaultFeaturesLayer()]
-      );
+      map = createYandexMap(ymaps3, mapContainer, { location: view.location }).map;
 
       syncMarkers(ymaps3);
 

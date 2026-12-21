@@ -24,6 +24,7 @@
   import { PLACE_MAP_LAYERS, type PlaceMapLayer } from '@/lib/places/schema';
   import { OSM_SOURCE } from '@/lib/roads/osm';
   import { withBase } from '@/lib/site';
+  import { createYandexMap } from '@/lib/yandex-maps/create-map';
   import { createOpenMapsControl } from '@/lib/yandex-maps/open-maps-control';
   import {
     installYandexMapsRuntimeHeadPersistence,
@@ -793,7 +794,7 @@
           : undefined;
         const objectsRequest = Promise.all([
           baseRequest,
-          // The module extends SDK classes at evaluation time; load it alongside layout, not before SDK.
+          // The module extends SDK classes at evaluation time.
           sdkRequest.then(() => {
             if (signal.aborted) return;
             return import('@yandex/ymaps3-clusterer');
@@ -804,29 +805,25 @@
           if (signal.aborted || !mapContainer) return;
           const ymaps3 = window.ymaps3;
           if (!ymaps3) throw new Error('Yandex Maps API недоступен');
-          await waitForStableLayout();
-          if (signal.aborted || !mapContainer) return;
-
-          schemeLayer = new ymaps3.YMapDefaultSchemeLayer({
-            layers: {
-              ground: { zIndex: 0 },
-              buildings: { zIndex: 1 },
-              icons: { visible: false, zIndex: 2 },
-              labels: { zIndex: 3 }
-            }
-          });
-          map = new ymaps3.YMap(
+          const created = createYandexMap(
+            ymaps3,
             mapContainer,
             {
               location: getCurrentPlaceLocation(),
               margin: updateCameraMargin(),
-              behaviors: mapBehaviors(),
-              mode: 'vector',
-              copyrightsPosition: 'bottom left',
-              distributionPosition: 'bottom right'
+              behaviors: mapBehaviors()
             },
-            [schemeLayer, new ymaps3.YMapDefaultFeaturesLayer()]
+            {
+              layers: {
+                ground: { zIndex: 0 },
+                buildings: { zIndex: 1 },
+                icons: { visible: false, zIndex: 2 },
+                labels: { zIndex: 3 }
+              }
+            }
           );
+          map = created.map;
+          schemeLayer = created.schemeLayer;
           // The SDK creates the logo link with a background image and no text.
           mapContainer
             .querySelector(

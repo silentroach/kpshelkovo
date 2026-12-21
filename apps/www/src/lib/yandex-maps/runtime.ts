@@ -147,7 +147,7 @@ const appendMapsScript = (): Promise<void> =>
   });
 
 export const loadYandexMaps = async (): Promise<void> => {
-  await waitForStableLayout();
+  const layoutReady = waitForStableLayout();
 
   if (!window.ymaps3) {
     if (!API_KEY) throw new Error('API ключ не настроен');
@@ -171,4 +171,5 @@ export const loadYandexMaps = async (): Promise<void> => {
     resetYandexMapsRuntime();
     throw error;
   }
+  await layoutReady;
 };

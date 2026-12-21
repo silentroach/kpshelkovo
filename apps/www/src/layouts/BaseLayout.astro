@@ -166,7 +166,20 @@ const hasTelegramEmbed = pageContent?.includes('<div class="telegram-embed"');
     {socialAlt && <meta name="twitter:image:alt" content={socialAlt} />}
 
     {preconnectYandexMaps && (
-      <link rel="preconnect" href="https://api-maps.yandex.ru" />
+      <>
+        <link rel="preconnect" href="https://api-maps.yandex.ru" />
+        <link rel="preconnect" href="https://yastatic.net" />
+        <!-- Raster images and anonymous vector fetches use separate connections. -->
+        <link
+          rel="preconnect"
+          href="https://core-renderer-tiles.maps.yandex.net"
+        />
+        <link
+          rel="preconnect"
+          href="https://core-renderer-tiles.maps.yandex.net"
+          crossorigin="anonymous"
+        />
+      </>
     )}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />

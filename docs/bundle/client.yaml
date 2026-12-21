@@ -62,7 +62,7 @@ static/DifferencesToggle.XXXXXXXX.js:
     rendered: 0
 static/EditorialMapScript.astro_astro_type_script_index_0_lang.XXXXXXXX.js:
   apps/www/src/components/maps/editorial-map-element.ts:
-    rendered: 4613
+    rendered: 4506
   apps/www/src/components/maps/editorial-parcel-labels.ts:
     rendered: 1079
   apps/www/src/components/maps/EditorialMapScript.astro?astro&type=script&index=0&lang.ts:
@@ -81,7 +81,7 @@ static/InfrastructureTable.XXXXXXXX.js:
     rendered: 3563
 static/MapPreview.astro_astro_type_script_index_0_lang.XXXXXXXX.js:
   apps/www/src/components/maps/map-preview.ts:
-    rendered: 7507
+    rendered: 7408
   apps/www/src/components/maps/MapPreview.astro?astro&type=script&index=0&lang.ts:
     rendered: 171
 static/PlaceMap.XXXXXXXX.js:
@@ -108,7 +108,7 @@ static/PlaceMap.XXXXXXXX.js:
   apps/www/src/components/places/place-marker-badge.css:
     rendered: 0
   apps/www/src/components/places/PlaceMap.svelte:
-    rendered: 41800
+    rendered: 41573
   apps/www/src/components/places/PlaceMap.svelte?svelte&type=style&lang.css:
     rendered: 0
   apps/www/src/lib/parcels/parcel-url.ts:
@@ -242,7 +242,7 @@ static/explorer-component.XXXXXXXX.js:
   apps/www/src/compare/components/SettlementCard.svelte?svelte&type=style&lang.css:
     rendered: 0
   apps/www/src/compare/components/SettlementMap.svelte:
-    rendered: 16577
+    rendered: 16366
   apps/www/src/compare/components/SettlementMap.svelte?svelte&type=style&lang.css:
     rendered: 0
   apps/www/src/compare/components/SettlementsExplorer.svelte:
@@ -659,10 +659,12 @@ static/rating.astro_astro_type_script_index_0_lang.XXXXXXXX.js:
   apps/www/src/pages/815/compare/rating.astro?astro&type=script&index=0&lang.ts:
     rendered: 1074
 static/runtime.XXXXXXXX.js:
+  apps/www/src/lib/yandex-maps/create-map.ts:
+    rendered: 463
   apps/www/src/lib/yandex-maps/open-maps-control.ts:
     rendered: 349
   apps/www/src/lib/yandex-maps/runtime.ts:
-    rendered: 3635
+    rendered: 3669
 static/schema.XXXXXXXX.js:
   apps/www/src/lib/parcels/schema.ts:
     rendered: 352
