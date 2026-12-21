@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildStatusTimelineDays } from '../timeline';
+import { buildStatusTimelineDays, formatTimelineDay } from '../timeline';
 import { buildStatusTimelineRecords } from '../timeline-data';
 import type { StatusTimelineIncidentInput } from '../timeline.types';
 
@@ -12,6 +12,30 @@ const record = (
 ) => ({ id, startedIso, endedIso, kind });
 
 describe('daily status projection', () => {
+  it('announces each event kind once when a day mixes generated and custom titles', () => {
+    const startedIso = '2026-11-20T10:00:00+03:00';
+    const now = Date.parse(startedIso);
+    const base = {
+      startedIso,
+      startedHasTime: true,
+      endedHasTime: false,
+      phase: 'active'
+    } as const;
+    const records = buildStatusTimelineRecords(
+      [
+        { ...base, id: 'a', kind: 'maintenance', title: 'Плановые работы: электричество' },
+        { ...base, id: 'b', kind: 'maintenance', title: 'Замена кабеля' },
+        { ...base, id: 'c', kind: 'incident', title: 'Обрыв линии' }
+      ],
+      now,
+      1
+    );
+    const [day] = buildStatusTimelineDays(records, now, 1);
+    expect(formatTimelineDay(day!, records).replaceAll('\u00a0', ' ')).toMatchInlineSnapshot(
+      `"20 ноября 2026 г. · Плановые работы: электричество. Плановые работы: Замена кабеля. Инцидент: Обрыв линии"`
+    );
+  });
+
   it('includes leap day and interprets different ISO offsets as Moscow calendar dates', () => {
     expect(
       buildStatusTimelineDays(
