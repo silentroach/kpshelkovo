@@ -75,7 +75,6 @@ jobs:
           key: ${{ steps.restore-turbo-cache.outputs.cache-primary-key }}
 
   build:
-    needs: test
     if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/master') || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     steps:
@@ -130,7 +129,7 @@ jobs:
           overwrite: true
 
   package-api:
-    needs: build
+    needs: [test, build]
     if: ${{ github.repository == 'silentroach/kpshelkovo' && github.event_name == 'push' && github.ref == 'refs/heads/master' }}
     runs-on: ubuntu-latest
     permissions:
@@ -215,7 +214,7 @@ jobs:
           bash ops/api/deploy.sh "$DIGEST"
 
   deploy:
-    needs: build
+    needs: [test, build]
     runs-on: ubuntu-latest
     environment:
       name: production
