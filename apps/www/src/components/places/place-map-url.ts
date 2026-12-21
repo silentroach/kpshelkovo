@@ -1,3 +1,4 @@
+import { PARCEL_QUERY_PARAM } from '@/lib/parcels/parcel-url';
 import { PARCEL_PARTS, type ParcelPart } from '@/lib/parcels/schema';
 import { PLACE_MAP_LAYERS, type PlaceMapLayer } from '@/lib/places/schema';
 
@@ -12,6 +13,21 @@ export const getInitialMapLayers = (
     ...PARCEL_PARTS.filter((part) => requested.has('parcels') || requested.has(part)),
     ...PLACE_MAP_LAYERS.filter((layer) => requested.has(layer))
   ];
+};
+
+export const getInitialMapRequest = (params: URLSearchParams) => {
+  const parcelCode = params.get(PARCEL_QUERY_PARAM) || undefined;
+  return {
+    layers: getInitialMapLayers(params),
+    parcelCode,
+    highlight: parcelCode ? undefined : params.get(PLACE_HIGHLIGHT_QUERY_PARAM) || undefined,
+    setId: params.get(SELECTION_SET_QUERY_PARAM) || undefined,
+    hasTargetParam: [
+      PARCEL_QUERY_PARAM,
+      PLACE_HIGHLIGHT_QUERY_PARAM,
+      SELECTION_SET_QUERY_PARAM
+    ].some((key) => params.has(key))
+  };
 };
 
 export const getUrlWithoutSelectionSet = (href: string): string => {

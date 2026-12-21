@@ -1,0 +1,228 @@
+.place-map-marker[data-selection-set='true'] {
+  outline: 3px solid var(--parcel-map-set);
+  outline-offset: 3px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px var(--color-surface);
+}
+
+.place-map-marker {
+  position: relative;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-items: center;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  text-decoration: none;
+}
+
+.place-map-marker[data-highlighted='true']::before {
+  position: absolute;
+  inset: -0.3125rem;
+  border: 0.1875rem solid var(--color-accent-text);
+  border-radius: 999px;
+  box-shadow: 0 0 0 0.1875rem var(--color-surface-raised);
+  content: '';
+  pointer-events: none;
+}
+
+.place-map-marker[data-highlighted='true'] {
+  z-index: 1;
+}
+
+.place-map-marker[data-highlighted='true']::after {
+  position: absolute;
+  top: -1.125rem;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-top: 0.625rem solid var(--color-accent-text);
+  border-right: 0.4375rem solid transparent;
+  border-left: 0.4375rem solid transparent;
+  content: '';
+  filter: drop-shadow(0 0.125rem 0 var(--color-surface-raised));
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: place-map-highlight-arrow 0.7s ease-in-out infinite alternate;
+}
+
+.place-map-marker[data-marker] {
+  width: 3rem;
+  height: 3rem;
+}
+
+.place-map-marker-point {
+  --ui-map-marker-size: 0.9375rem;
+  --ui-map-marker-border: 0.1875rem solid var(--color-surface-raised);
+
+  position: relative;
+  display: block;
+  width: var(--ui-map-marker-size);
+  height: var(--ui-map-marker-size);
+  flex: none;
+  scale: var(--place-map-marker-scale, 1);
+  transition:
+    scale 0.15s ease,
+    transform 0.15s ease;
+}
+
+.place-map-marker-point-surface {
+  display: block;
+  transition: filter 0.15s ease;
+}
+
+.place-map-marker-graphic {
+  position: relative;
+  display: block;
+  width: 2rem;
+  flex: none;
+  scale: var(--place-map-marker-scale, 1);
+  transition:
+    scale 0.15s ease,
+    transform 0.15s ease;
+}
+
+.place-map-marker[data-marker='apple'] .place-map-marker-graphic {
+  width: 1.75rem;
+}
+
+.place-map-marker[data-marker='construction'] .place-map-marker-graphic {
+  width: 1.3333rem;
+}
+
+.place-map-marker-image {
+  --place-map-marker-state-filter: saturate(1);
+
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: var(--place-map-marker-state-filter) drop-shadow(0 0 0.1rem oklch(100% 0 0 / 0.96))
+    drop-shadow(0 0.25rem 0.35rem oklch(24% 0.04 145 / 0.4));
+  transition: filter 0.15s ease;
+  user-select: none;
+}
+
+.place-map-marker:is(:hover, :focus-visible) {
+  outline: none;
+}
+
+.place-map-marker:is(:hover, :focus-visible) .place-map-marker-point,
+.place-map-marker:is(:hover, :focus-visible) .place-map-marker-graphic {
+  transform: scale(1.16);
+}
+
+.place-map-marker:focus-visible {
+  box-shadow:
+    0 0 0 0.125rem var(--color-surface),
+    0 0 0 0.3125rem var(--color-focus),
+    0 0 0 0.4375rem var(--color-surface);
+}
+
+.place-map-marker[data-open='false'] .place-map-marker-point-surface {
+  filter: grayscale(1);
+}
+
+.place-map-marker[data-open='false'] .place-map-marker-image {
+  --place-map-marker-state-filter: grayscale(1);
+}
+
+.place-map-marker[data-status='planned'] .place-map-marker-point-surface {
+  border-style: dashed;
+  opacity: 0.76;
+}
+
+.place-map-marker[data-status='planned'] .place-map-marker-image {
+  opacity: 0.76;
+}
+
+.place-map-marker[data-status='underConstruction'] .place-map-marker-point {
+  border-radius: 0.25rem;
+}
+
+.place-map-cluster {
+  display: grid;
+  width: max-content;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  transform: translate(-50%, -50%);
+}
+
+.place-map-cluster__count {
+  display: grid;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding-inline: 0.25rem;
+  place-items: center;
+  border: 1px solid oklch(59.4824% 0.035315 150.7586);
+  border-radius: 0.4375rem;
+  background: oklch(99.6683% 0.005372 95.0974);
+  box-shadow: 0 1px 2px oklch(27.5613% 0.037221 150.0493 / 0.15);
+  color: oklch(33.8878% 0.033172 157.7376);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  animation: place-map-cluster-enter 0.16s ease-out;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .place-map-cluster:hover .place-map-cluster__count {
+    border-color: var(--color-primary-hover);
+    background: var(--color-primary-soft);
+    transform: scale(1.08);
+  }
+}
+
+.place-map-cluster:focus-visible .place-map-cluster__count {
+  outline: 0.1875rem solid var(--color-focus);
+  outline-offset: 0.125rem;
+  box-shadow: 0 0 0 0.4375rem var(--color-surface);
+  transform: scale(1.08);
+}
+
+.place-map-cluster:active .place-map-cluster__count {
+  transform: scale(0.96);
+}
+
+@keyframes place-map-cluster-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+}
+
+@keyframes place-map-highlight-arrow {
+  to {
+    transform: translate(-50%, 0.25rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .place-map-marker-point,
+  .place-map-marker-point-surface,
+  .place-map-marker-graphic,
+  .place-map-marker-image,
+  .place-map-marker[data-highlighted='true']::after,
+  .place-map-cluster__count {
+    animation: none;
+    transition: none;
+  }
+
+  .place-map-cluster:is(:hover, :focus-visible, :active) .place-map-cluster__count {
+    transform: none;
+  }
+}

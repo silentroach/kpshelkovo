@@ -87,14 +87,28 @@ static/MapPreview.astro_astro_type_script_index_0_lang.XXXXXXXX.js:
 static/PlaceMap.XXXXXXXX.js:
   apps/www/src/components/places/marker-images.ts:
     rendered: 470
+  apps/www/src/components/places/parcel-label.css:
+    rendered: 0
+  apps/www/src/components/places/ParcelMapPopup.svelte:
+    rendered: 13852
+  apps/www/src/components/places/ParcelMapPopup.svelte?svelte&type=style&lang.css:
+    rendered: 0
+  apps/www/src/components/places/place-map-camera.ts:
+    rendered: 1568
+  apps/www/src/components/places/place-map-clusters.ts:
+    rendered: 4969
   apps/www/src/components/places/place-map-geometry.ts:
     rendered: 3670
+  apps/www/src/components/places/place-map-markers.css:
+    rendered: 0
+  apps/www/src/components/places/place-map-markers.ts:
+    rendered: 10172
   apps/www/src/components/places/place-map-url.ts:
-    rendered: 1387
+    rendered: 1725
   apps/www/src/components/places/place-marker-badge.css:
     rendered: 0
   apps/www/src/components/places/PlaceMap.svelte:
-    rendered: 71688
+    rendered: 41800
   apps/www/src/components/places/PlaceMap.svelte?svelte&type=style&lang.css:
     rendered: 0
   apps/www/src/lib/parcels/parcel-url.ts:
