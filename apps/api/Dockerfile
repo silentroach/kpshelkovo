@@ -4,6 +4,7 @@ WORKDIR /app
 
 COPY package.json ./
 COPY dist ./dist
+COPY drizzle ./drizzle
 COPY node_modules ./node_modules
 
 ENV NODE_ENV=production API_HOST=0.0.0.0

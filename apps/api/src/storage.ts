@@ -4,23 +4,26 @@ import { Redis } from 'ioredis';
 import { Pool } from 'pg';
 import { z } from 'zod';
 
+import { password } from './secret.ts';
 import type { Storage } from './storage.types.ts';
 
-const password = z.string().regex(/^[0-9a-f]{64}$/);
 const credentials = z.object({ API_PG_PASSWORD: password, API_VALKEY_PASSWORD: password });
 const host = '127.0.0.1';
 // Соединение и запрос делят двухсекундный бюджет поровну.
 const timeout = 1000;
 
-export const createStorage = (env: NodeJS.ProcessEnv): Storage => {
+export const createStorage = (
+  env: NodeJS.ProcessEnv,
+  mode: 'local' | 'server' = 'local'
+): Storage => {
   const config = credentials.safeParse(env);
   if (!config.success) {
-    throw new Error('Проверьте API_PG_PASSWORD и API_VALKEY_PASSWORD в apps/api/.env');
+    throw new Error('Проверьте пароли PostgreSQL и Valkey');
   }
 
   const pool = new Pool({
-    host,
-    port: 15432,
+    host: mode === 'server' ? '/run/postgresql' : host,
+    port: mode === 'server' ? 5432 : 15432,
     database: 'kps',
     user: 'api',
     password: config.data.API_PG_PASSWORD,
@@ -30,8 +33,7 @@ export const createStorage = (env: NodeJS.ProcessEnv): Storage => {
   });
   const db = drizzle(pool);
   const valkey = new Redis({
-    host,
-    port: 16379,
+    ...(mode === 'server' ? { path: '/run/valkey/valkey.sock' } : { host, port: 16379 }),
     username: 'api',
     password: config.data.API_VALKEY_PASSWORD,
     protocol: 2,

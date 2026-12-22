@@ -2,7 +2,7 @@ import { okResponseSchema, unavailableResponseSchema } from '@shelkovo/api-contr
 import { expect, test, vi } from 'vitest';
 
 import { createApp } from '../src/app.ts';
-import { createLocalApp } from '../src/local-app.ts';
+import { createStorageApp } from '../src/storage-app.ts';
 
 const get = (url: string, path: string) => fetch(`${url}/api/${path}`, { redirect: 'error' });
 
@@ -23,10 +23,10 @@ test('при обычном запуске служебные маршруты �
   }
 });
 
-test('локально только ready зависит от хранилищ и замечает их восстановление', async () => {
+test('только ready зависит от хранилищ и замечает их восстановление', async () => {
   const check = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
   const close = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
-  const app = await createLocalApp({ check, close });
+  const app = await createStorageApp({ check, close });
   try {
     await app.listen(0, '127.0.0.1');
     const url = await app.getUrl();

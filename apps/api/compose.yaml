@@ -37,6 +37,8 @@ services:
         exec docker-entrypoint.sh valkey-server - <<EOF
         user default reset off
         user api reset on #$$hash +ping
+        unixsocket /tmp/valkey.sock
+        unixsocketperm 777
         EOF
     healthcheck:
       test: ['CMD-SHELL', 'valkey-cli --user api ping | grep -qx PONG']

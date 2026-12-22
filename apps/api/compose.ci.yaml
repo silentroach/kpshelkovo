@@ -1,0 +1,15 @@
+services:
+  postgres:
+    ports: !reset []
+    environment:
+      POSTGRES_INITDB_ARGS: --auth-local=scram-sha-256
+    volumes:
+      - pg-socket:/var/run/postgresql
+  valkey:
+    ports: !reset []
+    volumes:
+      - valkey-socket:/tmp
+
+volumes:
+  pg-socket:
+  valkey-socket:

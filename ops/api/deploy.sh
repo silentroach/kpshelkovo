@@ -3,6 +3,7 @@ set -euo pipefail
 
 digest=${1:?expected image digest}
 [[ $digest =~ ^sha256:[a-f0-9]{64}$ ]]
+[[ $# == 1 || ( $# == 2 && $2 == restore ) ]] || exit 2
 host=${DEPLOY_HOST:?}
 host=${host#https://}
 host=${host#http://}
@@ -23,7 +24,7 @@ public_ping() {
 coproc RELEASE {
     ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 \
         -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -p "${DEPLOY_PORT:-22}" \
-        "${DEPLOY_USER:-deploy}@$host" "sudo -n -u kps-api -H /usr/local/lib/kps-api/release $digest"
+        "${DEPLOY_USER:-deploy}@$host" "sudo -n -u kps-api -H /usr/local/lib/kps-api/release $digest${2:+ restore}"
 }
 pid=$RELEASE_PID
 exec 3<&"${RELEASE[0]}" 4>&"${RELEASE[1]}"

@@ -9,6 +9,17 @@ PublishPort=127.0.0.1:@PORT@:3000
 ReadOnly=true
 DropCapability=all
 NoNewPrivileges=true
+#storage Exec=dist/server.js
+#storage Tmpfs=/run/secrets:rw,noexec,nosuid,nodev,mode=0755
+#storage Volume=/run/postgresql:/run/postgresql:ro
+#storage Volume=/run/valkey:/run/valkey:ro
+#storage Secret=api-pg,uid=65532,mode=0400
+#storage Secret=api-valkey,uid=65532,mode=0400
+#storage HealthCmd=["/nodejs/bin/node","dist/live.js"]
+#storage HealthInterval=30s
+#storage HealthRetries=3
+#storage HealthTimeout=5s
+#storage HealthOnFailure=kill
 
 [Service]
 Restart=always

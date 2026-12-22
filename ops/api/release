@@ -14,36 +14,58 @@ ports=(3101 3102)
 services=(kps-api-3101.service kps-api-3102.service)
 
 valid_digest() { [[ $1 =~ ^sha256:[a-f0-9]{64}$ ]]; }
-[[ $# == 1 ]] || exit 2
+[[ $# == 1 || ( $# == 2 && $2 == restore ) ]] || exit 2
 valid_digest "$1" || exit 2
 candidate=$1
 mkdir -p "$state" "$units"
 exec 9>"$state/lock"
 flock -n 9 || { echo "Another release is active" >&2; exit 1; }
 
+read_record() {
+    local record
+    [[ -r $1 ]] || { echo "Cannot read release record: $1" >&2; return 1; }
+    record=$(<"$1")
+    if [[ ! $record =~ ^(sha256:[a-f0-9]{64})(\ storage)?$ ]]; then
+        echo "Invalid release record: $1" >&2
+        return 1
+    fi
+    digest=${BASH_REMATCH[1]}
+    mode=${record#"$digest"}
+}
+
 previous=
+previous_mode=
 if [[ -e $state/good ]]; then
-    previous=$(<"$state/good")
-    valid_digest "$previous"
+    read_record "$state/good"
+    previous=$digest
+    previous_mode=$mode
     podman image exists "$repo@$previous"
+fi
+candidate_mode=' storage'
+if [[ ${2:-} == restore ]]; then
+    read_record "$state/previous"
+    [[ $digest == "$candidate" ]] || { echo "Digest does not match previous release" >&2; exit 1; }
+    candidate_mode=$mode
 fi
 
 check_pair() {
-    local expected port status
+    local expected port status path=v1/ping
+    if [[ -n $2 ]]; then path=health/ready; fi
     expected=$(podman image inspect --format '{{.Id}}' "$repo@$1") || return 1
     for port in "${ports[@]}"; do
         status=$(podman inspect --type container --format '{{.State.Running}} {{.Image}} {{.ImageName}}' "kps-api-$port") || return 1
         [[ $status == "true $expected $repo@$1" ]] || return 1
-        curl -fsS --max-time 2 "http://127.0.0.1:$port/api/v1/ping" |
+        curl -fsS --max-time 3 "http://127.0.0.1:$port/api/$path" |
             jq -es '. == [{"status":"ok"}]' >/dev/null || return 1
     done
 }
 
 activate() {
-    local port file
+    local port file storage='/^#storage /d'
+    if [[ -n $2 ]]; then storage='s/^#storage //'; fi
     for port in "${ports[@]}"; do
         file="$units/kps-api-$port.container"
-        sed -e "s/@PORT@/$port/g" -e "s|@IMAGE@|$repo@$1|" \
+        sed -e "$storage" -e "s/@PORT@/$port/g" -e "s|@IMAGE@|$repo@$1|" \
             /usr/local/lib/kps-api/kps-api.container.in > "$file.new"
         mv "$file.new" "$file"
     done
@@ -52,7 +74,7 @@ activate() {
     systemctl --user reset-failed "${services[@]}"
     systemctl --user restart "${services[@]}"
     for _ in {1..20}; do
-        if check_pair "$1" 2>/dev/null; then
+        if check_pair "$1" "$2" 2>/dev/null; then
             return 0
         fi
         sleep 1
@@ -63,9 +85,10 @@ activate() {
 rollback() {
     trap - EXIT
     trap '' HUP INT TERM
-    trap 'echo "Rollback failed; inspect both units" >&2' ERR
+    trap 'echo "Rollback failed: both replicas must be checked for readiness" >&2; exit 1' ERR
+    set -E
     if [[ -n $previous ]]; then
-        activate "$previous"
+        activate "$previous" "$previous_mode"
         echo "RESTORED $previous"
     else
         systemctl --user stop "${services[@]}"
@@ -83,17 +106,27 @@ cosign verify --certificate-oidc-issuer https://token.actions.githubusercontent.
     "$repo@$candidate" >/dev/null
 podman pull --quiet "$repo@$candidate" >/dev/null
 
+if [[ ${2:-} != restore ]]; then
+    # Podman enforces the deadline even if the SSH client disconnects.
+    podman run --rm --pull=never --timeout=60 --network=none --read-only \
+        --tmpfs /run/secrets:rw,noexec,nosuid,nodev,mode=0755 \
+        --cap-drop=all --security-opt=no-new-privileges \
+        -v /run/postgresql:/run/postgresql:ro \
+        --secret=migrator,uid=65532,mode=0400 "$repo@$candidate" dist/migrate.js >&2
+fi
+
 trap rollback EXIT
 trap 'exit 1' HUP INT TERM
-activate "$candidate"
+activate "$candidate" "$candidate_mode"
 echo "READY $candidate"
 IFS= read -r -t 60 answer
 [[ $answer == "CONFIRM $candidate" ]]
-check_pair "$candidate"
+check_pair "$candidate" "$candidate_mode"
 if [[ -n $previous && $candidate != "$previous" ]]; then
-    printf '%s\n' "$previous" > "$state/previous"
+    printf '%s%s\n' "$previous" "$previous_mode" > "$state/previous.new"
+    mv "$state/previous.new" "$state/previous"
 fi
-printf '%s\n' "$candidate" > "$state/good.new"
+printf '%s%s\n' "$candidate" "$candidate_mode" > "$state/good.new"
 mv "$state/good.new" "$state/good"
 trap - EXIT
 echo "CONFIRMED $candidate"
