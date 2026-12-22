@@ -1,4 +1,15 @@
-import { expect, type Locator, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
+
+const tariffDropdown = (page: Page) => {
+  const tariffButton = page.getByRole('button', { name: 'Тариф 815' });
+  const dropdown = page.locator('[data-site-nav-dropdown]').filter({ has: tariffButton });
+  return {
+    dropdown,
+    tariffButton,
+    menu: dropdown.locator('[data-site-nav-dropdown-menu]'),
+    icon: tariffButton.locator('[data-site-nav-dropdown-icon]')
+  };
+};
 
 const hasNonColorFocusIndicator = (locator: Locator): Promise<boolean> =>
   locator.evaluate((element) => {
@@ -25,10 +36,7 @@ test('removes the closed tariff submenu from desktop keyboard flow', async ({ pa
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/reviews/rules/', { waitUntil: 'networkidle' });
 
-  const tariffButton = page.getByRole('button', { name: 'Тариф 815' });
-  const menu = page.locator('[data-site-nav-dropdown-menu]');
-  const icon = page.locator('[data-site-nav-dropdown-icon]');
-  const compareLink = page.getByRole('link', { name: 'Сравнение тарифов' });
+  const { tariffButton, menu, icon } = tariffDropdown(page);
 
   await expect(menu).toHaveAttribute('inert', '');
   await page.keyboard.press('Tab');
@@ -43,7 +51,9 @@ test('removes the closed tariff submenu from desktop keyboard flow', async ({ pa
   await expect(menu).not.toHaveAttribute('inert', '');
   await expectChevronExpanded(icon, true);
   await page.keyboard.press('Tab');
-  await expect(compareLink).toBeFocused();
+  await expect(menu.getByRole('link', { name: 'Вкратце' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(menu.getByRole('link', { name: 'Сравнение тарифов' })).toBeFocused();
 
   await page.keyboard.press('Escape');
   await expect(tariffButton).toHaveAttribute('aria-expanded', 'false');
@@ -52,6 +62,9 @@ test('removes the closed tariff submenu from desktop keyboard flow', async ({ pa
   await expectChevronExpanded(icon, false);
 
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Справочник' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Карта', exact: true })).toBeFocused();
 });
 
@@ -59,9 +72,7 @@ test('toggles the hovered tariff submenu and closes it from outside', async ({ p
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/reviews/', { waitUntil: 'networkidle' });
 
-  const tariffButton = page.getByRole('button', { name: 'Тариф 815' });
-  const menu = page.locator('[data-site-nav-dropdown-menu]');
-  const icon = page.locator('[data-site-nav-dropdown-icon]');
+  const { tariffButton, menu, icon } = tariffDropdown(page);
 
   await tariffButton.hover();
   await expect(menu).toBeVisible();
@@ -96,8 +107,7 @@ test('toggles the tariff submenu with touch activation', async ({ baseURL, brows
   try {
     await page.goto('/reviews/', { waitUntil: 'networkidle' });
 
-    const tariffButton = page.getByRole('button', { name: 'Тариф 815' });
-    const menu = page.locator('[data-site-nav-dropdown-menu]');
+    const { tariffButton, menu } = tariffDropdown(page);
 
     await tariffButton.tap();
     await expect(menu).toBeVisible();
@@ -112,7 +122,7 @@ test('keeps non-hover pen and touch activation open through pointer leave', asyn
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/reviews/', { waitUntil: 'networkidle' });
 
-  const dropdown = page.locator('[data-site-nav-dropdown]');
+  const { dropdown } = tariffDropdown(page);
 
   for (const pointerType of ['pen', 'touch'] as const) {
     const state = await dropdown.evaluate((element, currentPointerType) => {
@@ -166,10 +176,7 @@ test('keeps tariff links available without JavaScript', async ({ baseURL, browse
     await page.goto('/reviews/', { waitUntil: 'networkidle' });
 
     const brand = page.getByRole('link', { name: 'Шелково Онлайн' });
-    const tariffButton = page.getByRole('button', { name: 'Тариф 815' });
-    const menu = page.locator('[data-site-nav-dropdown-menu]');
-    const icon = page.locator('[data-site-nav-dropdown-icon]');
-    const compareLink = page.getByRole('link', { name: 'Сравнение тарифов' });
+    const { tariffButton, menu, icon } = tariffDropdown(page);
 
     await expect(menu).not.toHaveAttribute('inert', '');
     await expect(menu).toBeHidden();
@@ -188,7 +195,9 @@ test('keeps tariff links available without JavaScript', async ({ baseURL, browse
     await expect(menu).toBeVisible();
     await expectChevronExpanded(icon, true);
     await page.keyboard.press('Tab');
-    await expect(compareLink).toBeFocused();
+    await expect(menu.getByRole('link', { name: 'Вкратце' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(menu.getByRole('link', { name: 'Сравнение тарифов' })).toBeFocused();
   } finally {
     await context.close();
   }
@@ -317,13 +326,10 @@ test('removes panel movement and animated chevrons with reduced motion', async (
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/reviews/', { waitUntil: 'networkidle' });
     const mobile = width < 896;
-    const trigger = page.locator(
-      mobile ? 'summary[aria-label="Меню"]' : '[data-site-nav-dropdown-button]'
-    );
-    const panel = page.locator(
-      mobile ? '.site-header-mobile-panel' : '[data-site-nav-dropdown-menu]'
-    );
-    const icon = page.locator(mobile ? '.site-header-menu-icon' : '[data-site-nav-dropdown-icon]');
+    const tariff = tariffDropdown(page);
+    const trigger = mobile ? page.locator('summary[aria-label="Меню"]') : tariff.tariffButton;
+    const panel = mobile ? page.locator('.site-header-mobile-panel') : tariff.menu;
+    const icon = mobile ? page.locator('.site-header-menu-icon') : tariff.icon;
     await expect(panel).toHaveCSS('transform', 'none');
     await expect(icon).toHaveCSS('transition-duration', '0s');
     await trigger.focus();
