@@ -14,7 +14,7 @@ flags: [exclude-from-site-search]
 ## Связь
 
 - [Оптоволоконный интернет](/kb/services/internet/fiber/)
-- [Общение](/kb/communication/)
+- [Чаты жителей Шелково](/kb/communication/)
 
 ## Коммунальные услуги
 
