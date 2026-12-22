@@ -1,0 +1,72 @@
+---
+import Fonts from '@shelkovo/ui/Fonts.astro';
+import NotFoundView from '@shelkovo/ui/NotFoundView.astro';
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Вход через Яндекс — Шелково Онлайн</title>
+    <Fonts />
+    <script>
+      import '@/scripts/auth-callback';
+    </script>
+  </head>
+  <body>
+    <NotFoundView
+      fullHeight
+      title="Вход через Яндекс"
+      homeHref="/"
+      homeLabel="Вернуться на главную"
+    >
+      <Fragment slot="description">
+        <span role="status">
+          <span id="pending">
+            Завершаем вход. Подождите немного.
+            <progress aria-hidden="true"></progress>
+          </span>
+          <span id="failed" hidden>
+            Не удалось войти. Вернитесь туда, где начали вход, и попробуйте
+            снова.
+          </span>
+        </span>
+        <noscript>
+          Чтобы войти, включите JavaScript и начните вход заново.
+        </noscript>
+      </Fragment>
+    </NotFoundView>
+  </body>
+</html>
+
+<style>
+  body {
+    margin: 0;
+  }
+
+  body[data-clean-url] {
+    --font-heading: var(--font-pt-serif, Georgia, serif);
+    --font-body: var(--font-fira-sans, system-ui);
+  }
+
+  progress {
+    display: block;
+    margin: 1rem auto 0;
+    accent-color: currentColor;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    progress {
+      display: none;
+    }
+  }
+
+  @media (scripting: none) {
+    #pending {
+      display: none;
+    }
+  }
+</style>

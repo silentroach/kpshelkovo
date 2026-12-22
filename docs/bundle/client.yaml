@@ -20,11 +20,11 @@ static/ClientRouter.astro_astro_type_script_index_0_lang.XXXXXXXX.js:
     rendered: 3386
   node_modules/.pnpm/@astrojs+runtime@0.1.4/node_modules/@astrojs/runtime/dist/internal/transitions/swap-functions.js:
     rendered: 5900
-  node_modules/.pnpm/astro@7.5.1_@types+node@26.5.0_esbuild@0.28.2_yaml@2.9.1/node_modules/astro/components/ClientRouter.astro?astro&type=script&index=0&lang.ts:
-    rendered: 2789
-  node_modules/.pnpm/astro@7.5.1_@types+node@26.5.0_esbuild@0.28.2_yaml@2.9.1/node_modules/astro/dist/transitions/router.js:
-    rendered: 15053
-  node_modules/.pnpm/astro@7.5.1_@types+node@26.5.0_esbuild@0.28.2_yaml@2.9.1/node_modules/astro/dist/virtual-modules/transitions-router.js:
+  node_modules/.pnpm/astro@7.5.1_@types+node@26.5.0_esbuild@0.28.2_tsx@4.23.16_yaml@2.9.1/node_modules/astro/components/ClientRouter.astro?astro&type=script&index=0&lang.ts:
+    rendered: 2801
+  node_modules/.pnpm/astro@7.5.1_@types+node@26.5.0_esbuild@0.28.2_tsx@4.23.16_yaml@2.9.1/node_modules/astro/dist/transitions/router.js:
+    rendered: 15065
+  node_modules/.pnpm/astro@7.5.1_@types+node@26.5.0_esbuild@0.28.2_tsx@4.23.16_yaml@2.9.1/node_modules/astro/dist/virtual-modules/transitions-router.js:
     rendered: 0
 static/CommonSpacesTable.XXXXXXXX.js:
   apps/www/src/compare/components/CommonSpacesTable.svelte:
@@ -179,7 +179,7 @@ static/StatusServiceTimeline.astro_astro_type_script_index_0_lang.XXXXXXXX.js:
   apps/www/src/lib/status/timeline.lazy.ts:
     rendered: 6112
   apps/www/src/lib/status/timeline.ts:
-    rendered: 2407
+    rendered: 2496
 static/StickyTableScript.astro_astro_type_script_index_0_lang.XXXXXXXX.js:
   apps/www/src/components/common/StickyTableScript.astro?astro&type=script&index=0&lang.ts:
     rendered: 112
@@ -198,11 +198,11 @@ static/async.XXXXXXXX.js:
   node_modules/.pnpm/svelte@5.61.1/node_modules/svelte/src/internal/init-operations.js:
     rendered: 113
 static/client.XXXXXXXX.js:
-  node_modules/.pnpm/@astrojs+svelte-renderer@0.1.3_svelte@5.61.1_vite@8.4.3_@types+node@26.5.0_esbuild@0.28.2_yaml@2.9.1_/node_modules/@astrojs/svelte-renderer/dist/client.svelte.js:
-    rendered: 2024
-  node_modules/.pnpm/@astrojs+svelte-renderer@0.1.3_svelte@5.61.1_vite@8.4.3_@types+node@26.5.0_esbuild@0.28.2_yaml@2.9.1_/node_modules/@astrojs/svelte-renderer/dist/escape.js:
-    rendered: 322
-  node_modules/.pnpm/@astrojs+svelte@9.1.7_@types+node@26.5.0_astro@7.5.1_@types+node@26.5.0_esbuild@0.28.2__7b92fb8d383602fb2b19f925473e3efd/node_modules/@astrojs/svelte/dist/client.js:
+  node_modules/.pnpm/@astrojs+svelte-renderer@0.1.3_svelte@5.61.1_vite@8.4.3_@types+node@26.5.0_esbuild@0.28.2_tsx@4.23.16_yaml@2.9.1_/node_modules/@astrojs/svelte-renderer/dist/client.svelte.js:
+    rendered: 2036
+  node_modules/.pnpm/@astrojs+svelte-renderer@0.1.3_svelte@5.61.1_vite@8.4.3_@types+node@26.5.0_esbuild@0.28.2_tsx@4.23.16_yaml@2.9.1_/node_modules/@astrojs/svelte-renderer/dist/escape.js:
+    rendered: 334
+  node_modules/.pnpm/@astrojs+svelte@9.1.7_@types+node@26.5.0_astro@7.5.1_@types+node@26.5.0_esbuild@0.28.2__5c5933ae589e6062242e84de554cdc4f/node_modules/@astrojs/svelte/dist/client.js:
     rendered: 0
 static/currency.XXXXXXXX.js:
   packages/format/src/currency.ts:
@@ -585,6 +585,29 @@ static/index.astro_astro_type_script_index_0_lang-6.XXXXXXXX.js:
   apps/www/src/pages/815/regulation/bullshit/index.astro?astro&type=script&index=0&lang.ts:
     rendered: 1529
 static/index.astro_astro_type_script_index_0_lang-7.XXXXXXXX.js:
+  apps/www/src/pages/auth/callback/index.astro?astro&type=script&index=0&lang.ts:
+    rendered: 0
+  apps/www/src/scripts/auth-callback.ts:
+    rendered: 1357
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/api.js:
+    rendered: 311
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/core.js:
+    rendered: 2844
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/errors.js:
+    rendered: 1429
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/parse.js:
+    rendered: 2412
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js:
+    rendered: 106
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:
+    rendered: 8948
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js:
+    rendered: 5678
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/versions.js:
+    rendered: 126
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/mini/schemas.js:
+    rendered: 1877
+static/index.astro_astro_type_script_index_0_lang-8.XXXXXXXX.js:
   apps/www/src/pages/map/[slug]/index.astro?astro&type=script&index=0&lang.ts:
     rendered: 124
 static/lazy.XXXXXXXX.js:
@@ -648,8 +671,8 @@ static/place-marker-state.XXXXXXXX.js:
   apps/www/src/lib/places/place-marker-state.ts:
     rendered: 780
 static/prefetch.XXXXXXXX.js:
-  node_modules/.pnpm/astro@7.5.1_@types+node@26.5.0_esbuild@0.28.2_yaml@2.9.1/node_modules/astro/dist/prefetch/index.js:
-    rendered: 5004
+  node_modules/.pnpm/astro@7.5.1_@types+node@26.5.0_esbuild@0.28.2_tsx@4.23.16_yaml@2.9.1/node_modules/astro/dist/prefetch/index.js:
+    rendered: 5016
   virtual:astro:adapter-config/client:
     rendered: 72
 static/preload-helper.XXXXXXXX.js:

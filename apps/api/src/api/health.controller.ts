@@ -1,0 +1,35 @@
+import { Controller, Get, Header, HttpException, HttpStatus, Inject } from '@nestjs/common';
+import type { okResponseSchema, unavailableResponseSchema } from '@shelkovo/api-contracts';
+import type { z } from 'zod';
+
+import type { Storage } from '../storage.types.ts';
+import { storageToken } from '../storage/storage.module.ts';
+
+@Controller('health')
+export class HealthController {
+  constructor(@Inject(storageToken) private readonly storage: Storage) {}
+
+  @Get('live')
+  @Header('Cache-Control', 'no-store')
+  live(): z.infer<typeof okResponseSchema> {
+    return { status: 'ok' };
+  }
+
+  @Get('ready')
+  @Header('Cache-Control', 'no-store')
+  async ready(): Promise<z.infer<typeof okResponseSchema>> {
+    let timer: NodeJS.Timeout | undefined;
+    const deadline = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error('Таймаут проверки')), 2000);
+    });
+    try {
+      await Promise.race([this.storage.check(), deadline]);
+    } catch {
+      const body: z.infer<typeof unavailableResponseSchema> = { status: 'unavailable' };
+      throw new HttpException(body, HttpStatus.SERVICE_UNAVAILABLE);
+    } finally {
+      clearTimeout(timer);
+    }
+    return this.live();
+  }
+}

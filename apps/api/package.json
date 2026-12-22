@@ -20,10 +20,13 @@
   },
   "dependencies": {
     "@nestjs/common": "^12.0.0",
+    "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^12.0.0",
     "@nestjs/platform-fastify": "^12.0.0",
     "@shelkovo/api-contracts": "workspace:*",
+    "cookie": "2.0.2",
     "drizzle-orm": "^0.45.4",
+    "fastify": "5.12.10",
     "ioredis": "^6.2.0",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",

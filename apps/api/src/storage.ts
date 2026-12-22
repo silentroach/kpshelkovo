@@ -5,17 +5,14 @@ import { Pool } from 'pg';
 import { z } from 'zod';
 
 import { password } from './secret.ts';
-import type { Storage } from './storage.types.ts';
+import type { StorageMode } from './storage.types.ts';
 
 const credentials = z.object({ API_PG_PASSWORD: password, API_VALKEY_PASSWORD: password });
 const host = '127.0.0.1';
 // Соединение и запрос делят двухсекундный бюджет поровну.
 const timeout = 1000;
 
-export const createStorage = (
-  env: NodeJS.ProcessEnv,
-  mode: 'local' | 'server' = 'local'
-): Storage => {
+export const createStorage = (env: NodeJS.ProcessEnv, mode: StorageMode = 'local') => {
   const config = credentials.safeParse(env);
   if (!config.success) {
     throw new Error('Проверьте пароли PostgreSQL и Valkey');
@@ -58,6 +55,8 @@ export const createStorage = (
   });
 
   return {
+    db,
+    valkey,
     async check() {
       await Promise.all([db.execute(sql`SELECT 1`), valkey.ping()]);
     },

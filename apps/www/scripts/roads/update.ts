@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUIDv7 } from 'node:crypto';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,7 +31,7 @@ const readSnapshot = async (file: string): Promise<RoadSnapshot | undefined> => 
 
 const writeSnapshot = async (file: string, snapshot: RoadSnapshot): Promise<void> => {
   await mkdir(dirname(file), { recursive: true });
-  const temporary = `${file}.${randomUUID()}.tmp`;
+  const temporary = `${file}.${randomUUIDv7()}.tmp`;
   try {
     await writeFile(temporary, serializeRoadSnapshot(snapshot), { flag: 'wx' });
     await rename(temporary, file);

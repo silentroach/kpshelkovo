@@ -67,7 +67,7 @@
     "!(*.js|*.jsx|*.mjs|*.cjs|*.ts|*.tsx|*.mts|*.cts|*.svelte|*.astro|*.sql)": "oxfmt --write --no-error-on-unmatched-pattern"
   },
   "engines": {
-    "node": ">=26"
+    "node": ">=26.15.1"
   },
   "packageManager": "pnpm@12.23.0"
 }

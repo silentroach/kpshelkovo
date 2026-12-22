@@ -1,34 +1,29 @@
 import 'reflect-metadata';
-import {
-  Controller,
-  Get,
-  Header,
-  Module,
-  VersioningType,
-  type DynamicModule
-} from '@nestjs/common';
+import { Module, VersioningType, type DynamicModule } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
-import { okResponseSchema } from '@shelkovo/api-contracts';
 
-@Controller({ path: 'ping', version: '1' })
-class PingController {
-  @Get()
-  @Header('Cache-Control', 'no-store')
-  ping() {
-    return okResponseSchema.parse({ status: 'ok' });
-  }
-}
+import { ApiModule } from './api/api.module.ts';
+import { httpConfig } from './config/config.ts';
 
-@Module({ controllers: [PingController] })
+@Module({})
 class AppModule {}
 
-export const createApp = async (storageModule?: DynamicModule) => {
+export const bootstrap = async (storage?: DynamicModule, env?: NodeJS.ProcessEnv) => {
   const app = await NestFactory.create<NestFastifyApplication>(
-    { module: AppModule, imports: storageModule ? [storageModule] : [] },
-    new FastifyAdapter()
+    { module: AppModule, imports: [ApiModule.register(storage, env)] },
+    new FastifyAdapter(),
+    { abortOnError: false }
   );
   app.setGlobalPrefix('api');
   app.enableVersioning({ type: VersioningType.URI });
   return app;
+};
+
+export const createApp = () => bootstrap();
+
+export const listen = async (app: NestFastifyApplication, local = false) => {
+  app.enableShutdownHooks();
+  const { host } = app.get<ReturnType<typeof httpConfig>>(httpConfig.KEY);
+  await app.listen(3000, local ? '127.0.0.1' : host);
 };
