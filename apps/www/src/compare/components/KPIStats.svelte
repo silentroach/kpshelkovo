@@ -11,13 +11,19 @@
   let { stats, embed = false }: Props = $props();
 
   function getDeltaText(diff: number): string {
-    if (diff === 0) return 'на уровне Шелково';
+    if (diff === 0) {
+      return 'на уровне Шелково';
+    }
     return `Шелково: ${formatPercentage(diff / 100)}`;
   }
 
   function getMedianTone(diff: number): string {
-    if (diff > 0) return 'costlier';
-    if (diff < 0) return 'cheaper';
+    if (diff > 0) {
+      return 'costlier';
+    }
+    if (diff < 0) {
+      return 'cheaper';
+    }
     return 'muted';
   }
 </script>

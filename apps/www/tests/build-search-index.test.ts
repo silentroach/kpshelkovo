@@ -67,7 +67,9 @@ it.each(failures)('does not index a $name', async ({ files, missing, error }) =>
     const data = join(cwd, 'dist/site/map/data/parcels');
     await mkdir(data, { recursive: true });
     for (const part of PARCEL_PARTS) {
-      if (part === missing) continue;
+      if (part === missing) {
+        continue;
+      }
       const content = files[part] ?? '[]';
       await writeFile(join(data, `${part}.json`), content);
     }

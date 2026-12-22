@@ -523,8 +523,12 @@ const distanceFloor = `После ${formatNumberUnitRu(lastDistancePoint.ringKm,
       let current = sections.find(Boolean);
 
       for (const section of sections) {
-        if (!section) continue;
-        if (section.getBoundingClientRect().top <= 140) current = section;
+        if (!section) {
+          continue;
+        }
+        if (section.getBoundingClientRect().top <= 140) {
+          current = section;
+        }
       }
 
       for (const link of navLinks) {
@@ -538,7 +542,9 @@ const distanceFloor = `После ${formatNumberUnitRu(lastDistancePoint.ringKm,
 
     let navFrame = 0;
     const scheduleCurrentSection = () => {
-      if (navFrame) return;
+      if (navFrame) {
+        return;
+      }
       navFrame = window.requestAnimationFrame(() => {
         navFrame = 0;
         setCurrentSection();

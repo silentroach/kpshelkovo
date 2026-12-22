@@ -14,7 +14,9 @@ type Rated = Ranked & {
 function sort<T extends Ranked>(settlements: readonly T[]): T[] {
   return [...settlements].sort((a, b) => {
     const diff = a.tariff.normalizedPerSotkaMonth - b.tariff.normalizedPerSotkaMonth;
-    if (diff !== 0) return diff;
+    if (diff !== 0) {
+      return diff;
+    }
     return compareRuText(a.shortName, b.shortName);
   });
 }
@@ -69,7 +71,9 @@ export function rankSettlements(settlements: readonly Ranked[]): Map<string, num
  * Negative = value is lower than baseline
  */
 export function calculatePercentile(value: number, baseline: number): number {
-  if (baseline === 0) return 0;
+  if (baseline === 0) {
+    return 0;
+  }
   return Math.round(((value - baseline) / baseline) * 100);
 }
 
@@ -97,7 +101,9 @@ function peers(
     }))
     .sort((a, b) => {
       const diff = a.score - b.score;
-      if (diff !== 0) return diff;
+      if (diff !== 0) {
+        return diff;
+      }
       return compareRuText(a.shortName, b.shortName);
     });
 

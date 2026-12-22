@@ -33,15 +33,25 @@ export const createEditorialMapSelectionResolver = (
     const setFeatures: EditorialFeature[] = [];
     for (const id of new Set(selection.sets)) {
       const set = setsById.get(id);
-      if (!set) throw new Error(`${context} references unknown map selection set "${id}"`);
-      for (const code of set.parcels) parcelCodes.add(code);
-      for (const slug of set.places) placeSlugs.add(slug);
-      if (set.geometry) setFeatures.push(...fromPublicEditorialGeometry(set.geometry).features);
+      if (!set) {
+        throw new Error(`${context} references unknown map selection set "${id}"`);
+      }
+      for (const code of set.parcels) {
+        parcelCodes.add(code);
+      }
+      for (const slug of set.places) {
+        placeSlugs.add(slug);
+      }
+      if (set.geometry) {
+        setFeatures.push(...fromPublicEditorialGeometry(set.geometry).features);
+      }
     }
     const parcels = new Map<string, EditorialMapSelectionSources['parcels'][number]>();
     for (const code of parcelCodes) {
       const parcel = parcelsByCode.get(code.toUpperCase());
-      if (!parcel) throw new Error(`${context} references unknown parcel "${code}"`);
+      if (!parcel) {
+        throw new Error(`${context} references unknown parcel "${code}"`);
+      }
       parcels.set(parcel.code, parcel);
     }
     const features: EditorialFeature[] = [...parcels.values()].map((parcel) => ({
@@ -55,8 +65,12 @@ export const createEditorialMapSelectionResolver = (
     }));
     for (const slug of placeSlugs) {
       const place = placesBySlug.get(slug);
-      if (!place) throw new Error(`${context} references unknown place "${slug}"`);
-      if (!place.showOnMap) throw new Error(`${context} references hidden place "${slug}"`);
+      if (!place) {
+        throw new Error(`${context} references unknown place "${slug}"`);
+      }
+      if (!place.showOnMap) {
+        throw new Error(`${context} references hidden place "${slug}"`);
+      }
       features.push({
         type: 'Feature',
         geometry: {

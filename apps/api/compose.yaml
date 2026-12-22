@@ -36,7 +36,7 @@ services:
         hash=$$(printf %s "$$VALKEYCLI_AUTH" | sha256sum | cut -d ' ' -f1)
         exec docker-entrypoint.sh valkey-server - <<EOF
         user default reset off
-        user api reset on #$$hash +ping
+        user api reset on #$$hash ~as:* ~aa:* +ping +get +set +del +getdel +pexpireat +pttl
         unixsocket /tmp/valkey.sock
         unixsocketperm 777
         EOF

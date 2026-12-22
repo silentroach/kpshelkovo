@@ -71,9 +71,12 @@ export const appendEditorialMapCaptions = (
       function (this: unknown, key: string, value: unknown, context?: { readonly source: string }) {
         if (Array.isArray(this)) {
           if (typeof value === 'number') {
-            if (!context)
+            if (!context) {
               throw new Error(`${source} map insertion ${map.index}: JSON source unavailable`);
-            if (/\.\d{9}/u.test(context.source)) longDecimals.add(this);
+            }
+            if (/\.\d{9}/u.test(context.source)) {
+              longDecimals.add(this);
+            }
           } else if (Array.isArray(value) && longDecimals.has(value)) {
             longDecimals.add(this);
           }

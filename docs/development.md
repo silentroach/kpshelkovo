@@ -22,7 +22,7 @@
 
 ## Чистый checkout
 
-Нужны Git, Node.js 26+ и pnpm версии из `packageManager` в корневом `package.json`. Поддерживаемые среды проверки — macOS и Linux. Установка внешних skills требует доступа к GitHub.
+Нужны Git, Node.js 26.15.1 или новее и pnpm версии из `packageManager` в корневом `package.json`. В более ранних выпусках ветки 26 есть [критическая уязвимость в `JSON.parse()`](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability). Поддерживаемые среды проверки — macOS и Linux. Установка внешних skills требует доступа к GitHub.
 
 Из корня репозитория выполни:
 

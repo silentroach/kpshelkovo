@@ -34,7 +34,9 @@ vi.mock(import('@/lib/yandex-maps/runtime'), async (importOriginal) => {
     waitForStableLayout: vi.fn(async () => {}),
     loadYandexMaps: async () => {
       const maps = window.ymaps3;
-      if (!maps) return runtime.loadYandexMaps();
+      if (!maps) {
+        return runtime.loadYandexMaps();
+      }
       await maps.ready;
     }
   };
@@ -60,12 +62,17 @@ describe('PlaceMap', () => {
       );
       const view = render(PlaceMap, { props: { places: [place] } });
       await waitFor(() => expect(map.addChild).toHaveBeenCalledWith(nativeControl));
-      if (mode === 'parcel')
+      if (mode === 'parcel') {
         await screen.findByRole('button', { name: 'Закрыть сведения об участке' });
+      }
       const canvas = mapElements[0];
-      if (!canvas) throw new Error('Canvas missing');
+      if (!canvas) {
+        throw new Error('Canvas missing');
+      }
       const refresh = observer.mock.calls[0]?.[0];
-      if (!refresh) throw new Error('Resize observer missing');
+      if (!refresh) {
+        throw new Error('Resize observer missing');
+      }
       expect(observe).toHaveBeenCalledExactlyOnceWith(canvas);
 
       await fireEvent.click(screen.getByRole('button', { name: 'Слои' }));
@@ -114,7 +121,9 @@ describe('PlaceMap', () => {
     const first = render(PlaceMap, { props: { places: [place] } });
     await waitFor(() => expect(map.addChild).toHaveBeenCalledWith(nativeControl));
     const refresh = observer.mock.calls[0]?.[0];
-    if (!refresh) throw new Error('Resize observer missing');
+    if (!refresh) {
+      throw new Error('Resize observer missing');
+    }
     const layout = Promise.withResolvers<void>();
     vi.mocked(waitForStableLayout).mockReturnValueOnce(layout.promise);
     refresh();
@@ -190,10 +199,14 @@ describe('PlaceMap', () => {
     expect(map.addChild.mock.calls.map(([child]) => child)).toContain(areaFeatures[0]);
     expect(map.addChild.mock.calls.map(([child]) => child)).not.toContain(nativeControl);
     const clusters = clustererProps[0];
-    if (!clusters) throw new Error('Clusterer missing');
+    if (!clusters) {
+      throw new Error('Clusterer missing');
+    }
     clusters.cluster([37.74, 55.06], clusters.features);
     const cluster = markerElements.at(-1);
-    if (!cluster) throw new Error('Cluster marker missing');
+    if (!cluster) {
+      throw new Error('Cluster marker missing');
+    }
     await fireEvent.click(cluster, { detail: 1 });
     expect(map.update.mock.lastCall?.[0].location.bounds).toBeDefined();
 
@@ -222,8 +235,11 @@ describe('PlaceMap', () => {
         vi.fn(() => response.promise)
       );
       clustererImport.mockReturnValueOnce(imported.promise);
-      if (delayed === 'JSON') imported.resolve();
-      else response.resolve(Response.json({ places: [publicPlace] }));
+      if (delayed === 'JSON') {
+        imported.resolve();
+      } else {
+        response.resolve(Response.json({ places: [publicPlace] }));
+      }
 
       const initialBounds = getPlaceBounds([place]);
       render(PlaceMap, { props: { dataUrl: '/map/data/places.json', initialBounds } });
@@ -307,8 +323,11 @@ describe('PlaceMap', () => {
       render(PlaceMap, { props: { dataUrl: '/map/data/places.json', fallbackPlace: place } });
       await waitFor(() => expect(mapElements).toHaveLength(1));
 
-      if (failed === 'JSON') response.reject(new Error('Data unavailable'));
-      else imported.reject(new Error('Clusterer unavailable'));
+      if (failed === 'JSON') {
+        response.reject(new Error('Data unavailable'));
+      } else {
+        imported.reject(new Error('Clusterer unavailable'));
+      }
       await screen.findByRole('status');
       expect(map.destroy).toHaveBeenCalledOnce();
       expect(screen.getByRole('link').getAttribute('href')).toBe(place.url);
@@ -316,8 +335,11 @@ describe('PlaceMap', () => {
 
       const replace = vi.spyOn(window.history, 'replaceState');
       // A second rejection must be observed too, even after setup has failed.
-      if (failed === 'JSON') imported.reject(new Error('Late clusterer failure'));
-      else response.reject(new Error('Late data failure'));
+      if (failed === 'JSON') {
+        imported.reject(new Error('Late clusterer failure'));
+      } else {
+        response.reject(new Error('Late data failure'));
+      }
       await new Promise((resolve) => window.setTimeout(resolve, 0));
       expect(clustererProps).toHaveLength(0);
       expect(importModule).not.toHaveBeenCalled();
@@ -396,8 +418,11 @@ describe('PlaceMap', () => {
       window.history.replaceState({}, '', '/news/?h=burzhuyka');
       const replace = vi.spyOn(window.history, 'replaceState');
       response.resolve(Response.json({ places: [publicPlace] }));
-      if (outcome === 'resolve') ready.resolve();
-      else ready.reject(new Error('Stale SDK'));
+      if (outcome === 'resolve') {
+        ready.resolve();
+      } else {
+        ready.reject(new Error('Stale SDK'));
+      }
       await tick();
       await vi.dynamicImportSettled();
       expect(mapElements).toHaveLength(0);
@@ -435,8 +460,11 @@ describe('PlaceMap', () => {
       view.unmount();
       expect(map.destroy).toHaveBeenCalledOnce();
 
-      if (outcome === 'resolve') imported.resolve(extras);
-      else imported.reject(new Error('Stale control'));
+      if (outcome === 'resolve') {
+        imported.resolve(extras);
+      } else {
+        imported.reject(new Error('Stale control'));
+      }
       await new Promise((resolve) => window.setTimeout(resolve, 0));
       expect(clustererProps).toHaveLength(1);
       expect(map.addChild.mock.calls.map(([child]) => child)).not.toContain(nativeControl);

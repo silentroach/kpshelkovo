@@ -51,7 +51,9 @@ describe('hydrateHomeHero', () => {
     const sourceAttributes: string[] = [];
     const observer = new MutationObserver((records) => {
       for (const record of records) {
-        if (record.attributeName) sourceAttributes.push(record.attributeName);
+        if (record.attributeName) {
+          sourceAttributes.push(record.attributeName);
+        }
       }
     });
     observer.observe(getImage(), {

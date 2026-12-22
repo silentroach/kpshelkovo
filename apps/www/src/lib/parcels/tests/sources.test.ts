@@ -63,7 +63,9 @@ describe('parcel sources', () => {
       properties: { cadastralNumber: '50:33:0010101:2998', status: 'Учтенный' }
     });
     const projected = projectNspdGeometry(feature.geometry);
-    if (projected.type !== 'MultiPolygon') throw new Error('lost MultiPolygon');
+    if (projected.type !== 'MultiPolygon') {
+      throw new Error('lost MultiPolygon');
+    }
     expect(projected.coordinates.map((polygon) => polygon.map((ring) => ring.length)))
       .toMatchInlineSnapshot(`
       [
@@ -98,9 +100,13 @@ describe('parcel sources', () => {
       properties: { cadastralNumber: '50:33:0010101:2998', status: 'Учтенный' }
     }).geometry;
     const source = JSON.stringify(geometry);
-    if (geometry.type !== 'Polygon') throw new Error('Polygon missing');
+    if (geometry.type !== 'Polygon') {
+      throw new Error('Polygon missing');
+    }
     const first = projectNspdGeometry(geometry);
-    if (first.type !== 'Polygon') throw new Error('Polygon missing');
+    if (first.type !== 'Polygon') {
+      throw new Error('Polygon missing');
+    }
     const noise = projectNspdGeometry({
       ...geometry,
       coordinates: [[...square.slice(0, 1), [4_200_100.00000001, 7_370_000], ...square.slice(2)]]
@@ -110,7 +116,9 @@ describe('parcel sources', () => {
       ...geometry,
       coordinates: [[...square.slice(0, 1), [4_200_100.01, 7_370_000], ...square.slice(2)]]
     });
-    if (shifted.type !== 'Polygon') throw new Error('Polygon missing');
+    if (shifted.type !== 'Polygon') {
+      throw new Error('Polygon missing');
+    }
     expect(first.coordinates[0]?.[1]).not.toEqual(shifted.coordinates[0]?.[1]);
     expect(JSON.stringify(first)).not.toMatch(/\d+\.\d{9}/);
     expect(projectNspdGeometry(geometry)).toEqual(first);
@@ -240,8 +248,9 @@ describe('parcel sources', () => {
       { ...entry, cadastral_numbers: [entry.cadastral_numbers[0], entry.cadastral_numbers[0]] },
       { ...entry, cadastral_number: entry.cadastral_numbers[0] },
       { ...entry, source_cadastral_references: {} }
-    ])
+    ]) {
       expect(ParcelMatchesSchema.safeParse({ matches: [broken] }).success).toBe(false);
+    }
 
     const directory = await mkdtemp(join(tmpdir(), 'parcel-compound-'));
     try {

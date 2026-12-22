@@ -10,7 +10,9 @@ document.addEventListener('astro:page-load', () => {
   const integrity = target?.dataset.integrity;
   const error = document.querySelector<HTMLElement>('[data-buy-error]');
   const retry = error?.querySelector('button');
-  if (!target || !url || !integrity || !error || !retry) return;
+  if (!target || !url || !integrity || !error || !retry) {
+    return;
+  }
 
   const controller = new AbortController();
   const { signal } = controller;
@@ -25,15 +27,23 @@ document.addEventListener('astro:page-load', () => {
         integrity,
         cache: error.hidden ? 'default' : 'reload'
       });
-      if (!response.ok) throw new Error(`Catalog: ${response.status}`);
+      if (!response.ok) {
+        throw new Error(`Catalog: ${response.status}`);
+      }
       const snapshot: BuySnapshot = await response.json();
-      if (signal.aborted) return;
+      if (signal.aborted) {
+        return;
+      }
       const rows = decodeSnapshot(snapshot);
       catalog = hydrate(Catalog, { target, props: { rows } });
-      if (!error.hidden) target.querySelector('h1')?.focus();
+      if (!error.hidden) {
+        target.querySelector('h1')?.focus();
+      }
       error.hidden = true;
     } catch {
-      if (signal.aborted) return;
+      if (signal.aborted) {
+        return;
+      }
       error.hidden = false;
       retry.disabled = false;
     }
@@ -44,7 +54,9 @@ document.addEventListener('astro:page-load', () => {
     'astro:before-swap',
     () => {
       controller.abort();
-      if (catalog) void unmount(catalog);
+      if (catalog) {
+        void unmount(catalog);
+      }
     },
     { once: true }
   );

@@ -51,7 +51,9 @@ const data = buildNewsDataset(
 );
 const pages = buildStoryPages(data.stories, data.articles);
 const page = pages.find((item) => item.story.id === story.id);
-if (!page) throw new Error('test story page missing');
+if (!page) {
+  throw new Error('test story page missing');
+}
 
 describe('story Markdown companions', () => {
   it('preserves metadata, editorial body and the complete shared chronology', () => {
@@ -112,7 +114,9 @@ describe('story Markdown companions', () => {
 
   it('links all article stories with current status without replacing its original body', () => {
     const article = data.byId.get('2024/05/update-0');
-    if (!article) throw new Error('test article missing');
+    if (!article) {
+      throw new Error('test article missing');
+    }
     const markdown = buildNewsArticleMarkdown(article);
     const links = parseMarkdownFragment(markdown)
       .filter((node) => node.type === 'list')

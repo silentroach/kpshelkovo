@@ -63,8 +63,12 @@ const obviousMultiPositionQuotePatterns = [
 ] as const;
 
 const hasOwnPropertyDeep = (value: unknown, key: string): boolean => {
-  if (typeof value !== 'object' || value === null) return false;
-  if (Object.prototype.hasOwnProperty.call(value, key)) return true;
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  if (Object.prototype.hasOwnProperty.call(value, key)) {
+    return true;
+  }
 
   return Object.values(value).some((nestedValue) => hasOwnPropertyDeep(nestedValue, key));
 };
@@ -103,16 +107,22 @@ const resourcesForControlTotal = (
 };
 
 const aggregateTotalForControl = (controlTotal: EstimateDetailControlTotal): number | undefined => {
-  if (controlTotal.cost_bucket === 'other_cost') return;
+  if (controlTotal.cost_bucket === 'other_cost') {
+    return;
+  }
 
   const costBucket = controlTotal.cost_bucket;
   const row = estimateRowsById.get(controlTotal.estimate_row_id);
 
-  if (row) return row.baseline.breakdown[costBucket];
+  if (row) {
+    return row.baseline.breakdown[costBucket];
+  }
 
   const section = estimateSectionsById.get(controlTotal.estimate_row_id);
 
-  if (!section) return;
+  if (!section) {
+    return;
+  }
 
   return round2(sum(section.rows.map((sectionRow) => sectionRow.baseline.breakdown[costBucket])));
 };
@@ -287,7 +297,9 @@ describe('estimate details 2026 dataset', () => {
         item
       }))
     ].flatMap(({ fact_id, item }) => {
-      if (item.status !== 'needs_check') return [];
+      if (item.status !== 'needs_check') {
+        return [];
+      }
 
       const checkSourceRefs = item.needs_check.source_refs ?? item.source_refs;
       const errors = [
@@ -408,7 +420,9 @@ describe('estimate details 2026 dataset', () => {
         }
       );
     const derivedValueMismatches = estimateDetails2026.control_totals.flatMap((controlTotal) => {
-      if (controlTotal.control_source === 'final_pdf') return [];
+      if (controlTotal.control_source === 'final_pdf') {
+        return [];
+      }
 
       const detailTotal = controlTotal.detail_total_rub?.value;
       const aggregateTotal = controlTotal.aggregate_total_rub?.value;

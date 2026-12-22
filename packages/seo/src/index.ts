@@ -33,7 +33,9 @@ export function collectKeywords(...groups: KeywordInput[]): string[] {
     new Set(
       groups
         .flatMap((group) => {
-          if (!group) return [];
+          if (!group) {
+            return [];
+          }
           return Array.isArray(group) ? group : [group];
         })
         .map((item) => item.trim())
@@ -45,12 +47,24 @@ export function collectKeywords(...groups: KeywordInput[]): string[] {
 export function imageMimeType(url: string): string | undefined {
   const clean = url.split('?')[0]?.toLowerCase();
 
-  if (!clean) return undefined;
-  if (clean.endsWith('.svg')) return 'image/svg+xml';
-  if (clean.endsWith('.png')) return 'image/png';
-  if (clean.endsWith('.jpg') || clean.endsWith('.jpeg')) return 'image/jpeg';
-  if (clean.endsWith('.webp')) return 'image/webp';
-  if (clean.endsWith('.gif')) return 'image/gif';
+  if (!clean) {
+    return undefined;
+  }
+  if (clean.endsWith('.svg')) {
+    return 'image/svg+xml';
+  }
+  if (clean.endsWith('.png')) {
+    return 'image/png';
+  }
+  if (clean.endsWith('.jpg') || clean.endsWith('.jpeg')) {
+    return 'image/jpeg';
+  }
+  if (clean.endsWith('.webp')) {
+    return 'image/webp';
+  }
+  if (clean.endsWith('.gif')) {
+    return 'image/gif';
+  }
 
   return undefined;
 }

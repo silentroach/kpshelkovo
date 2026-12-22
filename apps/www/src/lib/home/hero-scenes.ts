@@ -3,7 +3,9 @@ export const pickHeroScene = (
   staticChance: number,
   roll: number
 ): number => {
-  if (roll < staticChance) return -1;
+  if (roll < staticChance) {
+    return -1;
+  }
 
   const total = weights.reduce((sum, weight) => sum + weight, 0);
   let cumulative = 0;
@@ -20,10 +22,14 @@ export const mountHeroScene = (
   signal: AbortSignal
 ): void => {
   const contents = template.content.cloneNode(true);
-  if (!(contents instanceof DocumentFragment)) return;
+  if (!(contents instanceof DocumentFragment)) {
+    return;
+  }
   const svg = contents.querySelector('svg');
   const source = svg?.querySelector('[data-scene-image]');
-  if (!svg || !source) return;
+  if (!svg || !source) {
+    return;
+  }
 
   const wide = matchMedia('(min-width: 48rem)');
   const resize = (): void => {
@@ -45,16 +51,22 @@ const considered = new WeakSet<HTMLElement>();
 
 const hydrate = async (): Promise<void> => {
   const hero = document.querySelector<HTMLElement>('[data-home-hero-mode="night"]');
-  if (!hero) return;
+  if (!hero) {
+    return;
+  }
 
   const host = hero.querySelector<HTMLElement>('[data-home-hero-scenes]');
-  if (!host || considered.has(host)) return;
+  if (!host || considered.has(host)) {
+    return;
+  }
   considered.add(host);
 
   const image = hero.querySelector<HTMLImageElement>('[data-home-hero-image]');
   const summary = hero.querySelector<HTMLElement>('[data-home-service-summary]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  if (!image || !summary || motion.matches) return;
+  if (!image || !summary || motion.matches) {
+    return;
+  }
 
   try {
     await image.decode();
@@ -67,8 +79,9 @@ const hydrate = async (): Promise<void> => {
     hero.dataset.homeHeroMode !== 'night' ||
     !summary.hidden ||
     motion.matches
-  )
+  ) {
     return;
+  }
 
   const templates = [
     ...host.querySelectorAll<HTMLTemplateElement>('template[data-home-hero-scene]')
@@ -76,12 +89,16 @@ const hydrate = async (): Promise<void> => {
   const weights = templates.map((template) => Number(template.dataset.weight));
   const index = pickHeroScene(weights, Number(host.dataset.homeHeroScenes), Math.random());
   const template = templates[index];
-  if (!template) return;
+  if (!template) {
+    return;
+  }
 
   const controller = new AbortController();
   const { signal } = controller;
   const stop = (): void => {
-    if (motion.matches || !summary.hidden) controller.abort();
+    if (motion.matches || !summary.hidden) {
+      controller.abort();
+    }
   };
   const watcher = new MutationObserver(stop);
   watcher.observe(summary, { attributeFilter: ['hidden'] });

@@ -255,7 +255,9 @@ describe('parcel public payloads', () => {
       ],
       { offset_east_m: 0, offset_north_m: 0 }
     );
-    if (!result) throw new Error('parcel missing');
+    if (!result) {
+      throw new Error('parcel missing');
+    }
     const [lng, lat] = result.labelCoordinates;
 
     expect(lng > 0 && lng < 0.007 && lat > 0 && lat < 0.006).toBe(true);
@@ -405,8 +407,9 @@ describe('parcel public payloads', () => {
       expect(shifted[0]?.geometry.type).toBe('MultiPolygon');
       const original = unchanged[0]?.geometry;
       const moved = shifted[0]?.geometry;
-      if (original?.type !== 'MultiPolygon' || moved?.type !== 'MultiPolygon')
+      if (original?.type !== 'MultiPolygon' || moved?.type !== 'MultiPolygon') {
         throw new Error('MultiPolygon missing');
+      }
       expect(moved.coordinates.map((polygon) => polygon.map((ring) => ring.length))).toEqual(
         original.coordinates.map((polygon) => polygon.map((ring) => ring.length))
       );
@@ -414,7 +417,9 @@ describe('parcel public payloads', () => {
       const b = moved.coordinates[0]?.[0]?.[0];
       const labelA = unchanged[0]?.labelCoordinates;
       const labelB = shifted[0]?.labelCoordinates;
-      if (!a || !b || !labelA || !labelB) throw new Error('coordinates missing');
+      if (!a || !b || !labelA || !labelB) {
+        throw new Error('coordinates missing');
+      }
       const [vertexX, vertexY] = toWebMercator(b);
       const [sourceX, sourceY] = toWebMercator(a);
       const [labelX, labelY] = toWebMercator(labelB);
@@ -503,7 +508,9 @@ describe('parcel public payloads', () => {
       parcel.cadastralParts[0]?.geometry.type === 'MultiPolygon'
         ? parcel.cadastralParts[0].geometry.coordinates[0]
         : parcel.cadastralParts[0]?.geometry.coordinates;
-    if (!coordinates) throw new Error('polygon missing');
+    if (!coordinates) {
+      throw new Error('polygon missing');
+    }
     const single = {
       ...parcel,
       code: 'SHR-L45',
@@ -560,7 +567,9 @@ describe('parcel public payloads', () => {
 
   it('keeps each cadastral boundary and hole while distinguishing a group from a single MultiPolygon', () => {
     const first = parcel.cadastralParts[0];
-    if (!first || first.geometry.type !== 'MultiPolygon') throw new Error('missing geometry');
+    if (!first || first.geometry.type !== 'MultiPolygon') {
+      throw new Error('missing geometry');
+    }
     const second = {
       cadastralNumber: '50:33:0000000:44',
       geometry: {

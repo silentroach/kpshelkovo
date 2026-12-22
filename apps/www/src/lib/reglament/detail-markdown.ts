@@ -77,7 +77,9 @@ const source = (ref: EstimateDetailSourceRef): string => {
 const sources = (refs: readonly EstimateDetailSourceRef[]): string => refs.map(source).join('; ');
 
 const formatMoney = (money: EstimateDetailMoneyValue | undefined): string => {
-  if (!money) return '-';
+  if (!money) {
+    return '-';
+  }
 
   const value = money.value === null ? 'нет данных' : formatReglamentMoney(money.value);
   const note = money.note ? ` (${money.note})` : '';
@@ -86,7 +88,9 @@ const formatMoney = (money: EstimateDetailMoneyValue | undefined): string => {
 };
 
 const formatQuantity = (quantity: EstimateDetailQuantityValue | undefined): string => {
-  if (!quantity) return '-';
+  if (!quantity) {
+    return '-';
+  }
 
   const value =
     quantity.value === null
@@ -98,7 +102,9 @@ const formatQuantity = (quantity: EstimateDetailQuantityValue | undefined): stri
 };
 
 const formatDelta = (value: number | undefined): string => {
-  if (value === undefined) return '-';
+  if (value === undefined) {
+    return '-';
+  }
 
   const sign = value > 0 ? '+' : '';
 
@@ -352,7 +358,9 @@ const controlTotalLine = (control: EstimateDetailControlTotal): string => {
 };
 
 const workItemNeedsCheckLine = (item: EstimateDetailWorkItem): string => {
-  if (item.status !== 'needs_check') return '';
+  if (item.status !== 'needs_check') {
+    return '';
+  }
 
   const checkSources = item.needs_check.source_refs ?? item.source_refs;
 
@@ -360,7 +368,9 @@ const workItemNeedsCheckLine = (item: EstimateDetailWorkItem): string => {
 };
 
 const resourceNeedsCheckLine = (item: EstimateDetailResource): string => {
-  if (item.status !== 'needs_check') return '';
+  if (item.status !== 'needs_check') {
+    return '';
+  }
 
   const checkSources = item.needs_check.source_refs ?? item.source_refs;
 
@@ -368,7 +378,9 @@ const resourceNeedsCheckLine = (item: EstimateDetailResource): string => {
 };
 
 const controlNeedsCheckLine = (item: EstimateDetailControlTotal): string => {
-  if (item.status !== 'needs_check') return '';
+  if (item.status !== 'needs_check') {
+    return '';
+  }
 
   const checkSources = item.needs_check.source_refs ?? item.source_refs;
 

@@ -20,11 +20,11 @@ it('connects two eager custom elements through one real runtime script request',
       vi.stubGlobal('ymaps3', {
         ready: Promise.resolve(),
         YMap: class {
-          addChild = vi.fn();
-          update = vi.fn();
-          destroy = vi.fn();
-          setBehaviors = vi.fn();
-          constructor(canvas: HTMLElement) {
+          public addChild = vi.fn();
+          public update = vi.fn();
+          public destroy = vi.fn();
+          public setBehaviors = vi.fn();
+          public constructor(canvas: HTMLElement) {
             maps.push({ canvas, destroy: this.destroy });
           }
         },

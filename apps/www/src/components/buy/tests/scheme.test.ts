@@ -57,10 +57,18 @@ it('keeps both labels west of a split boundary and north above the plot', () => 
   const top = Math.min(...plan.vertices.map(([, y]) => y));
   expect(
     plan.neighbors.map(({ label }) => {
-      if (!label) return 'missing';
-      if (label.x + label.rx < left) return label.y < 0 ? 'northwest' : 'southwest';
-      if (label.y + label.ry < top) return 'north';
-      if (label.y - label.ry > -top) return 'south';
+      if (!label) {
+        return 'missing';
+      }
+      if (label.x + label.rx < left) {
+        return label.y < 0 ? 'northwest' : 'southwest';
+      }
+      if (label.y + label.ry < top) {
+        return 'north';
+      }
+      if (label.y - label.ry > -top) {
+        return 'south';
+      }
       return 'unexpected';
     })
   ).toEqual(['northwest', 'southwest', 'north', 'south']);

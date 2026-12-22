@@ -40,7 +40,9 @@
   const detailsCache = new Map<string, ParcelDetailsPublicDto>();
   const detailsRequests = new Map<string, Promise<ParcelDetailsPublicDto>>();
   export const positionPopup = (): void => {
-    if (!selectedParcel || !mapContainer) return;
+    if (!selectedParcel || !mapContainer) {
+      return;
+    }
     const rect = mapContainer.getBoundingClientRect();
     const anchor = anchorElement?.isConnected ? anchorElement.getBoundingClientRect() : undefined;
     const width = popupElement?.offsetWidth || Math.min(240, Math.max(0, rect.width - 24));
@@ -75,8 +77,11 @@
     const arrowInset = Math.max(12, panelRadius + rootFontSize * (0.75 / Math.SQRT2 + 0.0625));
     let arrow: 'up' | 'down' | undefined;
     if (anchorVisible && arrowX >= arrowInset && arrowX <= width - arrowInset) {
-      if (y >= popupY + height + 16 && y - popupY - height <= gap + 8) arrow = 'down';
-      else if (y <= popupY - 16 && popupY - y <= gap + 8) arrow = 'up';
+      if (y >= popupY + height + 16 && y - popupY - height <= gap + 8) {
+        arrow = 'down';
+      } else if (y <= popupY - 16 && popupY - y <= gap + 8) {
+        arrow = 'up';
+      }
     }
     popupPosition = {
       x: popupX,
@@ -86,8 +91,12 @@
     };
   };
   export const schedulePopupPosition = (): void => {
-    if (!selectedParcel) return;
-    if (positionFrame !== undefined) window.cancelAnimationFrame(positionFrame);
+    if (!selectedParcel) {
+      return;
+    }
+    if (positionFrame !== undefined) {
+      window.cancelAnimationFrame(positionFrame);
+    }
     positionFrame = window.requestAnimationFrame(() => {
       positionFrame = undefined;
       positionPopup();
@@ -95,30 +104,38 @@
   };
   const loadDetails = async (code: string): Promise<ParcelDetailsPublicDto> => {
     const cached = detailsCache.get(code);
-    if (cached) return cached;
+    if (cached) {
+      return cached;
+    }
     let pending = detailsRequests.get(code);
     if (!pending) {
       pending = (async () => {
         const response = await fetch(`/map/data/parcels/details/${encodeURIComponent(code)}.json`);
-        if (!response.ok) throw new Error('Не удалось загрузить сведения об участке');
+        if (!response.ok) {
+          throw new Error('Не удалось загрузить сведения об участке');
+        }
         const details = (await response.json()) as ParcelDetailsPublicDto;
-        if (!details || details.code !== code || !Array.isArray(details.price?.history))
+        if (!details || details.code !== code || !Array.isArray(details.price?.history)) {
           throw new Error('Неверный формат сведений об участке');
+        }
         // Полную историю проверяет сборка; здесь защищаем только значения, показанные в попапе.
         const last = details.price.last;
         if (
           (details.area !== undefined && (!Number.isFinite(details.area) || details.area <= 0)) ||
           (last !== undefined && (!Number.isFinite(last) || last <= 0)) ||
           (details.price.history.length === 0 ? last !== undefined : last === undefined)
-        )
+        ) {
           throw new Error('Неверный формат сведений об участке');
+        }
         return details;
       })();
       detailsRequests.set(code, pending);
       void pending.then(
         (details) => {
           detailsRequests.delete(code);
-          if (!destroyed) detailsCache.set(code, details);
+          if (!destroyed) {
+            detailsCache.set(code, details);
+          }
         },
         () => detailsRequests.delete(code)
       );
@@ -130,16 +147,22 @@
     selectedDetails = detailsCache.get(item.code);
     detailsError = false;
     detailsLoading = !selectedDetails;
-    if (selectedDetails) return;
+    if (selectedDetails) {
+      return;
+    }
     void loadDetails(item.code).then(
       (details) => {
-        if (destroyed || selectionRevision !== revision) return;
+        if (destroyed || selectionRevision !== revision) {
+          return;
+        }
         selectedDetails = details;
         detailsLoading = false;
         schedulePopupPosition();
       },
       () => {
-        if (destroyed || selectionRevision !== revision) return;
+        if (destroyed || selectionRevision !== revision) {
+          return;
+        }
         detailsLoading = false;
         detailsError = true;
         schedulePopupPosition();
@@ -147,15 +170,21 @@
     );
   };
   const retryDetails = () => {
-    if (selectedParcel && !detailsLoading) showDetails(selectedParcel);
+    if (selectedParcel && !detailsLoading) {
+      showDetails(selectedParcel);
+    }
   };
   const removePopupAnchor = (): void => {
-    if (popupAnchor && map) map.removeChild(popupAnchor);
+    if (popupAnchor && map) {
+      map.removeChild(popupAnchor);
+    }
     anchorElement?.remove();
     popupAnchor = undefined;
     anchorElement = undefined;
     popupPosition = undefined;
-    if (positionFrame !== undefined) window.cancelAnimationFrame(positionFrame);
+    if (positionFrame !== undefined) {
+      window.cancelAnimationFrame(positionFrame);
+    }
     positionFrame = undefined;
   };
 
@@ -186,7 +215,9 @@
     map.addChild(popupAnchor);
     positionPopup();
     schedulePopupPosition();
-    if (!item.listing) showDetails(item);
+    if (!item.listing) {
+      showDetails(item);
+    }
   };
   export const focusClose = (): void => popupClose?.focus({ preventScroll: true });
   export const contains = (target: Node): boolean => Boolean(popupElement?.contains(target));

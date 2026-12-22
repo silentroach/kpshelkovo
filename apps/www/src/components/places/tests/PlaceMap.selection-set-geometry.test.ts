@@ -51,7 +51,9 @@ const routeObjects = () => {
     markers.mock.results[markers.mock.calls.findIndex(([, element]) => element === routeMarker())]
       ?.value;
   const line = areaFeatures.find(({ props }) => props.geometry.type === 'LineString');
-  if (!marker || !line) throw new Error('Route objects missing');
+  if (!marker || !line) {
+    throw new Error('Route objects missing');
+  }
   return [marker, line];
 };
 const requestSet = () =>
@@ -82,7 +84,9 @@ describe('PlaceMap selection-set own geometry', () => {
       ]
     `);
     const objects = routeObjects();
-    for (const object of objects) expect(map.addChild).toHaveBeenCalledWith(object);
+    for (const object of objects) {
+      expect(map.addChild).toHaveBeenCalledWith(object);
+    }
     expect(routeMarker()?.querySelector('b')).toBeNull();
     expect(
       areaFeatures.find(({ props }) => props.geometry.type === 'LineString')?.props
@@ -92,18 +96,24 @@ describe('PlaceMap selection-set own geometry', () => {
     });
     const member = areaFeatures.find(({ props }) => props.id === 'parcel-SHR-L43')!;
     member.props.onClick?.({} as never, {} as never);
-    for (const object of objects) expect(map.removeChild).not.toHaveBeenCalledWith(object);
+    for (const object of objects) {
+      expect(map.removeChild).not.toHaveBeenCalledWith(object);
+    }
     await fireEvent.click(screen.getByRole('button', { name: 'Слои' }));
     const river = screen.getByRole('checkbox', { name: 'Ривер' });
     await fireEvent.click(river);
     expect(map.removeChild).toHaveBeenCalledWith(member);
-    for (const object of objects) expect(map.removeChild).not.toHaveBeenCalledWith(object);
+    for (const object of objects) {
+      expect(map.removeChild).not.toHaveBeenCalledWith(object);
+    }
     await fireEvent.click(river);
     const selectedMember = areaFeatures.findLast(({ props }) => props.id === 'parcel-SHR-L43')!;
     selectedMember.props.onClick?.({} as never, {} as never);
     const cameraCalls = map.update.mock.calls.length;
     await fireEvent.click(screen.getByRole('button', { name: 'Снять набор' }));
-    for (const object of objects) expect(map.removeChild).toHaveBeenCalledWith(object);
+    for (const object of objects) {
+      expect(map.removeChild).toHaveBeenCalledWith(object);
+    }
     expect(map.update).toHaveBeenCalledTimes(cameraCalls);
     expect({
       search: window.location.search,
@@ -132,7 +142,9 @@ describe('PlaceMap selection-set own geometry', () => {
       await waitFor(() =>
         expect(areaFeatures.some(({ props }) => props.id === 'parcel-SHR-L43')).toBe(true)
       );
-      for (const object of routeObjects()) expect(map.addChild).toHaveBeenCalledWith(object);
+      for (const object of routeObjects()) {
+        expect(map.addChild).toHaveBeenCalledWith(object);
+      }
       expect(fitCalls()).toHaveLength(0);
     }
   );
@@ -144,9 +156,11 @@ describe('PlaceMap selection-set own geometry', () => {
     window.history.replaceState({}, '', '/map/?set=route-set&flag');
     const view = render(PlaceMap, { props: { places: [place] } });
     await waitFor(() => expect(fetch).toHaveBeenCalledWith(setUrl));
-    if (action === 'clear')
+    if (action === 'clear') {
       await fireEvent.click(screen.getByRole('button', { name: 'Снять набор' }));
-    else view.unmount();
+    } else {
+      view.unmount();
+    }
     const adds = map.addChild.mock.calls.length;
     await act(async () => {
       pending.resolve(Response.json(definition));
@@ -166,7 +180,9 @@ describe('PlaceMap selection-set own geometry', () => {
     await waitFor(() => expect(fitCalls()).toHaveLength(1));
     const objects = routeObjects();
     view.unmount();
-    for (const object of objects) expect(map.removeChild).toHaveBeenCalledWith(object);
+    for (const object of objects) {
+      expect(map.removeChild).toHaveBeenCalledWith(object);
+    }
     expect(map.destroy).toHaveBeenCalledOnce();
   });
 
@@ -174,7 +190,9 @@ describe('PlaceMap selection-set own geometry', () => {
     vi.stubGlobal('fetch', requestSet());
     vi.spyOn(console, 'error').mockImplementation(() => {});
     map.addChild.mockImplementation((object) => {
-      if (object.props?.geometry?.type === 'LineString') throw new Error('Route line rejected');
+      if (object.props?.geometry?.type === 'LineString') {
+        throw new Error('Route line rejected');
+      }
     });
     window.history.replaceState({}, '', '/map/?set=route-set');
     render(PlaceMap, { props: { places: [place] } });

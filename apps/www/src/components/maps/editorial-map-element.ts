@@ -21,7 +21,7 @@ export class EditorialMapElement extends HTMLElement {
   private clearParcelLabels?: () => void;
   private updateParcelLabels: (zoom: number) => void = () => {};
 
-  connectedCallback(): void {
+  public connectedCallback(): void {
     installYandexMapsRuntimeHeadPersistence();
     const generation = ++this.generation;
     this.setAttribute('role', 'group');
@@ -45,14 +45,22 @@ export class EditorialMapElement extends HTMLElement {
     const current = (): boolean => this.isConnected && this.generation === generation;
     try {
       const source = this.dataset.geometry;
-      if (!source) throw new Error('Missing map data');
+      if (!source) {
+        throw new Error('Missing map data');
+      }
       const collection = JSON.parse(source) as EditorialFeatureCollection;
       const bounds = getEditorialMapBounds(collection);
-      if (!bounds) throw new Error('Empty map bounds');
+      if (!bounds) {
+        throw new Error('Empty map bounds');
+      }
       await loadYandexMaps();
-      if (!current()) return;
+      if (!current()) {
+        return;
+      }
       const maps = window.ymaps3;
-      if (!maps) throw new Error('Yandex Maps API is unavailable');
+      if (!maps) {
+        throw new Error('Yandex Maps API is unavailable');
+      }
 
       const frame: YMapLocationRequest = { bounds, duration: 0 };
       const { map } = createYandexMap(maps, canvas, {
@@ -64,7 +72,9 @@ export class EditorialMapElement extends HTMLElement {
       });
       this.map = map;
       this.gestures = installMapPreviewGestures(this, map);
-      for (const object of createEditorialMapObjects(maps, collection)) map.addChild(object);
+      for (const object of createEditorialMapObjects(maps, collection)) {
+        map.addChild(object);
+      }
       const labelSource = this.dataset.parcelLabels;
       const parcelLabels = labelSource
         ? (JSON.parse(labelSource) as readonly EditorialParcelLabel[])
@@ -78,21 +88,31 @@ export class EditorialMapElement extends HTMLElement {
       map.addChild(
         new maps.YMapListener({
           onActionStart: ({ location }) => {
-            if (this.map !== map) return;
+            if (this.map !== map) {
+              return;
+            }
             selected = { center: [...location.center], zoom: location.zoom };
           },
           onUpdate: ({ location, mapInAction }) => {
-            if (this.map !== map) return;
+            if (this.map !== map) {
+              return;
+            }
             this.updateParcelLabels(location.zoom);
-            if (!selected || !mapInAction) return;
+            if (!selected || !mapInAction) {
+              return;
+            }
             selected = { center: [...location.center], zoom: location.zoom };
           },
           onActionEnd: ({ location }) => {
-            if (this.map !== map || !selected) return;
+            if (this.map !== map || !selected) {
+              return;
+            }
             selected = { center: [...location.center], zoom: location.zoom };
           },
           onResize: ({ size }) => {
-            if (this.map !== map || !size.x || !size.y) return;
+            if (this.map !== map || !size.x || !size.y) {
+              return;
+            }
             try {
               map.update({
                 location: selected
@@ -110,12 +130,18 @@ export class EditorialMapElement extends HTMLElement {
           }
         })
       );
-      if (this.map !== map) return;
+      if (this.map !== map) {
+        return;
+      }
 
       const labelAttribution = (): void => {
-        if (this.map !== map) return;
+        if (this.map !== map) {
+          return;
+        }
         const logo = canvas.querySelector('.ymaps3--map-copyrights__logo');
-        if (!logo) return;
+        if (!logo) {
+          return;
+        }
         logo.setAttribute('aria-label', 'Яндекс Карты');
         this.observer?.disconnect();
         this.observer = undefined;
@@ -125,10 +151,14 @@ export class EditorialMapElement extends HTMLElement {
       labelAttribution();
 
       const control = await createOpenMapsControl(maps, 'top right');
-      if (!current() || this.map !== map) return;
+      if (!current() || this.map !== map) {
+        return;
+      }
       map.addChild(control);
     } catch {
-      if (current()) this.fail(status);
+      if (current()) {
+        this.fail(status);
+      }
     }
   }
 
@@ -151,12 +181,13 @@ export class EditorialMapElement extends HTMLElement {
     this.canvas?.replaceChildren();
   }
 
-  disconnectedCallback(): void {
+  public disconnectedCallback(): void {
     ++this.generation;
     this.clearMap();
     this.canvas = undefined;
   }
 }
 
-if (!customElements.get('editorial-map'))
+if (!customElements.get('editorial-map')) {
   customElements.define('editorial-map', EditorialMapElement);
+}

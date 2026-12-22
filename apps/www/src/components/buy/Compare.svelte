@@ -51,8 +51,12 @@
     const selection = restoreSelection(catalog, shared);
     favorites = selection.favorites;
     compared = selection.compared;
-    if (selection.missing) warning = 'Некоторых предложений уже нет в каталоге';
-    if (selection.truncated) warning = 'Показаны первые шесть доступных участков';
+    if (selection.missing) {
+      warning = 'Некоторых предложений уже нет в каталоге';
+    }
+    if (selection.truncated) {
+      warning = 'Показаны первые шесть доступных участков';
+    }
     if (shared !== null) {
       if (compared.length >= 2) {
         replaceComparison(compared);
@@ -68,7 +72,9 @@
   });
 
   export function toggleFavorite(code: string) {
-    if (!catalog.has(code)) return;
+    if (!catalog.has(code)) {
+      return;
+    }
     if (favoritesInMemory) {
       favorites = toggleCode(favorites, code);
       return;
@@ -82,24 +88,32 @@
   }
 
   function update(codes: string[]) {
-    if (link) clearToast();
+    if (link) {
+      clearToast();
+    }
     compared = codes;
     link = '';
     replaceComparison(compared);
-    if (dialog.open && compared.length < 2) dialog.close();
+    if (dialog.open && compared.length < 2) {
+      dialog.close();
+    }
     if (!saveSelection('compared', compared)) {
       showToast(dialog.open ? dialog : notice, 'Сравнение доступно только в этой вкладке');
     }
   }
 
   export function toggleCompare(code: string) {
-    if (!catalog.has(code)) return;
+    if (!catalog.has(code)) {
+      return;
+    }
     const next = toggleCode(compared, code);
     if (next.length > compareLimit) {
       showToast(notice, 'Можно сравнить до шести участков. Уберите один, чтобы добавить другой.');
       return;
     }
-    if (document.activeElement instanceof HTMLButtonElement) lastTrigger = document.activeElement;
+    if (document.activeElement instanceof HTMLButtonElement) {
+      lastTrigger = document.activeElement;
+    }
     update(next);
   }
 
@@ -116,7 +130,9 @@
   }
 
   function close() {
-    if (dialog.open) return;
+    if (dialog.open) {
+      return;
+    }
     visible = false;
     differences = false;
     warning = '';
@@ -144,7 +160,9 @@
     const buttons = dialog.open
       ? dialog.querySelectorAll<HTMLButtonElement>('[data-remove]')
       : tray?.querySelectorAll<HTMLButtonElement>('[data-removable-chip]');
-    if (!buttons) return;
+    if (!buttons) {
+      return;
+    }
     buttons[Math.min(index, buttons.length - 1)]?.focus();
   }
 

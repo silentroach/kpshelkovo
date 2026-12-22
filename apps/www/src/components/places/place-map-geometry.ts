@@ -79,7 +79,9 @@ const MARKER_CLOSEUP_MAX_SCALE = 1.3;
 const roundCoordinate = (value: number): number => Number(value.toFixed(6));
 
 export const getPaddedBounds = (coordinates: readonly LngLat[]): LngLatBounds => {
-  if (coordinates.length === 0) return SETTLEMENT_BOUNDS;
+  if (coordinates.length === 0) {
+    return SETTLEMENT_BOUNDS;
+  }
 
   const longitudes = coordinates.map(([lng]) => lng);
   const latitudes = coordinates.map(([, lat]) => lat);

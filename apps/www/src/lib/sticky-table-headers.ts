@@ -33,7 +33,9 @@ export const installStickyTableHeaders = (): (() => void) => {
   let windowListenersBound = false;
 
   const scheduleUpdate = (): void => {
-    if (animationFrame) return;
+    if (animationFrame) {
+      return;
+    }
 
     animationFrame = requestAnimationFrame(() => {
       animationFrame = 0;
@@ -42,7 +44,9 @@ export const installStickyTableHeaders = (): (() => void) => {
   };
 
   const unbindWindowListeners = (): void => {
-    if (!windowListenersBound) return;
+    if (!windowListenersBound) {
+      return;
+    }
 
     window.removeEventListener('scroll', scheduleUpdate);
     window.removeEventListener('resize', scheduleUpdate);

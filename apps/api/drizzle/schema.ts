@@ -1,3 +1,1 @@
-import { pgSchema } from 'drizzle-orm/pg-core';
-
-export const app = pgSchema('app');
+export { accounts, app, eventKind, securityEvents } from '../src/accounts/accounts.schema.ts';

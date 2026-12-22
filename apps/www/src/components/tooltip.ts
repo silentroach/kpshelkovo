@@ -5,10 +5,12 @@ if (typeof customElements !== 'undefined' && !customElements.get('ui-tooltip')) 
     private controller?: AbortController;
     private dismissal?: AbortController;
 
-    connectedCallback() {
+    public connectedCallback() {
       const trigger = this.firstElementChild;
       const tip = this.querySelector<HTMLElement>(':scope > [role="tooltip"]');
-      if (!(trigger instanceof HTMLElement) || !tip || trigger === tip) return;
+      if (!(trigger instanceof HTMLElement) || !tip || trigger === tip) {
+        return;
+      }
 
       this.controller = new AbortController();
       const listeners = { signal: this.controller.signal };
@@ -16,8 +18,12 @@ if (typeof customElements !== 'undefined' && !customElements.get('ui-tooltip')) 
 
       const close = () => {
         this.dismissal?.abort();
-        if (dismissActive === close) dismissActive = undefined;
-        if (tip.matches(':popover-open')) tip.hidePopover();
+        if (dismissActive === close) {
+          dismissActive = undefined;
+        }
+        if (tip.matches(':popover-open')) {
+          tip.hidePopover();
+        }
       };
 
       const position = (event?: Event) => {
@@ -46,7 +52,9 @@ if (typeof customElements !== 'undefined' && !customElements.get('ui-tooltip')) 
       };
 
       const open = () => {
-        if (dismissActive === close) return;
+        if (dismissActive === close) {
+          return;
+        }
         dismissActive?.();
         tip.showPopover();
         dismissActive = close;
@@ -61,14 +69,18 @@ if (typeof customElements !== 'undefined' && !customElements.get('ui-tooltip')) 
         document.addEventListener(
           'pointerdown',
           (event) => {
-            if (!event.composedPath().includes(this)) close();
+            if (!event.composedPath().includes(this)) {
+              close();
+            }
           },
           { signal, capture: true }
         );
         document.addEventListener(
           'keydown',
           (event) => {
-            if (event.key !== 'Escape') return;
+            if (event.key !== 'Escape') {
+              return;
+            }
             event.preventDefault();
             close();
           },
@@ -80,7 +92,9 @@ if (typeof customElements !== 'undefined' && !customElements.get('ui-tooltip')) 
       this.addEventListener(
         'pointerenter',
         (event) => {
-          if (event.pointerType === 'touch') return;
+          if (event.pointerType === 'touch') {
+            return;
+          }
           hovered = true;
           open();
         },
@@ -89,9 +103,13 @@ if (typeof customElements !== 'undefined' && !customElements.get('ui-tooltip')) 
       this.addEventListener(
         'pointerleave',
         (event) => {
-          if (event.pointerType === 'touch') return;
+          if (event.pointerType === 'touch') {
+            return;
+          }
           hovered = false;
-          if (document.activeElement !== trigger) close();
+          if (document.activeElement !== trigger) {
+            close();
+          }
         },
         listeners
       );
@@ -99,7 +117,9 @@ if (typeof customElements !== 'undefined' && !customElements.get('ui-tooltip')) 
       trigger.addEventListener(
         'blur',
         () => {
-          if (!hovered) close();
+          if (!hovered) {
+            close();
+          }
         },
         listeners
       );
@@ -108,7 +128,7 @@ if (typeof customElements !== 'undefined' && !customElements.get('ui-tooltip')) 
       }
     }
 
-    disconnectedCallback() {
+    public disconnectedCallback() {
       this.controller?.abort();
     }
   }

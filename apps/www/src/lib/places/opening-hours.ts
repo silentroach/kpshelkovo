@@ -19,7 +19,9 @@ export const formatPlaceOpeningHours = (
 
   for (let start = 0; start < week.length;) {
     let end = start;
-    while (end + 1 < week.length && week[end + 1] === week[start]) end++;
+    while (end + 1 < week.length && week[end + 1] === week[start]) {
+      end++;
+    }
 
     const days =
       start === 0 && end === 6
@@ -88,12 +90,15 @@ export const getPlaceClosingTime = (
       localTime.minutes < minutesFromTime(period.closesAt)
   )?.closesAt;
 
-  if (!closingTime || nextClosureMs === undefined) return closingTime;
+  if (!closingTime || nextClosureMs === undefined) {
+    return closingTime;
+  }
 
   const untilClosingMs =
     (minutesFromTime(closingTime) - localTime.minutes) * 60_000 - (date.valueOf() % 60_000);
-  if (nextClosureMs <= date.valueOf() || nextClosureMs >= date.valueOf() + untilClosingMs)
+  if (nextClosureMs <= date.valueOf() || nextClosureMs >= date.valueOf() + untilClosingMs) {
     return closingTime;
+  }
 
   return PLACE_DATE_TIME_FORMAT.formatToParts(nextClosureMs)
     .filter(({ type }) => type === 'hour' || type === 'minute')

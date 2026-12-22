@@ -6,7 +6,9 @@ export const loadEditorialMapResolverForMarkdown = async (
   markdown: string,
   source: string
 ): Promise<EditorialMapSelectionResolver | undefined> => {
-  if (!hasEditorialMapReferences(markdown, source)) return;
+  if (!hasEditorialMapReferences(markdown, source)) {
+    return;
+  }
   const { loadEditorialMapSelectionResolver } =
     await import('@/lib/geometry/editorial-map-selection-load');
   return loadEditorialMapSelectionResolver();

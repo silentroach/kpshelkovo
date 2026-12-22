@@ -26,7 +26,9 @@ vi.mock(import('@/lib/yandex-maps/runtime'), async (importOriginal) => {
     waitForStableLayout: async () => {},
     loadYandexMaps: async () => {
       const maps = window.ymaps3;
-      if (!maps) return runtime.loadYandexMaps();
+      if (!maps) {
+        return runtime.loadYandexMaps();
+      }
       await maps.ready;
     }
   };
@@ -67,14 +69,18 @@ describe('PlaceMap', () => {
           camera: {},
           mapInAction: false
         });
-      for (const zoom of [17, 18, 17, 18]) updateZoom(zoom);
+      for (const zoom of [17, 18, 17, 18]) {
+        updateZoom(zoom);
+      }
       expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/map/data/parcels/shr.json']);
       const label = markerElements.find(
         (element) => element.firstElementChild?.textContent === parcel.code.split('-')[1]
       );
       const canvas = mapElements[0];
       const row = label?.children[rowIndex];
-      if (!label || !canvas || !row) throw new Error('Parcel label missing');
+      if (!label || !canvas || !row) {
+        throw new Error('Parcel label missing');
+      }
       canvas.append(label);
       await fireEvent.click(row, { detail: 1 });
       const popup = await screen.findByRole('group', { name: 'Участок SHR-L43' });
@@ -103,14 +109,17 @@ describe('PlaceMap', () => {
     const reserved = { ...parcel, code: 'SHR-L45', status: 'reserved' as const };
     const sold = { ...parcel, code: 'SHR-L46', status: 'sold' as const };
     const fetch = vi.fn(async (url: string) => {
-      if (url.endsWith('/details/SHR-L43.json')) return Response.json(details);
-      if (url.endsWith('/details/SHR-L45.json'))
+      if (url.endsWith('/details/SHR-L43.json')) {
+        return Response.json(details);
+      }
+      if (url.endsWith('/details/SHR-L45.json')) {
         return Response.json({
           ...details,
           code: reserved.code,
           status: 'reserved',
           price: { history: [] }
         });
+      }
       return Response.json([{ ...parcel, status: 'available' }, reserved, sold]);
     });
     vi.stubGlobal('fetch', fetch);
@@ -209,7 +218,9 @@ describe('PlaceMap', () => {
       const label = markerElements.find((el) =>
         el.getAttribute('aria-label')?.includes(parcel.code)
       );
-      if (!label) throw new Error('Parcel label missing');
+      if (!label) {
+        throw new Error('Parcel label missing');
+      }
       mapElements[0]?.append(label);
       await fireEvent.click(label, { detail: 0 });
       await waitFor(() => expect(document.activeElement).toBe(close()));
@@ -337,9 +348,12 @@ describe('PlaceMap', () => {
       price: { last: 9_000_000, history: [['2026-01-01', 9_000_000]] }
     };
     const fetch = vi.fn((url: string) => {
-      if (url.endsWith('/details/SHR-L43.json')) return pending.promise;
-      if (url.endsWith('/details/SHR-L45.json'))
+      if (url.endsWith('/details/SHR-L43.json')) {
+        return pending.promise;
+      }
+      if (url.endsWith('/details/SHR-L45.json')) {
         return Promise.resolve(Response.json(secondDetails));
+      }
       return Promise.resolve(Response.json([{ ...parcel, status: 'available' }, secondParcel]));
     });
     vi.stubGlobal('fetch', fetch);
@@ -484,7 +498,9 @@ describe('PlaceMap', () => {
       (element) => element.firstElementChild?.textContent === parcel.code.split('-')[1]
     );
     const canvas = mapElements[0];
-    if (!label || !canvas) throw new Error('Parcel label missing');
+    if (!label || !canvas) {
+      throw new Error('Parcel label missing');
+    }
     canvas.append(label);
     label.focus();
     await fireEvent.click(label, { detail: 0 });
@@ -581,7 +597,9 @@ describe('PlaceMap', () => {
       await screen.findByRole('button', { name: 'Закрыть сведения об участке' })
     ).closest<HTMLDivElement>('.parcel-map-popup');
     const anchor = anchorElements[0];
-    if (!popup || !anchor) throw new Error('Popup anchor missing');
+    if (!popup || !anchor) {
+      throw new Error('Popup anchor missing');
+    }
     Object.defineProperty(popup, 'offsetHeight', { configurable: true, value: 80 });
     vi.spyOn(anchor, 'getBoundingClientRect').mockImplementation(
       () => ({ left: 390, top: 350, width: 1, height: 1 }) as DOMRect

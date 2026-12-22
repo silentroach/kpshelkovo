@@ -22,7 +22,9 @@ export const openStatusTimelineDay = ({
   const cell = root.querySelector<HTMLElement>(
     `[data-timeline-view="desktop"] [data-day="${day?.id}"]`
   );
-  if (!day || !shell || !title || !list || !close || !cell) return;
+  if (!day || !shell || !title || !list || !close || !cell) {
+    return;
+  }
   const doc = root.ownerDocument;
   const win = doc.defaultView!;
   const icons = root.querySelector<HTMLTemplateElement>('[data-timeline-icons]');
@@ -31,7 +33,9 @@ export const openStatusTimelineDay = ({
   title.textContent = formatTimelineDate(day.id);
   const items = day.recordIds.flatMap((id) => {
     const record = snapshot.records.find((item) => item.id === id);
-    if (!record) return [];
+    if (!record) {
+      return [];
+    }
     const phase = resolveStatusIncidentPhase(
       {
         kind: record.kind,
@@ -46,7 +50,9 @@ export const openStatusTimelineDay = ({
     heading.className = 'ui-floating-surface__heading status-service-timeline__event-title';
     if (record.kind === 'incident') {
       const icon = cloneIcon(`[data-phase-icon="${phase === 'active' ? 'alert' : 'check'}"]`);
-      if (icon) heading.append(icon);
+      if (icon) {
+        heading.append(icon);
+      }
     }
     if (record.href) {
       const link = doc.createElement('a');
@@ -54,7 +60,9 @@ export const openStatusTimelineDay = ({
       link.className = 'site-inline-link';
       link.textContent = record.title;
       heading.append(link);
-    } else heading.append(doc.createTextNode(record.title));
+    } else {
+      heading.append(doc.createTextNode(record.title));
+    }
     const meta = doc.createElement('p');
     meta.className = 'ui-floating-surface__context status-service-timeline__event-meta';
     const kind = record.kind === 'maintenance' ? 'Плановые работы' : 'Инцидент';
@@ -89,10 +97,14 @@ export const openStatusTimelineDay = ({
     areas.className = 'ui-floating-surface__context status-service-timeline__event-areas';
     record.areas?.forEach((area) => {
       const icon = cloneIcon(`[data-area-icon="${area}"]`);
-      if (icon) areas.append(icon, doc.createTextNode(' '));
+      if (icon) {
+        areas.append(icon, doc.createTextNode(' '));
+      }
     });
     item.append(heading, meta);
-    if (areas.childNodes.length) item.append(areas);
+    if (areas.childNodes.length) {
+      item.append(areas);
+    }
     return [item];
   });
   if (!items.length) {
@@ -132,7 +144,9 @@ export const openStatusTimelineDay = ({
     cell.removeAttribute('data-selected');
     abort.abort();
     dismiss = undefined;
-    if (restore && hadFocus && control.isConnected && !control.hidden) control.focus();
+    if (restore && hadFocus && control.isConnected && !control.hidden) {
+      control.focus();
+    }
   };
   dismiss = () => finish();
   close.addEventListener('click', () => finish(true), { signal: abort.signal });
@@ -153,8 +167,9 @@ export const openStatusTimelineDay = ({
         event.target instanceof win.Node &&
         !shell.contains(event.target) &&
         !control.contains(event.target)
-      )
+      ) {
         finish();
+      }
     },
     { signal: abort.signal }
   );
@@ -163,7 +178,9 @@ export const openStatusTimelineDay = ({
   doc.addEventListener(
     'scroll',
     (event) => {
-      if (event.target instanceof win.Node && shell.contains(event.target)) return;
+      if (event.target instanceof win.Node && shell.contains(event.target)) {
+        return;
+      }
       position();
     },
     { capture: true, passive: true, signal: abort.signal }

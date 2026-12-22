@@ -16,7 +16,9 @@ describe('Telegram Markdown embeds', () => {
     try {
       const embeds = [ordinaryUrl, topicUrl].map((url) => {
         const [node] = parseMarkdownFragment(telegramFence(url, 'Локальный текст'));
-        if (node?.type !== 'code') throw new Error('Expected a Markdown code block');
+        if (node?.type !== 'code') {
+          throw new Error('Expected a Markdown code block');
+        }
         return parseTelegramEmbed(node, 'article.md');
       });
       expect(embeds).toMatchInlineSnapshot(`

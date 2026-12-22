@@ -42,8 +42,11 @@ export function updateFavorites(
 ) {
   const stored = readCodes('buy.favorites');
   const next = new Set(stored ?? visible);
-  if (visible.includes(code)) next.delete(code);
-  else next.add(code);
+  if (visible.includes(code)) {
+    next.delete(code);
+  } else {
+    next.add(code);
+  }
   const favorites = [...next];
   return {
     favorites: favorites.filter((item) => catalog.has(item)),
@@ -56,9 +59,14 @@ export const comparisonLink = (origin: string, codes: readonly string[]) =>
 
 export function replaceComparison(codes: readonly string[]) {
   const url = new URL(location.href);
-  if (!url.searchParams.has('compare')) return;
-  if (codes.length) url.searchParams.set('compare', codes.join(','));
-  else url.searchParams.delete('compare');
+  if (!url.searchParams.has('compare')) {
+    return;
+  }
+  if (codes.length) {
+    url.searchParams.set('compare', codes.join(','));
+  } else {
+    url.searchParams.delete('compare');
+  }
   history.replaceState(history.state, '', url);
 }
 

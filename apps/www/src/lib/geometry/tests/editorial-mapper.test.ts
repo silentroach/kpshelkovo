@@ -417,14 +417,20 @@ describe('editorial geometry boundary', () => {
       { precision: 'approximate', outline_expansion_meters: 5 }
     );
     const feature = parseEditorialGeometry(source, 'parts.geojson').features[0];
-    if (feature?.geometry.type !== 'MultiPolygon') throw new Error('MultiPolygon missing');
+    if (feature?.geometry.type !== 'MultiPolygon') {
+      throw new Error('MultiPolygon missing');
+    }
     const [first, second] = feature.geometry.coordinates;
-    if (!first || !second) throw new Error('parts missing');
+    if (!first || !second) {
+      throw new Error('parts missing');
+    }
     expect(first[0]?.[0]?.[0]).toBeLessThan(37);
     expect(first[1]?.[0]?.[0]).toBeGreaterThan(37.003);
     const preparedHole = first[1];
     const sourceHole = polygon[1];
-    if (!preparedHole || !sourceHole) throw new Error('hole missing');
+    if (!preparedHole || !sourceHole) {
+      throw new Error('hole missing');
+    }
     expect(
       Math.max(...preparedHole.map(([lng]) => lng)) - Math.min(...preparedHole.map(([lng]) => lng))
     ).toBeLessThan(
@@ -456,7 +462,9 @@ describe('editorial geometry boundary', () => {
       ),
       'small-hole.geojson'
     ).features[0];
-    if (feature?.geometry.type !== 'Polygon') throw new Error('Polygon missing');
+    if (feature?.geometry.type !== 'Polygon') {
+      throw new Error('Polygon missing');
+    }
 
     const preparedHole = feature.geometry.coordinates[1];
     const width = preparedHole

@@ -15,7 +15,9 @@ export const getStaticPaths = (async () => {
 
 const data = await loadInventoryData();
 const owner = data.byOwner.get(Astro.params.owner ?? '');
-if (!owner) throw new Error('inventory owner not found');
+if (!owner) {
+  throw new Error('inventory owner not found');
+}
 const offers = inventoryOwnerOffers(data, owner.id);
 ---
 

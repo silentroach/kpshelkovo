@@ -15,7 +15,9 @@ const openTimelineDay = async (page: Page, target: Locator, date: string): Promi
   const cell = target.locator(`[data-timeline-view="desktop"] [data-day="${date}"]`);
   await cell.scrollIntoViewIfNeeded();
   const rect = await cell.boundingBox();
-  if (!rect) throw new Error(`Day ${date} is not visible`);
+  if (!rect) {
+    throw new Error(`Day ${date} is not visible`);
+  }
   await page.mouse.click(rect.x + rect.width / 2, rect.y + rect.height / 2);
   await expect(cell).toHaveAttribute('data-selected', '');
   const balloon = target.getByRole('dialog');

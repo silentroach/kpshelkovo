@@ -32,7 +32,9 @@ const variants = {
     '<header>{id}</header><svelte:boundary><p>{await load(id)}</p>{#if $effect.pending()}<span>updating</span>{/if}{#snippet pending()}<p>pending</p>{/snippet}{#snippet failed(error, reset)}<p>failed</p>{/snippet}</svelte:boundary>'
 };
 const drain = async () => {
-  for (let i = 0; i < 10; i++) await tick();
+  for (let i = 0; i < 10; i++) {
+    await tick();
+  }
 };
 
 try {
@@ -41,7 +43,9 @@ try {
     const calls = [];
     const load = (id) => {
       calls.push(id);
-      if (!pending.has(id)) pending.set(id, Promise.withResolvers());
+      if (!pending.has(id)) {
+        pending.set(id, Promise.withResolvers());
+      }
       return pending.get(id).promise;
     };
     const compiled = compile(code, {

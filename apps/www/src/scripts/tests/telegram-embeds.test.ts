@@ -30,7 +30,9 @@ it('scans distinct posts once per page and reconnects after Astro replaces the D
   const completeScan = () => {
     const script = append.mock.lastCall?.[0];
     expect(script).toBeInstanceOf(HTMLScriptElement);
-    if (!(script instanceof HTMLScriptElement)) throw new Error('Expected the Telegram loader');
+    if (!(script instanceof HTMLScriptElement)) {
+      throw new Error('Expected the Telegram loader');
+    }
     expect(script.src).toBe(loaderUrl);
     for (const placeholder of document.querySelectorAll('blockquote.telegram-post')) {
       const frame = document.createElement('iframe');
@@ -67,8 +69,9 @@ it('scans distinct posts once per page and reconnects after Astro replaces the D
   renderPosts('example/3');
   pageLoad();
   const blockedScript = append.mock.lastCall?.[0];
-  if (!(blockedScript instanceof HTMLScriptElement))
+  if (!(blockedScript instanceof HTMLScriptElement)) {
     throw new Error('Expected the Telegram loader');
+  }
   blockedScript.dispatchEvent(new Event('error'));
   pageLoad();
   expect(append).toHaveBeenCalledTimes(3);

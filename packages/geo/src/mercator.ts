@@ -19,7 +19,9 @@ export const createDisplayOffset = (
   northMeters: number,
   referenceLatitude: number
 ): ((position: PolygonPosition) => PolygonPosition) => {
-  if (eastMeters === 0 && northMeters === 0) return (position) => position;
+  if (eastMeters === 0 && northMeters === 0) {
+    return (position) => position;
+  }
   const scale = Math.cos(referenceLatitude * RADIANS);
   return (position) => {
     const [x, y] = toWebMercator(position);

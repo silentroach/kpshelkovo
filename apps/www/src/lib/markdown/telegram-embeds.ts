@@ -12,7 +12,9 @@ export const parseTelegramEmbed = (
   node: CodeNode,
   source: string
 ): { readonly url: string; readonly post: string; readonly text: string } | undefined => {
-  if (node.lang !== 'telegram') return;
+  if (node.lang !== 'telegram') {
+    return;
+  }
 
   const url = node.meta?.trim() ?? '';
   const valid = telegramUrl.safeParse(url);
@@ -29,7 +31,9 @@ export const parseTelegramEmbed = (
 
 export const renderTelegramEmbedNode = (node: CodeNode, source: string) => {
   const embed = parseTelegramEmbed(node, source);
-  if (!embed) return;
+  if (!embed) {
+    return;
+  }
 
   const fallbackText = embed.text.trim() ? [embed.text] : [];
   const container = md.paragraph('');

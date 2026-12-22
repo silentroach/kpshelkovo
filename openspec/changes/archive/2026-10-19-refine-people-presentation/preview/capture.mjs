@@ -38,7 +38,9 @@ function browser(...args) {
       maxBuffer: 10 * 1024 * 1024
     })
   );
-  if (!result.success) throw new Error(JSON.stringify(result.error));
+  if (!result.success) {
+    throw new Error(JSON.stringify(result.error));
+  }
   return result.data;
 }
 
@@ -97,9 +99,12 @@ try {
       z.literal(width).parse(after.scrollWidth);
       z.literal('loaded').parse(after.fontStatus);
       z.literal(before.preserved.contacts.length > 0).parse(after.hasContactsSection);
-      if (after.photoTop !== undefined && after.hasContactsSection && width < 768)
+      if (after.photoTop !== undefined && after.hasContactsSection && width < 768) {
         z.literal(true).parse(after.contactTop < after.photoTop);
-      if (width >= 768) z.literal(before.photoTop).optional().parse(after.photoTop);
+      }
+      if (width >= 768) {
+        z.literal(before.photoTop).optional().parse(after.photoTop);
+      }
       if (slug === 'sminakov') {
         z.literal(0).parse(after.roles.length);
         z.undefined().parse(after.headline);

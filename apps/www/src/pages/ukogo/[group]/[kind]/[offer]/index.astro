@@ -16,21 +16,28 @@ export const getStaticPaths = (async () => {
   const data = await loadInventoryData();
   return data.offers.map((offer) => {
     const kind = data.byKind.get(offer.kindId);
-    if (!kind) throw new Error(`inventory kind "${offer.kindId}" not found`);
+    if (!kind) {
+      throw new Error(`inventory kind "${offer.kindId}" not found`);
+    }
     return { params: { group: kind.group, kind: kind.id, offer: offer.id } };
   });
 }) satisfies GetStaticPaths;
 
 const data = await loadInventoryData();
 const kind = data.byKind.get(Astro.params.kind ?? '');
-if (!kind || kind.group !== Astro.params.group)
+if (!kind || kind.group !== Astro.params.group) {
   throw new Error('inventory kind not found');
+}
 const group = data.byGroup.get(kind.group);
-if (!group) throw new Error('inventory group not found');
+if (!group) {
+  throw new Error('inventory group not found');
+}
 const offer = data.offers.find(
   (item) => item.id === Astro.params.offer && item.kindId === kind.id,
 );
-if (!offer) throw new Error('inventory offer not found');
+if (!offer) {
+  throw new Error('inventory offer not found');
+}
 const search: SearchDocument = {
   scope: 'manual',
   title: offer.title,

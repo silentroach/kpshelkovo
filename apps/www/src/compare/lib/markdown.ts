@@ -85,7 +85,9 @@ const phrase = (value: MarkdownPhrasingInput): MarkdownPhrasingNodes =>
 const linkTo = (url: string): ReturnType<typeof md.link> => md.link(url, url);
 
 function row(label: string, value?: MarkdownPhrasingInput): MarkdownListItem | undefined {
-  if (!value) return;
+  if (!value) {
+    return;
+  }
   return md.listItem([md.paragraph([md.text(`${label}: `), ...phrase(value)])]);
 }
 
@@ -106,7 +108,9 @@ const formatRating = (value: number): string =>
   `${num(value)}/${RATING_METHODOLOGY.scoreRange.max}`;
 
 function lots(item: Settlement): readonly MarkdownListItem[] {
-  if (!item.lots) return [];
+  if (!item.lots) {
+    return [];
+  }
 
   const avg = getLotAverage(item.lots, item.infrastructure, item.commonSpaces);
 
@@ -129,9 +133,15 @@ function lots(item: Settlement): readonly MarkdownListItem[] {
 }
 
 function avail(value?: AvailabilityStatus): string | undefined {
-  if (!value) return;
-  if (value === 'yes') return 'есть';
-  if (value === 'partial') return 'частично';
+  if (!value) {
+    return;
+  }
+  if (value === 'yes') {
+    return 'есть';
+  }
+  if (value === 'partial') {
+    return 'частично';
+  }
   return 'нет';
 }
 
@@ -315,7 +325,9 @@ export async function buildHomeMd(): Promise<string> {
     }))
     .sort((a, b) => {
       const d = b.rating - a.rating;
-      if (d !== 0) return d;
+      if (d !== 0) {
+        return d;
+      }
       return compareRuText(a.shortName, b.shortName);
     });
   const picks = [

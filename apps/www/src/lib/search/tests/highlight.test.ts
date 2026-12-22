@@ -34,7 +34,7 @@ describe('Pagefind result highlighting', () => {
   it('loads and configures Pagefind only when highlights are requested', async () => {
     const construct = vi.fn<(options: PagefindHighlightOptions) => void>();
     class PagefindHighlight {
-      constructor(options: PagefindHighlightOptions) {
+      public constructor(options: PagefindHighlightOptions) {
         construct(options);
       }
     }
@@ -74,7 +74,7 @@ describe('Pagefind result highlighting', () => {
   it('does not let a stale import highlight a later Astro page', async () => {
     const construct = vi.fn();
     class PagefindHighlight {
-      constructor() {
+      public constructor() {
         construct();
       }
     }
@@ -103,9 +103,11 @@ describe('Pagefind result highlighting', () => {
       <div data-pagefind-ignore><span id="other">Газ</span></div>`;
     const excluded: string[] = [];
     class PagefindHighlight {
-      constructor(options: PagefindHighlightOptions) {
+      public constructor(options: PagefindHighlightOptions) {
         for (const node of document.querySelectorAll(options.markOptions.exclude.join(','))) {
-          if (node.id) excluded.push(node.id);
+          if (node.id) {
+            excluded.push(node.id);
+          }
         }
       }
     }

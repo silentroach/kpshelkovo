@@ -12,7 +12,9 @@ export const createEventMentionRefs = (event: EventRecord): readonly EntityMenti
       ? [createPlaceMentionTarget(event.place.slug, event.place.name, event.place.nameCases)]
       : [])
   ];
-  if (!mentions.length) return [];
+  if (!mentions.length) {
+    return [];
+  }
 
   return createEntityMentionSourceRefs(mentions, {
     source: { section: 'events', kind: 'event', id: event.id },

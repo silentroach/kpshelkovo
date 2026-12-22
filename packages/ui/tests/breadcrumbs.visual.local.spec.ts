@@ -16,8 +16,11 @@ test.describe('Breadcrumbs visual', () => {
         const arrow = target.locator('.breadcrumbs-up');
         await expect(arrow).toHaveText('‹');
         await expect(arrow).toHaveAttribute('aria-hidden', 'true');
-        if (width < 640) await expect(arrow).toBeVisible();
-        else await expect(arrow).toBeHidden();
+        if (width < 640) {
+          await expect(arrow).toBeVisible();
+        } else {
+          await expect(arrow).toBeHidden();
+        }
         const link = target.getByRole('link', { name: 'Люди', exact: true });
         await expect(link).toHaveAccessibleName('Люди');
         await expect(link).toHaveAttribute('href', '/people/');
@@ -95,7 +98,9 @@ test.describe('Breadcrumbs visual', () => {
           return { lines, arrowX: arrowBox.x, arrowY: arrowBox.y };
         });
       expect(geometry.lines.length).toBeGreaterThan(1);
-      for (const line of geometry.lines) expect(line.x).toBeCloseTo(geometry.lines[0]!.x, 1);
+      for (const line of geometry.lines) {
+        expect(line.x).toBeCloseTo(geometry.lines[0]!.x, 1);
+      }
       expect(geometry.arrowX).toBeLessThan(geometry.lines[0]!.x);
       expect(Math.abs(geometry.arrowY - geometry.lines[0]!.y)).toBeLessThan(8);
       expect(
@@ -306,8 +311,9 @@ test.describe('Breadcrumbs visual', () => {
           .first()
           .evaluate((element) => element.getBoundingClientRect().x)
       ).toBe(navX);
-      for (const parent of await parents.all())
+      for (const parent of await parents.all()) {
         await expect(parent).toHaveCSS('margin-left', '0px');
+      }
       await expect(target.locator('nav')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
       await expect(target.locator('nav')).toHaveCSS('padding-top', '0px');
       await expect(target.locator('nav')).toHaveCSS('padding-bottom', '0px');
@@ -357,8 +363,12 @@ test.describe('Breadcrumbs visual', () => {
           return { lines, arrowY: arrow.getBoundingClientRect().y };
         });
         expect(geometry.lines.length).toBeGreaterThan(1);
-        for (const line of geometry.lines) expect(line.x).toBeCloseTo(geometry.lines[0]!.x, 1);
-        if (width < 640) expect(Math.abs(geometry.arrowY - geometry.lines[0]!.y)).toBeLessThan(8);
+        for (const line of geometry.lines) {
+          expect(line.x).toBeCloseTo(geometry.lines[0]!.x, 1);
+        }
+        if (width < 640) {
+          expect(Math.abs(geometry.arrowY - geometry.lines[0]!.y)).toBeLessThan(8);
+        }
         const parentRows = await target
           .locator('li:visible')
           .evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().y));

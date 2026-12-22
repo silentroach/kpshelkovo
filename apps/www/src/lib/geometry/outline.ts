@@ -38,7 +38,9 @@ const offsetRing = (
     const previous = points[(index - 1 + points.length) % points.length];
     const next = points[(index + 1) % points.length];
 
-    if (!previous || !next) return unproject(point);
+    if (!previous || !next) {
+      return unproject(point);
+    }
 
     const previousNormal = edgeNormal(previous, point, orientation);
     const nextNormal = edgeNormal(point, next, orientation);
@@ -76,7 +78,9 @@ const expandPolygon = (
 ): EditorialPolygonCoordinates => {
   const outerRing = polygon[0];
 
-  if (!outerRing?.length) return polygon;
+  if (!outerRing?.length) {
+    return polygon;
+  }
 
   const longitudes = outerRing.map(([lng]) => lng);
   const latitudes = outerRing.map(([, lat]) => lat);
@@ -107,7 +111,9 @@ const expandPolygon = (
       const next = original[(index + 1) % original.length];
       const moved = prepared[index];
       const movedNext = prepared[(index + 1) % prepared.length];
-      if (!next || !moved || !movedNext) return true;
+      if (!next || !moved || !movedNext) {
+        return true;
+      }
       return (
         (next[0] - point[0]) * (movedNext[0] - moved[0]) +
           (next[1] - point[1]) * (movedNext[1] - moved[1]) <=
@@ -132,7 +138,9 @@ export const expandPolygonGeometry = (
   expansionMeters: number | undefined,
   context: string
 ): EditorialPolygonGeometry => {
-  if (!expansionMeters) return geometry;
+  if (!expansionMeters) {
+    return geometry;
+  }
 
   let expanded: EditorialPolygonGeometry;
   switch (geometry.type) {

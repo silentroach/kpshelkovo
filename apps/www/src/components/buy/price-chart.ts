@@ -1,7 +1,9 @@
 import type { ParcelPriceObservation } from '@/lib/parcels/types';
 
 export const priceChart = (history: readonly ParcelPriceObservation[]) => {
-  if (history.length < 2) return;
+  if (history.length < 2) {
+    return;
+  }
 
   const prices = history.map(({ price }) => price);
   const min = Math.min(...prices);

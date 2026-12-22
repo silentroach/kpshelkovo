@@ -148,7 +148,9 @@ describe('reglament discovery payload', () => {
     const child = estimate2026.sections
       .flatMap((item) => item.rows)
       .find((row) => row.id === 'waste-operator-service');
-    if (!section || !parent || !child) throw new Error('Missing estimate rows');
+    if (!section || !parent || !child) {
+      throw new Error('Missing estimate rows');
+    }
     const payload = buildReglamentPayload({
       ...estimate2026,
       sections: [{ ...section, rows: [{ ...parent, children: [child] }] }]

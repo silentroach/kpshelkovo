@@ -169,7 +169,9 @@ const values = (field: 'rate' | 'difference') =>
   const connect = () => {
     active?.abort();
     const root = document.querySelector('[data-scenarios]');
-    if (!root) return;
+    if (!root) {
+      return;
+    }
     const inputs = Array.from(
       root.querySelectorAll<HTMLInputElement>('input[type=checkbox]'),
     );
@@ -182,7 +184,9 @@ const values = (field: 'rate' | 'difference') =>
         const alternative = document.getElementById(
           `${input.name}-alternative`,
         );
-        if (!condition || !alternative) continue;
+        if (!condition || !alternative) {
+          continue;
+        }
         condition.hidden = !input.checked;
         alternative.hidden = input.checked;
         input.setAttribute(
@@ -192,7 +196,9 @@ const values = (field: 'rate' | 'difference') =>
       }
       for (const output of outputs) {
         const text = output.getAttribute(`data-value-${key}`);
-        if (text && text !== output.textContent) output.textContent = text;
+        if (text && text !== output.textContent) {
+          output.textContent = text;
+        }
       }
     };
 

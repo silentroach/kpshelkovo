@@ -80,7 +80,9 @@ const renderPage = async () => {
   const schema = [...window.document.querySelectorAll('script[type="application/ld+json"]')]
     .map((script) => z.record(z.string(), z.unknown()).parse(JSON.parse(script.textContent)))
     .find((item) => item['@type'] === 'NewsArticle');
-  if (!schema) throw new Error('NewsArticle schema missing');
+  if (!schema) {
+    throw new Error('NewsArticle schema missing');
+  }
   return schema;
 };
 

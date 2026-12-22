@@ -43,7 +43,9 @@ const pages = (await readdir(output, { recursive: true }))
 for (const page of pages) {
   const html = await readFile(new URL(page, output), 'utf8');
   for (const [, file] of html.matchAll(/\/static\/([^"'\s>]+\.css)/g)) {
-    if (file && !cssOwners.has(file)) cssOwners.set(file, page);
+    if (file && !cssOwners.has(file)) {
+      cssOwners.set(file, page);
+    }
   }
 }
 const assets = (
@@ -70,7 +72,9 @@ const assets = (
 );
 
 const assetCounts = new Map<string, number>();
-for (const asset of assets) assetCounts.set(asset.file, (assetCounts.get(asset.file) ?? 0) + 1);
+for (const asset of assets) {
+  assetCounts.set(asset.file, (assetCounts.get(asset.file) ?? 0) + 1);
+}
 const assetIndices = new Map<string, number>();
 const stableAssets = assets.map((asset) => {
   const index = (assetIndices.get(asset.file) ?? 0) + 1;

@@ -50,7 +50,9 @@ it('formats a pasted price before filtering and sharing the budget', async () =>
 it('keeps the remaining zero erasable after deleting the leading digit', async () => {
   const view = render(Catalog, { props: { rows } });
   const input = await view.findByRole('textbox', { name: /Цена до/ });
-  if (!(input instanceof HTMLInputElement)) throw new Error('Expected price input');
+  if (!(input instanceof HTMLInputElement)) {
+    throw new Error('Expected price input');
+  }
   input.value = '\u00a0000';
   input.setSelectionRange(0, 0);
   await fireEvent.input(input);
@@ -84,7 +86,9 @@ it('keeps the shared selection on reload after closing the dialog without replac
   history.replaceState(null, '', '/buy/?compare=SHR-A1,SHR-A2');
   const first = render(Catalog, { props: { rows } });
   const dialog = await first.findByRole('dialog');
-  if (!(dialog instanceof HTMLDialogElement)) throw new Error('Expected comparison dialog');
+  if (!(dialog instanceof HTMLDialogElement)) {
+    throw new Error('Expected comparison dialog');
+  }
   dialog.close();
   await waitFor(() => expect(dialog.querySelector('table')).toBeNull());
   first.unmount();

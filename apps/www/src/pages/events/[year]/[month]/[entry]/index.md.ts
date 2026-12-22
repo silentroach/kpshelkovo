@@ -29,10 +29,14 @@ export const getStaticPaths = (async () => {
 export const GET: APIRoute = async ({ params }) => {
   const { calendar, events } = await loadEventsData();
   const day = calendar.byDay.get(`${params.year}-${params.month}-${params.entry}`);
-  if (day) return createMarkdownResponse(buildEventsDayMarkdown(day, canonRoot()));
+  if (day) {
+    return createMarkdownResponse(buildEventsDayMarkdown(day, canonRoot()));
+  }
   const event = events.find(
     (item) => item.referenceKey === `${params.year}/${params.month}/${params.entry}`
   );
-  if (!event) throw new Error(`events entry "${params.entry}" not found`);
+  if (!event) {
+    throw new Error(`events entry "${params.entry}" not found`);
+  }
   return createMarkdownResponse(buildEventMarkdown(event, canonRoot()));
 };

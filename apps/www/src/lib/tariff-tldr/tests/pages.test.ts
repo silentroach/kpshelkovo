@@ -68,7 +68,9 @@ it('names each scenario checkbox by its visible heading and describes the curren
       .getElementById(control.getAttribute('aria-describedby') ?? '')
       ?.textContent.trim();
     const name = control.closest('h3')?.textContent?.replace(/\s+/gu, ' ').trim();
-    if (!name || !description) throw new Error('Missing scenario heading or condition');
+    if (!name || !description) {
+      throw new Error('Missing scenario heading or condition');
+    }
     expect(page.getByRole('checkbox', { name, description })).toBe(control);
     expect(description).not.toContain(name);
   }
@@ -114,7 +116,9 @@ describe('tariff section page breadcrumbs', () => {
       expect(document.querySelector('article a[href="/map/titanic/"]')).toBeTruthy();
     }
     const nav = document.querySelector('nav[aria-label="Хлебные крошки"]');
-    if (!nav) throw new Error('Expected page breadcrumbs');
+    if (!nav) {
+      throw new Error('Expected page breadcrumbs');
+    }
 
     const visible = [...nav.querySelectorAll('li')].map((item) => {
       const label = item.querySelector('[itemprop="name"]')?.textContent.trim();
@@ -130,7 +134,9 @@ describe('tariff section page breadcrumbs', () => {
       (script) => breadcrumbSchema.safeParse(JSON.parse(script.textContent))
     );
     const breadcrumb = schemas.find((result) => result.success)?.data;
-    if (!breadcrumb) throw new Error('Expected BreadcrumbList JSON-LD');
+    if (!breadcrumb) {
+      throw new Error('Expected BreadcrumbList JSON-LD');
+    }
     expect(breadcrumb.itemListElement).toEqual(
       visible.map(([name, href], index) => ({
         name,

@@ -22,7 +22,9 @@ export const buildEventCalendar = (events: readonly EventRecord[]): EventCalenda
       const entries = byDate.get(day) ?? [];
       entries.push(event);
       byDate.set(day, entries);
-      if (day === last) break;
+      if (day === last) {
+        break;
+      }
       date.setUTCDate(date.getUTCDate() + 1);
     }
   }

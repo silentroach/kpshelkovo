@@ -69,10 +69,18 @@ function failTocAnnotation(node: Nodes, message: string): never {
 const inlineText = (nodes: readonly PhrasingContent[], omit = false): string =>
   nodes
     .map((node) => {
-      if (omit && node.type === 'textDirective') return '';
-      if (node.type === 'image' || node.type === 'imageReference') return node.alt ?? '';
-      if ('value' in node) return node.value;
-      if ('children' in node) return inlineText(node.children, omit);
+      if (omit && node.type === 'textDirective') {
+        return '';
+      }
+      if (node.type === 'image' || node.type === 'imageReference') {
+        return node.alt ?? '';
+      }
+      if ('value' in node) {
+        return node.value;
+      }
+      if ('children' in node) {
+        return inlineText(node.children, omit);
+      }
       return '';
     })
     .join('');
@@ -84,7 +92,9 @@ const hasOmission = (nodes: readonly PhrasingContent[]): boolean =>
 
 export const prepareTocAnnotations = (tree: Root, source?: string): Root => {
   const walk = (node: Nodes, heading: boolean, rootChild: boolean): void => {
-    if (node.type === 'code' || node.type === 'inlineCode' || node.type === 'html') return;
+    if (node.type === 'code' || node.type === 'inlineCode' || node.type === 'html') {
+      return;
+    }
     if (node.type === 'text') {
       const raw = source?.slice(node.position?.start.offset, node.position?.end.offset);
       if (raw && /(^|[^\\]):{1,3}toc-(?:group|omit)(?![\w-])/u.test(raw)) {
@@ -97,11 +107,13 @@ export const prepareTocAnnotations = (tree: Root, source?: string): Root => {
       node.type === 'leafDirective' ||
       node.type === 'containerDirective'
     ) {
-      if (node.type === 'containerDirective')
+      if (node.type === 'containerDirective') {
         failTocAnnotation(node, 'container directives are not supported');
+      }
       if (node.name === 'toc-group') {
-        if (node.type !== 'leafDirective' || !rootChild)
+        if (node.type !== 'leafDirective' || !rootChild) {
           failTocAnnotation(node, 'toc-group must be a standalone root-level leaf directive');
+        }
         const raw = source?.slice(node.position?.start.offset, node.position?.end.offset);
         if (raw?.trim() === '::toc-group' || node.data?.tocUnnamedGroup) {
           node.data = { ...node.data, tocUnnamedGroup: true };
@@ -112,7 +124,9 @@ export const prepareTocAnnotations = (tree: Root, source?: string): Root => {
         title: inlineText(node.children),
         attributes: node.attributes ?? {}
       });
-      if (!result.success) failTocAnnotation(node, 'expected nonempty label and no attributes');
+      if (!result.success) {
+        failTocAnnotation(node, 'expected nonempty label and no attributes');
+      }
       if (node.name === 'toc-group') {
         node.children.forEach((child) => walk(child, false, false));
         return;
@@ -128,12 +142,18 @@ export const prepareTocAnnotations = (tree: Root, source?: string): Root => {
     }
     if (node.type === 'heading' && hasOmission(node.children)) {
       const label = inlineText(node.children, true).trim();
-      if (!label) failTocAnnotation(node, 'toc-omit leaves an empty TOC label');
+      if (!label) {
+        failTocAnnotation(node, 'toc-omit leaves an empty TOC label');
+      }
       node.data = { ...node.data, tocTitle: node.data?.tocTitle ?? label };
       const unwrap = (children: PhrasingContent[]): PhrasingContent[] =>
         children.flatMap((child) => {
-          if (child.type === 'textDirective') return unwrap(child.children);
-          if ('children' in child) child.children = unwrap(child.children);
+          if (child.type === 'textDirective') {
+            return unwrap(child.children);
+          }
+          if ('children' in child) {
+            child.children = unwrap(child.children);
+          }
           return [child];
         });
       node.children = unwrap(node.children);
@@ -143,11 +163,14 @@ export const prepareTocAnnotations = (tree: Root, source?: string): Root => {
   let rootDepth = Infinity;
   let boundary: RootContent | undefined;
   tree.children.forEach((node) => {
-    if (node.type === 'leafDirective') boundary = node;
+    if (node.type === 'leafDirective') {
+      boundary = node;
+    }
     if (node.type === 'heading' && node.depth > 1) {
       rootDepth = Math.min(rootDepth, node.depth);
-      if (boundary && node.depth > rootDepth)
+      if (boundary && node.depth > rootDepth) {
         failTocAnnotation(boundary, 'group boundary splits a TOC branch');
+      }
       boundary = undefined;
     }
   });

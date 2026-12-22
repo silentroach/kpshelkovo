@@ -15,7 +15,9 @@ vi.mock(import('@/lib/yandex-maps/runtime'), async (importOriginal) => {
     waitForStableLayout: async () => {},
     loadYandexMaps: async () => {
       const maps = window.ymaps3;
-      if (!maps) return runtime.loadYandexMaps();
+      if (!maps) {
+        return runtime.loadYandexMaps();
+      }
       await maps.ready;
     }
   };
@@ -38,13 +40,13 @@ const markers: HTMLElement[] = [];
 let resizeMap: (() => void) | undefined;
 
 class TestResizeObserver implements ResizeObserver {
-  constructor(callback: ResizeObserverCallback) {
+  public constructor(callback: ResizeObserverCallback) {
     resizeMap = () => callback([], this);
   }
 
-  disconnect(): void {}
-  observe(): void {}
-  unobserve(): void {}
+  public disconnect(): void {}
+  public observe(): void {}
+  public unobserve(): void {}
 }
 
 const mockYandexMaps = {
@@ -205,8 +207,11 @@ describe('SettlementMap', () => {
       await waitFor(() => expect(mockMap.addChild).toHaveBeenCalledWith(nativeControl));
       expect(markers).toHaveLength(mockSettlements.length * 2);
 
-      if (outcome === 'resolve') imported.resolve(extras);
-      else imported.reject(new Error('Stale control'));
+      if (outcome === 'resolve') {
+        imported.resolve(extras);
+      } else {
+        imported.reject(new Error('Stale control'));
+      }
       await new Promise((resolve) => window.setTimeout(resolve, 0));
       expect(firstMap.addChild).not.toHaveBeenCalledWith(nativeControl);
       expect(mockMap.destroy).not.toHaveBeenCalled();
@@ -239,8 +244,11 @@ describe('SettlementMap', () => {
       expect(firstMap.destroy).toHaveBeenCalledOnce();
       expect(firstMap.removeChild).toHaveBeenCalledTimes(mockSettlements.length);
 
-      if (outcome === 'resolve') imported.resolve(extras);
-      else imported.reject(new Error('Stale control'));
+      if (outcome === 'resolve') {
+        imported.resolve(extras);
+      } else {
+        imported.reject(new Error('Stale control'));
+      }
       await new Promise((resolve) => window.setTimeout(resolve, 0));
       expect(firstMap.addChild).not.toHaveBeenCalledWith(nativeControl);
       expect(mockMap.destroy).not.toHaveBeenCalled();
@@ -305,7 +313,9 @@ describe('SettlementMap', () => {
     await waitFor(() => expect(markers).toHaveLength(mockSettlements.length));
     const canvas = container.querySelector('.map-canvas');
     const marker = markers[0];
-    if (!canvas || !marker) throw new Error('Map or marker missing');
+    if (!canvas || !marker) {
+      throw new Error('Map or marker missing');
+    }
     vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({
       left: 0,
       top: 0,
@@ -349,7 +359,9 @@ describe('SettlementMap', () => {
     await waitFor(() => expect(markers).toHaveLength(mockSettlements.length));
     const canvas = container.querySelector('.map-canvas');
     const marker = markers[0];
-    if (!canvas || !marker) throw new Error('Map or marker missing');
+    if (!canvas || !marker) {
+      throw new Error('Map or marker missing');
+    }
     vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({
       left: 0,
       top: 0,
@@ -409,7 +421,9 @@ describe('SettlementMap', () => {
     await waitFor(() => expect(markers).toHaveLength(mockSettlements.length));
     const canvas = container.querySelector('.map-canvas');
     const marker = markers[0];
-    if (!canvas || !marker) throw new Error('Map or marker missing');
+    if (!canvas || !marker) {
+      throw new Error('Map or marker missing');
+    }
     vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({
       left: 0,
       top: 0,
@@ -828,7 +842,9 @@ describe('SettlementMap', () => {
       }
     });
     await waitFor(() => expect(readyReads).toBe(2));
-    if (!resizeMap) throw new Error('Expected map resize observer');
+    if (!resizeMap) {
+      throw new Error('Expected map resize observer');
+    }
 
     vi.useFakeTimers();
     resizeMap();
@@ -857,7 +873,9 @@ describe('SettlementMap', () => {
     mockMap.update.mockImplementationOnce(() => {
       throw new Error('Transient map update failure');
     });
-    if (!resizeMap) throw new Error('Expected map resize observer');
+    if (!resizeMap) {
+      throw new Error('Expected map resize observer');
+    }
 
     resizeMap();
     const retry = await waitFor(() => getByRole('button', { name: 'Попробовать снова' }));
@@ -881,7 +899,9 @@ describe('SettlementMap', () => {
     await waitFor(() => expect(mockMap.update).toHaveBeenCalledOnce());
     mockMap.update.mockClear();
 
-    if (!resizeMap) throw new Error('Expected map resize observer');
+    if (!resizeMap) {
+      throw new Error('Expected map resize observer');
+    }
     resizeMap();
 
     await waitFor(() => expect(mockMap.update).toHaveBeenCalledOnce());
@@ -1052,7 +1072,9 @@ describe('SettlementMap', () => {
     });
 
     const marker = markers[1];
-    if (marker) container.append(marker);
+    if (marker) {
+      container.append(marker);
+    }
 
     expect({
       ariaExpanded: marker?.getAttribute('aria-expanded'),

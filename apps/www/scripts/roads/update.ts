@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUIDv7 } from 'node:crypto';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,15 +23,19 @@ const bounds: RoadBounds = [55.048, 37.701, 55.077, 37.758];
 
 const readSnapshot = async (file: string): Promise<RoadSnapshot | undefined> => {
   const text = await readFile(file, 'utf8').catch((error: NodeJS.ErrnoException) => {
-    if (error.code !== 'ENOENT') throw error;
+    if (error.code !== 'ENOENT') {
+      throw error;
+    }
   });
-  if (text === undefined) return;
+  if (text === undefined) {
+    return;
+  }
   return mapRoadSnapshot(JSON.parse(text));
 };
 
 const writeSnapshot = async (file: string, snapshot: RoadSnapshot): Promise<void> => {
   await mkdir(dirname(file), { recursive: true });
-  const temporary = `${file}.${randomUUID()}.tmp`;
+  const temporary = `${file}.${randomUUIDv7()}.tmp`;
   try {
     await writeFile(temporary, serializeRoadSnapshot(snapshot), { flag: 'wx' });
     await rename(temporary, file);
@@ -48,7 +52,9 @@ export const acquireRoadSnapshot = async (fetcher = fetch): Promise<RoadSnapshot
     headers: { 'User-Agent': 'kpshelkovo-road-snapshots/1.0 (+https://kpshelkovo.online/)' },
     signal: AbortSignal.timeout(45_000)
   });
-  if (!response.ok) throw new Error(`Overpass: HTTP ${response.status}`);
+  if (!response.ok) {
+    throw new Error(`Overpass: HTTP ${response.status}`);
+  }
   return mapOverpassRoads(await response.json(), bounds, new Date().toISOString());
 };
 
@@ -58,7 +64,9 @@ export const updateRoadSnapshot = async (
   fetcher?: typeof fetch
 ) => {
   const candidate = input ? await readSnapshot(input) : await acquireRoadSnapshot(fetcher);
-  if (!candidate) throw new Error(`No road snapshot at ${input}`);
+  if (!candidate) {
+    throw new Error(`No road snapshot at ${input}`);
+  }
   if (input) {
     const localRoads = parseLocalRoads(await readFile(files.localRoads, 'utf8'));
     buildRoadNetwork(candidate, localRoads);

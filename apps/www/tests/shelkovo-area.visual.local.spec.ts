@@ -24,7 +24,9 @@ for (const width of [320, 390]) {
       const labelOffsets = await pairs.evaluateAll((elements) =>
         elements.map((element) => {
           const label = element.querySelector('span');
-          if (!label) throw new Error('Area must contain a visible label');
+          if (!label) {
+            throw new Error('Area must contain a visible label');
+          }
           return label.getBoundingClientRect().left - element.getBoundingClientRect().left;
         })
       );

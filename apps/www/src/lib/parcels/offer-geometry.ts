@@ -24,7 +24,9 @@ const edgesOf = (code: string, ring: readonly OfferPoint[]): BoundaryEdge[] => {
     const start = ring[i - 1]!;
     const end = ring[i]!;
     const length = Math.hypot(end[0] - start[0], end[1] - start[1]);
-    if (!length) continue;
+    if (!length) {
+      continue;
+    }
     edges.push({
       code,
       start,
@@ -50,20 +52,27 @@ const contact = (edge: BoundaryEdge, other: BoundaryEdge): Interval | undefined 
   const start = Math.max(0, Math.min(a, b));
   const end = Math.min(edge.length, Math.max(a, b));
   // A vertex within tolerance can project a few millimetres onto a crossing side.
-  if (end - start <= TOLERANCE_M) return;
+  if (end - start <= TOLERANCE_M) {
+    return;
+  }
   const dx = other.end[0] - other.start[0];
   const dy = other.end[1] - other.start[1];
   const distance = (t: number) =>
     Math.abs((x + t * ux - other.start[0]) * dy - (y + t * uy - other.start[1]) * dx) /
     other.length;
-  if (distance(start) > TOLERANCE_M || distance(end) > TOLERANCE_M) return;
+  if (distance(start) > TOLERANCE_M || distance(end) > TOLERANCE_M) {
+    return;
+  }
   return [start, end];
 };
 
 const record = (edge: BoundaryEdge, code: string, interval: Interval) => {
   const intervals = edge.contacts.get(code);
-  if (intervals) intervals.push(interval);
-  else edge.contacts.set(code, [interval]);
+  if (intervals) {
+    intervals.push(interval);
+  } else {
+    edge.contacts.set(code, [interval]);
+  }
 };
 
 const findContacts = (edges: BoundaryEdge[]) => {
@@ -71,12 +80,20 @@ const findContacts = (edges: BoundaryEdge[]) => {
   for (const [i, edge] of edges.entries()) {
     for (let j = i + 1; j < edges.length; j++) {
       const other = edges[j]!;
-      if (other.minX > edge.maxX + TOLERANCE_M) break;
-      if (edge.code === other.code) continue;
+      if (other.minX > edge.maxX + TOLERANCE_M) {
+        break;
+      }
+      if (edge.code === other.code) {
+        continue;
+      }
       const left = contact(edge, other);
-      if (!left) continue;
+      if (!left) {
+        continue;
+      }
       const right = contact(other, edge);
-      if (!right) continue;
+      if (!right) {
+        continue;
+      }
       record(edge, other.code, left);
       record(other, edge.code, right);
     }
@@ -115,7 +132,9 @@ export const buildOfferGeometry = (
   parcels: readonly Parcel[]
 ): ReadonlyMap<string, OfferGeometry> => {
   const outlines = parcels.map(outline);
-  if (!outlines.length) return new Map();
+  if (!outlines.length) {
+    return new Map();
+  }
   const latitudes = outlines.map(({ label }) => label[1]);
   const latitude = (Math.min(...latitudes) + Math.max(...latitudes)) / 2;
   const longitude = Math.min(...outlines.map(({ label }) => label[0]));

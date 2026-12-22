@@ -132,7 +132,7 @@ const settleStatusCalendarTooltip = (root: HTMLElement): void => {
 class StatusCalendarYearLifecycleElement extends HTMLElement {
   #interactions?: AbortController;
 
-  connectedCallback(): void {
+  public connectedCallback(): void {
     if (this.#interactions) {
       return;
     }
@@ -221,7 +221,7 @@ class StatusCalendarYearLifecycleElement extends HTMLElement {
     );
   }
 
-  disconnectedCallback(): void {
+  public disconnectedCallback(): void {
     this.#interactions?.abort();
     this.#interactions = undefined;
   }

@@ -45,7 +45,9 @@ const renderBootstrap = (): ExplorerBootstrapElements => {
   const retry = document.querySelector<HTMLButtonElement>('[data-explorer-retry]');
   const message = document.querySelector<HTMLElement>('[data-explorer-error-message]');
 
-  if (!root || !error || !message || !retry) throw new Error('Expected bootstrap fixture');
+  if (!root || !error || !message || !retry) {
+    throw new Error('Expected bootstrap fixture');
+  }
 
   return { root, error, message, retry, payloadUrl };
 };
@@ -121,11 +123,13 @@ describe('settlements explorer bootstrap', () => {
       const elements = renderBootstrap();
       const { client, runtime } = createRuntime();
       vi.spyOn(console, 'error').mockImplementation(() => {});
-      if (failure === 'component') vi.mocked(runtime.loadClient).mockRejectedValue(new Error('JS'));
-      else
+      if (failure === 'component') {
+        vi.mocked(runtime.loadClient).mockRejectedValue(new Error('JS'));
+      } else {
         vi.mocked(client.hydrate).mockImplementation(() => {
           throw new Error('hydrate');
         });
+      }
       startSettlementsExplorer(elements, runtime);
       await vi.waitFor(() => expect(elements.error.hidden).toBe(false));
       expect(elements.message.textContent).toContain('обновить страницу');
@@ -173,8 +177,11 @@ describe('settlements explorer bootstrap', () => {
       expect(elements.message.textContent).toContain('обновить страницу');
       expect(elements.retry.hidden).toBe(true);
 
-      if (completion === 'reject') data.reject(new Error('data'));
-      else data.resolve(payload);
+      if (completion === 'reject') {
+        data.reject(new Error('data'));
+      } else {
+        data.resolve(payload);
+      }
       await Promise.allSettled([data.promise]);
       await Promise.resolve();
 
@@ -192,10 +199,16 @@ describe('settlements explorer bootstrap', () => {
       const data = Promise.withResolvers<ExplorerPayload>();
       vi.mocked(runtime.loadPayload).mockReturnValue(data.promise);
       const stop = startSettlementsExplorer(elements, runtime);
-      if (completion === 'detached') elements.root.remove();
-      else stop();
-      if (completion === 'reject') data.reject(new Error('offline'));
-      else data.resolve(payload);
+      if (completion === 'detached') {
+        elements.root.remove();
+      } else {
+        stop();
+      }
+      if (completion === 'reject') {
+        data.reject(new Error('offline'));
+      } else {
+        data.resolve(payload);
+      }
       await Promise.allSettled([data.promise]);
       await Promise.resolve();
       elements.retry.click();

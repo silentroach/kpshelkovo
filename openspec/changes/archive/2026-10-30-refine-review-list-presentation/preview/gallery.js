@@ -3,7 +3,9 @@ const width = document.querySelector('#width');
 const params = new URLSearchParams(location.search);
 for (const control of [review, width]) {
   const value = params.get(control.id);
-  if ([...control.options].some((option) => option.value === value)) control.value = value;
+  if ([...control.options].some((option) => option.value === value)) {
+    control.value = value;
+  }
 }
 
 function update() {

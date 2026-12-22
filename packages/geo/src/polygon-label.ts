@@ -41,13 +41,19 @@ export const polygonLabelCoordinates = (
     );
     if (isConnectedGroup) {
       const center = boundingBoxCenter(projected[0]!);
-      if (isStrictlyInsidePolygon(projected, center)) return fromWebMercator(center);
+      if (isStrictlyInsidePolygon(projected, center)) {
+        return fromWebMercator(center);
+      }
     }
 
     const candidate = polylabel(projected, PRECISION_M);
-    if (!best || candidate.distance > best.distance) best = candidate;
+    if (!best || candidate.distance > best.distance) {
+      best = candidate;
+    }
   }
 
-  if (!best || best.distance <= 0) throw new Error('Polygon has no interior label position');
+  if (!best || best.distance <= 0) {
+    throw new Error('Polygon has no interior label position');
+  }
   return fromWebMercator(best);
 };

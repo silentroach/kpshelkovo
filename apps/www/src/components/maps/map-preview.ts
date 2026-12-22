@@ -11,8 +11,9 @@ import type { MapPreviewData } from './map-preview.types';
 
 export const getPreviewLocation = (data: MapPreviewData): YMapLocationRequest => {
   const point: LngLat = [data.coordinates.lng, data.coordinates.lat];
-  if (!data.geometry?.features.length)
+  if (!data.geometry?.features.length) {
     return { center: point, zoom: data.zoom ?? 16.5, duration: 0 };
+  }
 
   const bounds = getEditorialMapBounds(data.geometry, [point], 0.15);
   return bounds ? { bounds, duration: 0 } : { center: point, zoom: data.zoom ?? 16.5, duration: 0 };
@@ -23,7 +24,9 @@ export const getPreviewMargin = (
   height: number,
   anchor?: MapPreviewData['anchor']
 ): Margin => {
-  if (!anchor) return [32, 32, 64, 32];
+  if (!anchor) {
+    return [32, 32, 64, 32];
+  }
   const [x, y] = anchor;
   // The canonical point stays at location.center, the center of the unpadded viewport.
   return [
@@ -44,10 +47,12 @@ export class MapPreviewElement extends HTMLElement {
   private refreshMarker?: () => void;
   private gestureController?: AbortController;
 
-  connectedCallback(): void {
+  public connectedCallback(): void {
     installYandexMapsRuntimeHeadPersistence();
     const message = this.querySelector<HTMLElement>('[data-message]');
-    if (message) message.hidden = true;
+    if (message) {
+      message.hidden = true;
+    }
     const generation = ++this.generation;
     let nearby = false;
     const start = (): void => {
@@ -58,8 +63,9 @@ export class MapPreviewElement extends HTMLElement {
         !nearby ||
         this.clientWidth === 0 ||
         this.clientHeight === 0
-      )
+      ) {
         return;
+      }
       this.stopWaiting();
       void this.initialize(generation);
     };
@@ -107,16 +113,24 @@ export class MapPreviewElement extends HTMLElement {
     const canvas = this.querySelector<HTMLElement>('[data-canvas]');
     const template = this.querySelector<HTMLTemplateElement>('template');
     const message = this.querySelector<HTMLElement>('[data-message]');
-    if (!canvas || !template || !this.dataset.preview) return;
+    if (!canvas || !template || !this.dataset.preview) {
+      return;
+    }
 
-    if (message) message.hidden = true;
+    if (message) {
+      message.hidden = true;
+    }
     try {
       // Astro serializes this payload from the adapters' validated domain data.
       const data = JSON.parse(this.dataset.preview) as MapPreviewData;
       await loadYandexMaps();
-      if (!this.isConnected || generation !== this.generation) return;
+      if (!this.isConnected || generation !== this.generation) {
+        return;
+      }
       const maps = window.ymaps3;
-      if (!maps) throw new Error('Yandex Maps API is unavailable');
+      if (!maps) {
+        throw new Error('Yandex Maps API is unavailable');
+      }
 
       const location = getPreviewLocation(data);
       const { map } = createYandexMap(
@@ -145,7 +159,9 @@ export class MapPreviewElement extends HTMLElement {
 
       let controlInstalled = false;
       const updateActions = (): void => {
-        if (this.map !== map) return;
+        if (this.map !== map) {
+          return;
+        }
         const logo = canvas.querySelector('.ymaps3--map-copyrights__logo');
         logo?.setAttribute('aria-label', 'Яндекс Карты');
         for (const label of canvas.querySelectorAll('.ymaps3--open-maps-button')) {
@@ -156,8 +172,9 @@ export class MapPreviewElement extends HTMLElement {
               button.closest('.ymaps3--control') &&
               label.textContent?.trim() === OPEN_MAPS_BUTTON_TITLE &&
               !button.dataset.previewAutoAction)
-          )
+          ) {
             continue;
+          }
           // The SDK's automatic action is not the control we install; keep the scene usable.
           button.dataset.previewAutoAction = 'true';
           button.inert = true;
@@ -173,12 +190,16 @@ export class MapPreviewElement extends HTMLElement {
       updateActions();
 
       if (data.geometry) {
-        for (const object of createEditorialMapObjects(maps, data.geometry)) map.addChild(object);
+        for (const object of createEditorialMapObjects(maps, data.geometry)) {
+          map.addChild(object);
+        }
       }
 
       // YMap moves marker DOM into its canvas; retain the template for reconnects.
       const marker = template.content.firstElementChild?.cloneNode(true);
-      if (!(marker instanceof HTMLElement)) throw new Error('Map preview marker is unavailable');
+      if (!(marker instanceof HTMLElement)) {
+        throw new Error('Map preview marker is unavailable');
+      }
       if (marker instanceof HTMLAnchorElement && marker.href) {
         // Preserve the browser's link menu before the SDK cancels context menus.
         marker.addEventListener('contextmenu', (event) => event.stopPropagation());
@@ -190,8 +211,11 @@ export class MapPreviewElement extends HTMLElement {
           window.clearTimeout(this.markerUpdateTimer);
           const now = new Date();
           const state = getPlaceMarkerState(openingHours, undefined, closure, now);
-          if (state.hasOpeningHours) marker.dataset.open = String(Boolean(state.closingTime));
-          else delete marker.dataset.open;
+          if (state.hasOpeningHours) {
+            marker.dataset.open = String(Boolean(state.closingTime));
+          } else {
+            delete marker.dataset.open;
+          }
 
           if (badge) {
             badge.classList.toggle('place-marker-badge--closed', Boolean(state.closure));
@@ -225,7 +249,9 @@ export class MapPreviewElement extends HTMLElement {
       map.addChild(
         new maps.YMapListener({
           onResize: ({ size }) => {
-            if (this.map !== map || size.x === 0 || size.y === 0) return;
+            if (this.map !== map || size.x === 0 || size.y === 0) {
+              return;
+            }
             try {
               map.update({
                 location: getPreviewLocation(data),
@@ -233,26 +259,34 @@ export class MapPreviewElement extends HTMLElement {
               });
             } catch (error) {
               this.clearMap();
-              if (message) message.hidden = false;
+              if (message) {
+                message.hidden = false;
+              }
               console.error('Map preview resize:', error);
             }
           }
         })
       );
       const control = await createOpenMapsControl(maps, data.distributionPosition ?? 'top right');
-      if (!this.isConnected || generation !== this.generation || this.map !== map) return;
+      if (!this.isConnected || generation !== this.generation || this.map !== map) {
+        return;
+      }
       controlInstalled = true;
       map.addChild(control);
       updateActions();
     } catch (error) {
-      if (!this.isConnected || generation !== this.generation) return;
+      if (!this.isConnected || generation !== this.generation) {
+        return;
+      }
       this.clearMap();
-      if (message) message.hidden = false;
+      if (message) {
+        message.hidden = false;
+      }
       console.error('Map preview:', error);
     }
   }
 
-  disconnectedCallback(): void {
+  public disconnectedCallback(): void {
     ++this.generation;
     this.clearMap();
   }

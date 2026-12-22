@@ -42,7 +42,9 @@ const compileValidators = (
   }
 
   const component = api.components?.schemas[schemaRef.slice('#/components/schemas/'.length)];
-  if (!component) throw new Error(`Missing OpenAPI component: ${schemaRef}`);
+  if (!component) {
+    throw new Error(`Missing OpenAPI component: ${schemaRef}`);
+  }
 
   // Zod resolves local $defs, so restore the component's standalone reference scope.
   const standaloneComponent = JSON.parse(

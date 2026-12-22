@@ -83,7 +83,9 @@ export const buildPublicEstimateDetails2026Json = (dataset: EstimateDetailDatase
       const sourceKey = JSON.stringify(source);
       const existingId = sourceIdsByKey.get(sourceKey);
 
-      if (existingId) return existingId;
+      if (existingId) {
+        return existingId;
+      }
 
       const id: PublicEstimateDetailSourceId = `s${sourcesById.size + 1}`;
 

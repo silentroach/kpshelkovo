@@ -155,7 +155,9 @@ export const RawPlaceSchema = z
   })
   .strict()
   .superRefine((place, ctx) => {
-    if (!place.opening_hours) return;
+    if (!place.opening_hours) {
+      return;
+    }
 
     for (const day of PLACE_WEEKDAYS) {
       const periods = place.opening_hours.periods
@@ -171,7 +173,9 @@ export const RawPlaceSchema = z
       for (let index = 1; index < periods.length; index++) {
         const previous = periods[index - 1]!;
         const current = periods[index]!;
-        if (current.opens_at > previous.closes_at) continue;
+        if (current.opens_at > previous.closes_at) {
+          continue;
+        }
 
         const touching = current.opens_at === previous.closes_at;
         ctx.addIssue({

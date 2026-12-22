@@ -37,23 +37,35 @@ summary.addEventListener('click', (event) => {
 button.addEventListener('click', () => setDesktopOpen(!dropdown.hasAttribute('data-open')));
 const hover = window.matchMedia('(hover: hover) and (pointer: fine)');
 dropdown.addEventListener('pointerenter', (event) => {
-  if (hover.matches && event.pointerType === 'mouse') setDesktopOpen(true);
+  if (hover.matches && event.pointerType === 'mouse') {
+    setDesktopOpen(true);
+  }
 });
 dropdown.addEventListener('pointerleave', (event) => {
-  if (event.pointerType === 'mouse' && !dropdown.contains(document.activeElement))
+  if (event.pointerType === 'mouse' && !dropdown.contains(document.activeElement)) {
     setDesktopOpen(false);
+  }
 });
 dropdown.addEventListener('focusout', (event) => {
-  if (!(event.relatedTarget instanceof Node) || !dropdown.contains(event.relatedTarget))
+  if (!(event.relatedTarget instanceof Node) || !dropdown.contains(event.relatedTarget)) {
     setDesktopOpen(false);
+  }
 });
 document.addEventListener('pointerdown', (event) => {
-  if (!(event.target instanceof Node)) return;
-  if (!details.contains(event.target)) setMobileOpen(false);
-  if (!dropdown.contains(event.target)) setDesktopOpen(false);
+  if (!(event.target instanceof Node)) {
+    return;
+  }
+  if (!details.contains(event.target)) {
+    setMobileOpen(false);
+  }
+  if (!dropdown.contains(event.target)) {
+    setDesktopOpen(false);
+  }
 });
 document.addEventListener('keydown', (event) => {
-  if (event.key !== 'Escape') return;
+  if (event.key !== 'Escape') {
+    return;
+  }
   if (details.open && details.contains(document.activeElement)) {
     setMobileOpen(false);
     summary.focus();
@@ -64,17 +76,26 @@ document.addEventListener('keydown', (event) => {
   }
 });
 document.querySelector('.site-header')?.addEventListener('click', (event) => {
-  if (!(event.target instanceof Element)) return;
+  if (!(event.target instanceof Element)) {
+    return;
+  }
   const link = event.target.closest('a');
   if (link) {
     event.preventDefault();
-    if (mobilePanel.contains(link)) summary.focus();
-    if (desktopPanel.contains(link)) button.focus();
+    if (mobilePanel.contains(link)) {
+      summary.focus();
+    }
+    if (desktopPanel.contains(link)) {
+      button.focus();
+    }
     close();
-    if (message)
+    if (message) {
       message.textContent = `Выбрано: ${link.textContent?.trim()}. В демо переход отключён.`;
+    }
   }
-  if (event.target.closest('[data-search-trigger]')) event.preventDefault();
+  if (event.target.closest('[data-search-trigger]')) {
+    event.preventDefault();
+  }
 });
 form.addEventListener('change', () => {
   close();

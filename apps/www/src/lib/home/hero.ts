@@ -17,7 +17,9 @@ export const getHomeHeroMode = (date = new Date()): 'day' | 'night' =>
 export const hydrateHomeHero = (root: ParentNode = document, date = new Date()): void => {
   const shell = root.querySelector('[data-home-hero-mode]');
   const image = root.querySelector('[data-home-hero-image]');
-  if (!(image instanceof HTMLImageElement)) return;
+  if (!(image instanceof HTMLImageElement)) {
+    return;
+  }
 
   const mode = getHomeHeroMode(date);
   const src = image.dataset[`${mode}Src`];
@@ -28,8 +30,12 @@ export const hydrateHomeHero = (root: ParentNode = document, date = new Date()):
   }
 
   if (src && srcset) {
-    if (image.srcset !== srcset) image.srcset = srcset;
-    if (image.getAttribute('src') !== src) image.src = src;
+    if (image.srcset !== srcset) {
+      image.srcset = srcset;
+    }
+    if (image.getAttribute('src') !== src) {
+      image.src = src;
+    }
     image.hidden = false;
   }
 };

@@ -47,7 +47,9 @@ describe('editorial map HTML', () => {
     const block = appendEditorialMapCaptions(parseMarkdownFragment(source), 'placement').find(
       (node) => node.type === 'code'
     );
-    if (block?.type !== 'code') throw new Error('missing map block');
+    if (block?.type !== 'code') {
+      throw new Error('missing map block');
+    }
     const companion = RawEditorialGeometrySchema.parse(JSON.parse(block.value));
     expect([
       html.features[0]?.captionPosition,

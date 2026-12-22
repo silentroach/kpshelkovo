@@ -48,7 +48,9 @@ function inside(rings: Rings, x: number, y: number) {
     for (let i = 1; i < ring.length; i++) {
       const [a, b] = ring[i - 1]!;
       const [c, d] = ring[i]!;
-      if (b > y !== d > y && x < a + ((y - b) * (c - a)) / (d - b)) hit = !hit;
+      if (b > y !== d > y && x < a + ((y - b) * (c - a)) / (d - b)) {
+        hit = !hit;
+      }
     }
   }
   return hit;
@@ -64,7 +66,9 @@ function dimensions(scheme: BuyRow['scheme'], project: (point: Point) => Point, 
     const [a, b] = project(start);
     const [c, d] = project(end);
     const length = Math.hypot(c - a, d - b);
-    if (length < 26 || labels.length === 8) break;
+    if (length < 26 || labels.length === 8) {
+      break;
+    }
     const dx = (c - a) / length;
     const dy = (d - b) / length;
     const mx = (a + c) / 2;
@@ -77,7 +81,9 @@ function dimensions(scheme: BuyRow['scheme'], project: (point: Point) => Point, 
     const rx = radius * Math.abs(dx) + 9 * Math.abs(dy);
     const ry = radius * Math.abs(dy) + 9 * Math.abs(dx);
     const box = { x, y, rx, ry };
-    if (overlaps(labels, box) || inside(rings, x, y)) continue;
+    if (overlaps(labels, box) || inside(rings, x, y)) {
+      continue;
+    }
     const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
     labels.push({
       ...box,
@@ -114,17 +120,23 @@ function neighborLabel(rings: Rings, text: string, boxes: readonly LabelBox[]) {
       y <= Math.min(108, frame.y + frame.height / 2) - ry;
       y += 3
     ) {
-      if (!inside(rings, x, y)) continue;
+      if (!inside(rings, x, y)) {
+        continue;
+      }
       // The mask fades around ±136 by ±90. Give its fringe less weight.
       const visibility = Math.abs(x) <= 136 && Math.abs(y) <= 90 ? 1 : 0.2;
       sumX += x * visibility;
       sumY += y * visibility;
       weight += visibility;
       const box = { x, y, rx, ry };
-      if (!overlaps(boxes, box) && fits(rings, box)) candidates.push(box);
+      if (!overlaps(boxes, box) && fits(rings, box)) {
+        candidates.push(box);
+      }
     }
   }
-  if (!candidates.length) return;
+  if (!candidates.length) {
+    return;
+  }
   const cx = sumX / weight;
   const cy = sumY / weight;
   let best: LabelBox | undefined;
@@ -133,7 +145,9 @@ function neighborLabel(rings: Rings, text: string, boxes: readonly LabelBox[]) {
   for (const box of candidates) {
     const { x, y } = box;
     const offset = Math.hypot(x - cx, y - cy);
-    if (offset >= bestScore) continue;
+    if (offset >= bestScore) {
+      continue;
+    }
     // Prefer a clear margin, relaxing it only when the fragment is too small.
     let padding = margin;
     while (padding > 0) {
@@ -145,8 +159,9 @@ function neighborLabel(rings: Rings, text: string, boxes: readonly LabelBox[]) {
         Math.abs(y) + padded.ry <= 102 &&
         !overlaps(boxes, gap) &&
         fits(rings, padded)
-      )
+      ) {
         break;
+      }
       padding -= 2;
     }
     const score = offset + 2 * (margin - padding);
@@ -173,7 +188,9 @@ export function schemeLayout(scheme: BuyRow['scheme']) {
     }
     const text = neighbor.code.slice(4);
     const label = neighborLabel(projected, text, boxes);
-    if (label) boxes.push(label);
+    if (label) {
+      boxes.push(label);
+    }
     return {
       code: neighbor.code,
       status: neighbor.status,

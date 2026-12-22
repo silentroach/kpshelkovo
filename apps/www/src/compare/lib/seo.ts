@@ -40,14 +40,18 @@ const cleanCompanyName = (title: string): string =>
 
 const companyTitle = (settlement: Settlement): string | undefined => {
   const company = settlement.managementCompany;
-  if (!company) return;
+  if (!company) {
+    return;
+  }
 
   return company.title;
 };
 
 const companyName = (settlement: Settlement): string | undefined => {
   const title = companyTitle(settlement);
-  if (!title) return;
+  if (!title) {
+    return;
+  }
 
   const name = cleanCompanyName(title);
   return name || undefined;
@@ -56,7 +60,9 @@ const companyName = (settlement: Settlement): string | undefined => {
 const companyDescription = (settlement: Settlement): string | undefined => {
   const name = companyName(settlement);
 
-  if (!name || name.length > SHORT_COMPANY_LENGTH) return;
+  if (!name || name.length > SHORT_COMPANY_LENGTH) {
+    return;
+  }
 
   return `Обслуживает ${name}.`;
 };
@@ -65,9 +71,15 @@ const deltaDescription = (
   settlement: Settlement,
   comparison: ComparisonResult | undefined
 ): string | undefined => {
-  if (settlement.isBaseline) return 'Базовый поселок для сравнения.';
-  if (!comparison) return;
-  if (comparison.tariffDelta === 0) return 'Тариф как в Шелково.';
+  if (settlement.isBaseline) {
+    return 'Базовый поселок для сравнения.';
+  }
+  if (!comparison) {
+    return;
+  }
+  if (comparison.tariffDelta === 0) {
+    return 'Тариф как в Шелково.';
+  }
 
   return `${comparison.isCheaper ? 'Дешевле' : 'Дороже'} Шелково на ${formatCurrency(Math.abs(comparison.tariffDelta))}/сотка.`;
 };

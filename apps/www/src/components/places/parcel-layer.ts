@@ -37,12 +37,20 @@ const updateLabel = (label: ParcelLabel, item: ParcelMapItem, zoom: number): voi
     zoom >= DETAILS_MIN_ZOOM &&
     !item.listing &&
     (item.status === 'available' || item.status === 'reserved');
-  if (label.expanded === expanded) return;
+  if (label.expanded === expanded) {
+    return;
+  }
   label.expanded = expanded;
-  for (const row of label.button.querySelectorAll('.parcel-map-label__detail')) row.remove();
+  for (const row of label.button.querySelectorAll('.parcel-map-label__detail')) {
+    row.remove();
+  }
   const details: string[] = [];
-  if (item.house) details.push('с домом');
-  if (item.listing) details.push('частная продажа');
+  if (item.house) {
+    details.push('с домом');
+  }
+  if (item.listing) {
+    details.push('частная продажа');
+  }
   if (expanded) {
     for (const [value, className] of [
       [
@@ -54,7 +62,9 @@ const updateLabel = (label: ParcelLabel, item: ParcelMapItem, zoom: number): voi
         'parcel-map-label__area'
       ]
     ] as const) {
-      if (!value) continue;
+      if (!value) {
+        continue;
+      }
       const row = document.createElement('span');
       row.className = `parcel-map-label__detail ${className}`;
       row.textContent = value;
@@ -108,7 +118,9 @@ export const createParcelLayer = (
     const value =
       getComputedStyle(container).getPropertyValue(name).trim() ||
       document.documentElement.style.getPropertyValue(name).trim();
-    if (!value) throw new Error(`Не найден цвет карты ${name}`);
+    if (!value) {
+      throw new Error(`Не найден цвет карты ${name}`);
+    }
     return value;
   };
   const normalStyle = (item: ParcelMapItem): DrawingStyle => {
@@ -156,16 +168,24 @@ export const createParcelLayer = (
 
   const refreshOutline = (): void => {
     const revision = ++outlineRevision;
-    if (outline) map.removeChild(outline);
+    if (outline) {
+      map.removeChild(outline);
+    }
     outline = undefined;
-    if (destroyed || !outlineEnabled) return;
+    if (destroyed || !outlineEnabled) {
+      return;
+    }
     const geometries = [...itemsByPart.values()].flatMap((items) =>
       items.filter((item) => membership.has(item.code)).map((item) => item.geometry)
     );
-    if (!geometries.length) return;
+    if (!geometries.length) {
+      return;
+    }
     void import('./parcel-set-outline').then(
       ({ createParcelSetOutline }) => {
-        if (destroyed || outlineRevision !== revision) return;
+        if (destroyed || outlineRevision !== revision) {
+          return;
+        }
         try {
           const feature = createParcelSetOutline(sdk, geometries, token('--parcel-map-set'));
           map.addChild(feature);
@@ -176,20 +196,28 @@ export const createParcelLayer = (
         }
       },
       () => {
-        if (!destroyed && outlineRevision === revision) onOutlineError?.(true);
+        if (!destroyed && outlineRevision === revision) {
+          onOutlineError?.(true);
+        }
       }
     );
   };
 
   const clearSelection = (notify = true): void => {
-    if (!selected) return;
+    if (!selected) {
+      return;
+    }
     features.get(selected.code)?.update({ style: baseStyle(selected) });
     selected = undefined;
-    if (notify) onSelectionChange();
+    if (notify) {
+      onSelectionChange();
+    }
   };
 
   const select = (item: ParcelMapItem, source?: HTMLButtonElement): void => {
-    if (selected?.code !== item.code) clearSelection(false);
+    if (selected?.code !== item.code) {
+      clearSelection(false);
+    }
     selected = item;
     features.get(item.code)?.update({ style: selectedStyle() });
     onSelectionChange(item, source);
@@ -198,7 +226,9 @@ export const createParcelLayer = (
   const updateViewport = (zoom: number, bounds: LngLatBounds): void => {
     viewportZoom = zoom;
     viewportBounds = bounds;
-    if (!itemsByPart.size || destroyed) return;
+    if (!itemsByPart.size || destroyed) {
+      return;
+    }
 
     container.classList.toggle('parcel-labels--compact', zoom < PARCEL_LABEL_NORMAL_ZOOM);
     const visible = new Set<string>();
@@ -209,10 +239,12 @@ export const createParcelLayer = (
         getCameraMargin(),
         map.projection
       );
-      for (const items of itemsByPart.values())
+      for (const items of itemsByPart.values()) {
         for (const item of items) {
           const [lng, lat] = item.labelCoordinates;
-          if (lng < west || lng > east || lat < south || lat > north) continue;
+          if (lng < west || lng > east || lat < south || lat > north) {
+            continue;
+          }
           visible.add(item.code);
           const existing = labels.get(item.code);
           if (existing) {
@@ -222,13 +254,19 @@ export const createParcelLayer = (
           const button = document.createElement('button');
           button.type = 'button';
           button.className = 'parcel-map-label';
-          if (item.status === 'unavailable') button.classList.add('parcel-map-label--unavailable');
+          if (item.status === 'unavailable') {
+            button.classList.add('parcel-map-label--unavailable');
+          }
           const text = document.createElement('span');
           text.className = 'parcel-map-label__number';
-          if (item.multipleCadastralParcels) text.classList.add('parcel-map-label__number--group');
+          if (item.multipleCadastralParcels) {
+            text.classList.add('parcel-map-label__number--group');
+          }
           text.textContent = formatParcelLabel(item);
           for (const kind of ['house', 'listing'] as const) {
-            if (!item[kind]) continue;
+            if (!item[kind]) {
+              continue;
+            }
             const icon = document.createElement('span');
             icon.className = `parcel-map-icon--${kind}`;
             icon.setAttribute('aria-hidden', 'true');
@@ -245,10 +283,13 @@ export const createParcelLayer = (
           updateLabel(label, item, zoom);
           map.addChild(marker);
         }
+      }
     }
 
     for (const [code, label] of labels) {
-      if (visible.has(code)) continue;
+      if (visible.has(code)) {
+        continue;
+      }
       map.removeChild(label.marker);
       labels.delete(code);
     }
@@ -256,17 +297,23 @@ export const createParcelLayer = (
 
   const disable = (part: ParcelPart, finishSelection = true): void => {
     const items = itemsByPart.get(part);
-    if (!items) return;
+    if (!items) {
+      return;
+    }
     if (selected?.part === part) {
       clearSelection(finishSelection);
     }
     itemsByPart.delete(part);
     for (const item of items) {
       const feature = features.get(item.code);
-      if (feature) map.removeChild(feature);
+      if (feature) {
+        map.removeChild(feature);
+      }
       features.delete(item.code);
       const label = labels.get(item.code);
-      if (label) map.removeChild(label.marker);
+      if (label) {
+        map.removeChild(label.marker);
+      }
       labels.delete(item.code);
     }
     refreshOutline();
@@ -274,7 +321,9 @@ export const createParcelLayer = (
 
   return {
     enable(part, parcels) {
-      if (destroyed || itemsByPart.has(part)) return;
+      if (destroyed || itemsByPart.has(part)) {
+        return;
+      }
       itemsByPart.set(part, parcels);
       try {
         for (const item of parcels) {
@@ -296,26 +345,36 @@ export const createParcelLayer = (
     },
     disable,
     clearSelection: () => {
-      if (!destroyed) clearSelection();
+      if (!destroyed) {
+        clearSelection();
+      }
     },
     setMembership(codes, enabled = false) {
-      if (destroyed) return;
+      if (destroyed) {
+        return;
+      }
       membership = new Set(codes);
       outlineEnabled = enabled;
-      for (const items of itemsByPart.values())
-        for (const item of items)
+      for (const items of itemsByPart.values()) {
+        for (const item of items) {
           features.get(item.code)?.update({
             style: selected?.code === item.code ? selectedStyle() : baseStyle(item)
           });
+        }
+      }
       refreshOutline();
     },
     focus(code) {
-      if (destroyed) return false;
+      if (destroyed) {
+        return false;
+      }
       const part = code.slice(0, 3).toLowerCase() as ParcelPart;
       const item = itemsByPart
         .get(part)
         ?.find((parcel) => parcel.code === code || parcel.aliases?.includes(code));
-      if (!item) return false;
+      if (!item) {
+        return false;
+      }
       map.update({
         location: {
           center: item.labelCoordinates,
@@ -330,7 +389,9 @@ export const createParcelLayer = (
     updateViewport,
     destroy() {
       destroyed = true;
-      for (const part of itemsByPart.keys()) disable(part, false);
+      for (const part of itemsByPart.keys()) {
+        disable(part, false);
+      }
     }
   };
 };

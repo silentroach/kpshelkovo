@@ -39,7 +39,9 @@ const bodyLink = (
   canonical: string,
   localIds: ReadonlyMap<string, string>
 ): string => {
-  if (!url.startsWith('#')) return url;
+  if (!url.startsWith('#')) {
+    return url;
+  }
   let target: string | undefined;
   try {
     target = localIds.get(decodeURIComponent(url.slice(1)));

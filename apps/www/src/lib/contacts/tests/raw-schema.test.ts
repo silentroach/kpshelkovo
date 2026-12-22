@@ -136,7 +136,9 @@ describe('RawContactSchema', () => {
       contacts: { phone: '+7 900 000-00-00' },
       reviews: [review, { ...review, summary: 'Другой текст.', published_at: '2026-05-01' }]
     });
-    if (result.success) throw new Error('duplicate review source was accepted');
+    if (result.success) {
+      throw new Error('duplicate review source was accepted');
+    }
     expect(result.error.issues).toMatchInlineSnapshot(`
       [
         {

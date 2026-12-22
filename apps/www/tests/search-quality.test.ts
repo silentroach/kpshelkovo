@@ -199,7 +199,9 @@ test('adaptive KB copies share search highlights while only one is displayed', a
   await page.goto(`${baseURL}/kb/ok/service-list/`, { waitUntil: 'domcontentloaded' });
   const title = await page.locator('.ui-adaptive__mobile li > p').first().textContent();
   const term = title?.match(/[а-яё]{3,}/iu)?.[0];
-  if (!term) throw new Error('Expected an adaptive entry title');
+  if (!term) {
+    throw new Error('Expected an adaptive entry title');
+  }
   await page.goto(`${baseURL}/kb/ok/service-list/?h=${encodeURIComponent(term)}`);
   const mobile = page.locator('.ui-adaptive__mobile').first();
   const wide = page.locator('.ui-adaptive__wide').first();
@@ -264,8 +266,11 @@ test('#355 preserves results and pagination across ClientRouter navigations', as
       await expectPage(searchDialog).toHaveAttribute('data-search-state', 'results');
       await expectPage(links).toHaveCount(8);
       const results = await readResults(searchDialog);
-      if (initial.has(query)) expect(results).toEqual(initial.get(query));
-      else initial.set(query, results);
+      if (initial.has(query)) {
+        expect(results).toEqual(initial.get(query));
+      } else {
+        initial.set(query, results);
+      }
 
       if (query === 'тариф') {
         await links.last().scrollIntoViewIfNeeded();
@@ -303,7 +308,9 @@ test.each(['initial', 'pagination'] as const)(
       const engineRequests: string[] = [];
       let documents = 0;
       page.on('request', (request) => {
-        if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documents += 1;
+        if (request.isNavigationRequest() && request.frame() === page.mainFrame()) {
+          documents += 1;
+        }
         if (
           /\/search\/.*(?:pagefind\.js|pagefind-entry\.json|wasm\.[^/]+\.pagefind|\.pf_meta)(?:\?[^#]*)?$/u.test(
             request.url()
@@ -526,7 +533,9 @@ test('status, #224 events, #372 KB and news archive indexing policy in the produ
     expect(sitemap).not.toMatch(/\/status\/(?:incidents|calendar|history)\//u);
 
     for (const event of data.incidents) {
-      if (!event.html_url) continue;
+      if (!event.html_url) {
+        continue;
+      }
       const path = new URL(event.html_url).pathname;
       const html = await (await page.request.get(`${baseURL}${path}`)).text();
 

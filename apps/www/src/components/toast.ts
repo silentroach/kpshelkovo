@@ -12,7 +12,9 @@ export function showToast(container: HTMLElement, message: string) {
   const toast = container.matches('[data-toast]')
     ? container
     : container.querySelector<HTMLElement>('[data-toast]');
-  if (!toast) return;
+  if (!toast) {
+    return;
+  }
 
   clearToast();
   active = toast;

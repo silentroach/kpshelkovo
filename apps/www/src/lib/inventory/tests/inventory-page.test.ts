@@ -60,7 +60,9 @@ beforeEach(() => {
 describe('inventory HTML pages', () => {
   it('keeps the offer target when its visible title and price change', async () => {
     const offer = fixture.data?.offers.find((item) => item.id === 'paid');
-    if (!offer) throw new Error('fixture offer missing');
+    if (!offer) {
+      throw new Error('fixture offer missing');
+    }
     const page = parse(
       await (
         await createAstroContainer()
@@ -226,7 +228,9 @@ describe('inventory HTML pages', () => {
         })
       );
       const main = page.querySelector('main');
-      if (!main) throw new Error('detail main missing');
+      if (!main) {
+        throw new Error('detail main missing');
+      }
       const sequence = [
         ...main.querySelectorAll(
           'a[href^="tel:"], a[href^="mailto:"], figure, .inventory-detail__description .ui-prose'
@@ -343,7 +347,9 @@ describe('inventory HTML pages', () => {
       ['boris', boris]
     ] as const) {
       const owner = fixture.data?.byOwner.get(ownerId);
-      if (!owner) throw new Error('fixture owner missing');
+      if (!owner) {
+        throw new Error('fixture owner missing');
+      }
       expect(page.querySelector('main nav [aria-current="page"]')?.textContent).toContain(
         owner.name
       );

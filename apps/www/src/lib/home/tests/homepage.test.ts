@@ -58,7 +58,9 @@ const renderHome = async () => {
   const container = await createAstroContainer();
   document.body.innerHTML = await container.renderToString(HomePage);
   const main = document.querySelector('main');
-  if (!main) throw new Error('Expected homepage main');
+  if (!main) {
+    throw new Error('Expected homepage main');
+  }
   return main;
 };
 

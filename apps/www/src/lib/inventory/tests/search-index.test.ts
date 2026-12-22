@@ -80,7 +80,9 @@ describe('inventory Pagefind corpus lifecycle', () => {
       const created = await pagefind.createIndex({ rootSelector: '[data-pagefind-root]' });
       expect(created.errors).toEqual([]);
       const index = created.index;
-      if (!index) throw new Error('Pagefind did not create the fixture index');
+      if (!index) {
+        throw new Error('Pagefind did not create the fixture index');
+      }
       try {
         // A real corpus keeps other searchable pages when the last offer is removed.
         // Pagefind's global data-pagefind-body rule is applied during getFiles().
@@ -106,7 +108,9 @@ describe('inventory Pagefind corpus lifecycle', () => {
         const files = await index.getFiles();
         expect(files.errors).toEqual([]);
         const manifest = files.files.find((file) => file.path === 'pagefind-entry.json');
-        if (!manifest) throw new Error('Pagefind did not return the fixture manifest');
+        if (!manifest) {
+          throw new Error('Pagefind did not return the fixture manifest');
+        }
         pageCounts.push(
           manifestSchema.parse(JSON.parse(new TextDecoder().decode(manifest.content))).languages.ru
             .page_count

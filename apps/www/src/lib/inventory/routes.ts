@@ -16,7 +16,9 @@ export const inventoryMarkdownUrl = (): string => withBase(inventoryMarkdownPath
 export const inventoryCanonical = (): string => canon(inventoryPath());
 
 export const inventoryOwnerPath = ({ id }: InventoryOwnerRouteInput): string => {
-  if (!isInventoryId(id)) throw new Error(`inventory owner id "${id}" is invalid`);
+  if (!isInventoryId(id)) {
+    throw new Error(`inventory owner id "${id}" is invalid`);
+  }
   return `${inventoryPath()}owners/${id}/`;
 };
 export const inventoryOwnerMarkdownPath = (input: InventoryOwnerRouteInput): string =>
@@ -29,18 +31,23 @@ export const inventoryOwnerCanonical = (input: InventoryOwnerRouteInput): string
   canon(inventoryOwnerPath(input));
 
 export const inventoryGroupPath = ({ group }: InventoryGroupRouteInput): string => {
-  if (!isInventoryGroup(group)) throw new Error(`inventory group "${group}" is invalid`);
+  if (!isInventoryGroup(group)) {
+    throw new Error(`inventory group "${group}" is invalid`);
+  }
   return `${inventoryPath()}${group}/`;
 };
 
 export const inventoryKindPath = (input: InventoryKindRouteInput): string => {
-  if (!isInventoryId(input.id)) throw new Error(`inventory kind id "${input.id}" is invalid`);
+  if (!isInventoryId(input.id)) {
+    throw new Error(`inventory kind id "${input.id}" is invalid`);
+  }
   return `${inventoryGroupPath(input)}${input.id}/`;
 };
 
 export const inventoryOfferPath = (input: InventoryOfferRouteInput): string => {
-  if (!isInventoryId(input.offerId))
+  if (!isInventoryId(input.offerId)) {
     throw new Error(`inventory offer id "${input.offerId}" is invalid`);
+  }
   return `${inventoryKindPath(input)}${input.offerId}/`;
 };
 
@@ -69,7 +76,9 @@ export const inventoryOfferMarkdownUrl = (input: InventoryOfferRouteInput): stri
 export const inventoryOfferCanonical = (input: InventoryOfferRouteInput): string =>
   canon(inventoryOfferPath(input));
 export const inventoryOfferAnchor = (id: string): string => {
-  if (!isInventoryId(id)) throw new Error(`inventory offer id "${id}" is invalid`);
+  if (!isInventoryId(id)) {
+    throw new Error(`inventory offer id "${id}" is invalid`);
+  }
   return `offer-${id}`;
 };
 

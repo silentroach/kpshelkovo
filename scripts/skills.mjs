@@ -44,12 +44,18 @@ export function hashSkill(directory) {
   const collect = (path) => {
     for (const entry of readdirSync(path, { withFileTypes: true })) {
       const file = join(path, entry.name);
-      if (entry.isSymbolicLink()) throw new Error(`Unexpected skill symlink: ${file}`);
-      if (entry.name === 'metadata.json') continue;
-      if (entry.isDirectory() && ['.git', '__pycache__', '__pypackages__'].includes(entry.name))
+      if (entry.isSymbolicLink()) {
+        throw new Error(`Unexpected skill symlink: ${file}`);
+      }
+      if (entry.name === 'metadata.json') {
         continue;
-      if (entry.isDirectory()) collect(file);
-      else if (entry.isFile()) {
+      }
+      if (entry.isDirectory() && ['.git', '__pycache__', '__pypackages__'].includes(entry.name)) {
+        continue;
+      }
+      if (entry.isDirectory()) {
+        collect(file);
+      } else if (entry.isFile()) {
         files.push({
           path: Buffer.from(relative(directory, file).replaceAll('\\', '/')),
           content: readFileSync(file)
@@ -61,8 +67,9 @@ export function hashSkill(directory) {
   const hash = createHash('sha256');
   for (const file of files.sort((a, b) => Buffer.compare(a.path, b.path))) {
     let content = file.content;
-    if (!content.includes(0) && content.includes('\r\n'))
+    if (!content.includes(0) && content.includes('\r\n')) {
       content = Buffer.from(content.toString('latin1').replaceAll('\r\n', '\n'), 'latin1');
+    }
     hash.update(file.path).update('\0').update(String(content.length)).update('\0').update(content);
   }
   return hash.digest('hex');
@@ -71,7 +78,9 @@ export function hashSkill(directory) {
 export function verifySkillHashes(directory, skills, owned = new Set()) {
   for (const [name, entry] of Object.entries(skills)) {
     const installed = join(directory, name);
-    if (!existsSync(join(installed, 'SKILL.md'))) throw new Error(`Missing skill: ${name}`);
+    if (!existsSync(join(installed, 'SKILL.md'))) {
+      throw new Error(`Missing skill: ${name}`);
+    }
     if (lstatSync(installed).isSymbolicLink() || hashSkill(installed) !== entry.computedHash) {
       throw new Error(`Skill content differs from skills-lock.json: ${name}`);
     }
@@ -86,7 +95,9 @@ export function verifySkillHashes(directory, skills, owned = new Set()) {
   const extras = readdirSync(directory).filter(
     (name) => !owned.has(name) && !Object.keys(skills).includes(name)
   );
-  if (extras.length) throw new Error(`Unexpected skills: ${extras.join(', ')}`);
+  if (extras.length) {
+    throw new Error(`Unexpected skills: ${extras.join(', ')}`);
+  }
 }
 
 export function verifyOpenCodeSkills(directory) {
@@ -99,8 +110,9 @@ export function verifyOpenCodeSkills(directory) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const mode = process.argv[2];
-  if (!['install', 'check'].includes(mode))
+  if (!['install', 'check'].includes(mode)) {
     throw new Error('Use: node scripts/skills.mjs install|check');
+  }
   const lock = lockSchema.parse(JSON.parse(readFileSync(join(root, 'skills-lock.json'), 'utf8')));
   const names = Object.keys(lock.skills);
   const tracked = execFileSync('git', ['ls-files', '-z', '--', '.agents/skills'], {
@@ -113,18 +125,23 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       .filter(Boolean)
       .map((path) => path.split('/')[2])
   );
-  for (const name of names)
-    if (owned.has(name)) throw new Error(`Skill is both project-owned and external: ${name}`);
+  for (const name of names) {
+    if (owned.has(name)) {
+      throw new Error(`Skill is both project-owned and external: ${name}`);
+    }
+  }
   const local = join(root, '.agents/skills');
   for (const name of owned) {
-    if (!existsSync(join(local, name, 'SKILL.md')))
+    if (!existsSync(join(local, name, 'SKILL.md'))) {
       throw new Error(`Missing project-owned skill: ${name}`);
+    }
   }
   verifyGeneratedSkills(local);
   const allowed = new Set([...owned, ...generatedSkillNames, '.openspec-target']);
   const extras = readdirSync(local).filter((name) => !allowed.has(name) && !names.includes(name));
-  if (extras.length)
+  if (extras.length) {
     throw new Error(`Remove unconfigured project skills first: ${extras.join(', ')}`);
+  }
   verifyOpenCodeSkills(root);
   if (mode === 'install') {
     const temp = mkdtempSync(join(tmpdir(), 'shelkovo-skills-'));
@@ -171,8 +188,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       verifySkillHashes(staged, lock.skills);
       for (const name of names) {
         const destination = join(local, name);
-        if (existsSync(destination) && lstatSync(destination).isSymbolicLink())
+        if (existsSync(destination) && lstatSync(destination).isSymbolicLink()) {
           throw new Error(`Unexpected skill symlink: ${destination}`);
+        }
         rmSync(destination, { recursive: true, force: true });
         cpSync(join(staged, name), destination, { recursive: true });
       }

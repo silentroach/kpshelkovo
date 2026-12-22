@@ -41,7 +41,9 @@ export const sortParcelFeatures = (
 
 const canonicalCode = (part: string, id: string): string => {
   const code = `${part.toUpperCase()}-${id.replaceAll('А', 'A').replaceAll('К', 'K')}`;
-  if (!PARCEL_CODE.test(code)) throw new Error(`unsupported plot designation "${part}/${id}"`);
+  if (!PARCEL_CODE.test(code)) {
+    throw new Error(`unsupported plot designation "${part}/${id}"`);
+  }
   return code;
 };
 
@@ -57,7 +59,9 @@ export const mapGenplanSnapshot = (snapshot: GenplanSnapshot): MappedGenplanSnap
   const codes = new Set<string>();
   const plots = snapshot.plots.map((plot): MappedGenplanPlot => {
     const code = canonicalCode(snapshot.part, plot.id);
-    if (codes.has(code)) throw new Error(`duplicate canonical plot code "${code}"`);
+    if (codes.has(code)) {
+      throw new Error(`duplicate canonical plot code "${code}"`);
+    }
     codes.add(code);
 
     return {

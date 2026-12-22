@@ -31,6 +31,8 @@
   ],
   "jsPlugins": [{ "name": "local", "specifier": "./tools/oxlint/index.ts" }],
   "rules": {
+    "curly": ["error", "all"],
+    "typescript/explicit-member-accessibility": ["error", { "accessibility": "explicit" }],
     "local/no-conditional-empty-object-spread": "error"
   },
   "overrides": [

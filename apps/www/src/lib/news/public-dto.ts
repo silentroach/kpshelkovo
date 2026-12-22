@@ -184,7 +184,9 @@ const toPublicAttachment = (item: NewsAttachment): NewsPublicAttachment => ({
 });
 
 function toPublicEvent(item: NewsEvent): NewsPublicEvent | undefined {
-  if (item.timePrecision !== 'datetime' || !item.icsUrl) return;
+  if (item.timePrecision !== 'datetime' || !item.icsUrl) {
+    return;
+  }
   const mapUrl = buildEventMapUrl(item);
 
   return {

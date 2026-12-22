@@ -17,18 +17,25 @@ export const formatPlaceClosureLabel = (
   const prefix = active ? 'Временно закрыто ' : '';
   const from = active ? 'с' : 'С';
   const start = dateWithTime(startIso, startDate);
-  if (!endIso) return `${prefix}${from} ${start}`;
+  if (!endIso) {
+    return `${prefix}${from} ${start}`;
+  }
 
   const startTime = startIso.slice(11, 16);
   const endTime = endIso.slice(11, 16);
   const endDate = formatDate(endIso, buildDate);
   if (startDate === endDate) {
-    if (startTime && endTime) return `${prefix}${startDate}, с ${startTime} до ${endTime}`;
-    if (!startTime && !endTime) return `${prefix}${active ? 'на ' : ''}${startDate}`;
+    if (startTime && endTime) {
+      return `${prefix}${startDate}, с ${startTime} до ${endTime}`;
+    }
+    if (!startTime && !endTime) {
+      return `${prefix}${active ? 'на ' : ''}${startDate}`;
+    }
   }
 
-  if (!active && !startTime && !endTime && startIso.slice(0, 7) === endIso.slice(0, 7))
+  if (!active && !startTime && !endTime && startIso.slice(0, 7) === endIso.slice(0, 7)) {
     return `${Number(startIso.slice(8, 10))}–${endDate} включительно`;
+  }
 
   return endTime
     ? `${prefix}${from} ${start} до ${endTime} ${endDate}`

@@ -22,7 +22,9 @@ const explorerPayloadUrl = explorerSnapshot.url;
 
 const cards = [...list].sort((a, b) => {
   const d = b.rating - a.rating;
-  if (d !== 0) return d;
+  if (d !== 0) {
+    return d;
+  }
   return a.shortName.localeCompare(b.shortName, 'ru');
 });
 

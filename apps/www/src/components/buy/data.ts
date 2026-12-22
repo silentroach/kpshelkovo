@@ -23,7 +23,9 @@ const buildBuySnapshot = async () => {
     const result: Record<string, number> = {};
     for (const status of ['open', 'closed'] as const) {
       const gate = gates[status];
-      if (!gate) continue;
+      if (!gate) {
+        continue;
+      }
       const key = gate.slug.replace(/-checkpoint$/, '');
       checkpoints[key] ??= { name: gate.name, open: status === 'open' };
       result[key] = Math.round(gate.meters);

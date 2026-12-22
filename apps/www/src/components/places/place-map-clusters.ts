@@ -23,7 +23,9 @@ export function createPlaceClusters({
   let clusterFocusClusterRendered = false;
   const cancelClusterFocus = (): void => {
     clusterFocusObserver?.disconnect();
-    if (clusterFocusFrame !== undefined) window.cancelAnimationFrame(clusterFocusFrame);
+    if (clusterFocusFrame !== undefined) {
+      window.cancelAnimationFrame(clusterFocusFrame);
+    }
     clusterFocusObserver = undefined;
     clusterFocusFrame = undefined;
     pendingClusterFocusId = undefined;
@@ -33,10 +35,14 @@ export function createPlaceClusters({
   };
 
   const restoreClusterFocus = (): void => {
-    if (pendingClusterFocusId === undefined) return;
+    if (pendingClusterFocusId === undefined) {
+      return;
+    }
 
     // The SDK can remove a focused cluster before inserting its replacement.
-    if (document.activeElement === document.body) mapContainer.focus({ preventScroll: true });
+    if (document.activeElement === document.body) {
+      mapContainer.focus({ preventScroll: true });
+    }
     if (
       document.activeElement !== mapContainer &&
       document.activeElement !== pendingClusterSource
@@ -53,7 +59,9 @@ export function createPlaceClusters({
       return;
     }
 
-    if (!clusterFocusClusterRendered) return;
+    if (!clusterFocusClusterRendered) {
+      return;
+    }
     const clusters = mapContainer.querySelectorAll<HTMLButtonElement>('.place-map-cluster');
     const cluster = Array.from(clusters).find((candidate) =>
       candidate.dataset.placeIds?.split(' ').includes(id)
@@ -98,8 +106,9 @@ export function createPlaceClusters({
       pendingClusterFocusId !== undefined &&
       event.target !== mapContainer &&
       event.target !== pendingClusterSource
-    )
+    ) {
       cancelClusterFocus();
+    }
   };
 
   document.addEventListener('pointerdown', cancelClusterFocus, { capture: true, signal });
@@ -108,7 +117,9 @@ export function createPlaceClusters({
   mapContainer.addEventListener(
     'keydown',
     (event) => {
-      if (event.key !== 'Tab') return;
+      if (event.key !== 'Tab') {
+        return;
+      }
       if (!event.shiftKey && event.target === mapContainer && pendingClusterSource?.isConnected) {
         event.preventDefault();
         return;
@@ -129,7 +140,9 @@ export function createPlaceClusters({
           .map(({ features }) => String(features[0]!.id))
       );
       onVisibleMarkers(visibleMarkers);
-      if (clusterFocusFrame !== undefined) window.cancelAnimationFrame(clusterFocusFrame);
+      if (clusterFocusFrame !== undefined) {
+        window.cancelAnimationFrame(clusterFocusFrame);
+      }
       clusterFocusFrame = undefined;
       clusterFocusMarkerRendered =
         pendingClusterFocusId !== undefined && visibleMarkers.has(String(pendingClusterFocusId));
@@ -152,7 +165,9 @@ export function createPlaceClusters({
     marker: (feature) => {
       const content = getMarker(String(feature.id));
 
-      if (!content) throw new Error(`Не найден маркер места ${feature.id}`);
+      if (!content) {
+        throw new Error(`Не найден маркер места ${feature.id}`);
+      }
 
       return new YMapMarker({ coordinates: feature.geometry.coordinates }, content);
     },

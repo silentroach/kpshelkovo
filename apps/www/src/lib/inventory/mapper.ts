@@ -57,8 +57,12 @@ export const mapRawInventoryOwner = (
 });
 
 export const mapRawInventoryPrice = (price: RawInventoryOffer['price']): InventoryPrice => {
-  if (price === undefined) return { type: 'negotiable' };
-  if (price === 0) return { type: 'free' };
+  if (price === undefined) {
+    return { type: 'negotiable' };
+  }
+  if (price === 0) {
+    return { type: 'free' };
+  }
   return { type: 'fixed', value: price.value, period: price.period };
 };
 

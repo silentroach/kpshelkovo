@@ -74,7 +74,9 @@ const aggregateTotalFor = (estimateRowId: string, costBucket: EstimateDetailCost
 
   const row = estimateRowsById.get(estimateRowId);
 
-  if (row) return row.baseline.breakdown[costBucket];
+  if (row) {
+    return row.baseline.breakdown[costBucket];
+  }
 
   const section = estimateSectionsById.get(estimateRowId);
 

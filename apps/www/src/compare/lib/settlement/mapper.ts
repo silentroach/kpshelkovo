@@ -25,19 +25,29 @@ import type {
 } from './types';
 
 const mapTariffUnit = (unit: RawTariffUnit): TariffUnit => {
-  if (unit === 'rub_per_sotka') return 'perSotka';
-  if (unit === 'rub_per_lot') return 'perLot';
-  if (unit === 'rub_fixed') return 'fixed';
+  if (unit === 'rub_per_sotka') {
+    return 'perSotka';
+  }
+  if (unit === 'rub_per_lot') {
+    return 'perLot';
+  }
+  if (unit === 'rub_fixed') {
+    return 'fixed';
+  }
   throw new Error(`Unsupported raw tariff unit: ${unit}`);
 };
 
 const mapRoadType = (road: RawRoadType): RoadType => {
-  if (road === 'partial_asphalt') return 'partlyAsphalt';
+  if (road === 'partial_asphalt') {
+    return 'partlyAsphalt';
+  }
   return road;
 };
 
 const mapVideoSurveillance = (value: RawVideoSurveillance): VideoSurveillance => {
-  if (value === 'checkpoint_only') return 'checkpointOnly';
+  if (value === 'checkpoint_only') {
+    return 'checkpointOnly';
+  }
   return value;
 };
 
@@ -71,8 +81,12 @@ const mapTariff = (tariff: RawTariff, averageLot?: number): Tariff => {
 };
 
 const mapManagementCompany = (company?: RawManagementCompany): ManagementCompany | undefined => {
-  if (!company) return;
-  if (typeof company === 'string') return { title: company };
+  if (!company) {
+    return;
+  }
+  if (typeof company === 'string') {
+    return { title: company };
+  }
   return company;
 };
 
@@ -113,7 +127,9 @@ const mapCommonSpaces = (item: RawCommonSpaces): CommonSpaces => ({
 });
 
 const mapLots = (lots?: RawLots): Lots | undefined => {
-  if (!lots) return;
+  if (!lots) {
+    return;
+  }
   return {
     count: lots.count,
     areaHa: lots.area_ha,

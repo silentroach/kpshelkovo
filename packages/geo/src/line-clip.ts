@@ -38,22 +38,32 @@ const edgesMeet = (a: PlanarEdge, b: PlanarEdge): boolean =>
 
 /** A closed ring has at least three nonzero edges and no self-intersections. */
 export const isSimpleClosedRing = (ring: readonly PolygonPosition[]): boolean => {
-  if (ring.length < 4) return false;
+  if (ring.length < 4) {
+    return false;
+  }
   const [x, y] = ring[0]!;
   const [lastX, lastY] = ring.at(-1)!;
-  if (x !== lastX || y !== lastY) return false;
+  if (x !== lastX || y !== lastY) {
+    return false;
+  }
 
   const edges = getRingEdges(ring);
-  if (edges.some(({ length }) => !length)) return false;
+  if (edges.some(({ length }) => !length)) {
+    return false;
+  }
   for (let i = 0; i < edges.length; i++) {
     const a = edges[i]!;
     for (let j = i + 1; j < edges.length; j++) {
       const b = edges[j]!;
       // Neighbours share one vertex, but must not turn back along one another.
       if (j === i + 1) {
-        if (onEdge(a.start, b) || onEdge(b.end, a)) return false;
+        if (onEdge(a.start, b) || onEdge(b.end, a)) {
+          return false;
+        }
       } else if (i === 0 && j === edges.length - 1) {
-        if (onEdge(a.end, b) || onEdge(b.start, a)) return false;
+        if (onEdge(a.end, b) || onEdge(b.start, a)) {
+          return false;
+        }
       } else if (edgesMeet(a, b)) {
         return false;
       }
@@ -70,9 +80,13 @@ const locatePoint = (
   const [x, y] = point;
   let odd = false;
   for (const edge of edges) {
-    if (onEdge(point, edge, tolerance)) return 'boundary';
+    if (onEdge(point, edge, tolerance)) {
+      return 'boundary';
+    }
     const [ax, ay] = edge.start;
-    if (ay > y !== edge.end[1] > y && x < ax + ((y - ay) * edge.dx) / edge.dy) odd = !odd;
+    if (ay > y !== edge.end[1] > y && x < ax + ((y - ay) * edge.dx) / edge.dy) {
+      odd = !odd;
+    }
   }
   return odd ? 'inside' : 'outside';
 };
@@ -106,10 +120,14 @@ export const createLineSplitter = (polygons: readonly PolygonCoordinates[]) => {
       const dx = b[0] - a[0];
       const dy = b[1] - a[1];
       const length = Math.hypot(dx, dy);
-      if (!length) continue;
+      if (!length) {
+        continue;
+      }
       const cuts = [1];
       const cut = (t: number): void => {
-        if (t > epsilon && t < 1 - epsilon) cuts.push(t);
+        if (t > epsilon && t < 1 - epsilon) {
+          cuts.push(t);
+        }
       };
       for (const e of edges) {
         const x = e.start[0] - a[0];
@@ -124,19 +142,25 @@ export const createLineSplitter = (polygons: readonly PolygonCoordinates[]) => {
           }
         } else {
           const alongEdge = cross(x, y, dx, dy) / det;
-          if (alongEdge >= -epsilon && alongEdge <= 1 + epsilon) cut(cross(x, y, e.dx, e.dy) / det);
+          if (alongEdge >= -epsilon && alongEdge <= 1 + epsilon) {
+            cut(cross(x, y, e.dx, e.dy) / det);
+          }
         }
       }
       cuts.sort((m, n) => m - n);
       const point = (t: number): PolygonPosition => (t === 0 ? a : [a[0] + dx * t, a[1] + dy * t]);
       let start = 0;
       for (const end of cuts) {
-        if (end - start <= epsilon) continue;
+        if (end - start <= epsilon) {
+          continue;
+        }
         const middle = point((start + end) / 2);
         const inside = polygonEdges.some((polygon) => locatePoint(polygon, middle) !== 'outside');
         if (active?.inside !== inside) {
           const from = point(start);
-          if (start) active?.line.push(from);
+          if (start) {
+            active?.line.push(from);
+          }
           active = { inside, line: [from] };
           fragments.push(active);
         }

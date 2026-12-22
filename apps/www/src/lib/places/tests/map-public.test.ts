@@ -25,7 +25,9 @@ const pondSource = readFileSync(
 const pondGeometry = parsePlaceGeometryFiles({ 'hunting-ponds.geojson': pondSource }).get(
   'hunting-ponds'
 );
-if (!pondGeometry) throw new Error('pond sidecar missing');
+if (!pondGeometry) {
+  throw new Error('pond sidecar missing');
+}
 
 const place: Place = {
   showOnMap: true,
@@ -267,7 +269,9 @@ describe('place map public DTO', () => {
     const geometry = buildPlaceMapPublicPayload([place]).places[0]?.geometry;
     const parsed = EditorialPublicGeometrySchema.parse(JSON.parse(JSON.stringify(geometry)));
     const feature = parsed.features.find((item) => item.id === 'area');
-    if (feature?.geometry.type !== 'MultiPolygon') throw new Error('pond geometry missing');
+    if (feature?.geometry.type !== 'MultiPolygon') {
+      throw new Error('pond geometry missing');
+    }
 
     expect(feature.geometry.coordinates).toHaveLength(2);
     expect(feature.geometry.coordinates[0]?.[0]?.[0]).not.toEqual([37.7488622, 55.0559004]);

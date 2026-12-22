@@ -19,14 +19,18 @@ export const nearestCheckpoints = (
   let open: CheckpointDistance | undefined;
   let closed: CheckpointDistance | undefined;
   for (const place of places) {
-    if (!checkpointSlugs.has(place.slug) || place.status !== 'existing') continue;
+    if (!checkpointSlugs.has(place.slug) || place.status !== 'existing') {
+      continue;
+    }
     const distance = {
       slug: place.slug,
       name: place.name,
       meters: calculateDistance(lat, lng, place.coordinates.lat, place.coordinates.lng) * 1000
     };
     if (place.availability === 'closed') {
-      if (!closed || distance.meters < closed.meters) closed = distance;
+      if (!closed || distance.meters < closed.meters) {
+        closed = distance;
+      }
     } else if (!open || distance.meters < open.meters) {
       open = distance;
     }

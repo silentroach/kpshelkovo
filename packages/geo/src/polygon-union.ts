@@ -8,7 +8,9 @@ export const unionPolygonGeometries = (geometries: readonly PolygonGeometry[]): 
     geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates
   );
 
-  if (polygons.length === 0) return { type: 'MultiPolygon', coordinates: [] };
+  if (polygons.length === 0) {
+    return { type: 'MultiPolygon', coordinates: [] };
+  }
 
   const result = union(
     polygons.map((polygon) => polygon.map((ring) => ring.map(([x, y]): [number, number] => [x, y])))

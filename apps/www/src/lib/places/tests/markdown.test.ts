@@ -70,7 +70,9 @@ const frontmatterSchema = z.strictObject({
 const readCard = (value: PlaceWithBacklinks) => {
   const markdown = buildPlaceMarkdown(value);
   const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/u.exec(markdown);
-  if (!match) throw new Error('Expected leading YAML frontmatter');
+  if (!match) {
+    throw new Error('Expected leading YAML frontmatter');
+  }
   return { frontmatter: frontmatterSchema.parse(parse(match[1]!)), body: match[2]! };
 };
 
@@ -275,7 +277,9 @@ describe('places Markdown', () => {
     expect(markdown).toBe(before);
     for (const ref of Object.values(card.backlinks).flat()) {
       expect(markdown).toContain(`](https://example.com${ref.markdownUrl})`);
-      if (ref.excerpt) expect(markdown).toContain(ref.excerpt);
+      if (ref.excerpt) {
+        expect(markdown).toContain(ref.excerpt);
+      }
     }
     expect({
       sharedCalendarLinks: markdown.match(

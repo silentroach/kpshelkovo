@@ -2,9 +2,13 @@ import type { BuyDetail, BuyRow, BuySummary } from './types';
 
 export const loadDetail = async (row: BuySummary): Promise<BuyRow> => {
   const response = await fetch(`/buy/details/${row.parcel.code}.json`, { cache: 'no-cache' });
-  if (!response.ok) throw new Error(String(response.status));
+  if (!response.ok) {
+    throw new Error(String(response.status));
+  }
   const detail: BuyDetail = await response.json();
-  if (detail.code !== row.parcel.code) throw new Error(detail.code);
+  if (detail.code !== row.parcel.code) {
+    throw new Error(detail.code);
+  }
   return {
     ...row,
     offer:

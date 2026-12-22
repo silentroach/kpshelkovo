@@ -3,11 +3,13 @@ import { clearToast, showToast } from './toast';
 let latestAttempt = 0;
 
 class CopyButton extends HTMLElement {
-  connectedCallback() {
+  public connectedCallback() {
     const button = this.querySelector('button');
     const manual = this.querySelector('label');
     const input = this.querySelector('input');
-    if (!button || !manual || !input) return;
+    if (!button || !manual || !input) {
+      return;
+    }
 
     button.hidden = false;
     manual.hidden = true;
@@ -24,13 +26,17 @@ class CopyButton extends HTMLElement {
       try {
         await navigator.clipboard.writeText(value);
       } catch {
-        if (!isCurrent()) return;
+        if (!isCurrent()) {
+          return;
+        }
         input.value = value;
         manual.hidden = false;
         showToast(this, 'Не удалось скопировать. Скопируйте текст вручную.');
         return;
       }
-      if (!isCurrent()) return;
+      if (!isCurrent()) {
+        return;
+      }
       manual.hidden = true;
       showToast(this, button.dataset.success ?? 'Скопировано');
     };

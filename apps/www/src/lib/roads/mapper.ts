@@ -47,15 +47,22 @@ const sortedTags = (tags: Readonly<Record<string, string>>) =>
 const normalizeRoadSnapshot = (data: RoadSnapshot): RoadSnapshot => {
   const nodes = new Set(data.nodes.map(({ id }) => id));
   const ways = new Set<number>();
-  if (nodes.size !== data.nodes.length) throw new Error('Duplicate OSM node ID');
+  if (nodes.size !== data.nodes.length) {
+    throw new Error('Duplicate OSM node ID');
+  }
 
   for (const way of data.ways) {
-    if (!isRoad(way)) throw new Error(`OSM way ${way.id} is not an included road`);
-    if (ways.has(way.id)) throw new Error(`Duplicate OSM way ${way.id}`);
+    if (!isRoad(way)) {
+      throw new Error(`OSM way ${way.id} is not an included road`);
+    }
+    if (ways.has(way.id)) {
+      throw new Error(`Duplicate OSM way ${way.id}`);
+    }
     ways.add(way.id);
     for (const nodeId of way.nodes) {
-      if (!nodes.has(nodeId))
+      if (!nodes.has(nodeId)) {
         throw new Error(`OSM way ${way.id} references missing node ${nodeId}`);
+      }
     }
   }
 
@@ -94,7 +101,9 @@ export const mapRoadSnapshot = (input: unknown): RoadSnapshot => {
     return { id, lat, lon, tags };
   });
   const { value: unmatched } = nodeTags.keys().next();
-  if (unmatched !== undefined) throw new Error(`OSM node tags reference missing node ${unmatched}`);
+  if (unmatched !== undefined) {
+    throw new Error(`OSM node tags reference missing node ${unmatched}`);
+  }
   return normalizeRoadSnapshot({
     source: data.source,
     license: data.license,
@@ -113,10 +122,14 @@ export const mapOverpassRoads = (
   capturedAt: string
 ): RoadSnapshot => {
   const status = OverpassErrorSchema.safeParse(input);
-  if (status.success && status.data.remark) throw new Error(`Overpass: ${status.data.remark}`);
+  if (status.success && status.data.remark) {
+    throw new Error(`Overpass: ${status.data.remark}`);
+  }
   const { elements, osm3s } = OverpassRoadsSchema.parse(input);
   const ways = elements.filter((element) => element.type === 'way').filter(isRoad);
-  if (!ways.length) throw new Error('Overpass returned no motor roads');
+  if (!ways.length) {
+    throw new Error('Overpass returned no motor roads');
+  }
   const referenced = new Set(ways.flatMap((way) => way.nodes));
   const capture = RoadCaptureSchema.parse({ capturedAt, bounds });
   const nodes = elements

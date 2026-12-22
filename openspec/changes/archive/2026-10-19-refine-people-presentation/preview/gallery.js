@@ -4,7 +4,9 @@ const note = document.querySelector('#note');
 const params = new URLSearchParams(location.search);
 for (const control of [profile, width]) {
   const value = params.get(control.id);
-  if ([...control.options].some((option) => option.value === value)) control.value = value;
+  if ([...control.options].some((option) => option.value === value)) {
+    control.value = value;
+  }
 }
 
 function update() {

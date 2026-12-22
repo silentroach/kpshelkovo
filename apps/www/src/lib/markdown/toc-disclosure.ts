@@ -3,9 +3,13 @@ import type { TocContainer, TocNode } from './toc-disclosure.types';
 /** Wrap the generated TOC, leaving its links and document headings untouched. */
 export const transformTocDisclosure = (nodes: readonly TocNode[]): void => {
   for (const node of nodes) {
-    if (node.type !== 'blockquote' || node.data?.hName !== 'nav') continue;
+    if (node.type !== 'blockquote' || node.data?.hName !== 'nav') {
+      continue;
+    }
     const classes = node.data.hProperties?.className;
-    if (!Array.isArray(classes) || !classes.includes('ui-markdown-toc')) continue;
+    if (!Array.isArray(classes) || !classes.includes('ui-markdown-toc')) {
+      continue;
+    }
 
     node.data.hProperties = {
       ...node.data.hProperties,

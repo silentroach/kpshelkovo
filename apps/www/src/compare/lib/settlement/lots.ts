@@ -38,47 +38,81 @@ export interface LotEstimate {
 export type LotBreakdown = LotExact | LotEstimate;
 
 const share = (value: AvailabilityStatus | undefined, yes: number, part = yes / 2): number => {
-  if (value === 'yes') return yes;
-  if (value === 'partial') return part;
+  if (value === 'yes') {
+    return yes;
+  }
+  if (value === 'partial') {
+    return part;
+  }
   return 0;
 };
 
 const road = (value?: RoadType): number => {
-  if (value === 'asphalt') return 0.9;
-  if (value === 'partlyAsphalt') return 0.8;
-  if (value === 'gravel') return 0.7;
-  if (value === 'dirt') return 0.6;
+  if (value === 'asphalt') {
+    return 0.9;
+  }
+  if (value === 'partlyAsphalt') {
+    return 0.8;
+  }
+  if (value === 'gravel') {
+    return 0.7;
+  }
+  if (value === 'dirt') {
+    return 0.6;
+  }
   return 0;
 };
 
 const drain = (value?: DrainageType): number => {
-  if (value === 'closed') return 0.25;
-  if (value === 'open') return 0.15;
+  if (value === 'closed') {
+    return 0.25;
+  }
+  if (value === 'open') {
+    return 0.15;
+  }
   return 0;
 };
 
 const note = (value?: AvailabilityStatus): string | undefined => {
-  if (value === 'yes') return 'подтверждено';
-  if (value === 'partial') return 'частично подтверждено';
+  if (value === 'yes') {
+    return 'подтверждено';
+  }
+  if (value === 'partial') {
+    return 'частично подтверждено';
+  }
   return;
 };
 
 const roadNote = (value?: RoadType): string | undefined => {
-  if (value === 'asphalt') return 'асфальт';
-  if (value === 'partlyAsphalt') return 'частично асфальт';
-  if (value === 'gravel') return 'гравий';
-  if (value === 'dirt') return 'грунт';
+  if (value === 'asphalt') {
+    return 'асфальт';
+  }
+  if (value === 'partlyAsphalt') {
+    return 'частично асфальт';
+  }
+  if (value === 'gravel') {
+    return 'гравий';
+  }
+  if (value === 'dirt') {
+    return 'грунт';
+  }
   return;
 };
 
 const drainNote = (value?: DrainageType): string | undefined => {
-  if (value === 'closed') return 'закрытая';
-  if (value === 'open') return 'открытая';
+  if (value === 'closed') {
+    return 'закрытая';
+  }
+  if (value === 'open') {
+    return 'открытая';
+  }
   return;
 };
 
 const add = (rows: LotPart[], title: string, value: number, item?: string): void => {
-  if (!value) return;
+  if (!value) {
+    return;
+  }
   rows.push({ title, value, note: item });
 };
 
@@ -97,7 +131,9 @@ export function getLotBreakdown(
     };
   }
 
-  if (!lots?.count || !lots.areaHa) return;
+  if (!lots?.count || !lots.areaHa) {
+    return;
+  }
 
   const rows: LotPart[] = [];
   add(rows, 'Дороги', road(infra?.roads), roadNote(infra?.roads));

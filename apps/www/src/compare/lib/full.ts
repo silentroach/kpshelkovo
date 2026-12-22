@@ -23,22 +23,30 @@ function round(value: number): number {
 const tariffUnit = (
   unit: Settlement['tariff']['unit']
 ): ComparePublicSettlement['tariff']['unit'] => {
-  if (unit === 'perSotka') return 'rub_per_sotka';
-  if (unit === 'perLot') return 'rub_per_lot';
+  if (unit === 'perSotka') {
+    return 'rub_per_sotka';
+  }
+  if (unit === 'perLot') {
+    return 'rub_per_lot';
+  }
   return 'rub_fixed';
 };
 
 const road = (
   value: Settlement['infrastructure']['roads']
 ): ComparePublicSettlement['infrastructure']['roads'] => {
-  if (value === 'partlyAsphalt') return 'partial_asphalt';
+  if (value === 'partlyAsphalt') {
+    return 'partial_asphalt';
+  }
   return value;
 };
 
 const video = (
   value: Settlement['infrastructure']['videoSurveillance']
 ): ComparePublicSettlement['infrastructure']['video_surveillance'] => {
-  if (value === 'checkpointOnly') return 'checkpoint_only';
+  if (value === 'checkpointOnly') {
+    return 'checkpoint_only';
+  }
   return value;
 };
 

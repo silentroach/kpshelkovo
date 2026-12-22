@@ -454,7 +454,9 @@ it('refits on resize and print resize until a SDK action, then preserves the fin
   ]);
   expect(update.mock.calls[0]?.[0].location).not.toBe(props.location);
   expect(update.mock.calls[1]?.[0].location).not.toBe(update.mock.calls[0]?.[0].location);
-  if (!('bounds' in props.location)) throw new Error('Expected initial bounds');
+  if (!('bounds' in props.location)) {
+    throw new Error('Expected initial bounds');
+  }
   expect(update.mock.calls[0]?.[0].location.bounds).not.toBe(props.location.bounds);
   expect(update.mock.calls[1]?.[0].location.bounds).not.toBe(
     update.mock.calls[0]?.[0].location.bounds

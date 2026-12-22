@@ -6,8 +6,12 @@ export const getPlaceClosurePhase = (
   closure: PlaceClosure,
   nowMs: number
 ): 'upcoming' | 'active' | 'ended' => {
-  if (nowMs < closure.start) return 'upcoming';
-  if (closure.end !== undefined && nowMs >= closure.end) return 'ended';
+  if (nowMs < closure.start) {
+    return 'upcoming';
+  }
+  if (closure.end !== undefined && nowMs >= closure.end) {
+    return 'ended';
+  }
   return 'active';
 };
 

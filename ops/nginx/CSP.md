@@ -6,7 +6,13 @@
 
 ## Подключение заголовков
 
-`kpshelkovo-online.conf` подключает файл через `include /etc/nginx/kps/security.conf` на уровне `server` и в каждом `location` со своим `add_header`. Nginx читает include при загрузке конфигурации; заголовки заданы строками, без присваивания переменных на каждом запросе. Повторный include нужен из-за правил наследования `add_header`. Параметр `always` сохраняет заголовки и на ответах с ошибками.
+`kpshelkovo-online.conf` подключает файл через `include /etc/nginx/kps/security.conf` на уровне `server` и в каждом `location` со своим `add_header`. Nginx читает include при загрузке конфигурации. Повторный include нужен из-за правил наследования `add_header`. Параметр `always` сохраняет заголовки и на ответах с ошибками.
+
+Для `/auth/callback/` и его `index.html` правило `map` задаёт `Referrer-Policy: no-referrer`, чтобы браузер не передавал `code` и `state` в `Referer` даже при запросах к самому сайту. Для остальных страниц действует `strict-origin-when-cross-origin`. Источники CSP для этого не меняются.
+
+Для `/auth/callback/` nginx записывает в `access.log` IP, время, метод, фиксированный путь `/auth/callback/?redacted`, протокол, статус, размер ответа и User-Agent. Параметры и `Referer` в запись не входят. Журнал ошибок отключён: сообщения могут содержать исходный адрес с параметрами авторизации.
+
+В `kps-api-access.log` nginx пишет исходный путь API со всеми параметрами (`$request_uri`), в том числе для ответов 404. Не передавайте в URL API токены, секреты и персональные данные. Вместо IP и User-Agent nginx ставит `-`. В конце записи идут `upstream`, `upstream_status` и `duration`. Для закрытых маршрутов API nginx возвращает текстовый ответ 404 прямо в `location`, чтобы запись осталась в журнале API.
 
 Workflow доставляет include рядом с site-файлом в `/tmp` с суффиксом `.conf.new`. `deploy-nginx-site` устанавливает его в `/etc/nginx/kps` до `nginx -t`; при ошибке проверки восстанавливает оба файла. Назначение каждого заголовка описано в комментариях include-файла.
 

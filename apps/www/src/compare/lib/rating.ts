@@ -158,33 +158,45 @@ function round(value: number): number {
 }
 
 function lerp(value: number, start: number, end: number, first: number, last: number): number {
-  if (start === end) return last;
+  if (start === end) {
+    return last;
+  }
   const share = (value - start) / (end - start);
   return first + (last - first) * share;
 }
 
 function avail(value?: AvailabilityStatus): number | undefined {
-  if (!value) return;
+  if (!value) {
+    return;
+  }
   return RATING_METHODOLOGY.availabilityScores[value];
 }
 
 function road(value?: RoadType): number | undefined {
-  if (!value) return;
+  if (!value) {
+    return;
+  }
   return RATING_METHODOLOGY.orderedScores.roads[value];
 }
 
 function drain(value?: DrainageType): number | undefined {
-  if (!value) return;
+  if (!value) {
+    return;
+  }
   return RATING_METHODOLOGY.orderedScores.drainage[value];
 }
 
 function video(value?: VideoSurveillance): number | undefined {
-  if (!value) return;
+  if (!value) {
+    return;
+  }
   return RATING_METHODOLOGY.orderedScores.videoSurveillance[value];
 }
 
 function wire(value?: UndergroundElectricity): number | undefined {
-  if (!value) return;
+  if (!value) {
+    return;
+  }
   return RATING_METHODOLOGY.orderedScores.undergroundElectricity[value];
 }
 
@@ -285,7 +297,9 @@ function service(item: Settlement): Group {
 
 function mix(item: Group): number {
   const neutral = RATING_METHODOLOGY.neutralBlockScore;
-  if (item.raw === undefined) return neutral;
+  if (item.raw === undefined) {
+    return neutral;
+  }
   return item.raw * item.fill + neutral * (1 - item.fill);
 }
 
@@ -293,7 +307,9 @@ function near(ring: number): number {
   const points = RATING_METHODOLOGY.distancePoints;
   let previous: (typeof points)[number] = points[0];
 
-  if (ring <= previous.ringKm) return previous.score;
+  if (ring <= previous.ringKm) {
+    return previous.score;
+  }
 
   for (const point of points.slice(1)) {
     if (ring <= point.ringKm) {

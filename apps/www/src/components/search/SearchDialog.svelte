@@ -98,8 +98,12 @@
       : 'Ничего не нашли. Попробуйте другие слова'
   );
   let announcement = $derived.by(() => {
-    if (session.pending) return 'Ищем по сайту';
-    if (retry) return `${SEARCH_DATA_ERROR_MESSAGE} Повторить`;
+    if (session.pending) {
+      return 'Ищем по сайту';
+    }
+    if (retry) {
+      return `${SEARCH_DATA_ERROR_MESSAGE} Повторить`;
+    }
     switch (viewState) {
       case 'loading':
         return 'Ищем по сайту';
@@ -131,7 +135,9 @@
   };
 
   const finishClose = (): void => {
-    if (dialogElement?.open) return;
+    if (dialogElement?.open) {
+      return;
+    }
     const opener = openerElement;
     const shouldRestoreFocus = restoreFocusOnClose;
 
@@ -165,7 +171,9 @@
     openerElement = opener;
     restoreFocusOnClose = true;
     resetSearch();
-    if (queryBeforeHydration) scheduleSearch(queryBeforeHydration);
+    if (queryBeforeHydration) {
+      scheduleSearch(queryBeforeHydration);
+    }
     if (!shellAlreadyOpened) {
       dialogElement.showModal();
       inputElement?.focus();
@@ -175,7 +183,9 @@
   };
 
   const reportSearch: SearchCompleted = ({ query, searchQuery, total }, mode) => {
-    if (mode !== 'initial' || !dialogElement?.open) return;
+    if (mode !== 'initial' || !dialogElement?.open) {
+      return;
+    }
     reachMetrikaGoal(
       SEARCH_GOAL,
       query === searchQuery
@@ -187,20 +197,28 @@
   const scheduleSearch = (query: string): void => {
     clearPendingSearch();
     const start = session.prepare(query, reportSearch);
-    if (!start) return;
+    if (!start) {
+      return;
+    }
     void client.preload?.(query).catch(() => {});
     pendingSearchTimer = setTimeout(() => {
       pendingSearchTimer = undefined;
-      if (dialogElement?.open) void start();
+      if (dialogElement?.open) {
+        void start();
+      }
     }, SEARCH_DEBOUNCE_MS);
   };
 
   const retrySearch = (event: MouseEvent): void => {
     const button = event.currentTarget;
-    if (!(button instanceof HTMLButtonElement)) return;
+    if (!(button instanceof HTMLButtonElement)) {
+      return;
+    }
     void session.retry(async (response, mode, previous) => {
       reportSearch(response, mode, previous);
-      if (document.activeElement !== button) return;
+      if (document.activeElement !== button) {
+        return;
+      }
       const index = response.results.findIndex(
         (result) => mode === 'initial' || !previous.some((item) => item.url === result.url)
       );

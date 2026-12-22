@@ -114,7 +114,9 @@
   });
   const fetchMapData = async (url: string): Promise<unknown> => {
     const response = await fetch(url);
-    if (!response.ok) throw new Error('Не удалось загрузить данные карты');
+    if (!response.ok) {
+      throw new Error('Не удалось загрузить данные карты');
+    }
     return response.json();
   };
   const getMapZoomDuration = (): number =>
@@ -129,7 +131,9 @@
   const removeHighlightQuery = (expectedSlug?: string): void => {
     const url = getUrlWithoutPlaceHighlight(window.location.href, expectedSlug);
 
-    if (!url) return;
+    if (!url) {
+      return;
+    }
 
     window.history.replaceState(window.history.state, '', url);
   };
@@ -157,20 +161,30 @@
   let roadsShown = $derived(roadFeatures.size > 0);
   const syncRoads = (layer: PlaceMapLayer, roads?: LoadedPlaceMapLayer['roads']): void => {
     const currentMap = map;
-    if (!currentMap) return;
+    if (!currentMap) {
+      return;
+    }
     const existing = roadFeatures.get(layer);
     if (!roads) {
-      if (!existing) return;
-      for (const feature of existing) currentMap.removeChild(feature);
+      if (!existing) {
+        return;
+      }
+      for (const feature of existing) {
+        currentMap.removeChild(feature);
+      }
       roadFeatures.delete(layer);
       return;
     }
-    if (existing) return;
+    if (existing) {
+      return;
+    }
 
     const features: ymaps3.YMapFeature[] = [];
     for (const { key, stroke } of ROAD_SURFACES) {
       const lines = roads[key];
-      if (!lines.length) continue;
+      if (!lines.length) {
+        continue;
+      }
       const feature = new window.ymaps3.YMapFeature({
         id: `shelkovo-osm-roads-${layer}-${key}`,
         geometry: { type: 'MultiLineString', coordinates: lines },
@@ -183,7 +197,9 @@
       currentMap.addChild(feature);
       features.push(feature);
     }
-    if (features.length) roadFeatures.set(layer, features);
+    if (features.length) {
+      roadFeatures.set(layer, features);
+    }
   };
   let togglePlaceLayer = $state<(layer: PlaceMapLayer, checked: boolean) => void>(() => {});
   const isPlaceVisible = (place: PlaceMapItem): boolean =>
@@ -212,7 +228,9 @@
     let disposed = false;
     const refresh = (): void => {
       void waitForStableLayout().then(() => {
-        if (disposed) return;
+        if (disposed) {
+          return;
+        }
         refreshMapLayout?.();
       });
     };
@@ -263,7 +281,9 @@
   };
 
   const clearSetGeometry = (): void => {
-    for (const object of setGeometryObjects) map?.removeChild(object);
+    for (const object of setGeometryObjects) {
+      map?.removeChild(object);
+    }
     setGeometryObjects = [];
   };
 
@@ -273,9 +293,13 @@
     clearSetGeometry();
     if (map) {
       for (const features of roadFeatures.values()) {
-        for (const feature of features) map.removeChild(feature);
+        for (const feature of features) {
+          map.removeChild(feature);
+        }
       }
-      if (mapListener) map.removeChild(mapListener);
+      if (mapListener) {
+        map.removeChild(mapListener);
+      }
       map.destroy();
     }
 
@@ -331,7 +355,9 @@
     const placeLayerLoads = new Map<PlaceMapLayer, PlaceMapLayerLoad>();
     const placeLayersBySlug = new Map<string, PlaceMapLayer>();
     const setPlaceLayer = (layer: PlaceMapLayer, enabled: boolean): void => {
-      if (enabled === enabledPlaceLayers.includes(layer)) return;
+      if (enabled === enabledPlaceLayers.includes(layer)) {
+        return;
+      }
       enabledPlaceLayers = enabled
         ? [...enabledPlaceLayers, layer]
         : enabledPlaceLayers.filter((candidate) => candidate !== layer);
@@ -341,17 +367,22 @@
     const readyParcelParts = new Set<ParcelPart>();
     const syncSetPlaces = (): void => markers?.syncSetPlaces(activeSet?.places ?? []);
     const fitSelectionSet = (): void => {
-      if (!activeSet || !map) return;
+      if (!activeSet || !map) {
+        return;
+      }
       const setPlaces = new Set(activeSet.places);
       const setMembers = places.filter(
         (place) => setPlaces.has(place.slug) && isPlaceVisible(place)
       );
-      if (setMembers.length !== setPlaces.size) return;
+      if (setMembers.length !== setPlaces.size) {
+        return;
+      }
       const parts = new Set(
         activeSet.parcels.map((code) => code.slice(0, 3).toLowerCase() as ParcelPart)
       );
-      if ([...parts].some((part) => !readyParcelParts.has(part) || !selectedParts.includes(part)))
+      if ([...parts].some((part) => !readyParcelParts.has(part) || !selectedParts.includes(part))) {
         return;
+      }
       const members = [...parts]
         .flatMap((part) => parcelData.get(part) ?? [])
         .filter((item) => activeSet?.parcels.includes(item.code));
@@ -362,7 +393,9 @@
       const bounds = camera.fitWhenReady('set', () =>
         getSelectionSetBounds(members, setMembers, setGeometry)
       );
-      if (!bounds) return;
+      if (!bounds) {
+        return;
+      }
       map.update({
         location: { bounds, duration: getMapZoomDuration(), easing: 'ease-in-out' },
         margin: updateCameraMargin()
@@ -387,10 +420,14 @@
     };
     const removeParcelQuery = (code?: string): void => {
       const url = getUrlWithoutParcel(window.location.href, code);
-      if (url) window.history.replaceState(window.history.state, '', url);
+      if (url) {
+        window.history.replaceState(window.history.state, '', url);
+      }
     };
     const onParcelSelection = (item?: ParcelMapItem, source?: HTMLButtonElement): void => {
-      if (signal.aborted) return;
+      if (signal.aborted) {
+        return;
+      }
       if (!item) {
         const previousCode = selectedParcelCode;
         selectedParcelCode = undefined;
@@ -400,38 +437,49 @@
         return;
       }
       selectedThisGesture = true;
-      if (!focusingDirectLink) cancelInitialFit();
+      if (!focusingDirectLink) {
+        cancelInitialFit();
+      }
       if (!focusingDirectLink && pendingParcelCode) {
         pendingParcelCode = undefined;
         pendingParcelPart = undefined;
       }
-      if (new URL(window.location.href).searchParams.get(PARCEL_QUERY_PARAM) !== item.code)
+      if (new URL(window.location.href).searchParams.get(PARCEL_QUERY_PARAM) !== item.code) {
         window.history.replaceState(
           window.history.state,
           '',
           getUrlWithParcel(window.location.href, item.code)
         );
+      }
       if (selectedParcelCode !== item.code) {
         selectedParcelCode = item.code;
         focusSource = source;
-        if (hasOffer(item) && map) popup?.show(item, map);
-        else popup?.clear();
+        if (hasOffer(item) && map) {
+          popup?.show(item, map);
+        } else {
+          popup?.clear();
+        }
       }
       if (source && hasOffer(item)) {
         focusSource = source;
         void tick().then(() => {
-          if (!signal.aborted && selectedParcelCode === item.code && focusSource === source)
+          if (!signal.aborted && selectedParcelCode === item.code && focusSource === source) {
             popup?.focusClose();
+          }
         });
       }
     };
     closeParcel = (restoreFocus = false): void => {
       const source = focusSource;
       parcelLayer?.clearSelection();
-      if (!restoreFocus) return;
-      if (source?.isConnected && mapContainer?.contains(source))
+      if (!restoreFocus) {
+        return;
+      }
+      if (source?.isConnected && mapContainer?.contains(source)) {
         source.focus({ preventScroll: true });
-      else mapContainer?.focus({ preventScroll: true });
+      } else {
+        mapContainer?.focus({ preventScroll: true });
+      }
     };
     const clearSelectedParcel = () => {
       cancelInitialFit();
@@ -452,8 +500,9 @@
       if (
         pointerStart &&
         Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y) > 6
-      )
+      ) {
         pointerMoved = true;
+      }
     };
     mapContainer?.addEventListener('pointerdown', onPointerDown, { signal });
     mapContainer?.addEventListener('pointermove', onPointerMove, { signal });
@@ -463,10 +512,14 @@
     });
     mapContainer?.addEventListener('keydown', cancelInitialFit, { signal });
     const closeLayersOutside = (event: PointerEvent): void => {
-      if (!layersControl?.contains(event.target as Node)) layersOpen = false;
+      if (!layersControl?.contains(event.target as Node)) {
+        layersOpen = false;
+      }
     };
     const closeLayersOnEscape = (event: KeyboardEvent): void => {
-      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      if (event.key !== 'Escape' || event.defaultPrevented) {
+        return;
+      }
       if (
         layersOpen &&
         (event.target === document ||
@@ -481,14 +534,16 @@
       if (
         !selectedParcelCode ||
         (event.target instanceof Element && event.target.closest('[role="dialog"]'))
-      )
+      ) {
         return;
+      }
       if (
         event.target !== document &&
         event.target !== document.body &&
         !mapRoot?.contains(event.target as Node)
-      )
+      ) {
         return;
+      }
       const restore = Boolean(popup?.contains(event.target as Node) || focusSource);
       closeParcel(restore);
       event.preventDefault();
@@ -503,14 +558,20 @@
     const parcelCode = requestedParcelCode?.toUpperCase();
     const loadParcelData = async (part: ParcelPart): Promise<ParcelMapPayload> => {
       const cached = parcelData.get(part);
-      if (cached) return cached;
+      if (cached) {
+        return cached;
+      }
       let pending = parcelRequests.get(part);
       if (!pending) {
         pending = (async () => {
           const response = await fetch(`/map/data/parcels/${part}.json`);
-          if (!response.ok) throw new Error('Не удалось загрузить участки');
+          if (!response.ok) {
+            throw new Error('Не удалось загрузить участки');
+          }
           const data: unknown = await response.json();
-          if (!Array.isArray(data)) throw new Error('Неверный формат данных участков');
+          if (!Array.isArray(data)) {
+            throw new Error('Неверный формат данных участков');
+          }
           return data as ParcelMapPayload;
         })();
         parcelRequests.set(part, pending);
@@ -520,7 +581,9 @@
         );
       }
       const data = await pending;
-      if (!signal.aborted) parcelData.set(part, data);
+      if (!signal.aborted) {
+        parcelData.set(part, data);
+      }
       return data;
     };
     const setParcelPart = (part: ParcelPart, checked: boolean): void => {
@@ -542,9 +605,13 @@
       const stillSelected = (): boolean =>
         !signal.aborted && parcelRevisions.get(part) === revision && selectedParts.includes(part);
       try {
-        if (!map || !mapContainer) return;
+        if (!map || !mapContainer) {
+          return;
+        }
         const data = await loadParcelData(part);
-        if (!stillSelected() || !map || !mapContainer) return;
+        if (!stillSelected() || !map || !mapContainer) {
+          return;
+        }
         const focusCode = pendingParcelCode && pendingParcelPart === part ? code : undefined;
         const canonical = focusCode
           ? data.find((item) => item.code === focusCode || item.aliases?.includes(focusCode))?.code
@@ -564,8 +631,10 @@
         }
         if (!parcelLayer) {
           const { createParcelLayer } = await import('./parcel-layer');
-          if (!stillSelected() || !map || !mapContainer) return;
-          if (!parcelLayer)
+          if (!stillSelected() || !map || !mapContainer) {
+            return;
+          }
+          if (!parcelLayer) {
             parcelLayer = createParcelLayer(
               map,
               window.ymaps3,
@@ -574,26 +643,33 @@
               getMapZoomDuration,
               () => cameraMargin,
               (failed) => {
-                if (requestedSet && activeSet) outlineError = failed;
+                if (requestedSet && activeSet) {
+                  outlineError = failed;
+                }
               }
             );
+          }
           parcelLayer.setMembership(activeSet?.parcels ?? [], activeSet?.outline);
         }
         parcelLayer.enable(part, data);
         readyParcelParts.add(part);
         parcelLayer.updateViewport(map.zoom, map.bounds);
         const bounds = camera.fitWhenReady(part, () => getSelectionSetBounds(data, []));
-        if (bounds) map.update({ location: { bounds, duration: 0 }, margin: updateCameraMargin() });
+        if (bounds) {
+          map.update({ location: { bounds, duration: 0 }, margin: updateCameraMargin() });
+        }
         fitSelectionSet();
         if (canonical && pendingParcelCode) {
           if (
             new URL(window.location.href).searchParams.get(PARCEL_QUERY_PARAM) !== pendingParcelCode
-          )
+          ) {
             return;
+          }
           focusingDirectLink = true;
           try {
-            if (!parcelLayer.focus(canonical))
+            if (!parcelLayer.focus(canonical)) {
               throw new Error('Номер найден, но контур участка недоступен');
+            }
           } finally {
             focusingDirectLink = false;
           }
@@ -602,7 +678,9 @@
           pendingParcelPart = undefined;
         }
       } catch (reason) {
-        if (!stillSelected()) return;
+        if (!stillSelected()) {
+          return;
+        }
         parcelLayer?.disable(part, false);
         readyParcelParts.delete(part);
         parcelData.delete(part);
@@ -632,18 +710,26 @@
     };
     toggleAllParcels = (): void => {
       const checked = !allParcelsSelected;
-      if (checked && pendingParcelPart && selectedParts.includes(pendingParcelPart))
+      if (checked && pendingParcelPart && selectedParts.includes(pendingParcelPart)) {
         retainUnknownParcelPart = true;
-      for (const part of PARCEL_PARTS)
-        if (selectedParts.includes(part) !== checked) toggleParcelPart(part, checked);
+      }
+      for (const part of PARCEL_PARTS) {
+        if (selectedParts.includes(part) !== checked) {
+          toggleParcelPart(part, checked);
+        }
+      }
     };
     let highlightTimer: number | undefined;
     let highlightLayer: PlaceMapLayer | undefined;
 
     const clearPlaceHighlight = (): void => {
-      if (highlightTimer !== undefined) window.clearTimeout(highlightTimer);
+      if (highlightTimer !== undefined) {
+        window.clearTimeout(highlightTimer);
+      }
       highlightTimer = undefined;
-      if (!highlightedPlace) return;
+      if (!highlightedPlace) {
+        return;
+      }
       const place = highlightedPlace;
       markers?.highlight(place, false);
       highlightedPlace = undefined;
@@ -651,9 +737,13 @@
     };
 
     const fitVisiblePlaceLayer = (layer: PlaceMapLayer): void => {
-      if (!map) return;
+      if (!map) {
+        return;
+      }
       const bounds = camera.fitWhenReady(layer, () => {
-        if (!places.some((place) => place.mapLayer === layer && isPlaceVisible(place))) return;
+        if (!places.some((place) => place.mapLayer === layer && isPlaceVisible(place))) {
+          return;
+        }
         const visiblePlaces = places.filter(isPlaceVisible).map((place) => ({
           ...place,
           geometry: markers?.isGeometryVisible(place.slug) ? place.geometry : undefined
@@ -663,7 +753,9 @@
           .flatMap((part) => parcelData.get(part) ?? []);
         return getSelectionSetBounds(visibleParcels, visiblePlaces);
       });
-      if (!bounds) return;
+      if (!bounds) {
+        return;
+      }
       markers?.cancelFocus();
       map.update({ location: { bounds, duration: 0 }, margin: updateCameraMargin() });
     };
@@ -680,11 +772,14 @@
     };
 
     const resolvePlaceHighlight = (): void => {
-      if (!pendingHighlight) return;
+      if (!pendingHighlight) {
+        return;
+      }
       const slug = pendingHighlight;
       pendingHighlight = undefined;
-      if (new URL(window.location.href).searchParams.get(PLACE_HIGHLIGHT_QUERY_PARAM) !== slug)
+      if (new URL(window.location.href).searchParams.get(PLACE_HIGHLIGHT_QUERY_PARAM) !== slug) {
         return;
+      }
       const place = places.find((candidate) => candidate.slug === slug);
       if (!place || !isPlaceVisible(place)) {
         removeHighlightQuery(slug);
@@ -695,30 +790,42 @@
     };
 
     const applyPlaceLayer = (layer: PlaceMapLayer, loaded?: LoadedPlaceMapLayer): void => {
-      if (!enabledPlaceLayers.includes(layer)) return;
+      if (!enabledPlaceLayers.includes(layer)) {
+        return;
+      }
       const added = places.some((place) => place.mapLayer === layer) ? undefined : loaded?.places;
-      if (added) places = [...places, ...added];
+      if (added) {
+        places = [...places, ...added];
+      }
       markers?.syncLayers(activeSet?.places ?? [], added);
       syncRoads(layer, loaded?.roads);
-      if (layer === highlightLayer) resolvePlaceHighlight();
+      if (layer === highlightLayer) {
+        resolvePlaceHighlight();
+      }
       fitVisiblePlaceLayer(layer);
       fitSelectionSet();
     };
 
     const enablePlaceLayer = (layer: PlaceMapLayer): void => {
       const load = placeLayerLoads.get(layer);
-      if (disabledPlaceLayers.has(layer) || load?.status === 'failed') return;
+      if (disabledPlaceLayers.has(layer) || load?.status === 'failed') {
+        return;
+      }
       setPlaceLayer(layer, true);
       if (!dataUrl || load?.status === 'loaded') {
         applyPlaceLayer(layer, load?.status === 'loaded' ? load : undefined);
         return;
       }
-      if (load?.status === 'pending') return;
+      if (load?.status === 'pending') {
+        return;
+      }
       placeLayerLoads.set(layer, { status: 'pending' });
       void (async () => {
         try {
           const data = await fetchMapData(withBase(`/map/data/layers/${layer}.json`));
-          if (signal.aborted) return;
+          if (signal.aborted) {
+            return;
+          }
           const payload = data as PlaceMapLayerPayloadDto;
           const loaded: LoadedPlaceMapLayer = {
             status: 'loaded',
@@ -728,7 +835,9 @@
           placeLayerLoads.set(layer, loaded);
           applyPlaceLayer(layer, loaded);
         } catch (reason) {
-          if (signal.aborted) return;
+          if (signal.aborted) {
+            return;
+          }
           if (!enabledPlaceLayers.includes(layer)) {
             placeLayerLoads.delete(layer);
             return;
@@ -737,25 +846,35 @@
           placeLayerLoads.set(layer, { status: 'failed' });
           setPlaceLayer(layer, false);
           camera.cancelLayerFit(layer);
-          if (layer === highlightLayer) resolvePlaceHighlight();
+          if (layer === highlightLayer) {
+            resolvePlaceHighlight();
+          }
         }
       })();
     };
 
     togglePlaceLayer = (layer, checked): void => {
-      if (checked && enabledPlaceLayers.includes(layer)) return;
+      if (checked && enabledPlaceLayers.includes(layer)) {
+        return;
+      }
       camera.toggleLayer(layer, checked);
       if (checked) {
         disabledPlaceLayers.delete(layer);
-        if (placeLayerLoads.get(layer)?.status === 'failed') placeLayerLoads.delete(layer);
+        if (placeLayerLoads.get(layer)?.status === 'failed') {
+          placeLayerLoads.delete(layer);
+        }
         enablePlaceLayer(layer);
         return;
       }
       setPlaceLayer(layer, false);
       disabledPlaceLayers.add(layer);
       markers?.cancelFocus();
-      if (layer === highlightLayer) resolvePlaceHighlight();
-      if (highlightedPlace?.mapLayer === layer) clearPlaceHighlight();
+      if (layer === highlightLayer) {
+        resolvePlaceHighlight();
+      }
+      if (highlightedPlace?.mapLayer === layer) {
+        clearPlaceHighlight();
+      }
       syncRoads(layer);
       markers?.syncLayers(activeSet?.places ?? []);
     };
@@ -763,10 +882,14 @@
     installYandexMapsRuntimeHeadPersistence();
 
     refreshMapLayout = (): void => {
-      if (signal.aborted) return;
+      if (signal.aborted) {
+        return;
+      }
 
       popup?.positionPopup();
-      if (!camera.shouldRefitOnResize(Boolean(selectedParcelCode))) return;
+      if (!camera.shouldRefitOnResize(Boolean(selectedParcelCode))) {
+        return;
+      }
 
       if (highlightedPlace) {
         focusPlace(highlightedPlace, 0);
@@ -777,10 +900,14 @@
     };
 
     const dispose = (): void => {
-      if (signal.aborted) return;
+      if (signal.aborted) {
+        return;
+      }
       events.abort();
       refreshMapLayout = undefined;
-      if (highlightTimer !== undefined) window.clearTimeout(highlightTimer);
+      if (highlightTimer !== undefined) {
+        window.clearTimeout(highlightTimer);
+      }
       parcelLayer?.destroy();
       popup?.clear();
       clearMap();
@@ -796,15 +923,21 @@
           baseRequest,
           // The module extends SDK classes at evaluation time.
           sdkRequest.then(() => {
-            if (signal.aborted) return;
+            if (signal.aborted) {
+              return;
+            }
             return import('@yandex/ymaps3-clusterer');
           })
         ]);
         const basemapRequest = (async () => {
           await sdkRequest;
-          if (signal.aborted || !mapContainer) return;
+          if (signal.aborted || !mapContainer) {
+            return;
+          }
           const ymaps3 = window.ymaps3;
-          if (!ymaps3) throw new Error('Yandex Maps API недоступен');
+          if (!ymaps3) {
+            throw new Error('Yandex Maps API недоступен');
+          }
           const created = createYandexMap(
             ymaps3,
             mapContainer,
@@ -833,16 +966,22 @@
         })();
         // Observe both branches immediately, including failures before SDK/layout readiness.
         const [, [base, clusterer]] = await Promise.all([basemapRequest, objectsRequest]);
-        if (signal.aborted || !map || !mapContainer || !clusterer) return;
+        if (signal.aborted || !map || !mapContainer || !clusterer) {
+          return;
+        }
 
         if (base) {
           places = base.places.map(toPlaceMapItem);
           for (const layer of PLACE_MAP_LAYERS) {
-            for (const slug of base.placeLayers?.[layer] ?? []) placeLayersBySlug.set(slug, layer);
+            for (const slug of base.placeLayers?.[layer] ?? []) {
+              placeLayersBySlug.set(slug, layer);
+            }
           }
         }
         highlightLayer = pendingHighlight ? getIndexedLayer(pendingHighlight) : undefined;
-        if (highlightLayer) setPlaceLayer(highlightLayer, true);
+        if (highlightLayer) {
+          setPlaceLayer(highlightLayer, true);
+        }
         if (
           !requestedParcelCode &&
           initialUrl.searchParams.has(PLACE_HIGHLIGHT_QUERY_PARAM) &&
@@ -871,11 +1010,15 @@
             popup?.schedulePopupPosition();
           },
           onResize: () => {
-            if (map) parcelLayer?.updateViewport(map.zoom, map.bounds);
+            if (map) {
+              parcelLayer?.updateViewport(map.zoom, map.bounds);
+            }
             popup?.schedulePopupPosition();
           },
           onClick: (object) => {
-            if (!object && !pointerMoved && !selectedThisGesture) clearSelectedParcel();
+            if (!object && !pointerMoved && !selectedThisGesture) {
+              clearSelectedParcel();
+            }
             pointerStart = undefined;
             selectedThisGesture = false;
           }
@@ -884,9 +1027,15 @@
         map.addChild(markers.entity);
         updateMarkerScale(map.zoom);
 
-        if (!highlightLayer || !dataUrl) resolvePlaceHighlight();
+        if (!highlightLayer || !dataUrl) {
+          resolvePlaceHighlight();
+        }
         mapReady = true;
-        if (dataUrl) for (const layer of enabledPlaceLayers) enablePlaceLayer(layer);
+        if (dataUrl) {
+          for (const layer of enabledPlaceLayers) {
+            enablePlaceLayer(layer);
+          }
+        }
         if (requestedParcelCode) {
           if (!parcelCode || !PARCEL_CODE.test(parcelCode)) {
             removeParcelQuery(requestedParcelCode);
@@ -898,33 +1047,43 @@
           }
         }
         for (const part of PARCEL_PARTS) {
-          if (initialLayers.includes(part) && part !== pendingParcelPart)
+          if (initialLayers.includes(part) && part !== pendingParcelPart) {
             void enableParcelPart(part);
+          }
         }
         const setId = requestedSet;
         if (setId) {
           void (async () => {
             try {
-              if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(setId)) throw new Error('Invalid set id');
+              if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(setId)) {
+                throw new Error('Invalid set id');
+              }
               const response = await fetch(
                 `/map/data/selection-sets/${encodeURIComponent(setId)}.json`
               );
-              if (!response.ok) throw new Error('Set unavailable');
+              if (!response.ok) {
+                throw new Error('Set unavailable');
+              }
               const definition = (await response.json()) as MapSelectionSetPublicDto;
-              if (signal.aborted || requestedSet !== setId) return;
+              if (signal.aborted || requestedSet !== setId) {
+                return;
+              }
               if (
                 definition.id !== setId ||
                 !Array.isArray(definition.parcels) ||
                 !Array.isArray(definition.places) ||
                 typeof definition.outline !== 'boolean'
-              )
+              ) {
                 throw new Error('Invalid set data');
+              }
               const memberLayers = new Set<PlaceMapLayer>();
               for (const slug of definition.places) {
                 const layer = getIndexedLayer(slug);
-                if (layer) memberLayers.add(layer);
-                else if (!places.some((place) => place.slug === slug))
+                if (layer) {
+                  memberLayers.add(layer);
+                } else if (!places.some((place) => place.slug === slug)) {
                   throw new Error('Missing set place');
+                }
               }
               if (definition.geometry) {
                 const geometry = fromPublicEditorialGeometry(definition.geometry);
@@ -936,20 +1095,30 @@
                 setGeometry = geometry;
               }
               activeSet = definition;
-              for (const layer of memberLayers) enablePlaceLayer(layer);
+              for (const layer of memberLayers) {
+                enablePlaceLayer(layer);
+              }
               syncSetPlaces();
               parcelLayer?.setMembership(definition.parcels, definition.outline);
               const parts = new Set(
                 definition.parcels.map((code) => code.slice(0, 3).toLowerCase() as ParcelPart)
               );
               for (const part of parts) {
-                if (disabledSetParts.has(part)) continue;
-                if (!PARCEL_PARTS.includes(part)) throw new Error('Unknown set part');
-                if (!selectedParts.includes(part)) void enableParcelPart(part);
+                if (disabledSetParts.has(part)) {
+                  continue;
+                }
+                if (!PARCEL_PARTS.includes(part)) {
+                  throw new Error('Unknown set part');
+                }
+                if (!selectedParts.includes(part)) {
+                  void enableParcelPart(part);
+                }
               }
               fitSelectionSet();
             } catch (reason) {
-              if (signal.aborted || requestedSet !== setId) return;
+              if (signal.aborted || requestedSet !== setId) {
+                return;
+              }
               setGeometry = undefined;
               clearSetGeometry();
               console.error('Selection set error:', reason);
@@ -959,10 +1128,14 @@
         }
         const currentMap = map;
         const control = await createOpenMapsControl(ymaps3, 'bottom right');
-        if (signal.aborted || map !== currentMap) return;
+        if (signal.aborted || map !== currentMap) {
+          return;
+        }
         map.addChild(control);
       } catch (reason) {
-        if (signal.aborted) return;
+        if (signal.aborted) {
+          return;
+        }
         console.error('Places map setup error:', reason);
         dispose();
         removeParcelQuery(selectedParcelCode);

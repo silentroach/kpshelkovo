@@ -89,7 +89,9 @@ describe('editorial map integration', () => {
       const code = parseMarkdownFragment(output).find(
         (node) => node.type === 'code' && node.lang === 'map'
       );
-      if (code?.type !== 'code') throw new Error('Map missing from companion');
+      if (code?.type !== 'code') {
+        throw new Error('Map missing from companion');
+      }
       const result = RawEditorialGeometrySchema.parse(JSON.parse(code.value));
       expect(result.features[0]?.geometry.coordinates).toEqual([38, 56]);
       expect(result.features).toHaveLength(1);

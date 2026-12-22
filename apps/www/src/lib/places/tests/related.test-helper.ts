@@ -35,7 +35,9 @@ export const testRelatedStatus = (
 
 export const statusBacklink = (incident: StatusIncident): PlaceMentionRef => {
   const ref = createStatusIncidentMentionRefs(incident)[0];
-  if (!ref) throw new Error('Expected status place ref');
+  if (!ref) {
+    throw new Error('Expected status place ref');
+  }
   return {
     section: ref.source.section,
     kind: ref.source.kind,

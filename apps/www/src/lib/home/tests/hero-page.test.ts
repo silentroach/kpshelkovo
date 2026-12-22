@@ -23,7 +23,9 @@ vi.mock('@/lib/news/load', () => ({ loadNewsArticles: async () => [] }));
 const getImageTag = (html: string, attribute?: string): string => {
   const attributePattern = attribute ? `(?=[^>]*\\b${attribute}\\b)` : '';
   const tag = html.match(new RegExp(`<img\\b${attributePattern}[^>]*>`, 'u'))?.[0];
-  if (!tag) throw new Error(`Expected image${attribute ? ` with ${attribute}` : ''}`);
+  if (!tag) {
+    throw new Error(`Expected image${attribute ? ` with ${attribute}` : ''}`);
+  }
 
   return tag;
 };
@@ -42,11 +44,15 @@ describe('home hero markup', () => {
     const container = await createAstroContainer();
     const html = await container.renderToString(HomePage);
     const hero = html.match(/<section\b(?=[^>]*\bdata-home-hero-mode=)[\s\S]*?<\/section>/u)?.[0];
-    if (!hero) throw new Error('Expected home hero section');
+    if (!hero) {
+      throw new Error('Expected home hero section');
+    }
 
     const activeImage = getImageTag(hero, 'data-home-hero-image');
     const fallbackMarkup = hero.match(/<noscript>([\s\S]*?)<\/noscript>/u)?.[1];
-    if (!fallbackMarkup) throw new Error('Expected no-JS hero fallback');
+    if (!fallbackMarkup) {
+      throw new Error('Expected no-JS hero fallback');
+    }
     const fallbackImage = getImageTag(fallbackMarkup, 'data-home-hero-fallback');
 
     expect({

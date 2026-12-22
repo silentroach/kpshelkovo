@@ -386,7 +386,9 @@ describe('SettlementsExplorer', () => {
 
       await waitFor(() => expect(mockMap.update).toHaveBeenCalledOnce());
       const marker = mockYandexMaps.YMapMarker.mock.calls[0]?.[1];
-      if (!marker) throw new Error('Missing settlement marker');
+      if (!marker) {
+        throw new Error('Missing settlement marker');
+      }
       await fireEvent.click(marker);
 
       const popup = await waitFor(() => getByTestId('map-popup'));

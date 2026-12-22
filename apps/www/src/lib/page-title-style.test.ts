@@ -16,7 +16,9 @@ const collectSourceFiles = (directory: string): readonly string[] =>
   readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const entryPath = join(directory, entry.name);
 
-    if (entry.isDirectory()) return collectSourceFiles(entryPath);
+    if (entry.isDirectory()) {
+      return collectSourceFiles(entryPath);
+    }
 
     return sourceExtensions.has(extname(entry.name)) ? [entryPath] : [];
   });
@@ -33,7 +35,9 @@ describe('page title styles', () => {
       const h1Tags = [...source.matchAll(/<h1\b[\s\S]*?>/gu)].map(([tag]) => tag);
 
       for (const tag of h1Tags) {
-        if (tag.includes('ui-visually-hidden')) continue;
+        if (tag.includes('ui-visually-hidden')) {
+          continue;
+        }
 
         expect(tag, `${relative} visible h1`).toContain('ui-page-title');
       }

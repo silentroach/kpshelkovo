@@ -498,7 +498,9 @@ describe('/map/[slug]/', () => {
         const [refresh, delay] = timer.mock.calls[0]!;
         expect(delay).toBe(1);
         vi.setSystemTime(start);
-        if (typeof refresh !== 'function') throw new Error('Expected a scheduled refresh');
+        if (typeof refresh !== 'function') {
+          throw new Error('Expected a scheduled refresh');
+        }
         refresh();
       }
       expect(readCard()).toMatchInlineSnapshot(`

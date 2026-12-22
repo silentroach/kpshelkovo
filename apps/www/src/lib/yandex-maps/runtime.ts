@@ -10,7 +10,9 @@ type AstroBeforeSwapEvent = Event & {
 };
 
 const isYandexMapsHeadUrl = (url: string): boolean => {
-  if (!url) return false;
+  if (!url) {
+    return false;
+  }
 
   try {
     const host = new URL(url).hostname;
@@ -45,7 +47,9 @@ const yandexHeadKey = (node: Element): string | undefined => {
 const preserveYandexRuntimeHead = (event: Event): void => {
   const next = (event as AstroBeforeSwapEvent).newDocument;
 
-  if (!next) return;
+  if (!next) {
+    return;
+  }
 
   const existing = new Set(
     [...next.head.children]
@@ -56,7 +60,9 @@ const preserveYandexRuntimeHead = (event: Event): void => {
   for (const node of document.head.children) {
     const key = yandexHeadKey(node);
 
-    if (!key || existing.has(key)) continue;
+    if (!key || existing.has(key)) {
+      continue;
+    }
 
     next.head.appendChild(node.cloneNode(true));
     existing.add(key);
@@ -64,7 +70,9 @@ const preserveYandexRuntimeHead = (event: Event): void => {
 };
 
 export const installYandexMapsRuntimeHeadPersistence = (): void => {
-  if (runtimeHeadPersistenceInstalled) return;
+  if (runtimeHeadPersistenceInstalled) {
+    return;
+  }
 
   runtimeHeadPersistenceInstalled = true;
   document.addEventListener('astro:before-swap', preserveYandexRuntimeHead);
@@ -116,7 +124,9 @@ const appendMapsScript = (): Promise<void> =>
     let timer: number | undefined;
 
     const cleanup = (): void => {
-      if (timer !== undefined) window.clearTimeout(timer);
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
+      }
       script.removeEventListener('load', onLoad);
       script.removeEventListener('error', onError);
     };
@@ -150,7 +160,9 @@ export const loadYandexMaps = async (): Promise<void> => {
   const layoutReady = waitForStableLayout();
 
   if (!window.ymaps3) {
-    if (!API_KEY) throw new Error('API ключ не настроен');
+    if (!API_KEY) {
+      throw new Error('API ключ не настроен');
+    }
 
     mapsLoadPromise ??= appendMapsScript().catch((error) => {
       resetYandexMapsRuntime();

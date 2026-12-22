@@ -15,7 +15,9 @@ describe('estimate details 2026 lighting', () => {
       (controlTotal) => controlTotal.id === 'lighting-street-materials'
     );
 
-    if (!controlInput) throw new Error('lighting materials control is missing');
+    if (!controlInput) {
+      throw new Error('lighting materials control is missing');
+    }
 
     const resources = lightingResources.map((resource) =>
       resource.id === controlInput.resource_ids[0]

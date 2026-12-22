@@ -70,7 +70,9 @@ describe('SearchSession', () => {
     await session.prepare('вода')?.();
     const completed = vi.fn();
     const retry = session.retry(completed);
-    if (action === 'reopen') session.reset();
+    if (action === 'reopen') {
+      session.reset();
+    }
     session.prepare(action === 'reopen' ? 'вода' : 'газ');
     pending.resolve(batch(8));
     await retry;

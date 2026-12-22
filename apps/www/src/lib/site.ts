@@ -15,8 +15,12 @@ function trim(path: string, root: string): string {
   const url = path.startsWith('/') ? path : `/${path}`;
   const stem = root === '/' ? '/' : root.replace(/\/$/, '');
 
-  if (stem === '/') return url;
-  if (url === stem) return '/';
+  if (stem === '/') {
+    return url;
+  }
+  if (url === stem) {
+    return '/';
+  }
   if (url.startsWith(`${stem}/`)) {
     return url.slice(stem.length) || '/';
   }

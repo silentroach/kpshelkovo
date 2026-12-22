@@ -21,7 +21,9 @@ const updateMarkerContent = (place: PlaceMapItem, link: HTMLAnchorElement, now: 
 
   const open = hasOpeningHours ? String(Boolean(closingTime)) : undefined;
   if (open !== undefined) {
-    if (link.dataset.open !== open) link.dataset.open = open;
+    if (link.dataset.open !== open) {
+      link.dataset.open = open;
+    }
   } else if (link.dataset.open !== undefined) {
     delete link.dataset.open;
   }
@@ -38,19 +40,25 @@ const updateMarkerContent = (place: PlaceMapItem, link: HTMLAnchorElement, now: 
   }
 
   const label = `Открыть место «${place.name}»${status}${openingStatus ? `, ${openingStatus}` : ''}`;
-  if (link.getAttribute('aria-label') !== label) link.setAttribute('aria-label', label);
+  if (link.getAttribute('aria-label') !== label) {
+    link.setAttribute('aria-label', label);
+  }
   const title =
     place.status === 'underConstruction' && !closure
       ? place.name
       : `${place.name}${status}${openingStatus ? `\n${openingStatus}` : ''}`;
-  if (link.title !== title) link.title = title;
+  if (link.title !== title) {
+    link.title = title;
+  }
 
   const badgeKind = closure ? 'closed' : hasOpeningHours ? 'hours' : undefined;
   const badge = link.querySelector('.place-marker-badge');
   if (badgeKind) {
     const badgeClass = `place-marker-badge place-marker-badge--${badgeKind}`;
     if (badge) {
-      if (badge.className !== badgeClass) badge.className = badgeClass;
+      if (badge.className !== badgeClass) {
+        badge.className = badgeClass;
+      }
     } else {
       const newBadge = document.createElement('span');
       newBadge.className = badgeClass;
@@ -90,7 +98,9 @@ export function createPlaceMarkers({
   const visibleGeometry = new Set<string>();
   const updateGeometryVisibility = (place: PlaceMapItem): void => {
     const objects = mapEditorialObjects.get(place.slug);
-    if (!objects?.length) return;
+    if (!objects?.length) {
+      return;
+    }
 
     const show =
       isPlaceVisible(place) &&
@@ -99,19 +109,32 @@ export function createPlaceMarkers({
         focusedGeometry.has(place.slug) ||
         highlightedGeometry.has(place.slug) ||
         setPlaces.has(place.slug));
-    if (show === visibleGeometry.has(place.slug)) return;
-    for (const object of objects) {
-      if (show) map.addChild(object);
-      else map.removeChild(object);
+    if (show === visibleGeometry.has(place.slug)) {
+      return;
     }
-    if (show) visibleGeometry.add(place.slug);
-    else visibleGeometry.delete(place.slug);
+    for (const object of objects) {
+      if (show) {
+        map.addChild(object);
+      } else {
+        map.removeChild(object);
+      }
+    }
+    if (show) {
+      visibleGeometry.add(place.slug);
+    } else {
+      visibleGeometry.delete(place.slug);
+    }
   };
 
   const setGeometryState = (place: PlaceMapItem, states: Set<string>, active: boolean): void => {
-    if (!mapEditorialObjects.has(place.slug)) return;
-    if (active) states.add(place.slug);
-    else states.delete(place.slug);
+    if (!mapEditorialObjects.has(place.slug)) {
+      return;
+    }
+    if (active) {
+      states.add(place.slug);
+    } else {
+      states.delete(place.slug);
+    }
     updateGeometryVisibility(place);
   };
 
@@ -122,10 +145,16 @@ export function createPlaceMarkers({
     let nextClosure = Infinity;
 
     for (const [place, link] of markerContents.values()) {
-      if (!isPlaceVisible(place)) continue;
-      if (updateMarkerContent(place, link, now)) hasOpeningHours = true;
+      if (!isPlaceVisible(place)) {
+        continue;
+      }
+      if (updateMarkerContent(place, link, now)) {
+        hasOpeningHours = true;
+      }
       const change = place.closure?.changes?.find(({ at }) => at > timestamp);
-      if (change) nextClosure = Math.min(nextClosure, change.at);
+      if (change) {
+        nextClosure = Math.min(nextClosure, change.at);
+      }
     }
 
     if (hasOpeningHours && markerHoursTimer === undefined) {
@@ -135,14 +164,18 @@ export function createPlaceMarkers({
       markerHoursTimer = undefined;
     }
 
-    if (markerClosureTimer !== undefined) window.clearTimeout(markerClosureTimer);
+    if (markerClosureTimer !== undefined) {
+      window.clearTimeout(markerClosureTimer);
+    }
     markerClosureTimer = Number.isFinite(nextClosure)
       ? window.setTimeout(refreshMarkerContents, Math.max(0, nextClosure - Date.now()))
       : undefined;
   };
 
   const refreshVisibleMarkers = (): void => {
-    if (document.visibilityState === 'visible') refreshMarkerContents();
+    if (document.visibilityState === 'visible') {
+      refreshMarkerContents();
+    }
   };
 
   const createMarkerContent = (place: PlaceMapItem): HTMLAnchorElement => {
@@ -164,7 +197,9 @@ export function createPlaceMarkers({
     link.addEventListener(
       'mouseenter',
       () => {
-        if (supportsGeometryHover()) setGeometryState(place, markerHoveredGeometry, true);
+        if (supportsGeometryHover()) {
+          setGeometryState(place, markerHoveredGeometry, true);
+        }
       },
       options
     );
@@ -182,7 +217,9 @@ export function createPlaceMarkers({
           setGeometryState(place, focusedGeometry, false);
           return;
         }
-        if (event.key !== ' ') return;
+        if (event.key !== ' ') {
+          return;
+        }
 
         event.preventDefault();
         link.click();
@@ -220,7 +257,9 @@ export function createPlaceMarkers({
   const registerPlaces = (items: readonly PlaceMapItem[]): void => {
     for (const place of items) {
       markerContents.set(place.slug, [place, createMarkerContent(place)]);
-      if (!place.geometry) continue;
+      if (!place.geometry) {
+        continue;
+      }
       mapEditorialObjects.set(
         place.slug,
         createPlaceGeometryObjects(maps, place.geometry, place.marker)
@@ -232,8 +271,12 @@ export function createPlaceMarkers({
   signal.addEventListener(
     'abort',
     () => {
-      if (markerHoursTimer !== undefined) window.clearInterval(markerHoursTimer);
-      if (markerClosureTimer !== undefined) window.clearTimeout(markerClosureTimer);
+      if (markerHoursTimer !== undefined) {
+        window.clearInterval(markerHoursTimer);
+      }
+      if (markerClosureTimer !== undefined) {
+        window.clearTimeout(markerClosureTimer);
+      }
     },
     { once: true }
   );
@@ -248,8 +291,12 @@ export function createPlaceMarkers({
     getMarker,
     onVisibleMarkers: (visibleMarkers) => {
       for (const [place] of markerContents.values()) {
-        if (setPlaces.has(place.slug)) continue;
-        if (visibleMarkers.has(place.slug)) continue;
+        if (setPlaces.has(place.slug)) {
+          continue;
+        }
+        if (visibleMarkers.has(place.slug)) {
+          continue;
+        }
         setGeometryState(place, markerHoveredGeometry, false);
         setGeometryState(place, focusedGeometry, false);
       }
@@ -259,10 +306,14 @@ export function createPlaceMarkers({
   });
   const syncSetPlaces = (slugs: readonly string[]): void => {
     setPlaces.clear();
-    for (const slug of slugs) setPlaces.add(slug);
+    for (const slug of slugs) {
+      setPlaces.add(slug);
+    }
     for (const [place] of markerContents.values()) {
       const marker = setMarkers.get(place.slug);
-      if (!marker || (setPlaces.has(place.slug) && isPlaceVisible(place))) continue;
+      if (!marker || (setPlaces.has(place.slug) && isPlaceVisible(place))) {
+        continue;
+      }
       map.removeChild(marker);
       setMarkers.delete(place.slug);
     }
@@ -276,8 +327,11 @@ export function createPlaceMarkers({
     for (const [place, content] of markerContents.values()) {
       const isMember = setPlaces.has(place.slug);
       if (place.geometry && (content.dataset.selectionSet === 'true') !== isMember) {
-        if (visibleGeometry.delete(place.slug))
-          for (const object of mapEditorialObjects.get(place.slug) ?? []) map.removeChild(object);
+        if (visibleGeometry.delete(place.slug)) {
+          for (const object of mapEditorialObjects.get(place.slug) ?? []) {
+            map.removeChild(object);
+          }
+        }
         const color = isMember
           ? getComputedStyle(mapContainer).getPropertyValue('--parcel-map-set').trim() ||
             document.documentElement.style.getPropertyValue('--parcel-map-set').trim()
@@ -287,8 +341,11 @@ export function createPlaceMarkers({
           createPlaceGeometryObjects(maps, place.geometry, place.marker, color)
         );
       }
-      if (isMember) content.dataset.selectionSet = 'true';
-      else delete content.dataset.selectionSet;
+      if (isMember) {
+        content.dataset.selectionSet = 'true';
+      } else {
+        delete content.dataset.selectionSet;
+      }
       const currentMarker = setMarkers.get(place.slug);
       if (isMember && isPlaceVisible(place) && !currentMarker) {
         const marker = new maps.YMapMarker(
@@ -305,11 +362,17 @@ export function createPlaceMarkers({
   };
 
   const syncLayers = (slugs: readonly string[], added?: readonly PlaceMapItem[]): void => {
-    if (added) registerPlaces(added);
+    if (added) {
+      registerPlaces(added);
+    }
     refreshMarkerContents();
     for (const [place, content] of markerContents.values()) {
-      if (isPlaceVisible(place)) continue;
-      if (content === document.activeElement) mapContainer.focus({ preventScroll: true });
+      if (isPlaceVisible(place)) {
+        continue;
+      }
+      if (content === document.activeElement) {
+        mapContainer.focus({ preventScroll: true });
+      }
       markerHoveredGeometry.delete(place.slug);
       focusedGeometry.delete(place.slug);
     }
@@ -317,7 +380,9 @@ export function createPlaceMarkers({
   };
   const highlight = (place: PlaceMapItem, active: boolean): boolean => {
     const marker = getMarker(place.slug);
-    if (!marker) return false;
+    if (!marker) {
+      return false;
+    }
     if (active) {
       marker.dataset.highlighted = 'true';
       marker.setAttribute('aria-current', 'location');
@@ -330,7 +395,9 @@ export function createPlaceMarkers({
   };
   const destroy = (): void => {
     for (const slug of visibleGeometry) {
-      for (const object of mapEditorialObjects.get(slug) ?? []) map.removeChild(object);
+      for (const object of mapEditorialObjects.get(slug) ?? []) {
+        map.removeChild(object);
+      }
     }
 
     map.removeChild(clusters.entity);

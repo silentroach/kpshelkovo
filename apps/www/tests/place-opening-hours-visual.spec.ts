@@ -23,7 +23,9 @@ for (const [device, viewport] of [
         await page.clock.setFixedTime(new Date('2026-09-15T10:30:00Z'));
       }
       await page.goto('/');
-      if (javaScriptEnabled) await waitForVisualPaint(page);
+      if (javaScriptEnabled) {
+        await waitForVisualPaint(page);
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
     });
 
@@ -59,7 +61,9 @@ for (const [device, viewport] of [
           await expect(target.locator('[aria-live="polite"]')).toHaveText(label);
           const labelBox = await target.locator('dt').boundingBox();
           const dotBox = await status.boundingBox();
-          if (!labelBox || !dotBox) throw new Error('Hours label or indicator has no layout box');
+          if (!labelBox || !dotBox) {
+            throw new Error('Hours label or indicator has no layout box');
+          }
           expect(dotBox.width).toBe(8);
           expect(dotBox.height).toBe(8);
           expect(dotBox.x + dotBox.width).toBeLessThanOrEqual(labelBox.x + labelBox.width);
@@ -101,7 +105,9 @@ for (const [device, viewport] of [
             const intervals = target.getByRole('listitem').first().locator('span > span');
             const first = await intervals.nth(0).boundingBox();
             const second = await intervals.nth(1).boundingBox();
-            if (!first || !second) throw new Error('Intervals have no layout box');
+            if (!first || !second) {
+              throw new Error('Intervals have no layout box');
+            }
             expect(second.x).toBe(first.x);
             expect(second.y).toBeGreaterThan(first.y);
             for (const interval of await intervals.all()) {
@@ -143,7 +149,9 @@ for (const [device, viewport] of [
           const target = page.getByTestId(variant);
           const rows = target.getByRole('listitem');
           await expect(rows).toHaveCount(rowCount);
-          for (const row of await rows.all()) await expect(row).toBeVisible();
+          for (const row of await rows.all()) {
+            await expect(row).toBeVisible();
+          }
           await expect(target.locator('[data-place-opening-status]')).toBeHidden();
         }
 
@@ -153,8 +161,9 @@ for (const [device, viewport] of [
         await expect(description).toBeVisible();
         const weekBox = await split.getByRole('list').boundingBox();
         const descriptionBox = await description.boundingBox();
-        if (!weekBox || !descriptionBox)
+        if (!weekBox || !descriptionBox) {
           throw new Error('Schedule or description has no layout box');
+        }
         expect(descriptionBox.y).toBeGreaterThanOrEqual(weekBox.y + weekBox.height);
         expect(await split.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
           true

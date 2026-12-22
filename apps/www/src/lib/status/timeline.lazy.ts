@@ -18,7 +18,9 @@ export const bindStatusTimelineLazyHydration = (
   rootDocument: Document = document,
   loadBalloon: StatusTimelineBalloonLoader = () => import('./timeline.dom')
 ): void => {
-  if (boundDocuments.has(rootDocument)) return;
+  if (boundDocuments.has(rootDocument)) {
+    return;
+  }
   boundDocuments.add(rootDocument);
   const connected = new WeakSet<HTMLElement>();
   const cleanups = new Set<() => void>();
@@ -28,7 +30,9 @@ export const bindStatusTimelineLazyHydration = (
   let revision = 0;
 
   const load = (): Promise<StatusTimelineBalloonModule | undefined> => {
-    if (failed) return Promise.resolve(undefined);
+    if (failed) {
+      return Promise.resolve(undefined);
+    }
     pending ??= loadBalloon();
     return pending
       .then((module) => {
@@ -45,11 +49,15 @@ export const bindStatusTimelineLazyHydration = (
     const override = rootDocument.defaultView?.__STATUS_TIMELINE_NOW__;
     const nowMs = typeof override === 'number' && Number.isFinite(override) ? override : Date.now();
     for (const root of rootDocument.querySelectorAll<HTMLElement>('[data-status-timeline]')) {
-      if (connected.has(root)) continue;
+      if (connected.has(root)) {
+        continue;
+      }
       const control = root.querySelector<HTMLInputElement>('[data-timeline-control]');
       const balloon = root.querySelector('[data-timeline-balloon]');
       const error = root.querySelector<HTMLElement>('[data-timeline-error]');
-      if (!control || !error) continue;
+      if (!control || !error) {
+        continue;
+      }
       const records = JSON.parse(root.dataset.timelineRecords!) as StatusTimelineRecords;
       const count = Number(root.dataset.rangeDays);
       connected.add(root);
@@ -77,16 +85,21 @@ export const bindStatusTimelineLazyHydration = (
           if (
             event.relatedTarget instanceof rootDocument.defaultView!.Node &&
             !root.contains(event.relatedTarget)
-          )
+          ) {
             focusWithin = false;
+          }
         },
         options
       );
       rootDocument.addEventListener(
         'pointerdown',
         (event) => {
-          if (!(event.target instanceof rootDocument.defaultView!.Node)) return;
-          if (!root.contains(event.target)) focusWithin = false;
+          if (!(event.target instanceof rootDocument.defaultView!.Node)) {
+            return;
+          }
+          if (!root.contains(event.target)) {
+            focusWithin = false;
+          }
           if (selected && !control.contains(event.target) && !balloon?.contains(event.target)) {
             revision++;
             selected = false;
@@ -105,7 +118,9 @@ export const bindStatusTimelineLazyHydration = (
         const text = view.querySelector('[data-timeline-text]');
         const start = view.querySelector('[data-timeline-start]');
         const end = view.querySelector('[data-timeline-end]');
-        if (!grid || !text || !start || !end) continue;
+        if (!grid || !text || !start || !end) {
+          continue;
+        }
         grid.replaceChildren(
           ...days.map((day) => {
             const cell = rootDocument.createElement('span');
@@ -127,25 +142,32 @@ export const bindStatusTimelineLazyHydration = (
 
       const updateValue = (): void => {
         const day = snapshot.days[Number(control.value)];
-        if (!day) return;
+        if (!day) {
+          return;
+        }
         control.setAttribute('aria-valuetext', formatTimelineDay(day, records));
         root
           .querySelectorAll('[data-selected]')
           .forEach((cell) => cell.removeAttribute('data-selected'));
-        if (selected)
+        if (selected) {
           root
             .querySelector(`[data-timeline-view="desktop"] [data-day="${day.id}"]`)
             ?.setAttribute('data-selected', '');
+        }
       };
 
       const open = async (): Promise<void> => {
-        if (!media.matches || !root.isConnected) return;
+        if (!media.matches || !root.isConnected) {
+          return;
+        }
         selected = true;
         updateValue();
         const request = ++revision;
         const index = Number(control.value);
         const module = await load();
-        if (request !== revision || !root.isConnected || !media.matches || !selected) return;
+        if (request !== revision || !root.isConnected || !media.matches || !selected) {
+          return;
+        }
         if (!module) {
           selected = false;
           updateValue();
@@ -179,7 +201,9 @@ export const bindStatusTimelineLazyHydration = (
         updateValue();
       };
       const warm = (): void => {
-        if (media.matches) void load();
+        if (media.matches) {
+          void load();
+        }
       };
       control.addEventListener('pointerover', warm, options);
       control.addEventListener('focus', warm, options);

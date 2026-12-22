@@ -32,7 +32,9 @@ vi.mock(import('@/lib/yandex-maps/runtime'), async (importOriginal) => {
     waitForStableLayout: async () => {},
     loadYandexMaps: async () => {
       const maps = window.ymaps3;
-      if (!maps) return runtime.loadYandexMaps();
+      if (!maps) {
+        return runtime.loadYandexMaps();
+      }
       await maps.ready;
     }
   };
@@ -117,7 +119,9 @@ describe('PlaceMap', () => {
       (element) => element.firstElementChild?.textContent === 'L43/L44'
     );
     const canvas = mapElements[0];
-    if (!label || !canvas) throw new Error('Parcel label missing');
+    if (!label || !canvas) {
+      throw new Error('Parcel label missing');
+    }
     canvas.append(label);
     label.focus();
     expect(label.children).toHaveLength(1);
@@ -195,7 +199,9 @@ describe('PlaceMap', () => {
       const label = markerElements.find(
         (element) => element.firstElementChild?.textContent === parcel.code.split('-')[1]
       );
-      if (!label) throw new Error('Parcel label missing');
+      if (!label) {
+        throw new Error('Parcel label missing');
+      }
       expect(
         Array.from(label.children, (row) => row.textContent?.replaceAll('\u00a0', '·'))
       ).toEqual(rows);
@@ -305,7 +311,9 @@ describe('PlaceMap', () => {
     await waitFor(() => expect(areaFeatures).toHaveLength(4));
     expect(fetch).toHaveBeenCalledTimes(4);
     await fireEvent.click(all);
-    for (const feature of areaFeatures) expect(map.removeChild).toHaveBeenCalledWith(feature);
+    for (const feature of areaFeatures) {
+      expect(map.removeChild).toHaveBeenCalledWith(feature);
+    }
   });
 
   it.each([true, false])(
@@ -668,7 +676,9 @@ describe('PlaceMap', () => {
       await fireEvent.click(screen.getByRole('checkbox', { name: 'Ривер' }));
       await waitFor(() => expect(areaFeatures).toHaveLength(1));
       const update = mapUpdateHandlers[0];
-      if (!update) throw new Error('Map listener missing');
+      if (!update) {
+        throw new Error('Map listener missing');
+      }
       expect(markerElements.some((element) => element.classList.contains('parcel-map-label'))).toBe(
         false
       );
@@ -688,7 +698,9 @@ describe('PlaceMap', () => {
       const label = markerElements.find((element) =>
         element.classList.contains('parcel-map-label')
       );
-      if (!label) throw new Error('Parcel label missing');
+      if (!label) {
+        throw new Error('Parcel label missing');
+      }
       expect({
         text: label.textContent,
         name: label.getAttribute('aria-label')
@@ -764,7 +776,9 @@ describe('PlaceMap', () => {
         element.classList.contains('parcel-map-label') &&
         element.firstElementChild?.textContent === 'E35'
     );
-    if (!label) throw new Error('group label missing');
+    if (!label) {
+      throw new Error('group label missing');
+    }
     expect({
       text: label.textContent,
       name: label.getAttribute('aria-label')
@@ -825,7 +839,9 @@ describe('PlaceMap', () => {
 
       const update = mapUpdateHandlers[0];
       const canvas = mapElements[0];
-      if (!update || !canvas) throw new Error('Map missing');
+      if (!update || !canvas) {
+        throw new Error('Map missing');
+      }
       map.zoom = 17;
       update({
         type: 'update',
@@ -862,7 +878,9 @@ describe('PlaceMap', () => {
         await fireEvent.keyDown(document, { key: 'Escape' });
         const label = labels[index];
         const feature = areaFeatures[index];
-        if (!label || !feature) throw new Error('Group missing');
+        if (!label || !feature) {
+          throw new Error('Group missing');
+        }
         label.focus();
         await fireEvent.click(label, { detail: 0 });
         expect(document.activeElement).toBe(label);
@@ -958,7 +976,9 @@ describe('PlaceMap', () => {
     const available = markerElements.find(
       (element) => element.firstElementChild?.textContent === 'L43'
     );
-    if (!unavailable || !available) throw new Error('Parcel labels missing');
+    if (!unavailable || !available) {
+      throw new Error('Parcel labels missing');
+    }
     expect(unavailable.classList.contains('parcel-map-label--unavailable')).toBe(true);
     expect(unavailable.getAttribute('aria-label')).toBe('Выбрать участок SHR-L45');
     expect(available.classList.contains('parcel-map-label--unavailable')).toBe(false);
@@ -1035,7 +1055,9 @@ describe('PlaceMap', () => {
     const secondLabel = markerElements.find(
       (element) => element.firstElementChild?.textContent === secondParcel.code.split('-')[1]
     );
-    if (!firstLabel || !secondLabel) throw new Error('Parcel labels missing');
+    if (!firstLabel || !secondLabel) {
+      throw new Error('Parcel labels missing');
+    }
     await fireEvent.click(firstLabel);
     await fireEvent.click(secondLabel);
     expect(window.location.search).toBe('?p=SHR-L46');
@@ -1158,7 +1180,9 @@ describe('PlaceMap', () => {
     const label = markerElements.find(
       (element) => element.firstElementChild?.textContent === 'L46'
     );
-    if (!label) throw new Error('Second parcel label missing');
+    if (!label) {
+      throw new Error('Second parcel label missing');
+    }
     await fireEvent.click(label);
 
     expect(`${window.location.pathname}${window.location.search}${window.location.hash}`).toBe(
@@ -1338,7 +1362,9 @@ describe('PlaceMap', () => {
     render(PlaceMap, { props: { places: [place] } });
     await waitFor(() => expect(clustererProps).toHaveLength(1));
     const selected = markerElements[0];
-    if (!selected) throw new Error('Map marker missing');
+    if (!selected) {
+      throw new Error('Map marker missing');
+    }
     await fireEvent.click(selected);
     expect(new URL(window.location.href).searchParams.has('p')).toBe(false);
     pending.resolve(Response.json([parcel]));
@@ -1358,7 +1384,9 @@ describe('PlaceMap', () => {
     const clusterer = clustererProps[0]!;
     clusterer.cluster([37.74, 55.06], clusterer.features);
     const cluster = markerElements.at(-1);
-    if (!cluster) throw new Error('Cluster marker missing');
+    if (!cluster) {
+      throw new Error('Cluster marker missing');
+    }
     await fireEvent.click(cluster);
     expect(window.location.search).toBe('?p=SHR-L43&flag');
 
@@ -1520,7 +1548,9 @@ describe('PlaceMap', () => {
     const clusters = clustererProps[0]!;
     clusters.cluster([37.74, 55.06], clusters.features);
     const cluster = markerElements.at(-1);
-    if (!cluster) throw new Error('Cluster marker missing');
+    if (!cluster) {
+      throw new Error('Cluster marker missing');
+    }
     await fireEvent.click(cluster);
 
     expect(map.update.mock.lastCall?.[0].location.bounds).toBeDefined();

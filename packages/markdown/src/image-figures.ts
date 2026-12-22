@@ -4,8 +4,12 @@ import type { HtmlTreeNode } from './html-tree.types';
 
 /** Inline wrappers and decorative SVG do not change a linked image's content. */
 const contentImage = (node: HtmlTreeNode): HtmlTreeNode | undefined => {
-  if (node.tagName === 'img') return node;
-  if (node.tagName !== 'a' && node.tagName !== 'span') return;
+  if (node.tagName === 'img') {
+    return node;
+  }
+  if (node.tagName !== 'a' && node.tagName !== 'span') {
+    return;
+  }
 
   const children = node.children?.filter(
     (child) =>

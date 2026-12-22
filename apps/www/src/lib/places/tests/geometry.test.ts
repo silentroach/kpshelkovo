@@ -39,7 +39,9 @@ describe('parsePlaceGeometryFiles', () => {
       ]
     });
     const geometry = parsePlaceGeometryFiles({ 'pond.geojson': input }).get('pond');
-    if (!geometry) throw new Error('place geometry missing');
+    if (!geometry) {
+      throw new Error('place geometry missing');
+    }
 
     expect(EditorialMapDataSchema.parse(geometry).features[0]?.geometry).toMatchInlineSnapshot(`
       {
@@ -169,7 +171,9 @@ describe('parsePlaceGeometryFiles', () => {
       'hunting-ponds'
     );
     const feature = geometry?.features.find((item) => item.id === 'area');
-    if (feature?.geometry.type !== 'MultiPolygon') throw new Error('pond geometry missing');
+    if (feature?.geometry.type !== 'MultiPolygon') {
+      throw new Error('pond geometry missing');
+    }
 
     expect(feature.geometry.coordinates).toHaveLength(2);
     expect(feature.geometry.coordinates[0]?.[0]?.[0]).not.toEqual([37.7488622, 55.0559004]);

@@ -57,7 +57,9 @@ export const buildStatusTimelineDays = (
     .flatMap((record) => {
       const start = Date.parse(record.startedIso);
       const end = record.endedIso ? Date.parse(record.endedIso) : undefined;
-      if (start > nowMs || (end !== undefined && end <= start)) return [];
+      if (start > nowMs || (end !== undefined && end <= start)) {
+        return [];
+      }
       return [
         {
           id: record.id,
