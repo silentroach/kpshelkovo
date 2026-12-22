@@ -42,7 +42,7 @@ class HealthController {
 }
 
 @Module({ controllers: [HealthController] })
-class LocalModule {}
+class StorageModule {}
 
-export const createLocalApp = (storage: Storage) =>
-  createApp({ module: LocalModule, providers: [{ provide: storageToken, useValue: storage }] });
+export const createStorageApp = (storage: Storage) =>
+  createApp({ module: StorageModule, providers: [{ provide: storageToken, useValue: storage }] });

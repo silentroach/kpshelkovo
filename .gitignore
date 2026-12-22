@@ -25,6 +25,7 @@ apps/*/.astro/
 !.agents/skills/site-search/**
 logs/
 .env
+/.api-check.*/
 .opencode/package-lock.json
 apps/www/test-results/
 apps/www/playwright-report/

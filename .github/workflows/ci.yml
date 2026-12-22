@@ -161,16 +161,8 @@ jobs:
           pnpm --filter @shelkovo/api deploy --legacy --prod --ignore-scripts "$RUNNER_TEMP/api"
           docker build -f apps/api/Dockerfile -t "$IMAGE:$GITHUB_SHA" "$RUNNER_TEMP/api"
 
-      - name: Smoke test API image
-        run: |
-          container=$(docker run -d --read-only --cap-drop=ALL --security-opt=no-new-privileges \
-            -p 127.0.0.1:3000:3000 "$IMAGE:$GITHUB_SHA")
-          trap 'docker rm -f "$container" >/dev/null' EXIT
-          body="$RUNNER_TEMP/ping.json"
-          response=$(curl -sS --retry 10 --retry-all-errors --retry-delay 1 --max-time 2 \
-            -o "$body" -w '%{http_code}:%header{cache-control}' http://127.0.0.1:3000/api/v1/ping)
-          test "$response" = '200:no-store'
-          jq -es '. == [{"status":"ok"}]' "$body"
+      - name: Check API image and migrations
+        run: bash ops/api/check-image.sh "$IMAGE:$GITHUB_SHA"
 
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
@@ -283,8 +275,8 @@ jobs:
               ;;
           esac
 
-          if [ "${www_path#/}" = "$www_path" ]; then
-            echo "DEPLOY_WWW_PATH must be absolute: $www_path"
+          if [[ $www_path != /* || $www_path == *"'"* || $www_path == *$'\n'* || $www_path == *$'\r'* ]]; then
+            echo "Expected an absolute DEPLOY_WWW_PATH without quotes or line breaks"
             exit 1
           fi
 
@@ -315,17 +307,17 @@ jobs:
 
       - name: Deploy nginx config
         run: |
-          ssh_opts="-p $DEPLOY_PORT -o ControlMaster=auto -o ControlPersist=600 -o ControlPath=$HOME/.ssh/cm-%C"
-          scp_opts="-P $DEPLOY_PORT -o ControlMaster=auto -o ControlPersist=600 -o ControlPath=$HOME/.ssh/cm-%C"
+          opts=(-o ControlMaster=auto -o ControlPersist=600 -o "ControlPath=$HOME/.ssh/cm-%C")
+          scp_opts=(-P "$DEPLOY_PORT" "${opts[@]}")
 
-          scp $scp_opts ops/nginx/deploy-nginx-service.sh "$DEPLOY_USER@$DEPLOY_HOST:/tmp/deploy-nginx-service.sh"
-          scp $scp_opts ops/nginx/deploy-nginx-site.sh "$DEPLOY_USER@$DEPLOY_HOST:/tmp/deploy-nginx-site.sh"
-          scp $scp_opts ops/nginx/nginx-service-restart.conf "$DEPLOY_USER@$DEPLOY_HOST:/tmp/nginx-service-restart.conf.new"
-          scp $scp_opts ops/nginx/kpshelkovo-online.conf "$DEPLOY_USER@$DEPLOY_HOST:/tmp/kpshelkovo-online.conf.new"
-          scp $scp_opts ops/nginx/security.conf "$DEPLOY_USER@$DEPLOY_HOST:/tmp/security.conf.new"
-          scp $scp_opts ops/nginx/media-kpshelkovo-online.conf "$DEPLOY_USER@$DEPLOY_HOST:/tmp/media-kpshelkovo-online.conf.new"
+          scp "${scp_opts[@]}" ops/nginx/deploy-nginx-service.sh "$DEPLOY_USER@$DEPLOY_HOST:/tmp/deploy-nginx-service.sh"
+          scp "${scp_opts[@]}" ops/nginx/deploy-nginx-site.sh "$DEPLOY_USER@$DEPLOY_HOST:/tmp/deploy-nginx-site.sh"
+          scp "${scp_opts[@]}" ops/nginx/nginx-service-restart.conf "$DEPLOY_USER@$DEPLOY_HOST:/tmp/nginx-service-restart.conf.new"
+          scp "${scp_opts[@]}" ops/nginx/kpshelkovo-online.conf "$DEPLOY_USER@$DEPLOY_HOST:/tmp/kpshelkovo-online.conf.new"
+          scp "${scp_opts[@]}" ops/nginx/security.conf "$DEPLOY_USER@$DEPLOY_HOST:/tmp/security.conf.new"
+          scp "${scp_opts[@]}" ops/nginx/media-kpshelkovo-online.conf "$DEPLOY_USER@$DEPLOY_HOST:/tmp/media-kpshelkovo-online.conf.new"
 
-          ssh $ssh_opts "$DEPLOY_USER@$DEPLOY_HOST" '
+          ssh -p "$DEPLOY_PORT" "${opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" '
             set -eu
 
             trap "rm -f /tmp/deploy-nginx-service.sh /tmp/deploy-nginx-site.sh /tmp/nginx-service-restart.conf.new /tmp/kpshelkovo-online.conf.new /tmp/security.conf.new /tmp/media-kpshelkovo-online.conf.new" EXIT
@@ -339,12 +331,13 @@ jobs:
 
       - name: Sync build to server
         run: |
-          ssh_opts="-p $DEPLOY_PORT -o ControlMaster=auto -o ControlPersist=600 -o ControlPath=$HOME/.ssh/cm-%C"
+          ssh_opts=(-p "$DEPLOY_PORT" -o ControlMaster=auto -o ControlPersist=600 -o "ControlPath=$HOME/.ssh/cm-%C")
+          remote=(ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST")
 
           # --no-t: не обновлять mtime у файлов, контент которых не изменился
           # (-c сравнивает по checksum, без -t mtime на сервере остается прежним
           # для уже существующих файлов; новые файлы получат mtime деплоя)
-          rsync_opts="-azc --no-t --delete --mkpath --chmod=D755,F644"
+          rsync_opts=(-azc --no-t --delete --mkpath '--chmod=D755,F644' -e "ssh ${ssh_opts[*]}")
           pagefind_manifest=$(mktemp)
           static_manifest=$(mktemp)
           indexnow_deploy_manifest=$(mktemp)
@@ -371,23 +364,22 @@ jobs:
           test -s "$static_manifest"
 
           # IndexNow submits only canonical HTML files added by this deployment.
-          rsync $rsync_opts --dry-run --itemize-changes --out-format='%i|%n' \
+          rsync "${rsync_opts[@]}" --dry-run --itemize-changes --out-format='%i|%n' \
             "${rsync_filters[@]}" \
-            -e "ssh $ssh_opts" \
             dist/www/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_WWW_PATH/" \
             > "$indexnow_deploy_manifest"
 
           # Keep unacknowledged changes outside the web root so a retry can submit them.
-          ssh $ssh_opts "$DEPLOY_USER@$DEPLOY_HOST" "
+          "${remote[@]}" "
             set -eu
             mkdir -p '.cache/kpshelkovo'
             cat >> '$INDEXNOW_PENDING_PATH'
           " < "$indexnow_deploy_manifest"
-          ssh $ssh_opts "$DEPLOY_USER@$DEPLOY_HOST" \
+          "${remote[@]}" \
             "cat '$INDEXNOW_PENDING_PATH'" > "$indexnow_manifest"
 
           # Give files leaving the active generation a fresh retention window.
-          ssh $ssh_opts "$DEPLOY_USER@$DEPLOY_HOST" "
+          "${remote[@]}" "
             set -eu
             if [ -d '$DEPLOY_WWW_PATH/static' ]; then
               cd '$DEPLOY_WWW_PATH/static'
@@ -404,7 +396,7 @@ jobs:
           "
 
           # Persist the intended generation before rsync so an interrupted deploy is recoverable.
-          ssh $ssh_opts "$DEPLOY_USER@$DEPLOY_HOST" "
+          "${remote[@]}" "
             set -eu
             mkdir -p '.cache/kpshelkovo'
             cat > '$static_pending_manifest_path'
@@ -412,13 +404,12 @@ jobs:
 
           # Active clients may still request files from earlier search and static generations.
           # Sync Pagefind text assets together with their post-build .br/.gz variants.
-          rsync $rsync_opts \
+          rsync "${rsync_opts[@]}" \
             "${rsync_filters[@]}" \
-            -e "ssh $ssh_opts" \
             dist/www/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_WWW_PATH/"
 
           # Keep current chunks and prune generations outside the client activity window.
-          ssh $ssh_opts "$DEPLOY_USER@$DEPLOY_HOST" "
+          "${remote[@]}" "
             set -eu
             cd '$DEPLOY_WWW_PATH/search'
             xargs -0 touch --
@@ -428,7 +419,7 @@ jobs:
           " < "$pagefind_manifest"
 
           # Retain complete superseded static generations for the browser cache window.
-          ssh $ssh_opts "$DEPLOY_USER@$DEPLOY_HOST" "
+          "${remote[@]}" "
             set -eu
             cd '$DEPLOY_WWW_PATH/static'
             xargs -0r touch -c -- < \"\$HOME/$static_pending_manifest_path\"
@@ -436,19 +427,17 @@ jobs:
             mv \"\$HOME/$static_pending_manifest_path\" \"\$HOME/$static_current_manifest_path\"
           "
 
-          ssh $ssh_opts "$DEPLOY_USER@$DEPLOY_HOST" "test -d '$DEPLOY_MEDIA_PATH' && test -w '$DEPLOY_MEDIA_PATH'"
-          rsync $rsync_opts \
-            -e "ssh $ssh_opts" \
+          "${remote[@]}" "test -d '$DEPLOY_MEDIA_PATH' && test -w '$DEPLOY_MEDIA_PATH'"
+          rsync "${rsync_opts[@]}" \
             dist/media/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_MEDIA_PATH/"
 
       - name: Submit new URLs to IndexNow
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
         run: |
-          ssh_opts="-p $DEPLOY_PORT -o ControlMaster=auto -o ControlPersist=600 -o ControlPath=$HOME/.ssh/cm-%C"
-
+          remote=(ssh -p "$DEPLOY_PORT" -o ControlMaster=auto -o ControlPersist=600 -o "ControlPath=$HOME/.ssh/cm-%C" "$DEPLOY_USER@$DEPLOY_HOST")
           node scripts/indexnow.ts submit apps/www/dist/indexnow-urls.json "$RUNNER_TEMP/indexnow-rsync-changes.txt"
-          ssh $ssh_opts "$DEPLOY_USER@$DEPLOY_HOST" "rm -f '$INDEXNOW_PENDING_PATH'"
+          "${remote[@]}" "rm -f '$INDEXNOW_PENDING_PATH'"
 
       - name: Publish deployed URLs
         run: |

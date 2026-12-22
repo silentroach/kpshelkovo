@@ -9,3 +9,5 @@
 !apps/api/package.json
 !apps/api/tsconfig.json
 !apps/api/src/**/*.ts
+!apps/api/drizzle/*.sql
+!apps/api/drizzle/meta/_journal.json

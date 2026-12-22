@@ -23,9 +23,9 @@ class PingController {
 @Module({ controllers: [PingController] })
 class AppModule {}
 
-export const createApp = async (localModule?: DynamicModule) => {
+export const createApp = async (storageModule?: DynamicModule) => {
   const app = await NestFactory.create<NestFastifyApplication>(
-    { module: AppModule, imports: localModule ? [localModule] : [] },
+    { module: AppModule, imports: storageModule ? [storageModule] : [] },
     new FastifyAdapter()
   );
   app.setGlobalPrefix('api');

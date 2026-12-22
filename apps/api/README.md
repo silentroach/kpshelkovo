@@ -85,3 +85,10 @@ docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges \
 `pnpm deploy` готовит каталог с производственными зависимостями. Этот каталог служит контекстом
 для [Dockerfile](/apps/api/Dockerfile). При обновлении Node.js сверьте digest Distroless в обоих
 файлах и обновите образ сборки в [Dockerfile.local](/apps/api/Dockerfile.local).
+
+Проверить образ с хранилищами можно из корня: `bash ops/api/check-image.sh kps-api:local`.
+Нужны Docker Compose с поддержкой `!reset`, Bash, curl, jq и OpenSSL. Скрипт создаёт
+отдельный проект Compose, дважды запускает `dist/migrate.js`, сверяет журнал и права
+и запускает `dist/server.js` с паролями приложения. После проверки удаляет тестовые тома.
+Оба процесса подключаются через Unix-сокеты. На VPS [службы и секреты](/docs/vps-recovery.md#4-api)
+готовит администратор. Обычный запуск образа без аргументов по-прежнему обслуживает только `ping`.

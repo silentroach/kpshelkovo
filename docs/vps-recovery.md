@@ -89,6 +89,53 @@ deploy ALL=(kps-api) NOPASSWD: /usr/local/lib/kps-api/release
 
 При push в `master` после общей сборки параллельно стартуют публикация статики и упаковка API. Образ подписывает `ci.yml` через GitHub OIDC. Переключение на VPS начинается после успеха обоих заданий. Если проверка подписи не прошла, проверьте доступ `kps-api` к GHCR, адрес репозитория, путь workflow и ветку в сертификате. Службы с рабочим образом продолжают работать.
 
+### Подключить хранилища
+
+До первого обновления с хранилищами проверьте `good` и публичный `ping`. Сохраните прежние файлы из `/usr/local/lib/kps-api`. На время замены файлов остановите новые поставки. Сначала установите [конфигурацию сайта](/ops/nginx/kpshelkovo-online.conf), выполните `nginx -t` и только после успеха перезагрузите конфигурацию. Извне `/api/health/live` и `/api/health/ready` должны возвращать `404`.
+
+Инструкция ниже рассчитана на чистые выделенные службы. Установите `postgresql` и `valkey-server`. Для существующей базы сначала сверьте роли и права. Повторно создавать роли и заменять пароли при обновлении приложения не нужно.
+
+В закрытой консоли root без трассировки подготовьте три разных пароля. Не сохраняйте их в репозитории или в переменных Actions. Podman хранит секреты локально у `kps-api`. Для переноса на другой сервер потребуется защищённая копия или смена паролей.
+
+```bash
+umask 077
+secrets=$(mktemp -d /run/kps.XXXXXXXX)
+for name in api-pg api-valkey migrator; do
+    openssl rand -hex 32 | tr -d '\n' | tee "$secrets/$name" | api podman secret create "$name" -
+done
+```
+
+В PostgreSQL задайте `listen_addresses = ''`, оставьте сокет `/run/postgresql/.s.PGSQL.5432`. В начало `pg_hba.conf` добавьте `local kps api,migrator scram-sha-256`, сохраните локальный вход администратора через `peer`. Перезапустите кластер. На новой машине выполните:
+
+```bash
+sudo -u postgres createdb kps
+sudo -u postgres psql -X -v ON_ERROR_STOP=1 kps <<'SQL'
+CREATE ROLE api LOGIN;
+CREATE ROLE migrator LOGIN;
+REVOKE ALL ON DATABASE kps, postgres, template1 FROM PUBLIC;
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+GRANT CONNECT ON DATABASE kps TO api;
+GRANT CONNECT, CREATE ON DATABASE kps TO migrator;
+SQL
+for role in api migrator; do
+    file=$role
+    if [ "$role" = api ]; then file=api-pg; fi
+    { cat "$secrets/$file"; echo; cat "$secrets/$file"; echo; } |
+        setsid --wait sudo -u postgres psql -X -v ON_ERROR_STOP=1 kps -c "\\password $role"
+done
+```
+
+В `/etc/valkey/valkey.conf` задайте `port 0`, `unixsocket /run/valkey/valkey.sock`, `unixsocketperm 777` и `appendonly yes`. Процессы на VPS могут подключиться к сокету, но команды требуют пароля. Отключите пользователя по умолчанию и разрешите `api` только `PING`. Если в файле нет других правил пользователей или `aclfile`, добавьте:
+
+```bash
+hash=$(sha256sum "$secrets/api-valkey" | cut -d ' ' -f1)
+printf 'user default reset off\nuser api reset on #%s +ping\n' "$hash" >> /etc/valkey/valkey.conf
+```
+
+Через `systemctl edit valkey-server` в секции `[Service]` задайте `RuntimeDirectoryPreserve=yes`. Контейнеры монтируют каталоги сокетов: если systemd удалит каталог, приложение после перезапуска службы продолжит видеть старый каталог. Перезапустите Valkey. Проверьте `ss -lx` и отсутствие слушающих TCP-портов 5432 и 6379 через `ss -lnt`. Убедитесь, что с неверными паролями обе службы отказывают в доступе.
+
+После проверки удалите временные файлы: `rm "$secrets"/{api-pg,api-valkey,migrator}` и `rmdir "$secrets"`. При загрузке VPS проверьте, что обе службы успели создать каталоги до запуска реплик. Обычная поставка запускает миграции один раз из проверенного образа под ролью `migrator`. При ошибке проверьте доступность сокета, пароль и журнал миграций, прежде чем повторить поставку. Схема должна оставаться совместимой с предыдущим образом. Работайте только с вымышленными данными до [настройки резервных копий](https://github.com/silentroach/kpshelkovo/issues/1663) и разрешения регистрации.
+
 ### Проверить реплики
 
 При первой поставке скрипт создаёт `~kps-api/.config/containers/systemd/kps-api-{3101,3102}.container`. Сгенерированные службы запускаются через `default.target`. Для диагностики:
@@ -98,6 +145,9 @@ api systemctl --user status kps-api-{3101,3102}.service
 api journalctl --user -u kps-api-3101 -u kps-api-3102 -n 60
 ss -lnt '( sport = :3101 or sport = :3102 )'
 api podman inspect --type container --format '{{.Name}} {{.ImageName}} {{.State.Status}}' kps-api-3101 kps-api-3102
+for port in 3101 3102; do
+    curl -fi "http://127.0.0.1:$port/api/health/ready"
+done
 curl -i https://kpshelkovo.online/api/v1/ping
 ```
 
@@ -116,10 +166,15 @@ api grep '^Image=' /home/kps-api/.config/containers/systemd/kps-api-{3101,3102}.
 
 Только при совпадении обоих digest с `good` выполните `api systemctl --user restart kps-api-{3101,3102}.service`. `Pull=never` исключает загрузку из реестра. Проверьте обе реплики и ответ nginx.
 
-Для повторной поставки `good` или возврата к `previous` с проверкой подписи нужен доступ к GHCR. Сверьте нужный digest с журналом успешной поставки. На доверенной машине с Bash 5, SSH, curl и jq проверьте ключ хоста и загрузите ключ доставки в SSH-агент. Из корня репозитория выполните:
+В `good` и `previous` после digest стоит `storage`, если образ использует хранилища. Старые записи содержат только digest. Для них при откате сервер проверяет `ping`, служебных маршрутов у такого образа нет. При повреждении записи остановитесь и сверьте её с журналом поставки.
+
+Для повторной поставки `good` с хранилищами или возврата к `previous` с проверкой подписи нужен доступ к GHCR. Сверьте нужный digest с журналом успешной поставки. На доверенной машине с Bash 5, SSH, curl и jq проверьте ключ хоста и загрузите ключ доставки в SSH-агент. Из корня репозитория выберите одну команду:
 
 ```sh
+# Повторная поставка с миграциями
 DEPLOY_HOST=kpshelkovo.online bash ops/api/deploy.sh "$digest"
+# Откат только к previous, без миграций
+DEPLOY_HOST=kpshelkovo.online bash ops/api/deploy.sh "$digest" restore
 ```
 
 В `digest` передайте полное значение с `sha256:`. По умолчанию используется `deploy` и порт 22. Скрипт проверяет публичный адрес с этой машины и подтверждает версию по тому же SSH-соединению. При отказе или отсутствии подтверждения в течение 60 секунд после готовности сервер запускает откат. Даже успешный откат оставляет поставку с ошибкой. Повторите проверку обеих реплик и публичного ответа.

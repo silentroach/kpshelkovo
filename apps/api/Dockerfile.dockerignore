@@ -1,4 +1,6 @@
 **
 !package.json
 !dist/**
+!drizzle/*.sql
+!drizzle/meta/_journal.json
 !node_modules/**

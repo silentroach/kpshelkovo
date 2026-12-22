@@ -67,7 +67,7 @@ if [ -L "$link" ]; then
   state=symlink
   target=$(readlink "$link")
 elif [ -f "$link" ]; then
-  state=file
+  state='file'
   cp "$link" "$old"
 fi
 
