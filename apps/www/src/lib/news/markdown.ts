@@ -293,6 +293,7 @@ export function buildNewsTagsMarkdown(tagsPage: readonly NewsTagPage[]): string 
 }
 
 export function buildNewsTagMarkdown(tag: NewsTagPage): string {
+  const hasEarlier = tag.count > tag.latest.length;
   const latestPublicationsLabel = count(NEWS_LATEST_LIMIT, [
     'публикация',
     'публикации',
@@ -302,13 +303,12 @@ export function buildNewsTagMarkdown(tag: NewsTagPage): string {
   return serialize([
     md.heading(1, `Тег ${tag.label}`),
     ...articleBlock({
-      title: 'Последние новости по тегу',
+      title: hasEarlier
+        ? `Последние ${latestPublicationsLabel} по теме`
+        : 'Последние новости по тегу',
       items: tag.latest,
       empty: 'По этому тегу пока нет публикаций.',
-      intro:
-        tag.count > tag.latest.length
-          ? `На странице показаны последние ${latestPublicationsLabel} по тегу; более ранние материалы доступны через месячные и годовые архивы.`
-          : undefined
+      intro: hasEarlier ? 'Остальные ищите в архивах по месяцам и годам.' : undefined
     })
   ]);
 }

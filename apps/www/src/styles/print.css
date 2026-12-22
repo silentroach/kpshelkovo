@@ -188,8 +188,7 @@
         .news-card__content,
         .news-year-content,
         .news-archive-content,
-        .news-tags-list,
-        .news-tag-feed__note
+        .news-tags-list
       ) {
       padding: 0 !important;
       margin-block: 1rem !important;

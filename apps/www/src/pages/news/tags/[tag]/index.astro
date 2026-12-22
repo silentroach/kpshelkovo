@@ -62,20 +62,17 @@ const schema = collectionPageSchema({
         <Breadcrumbs items={breadcrumbs} />
 
         <PageHeading title={`#${tag.label}`}>
-          <p slot="subtitle">Последние новости по тегу</p>
+          <p slot="subtitle">
+            {tag.count > tag.latest.length
+              ? `Последние ${latestPublicationsLabel} по теме. Остальные ищите в архивах по месяцам и годам.`
+              : 'Последние новости по тегу'}
+          </p>
         </PageHeading>
       </div>
     </section>
 
     <section class="news-tag-feed">
       <h2 class="ui-visually-hidden">Публикации по тегу {tag.label}</h2>
-      {tag.count > tag.latest.length && (
-        <p class="news-tag-feed__note">
-          На этой странице показаны последние {latestPublicationsLabel} по тегу.
-          Более ранние материалы доступны в месячных и годовых архивах.
-        </p>
-      )}
-
       <NewsList articles={tag.latest} empty="" />
     </section>
   </main>
@@ -88,17 +85,6 @@ const schema = collectionPageSchema({
 
   .news-tag-feed {
     margin-block-start: 2rem;
-  }
-
-  .news-tag-feed > :global(:not(:last-child)) {
-    margin-block-end: 1rem;
-  }
-
-  .news-tag-feed__note {
-    padding-inline: var(--page-content-inset);
-    color: var(--color-text-muted);
-    font-size: 0.875rem;
-    line-height: 1.75rem;
   }
 
   @media (min-width: 48rem) {
