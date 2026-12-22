@@ -13,6 +13,7 @@ import {
 } from '@nestjs/common';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
+import { normalizeUserAgent } from '../accounts/user-agent.ts';
 import { AuthService } from '../auth/auth.service.ts';
 import type { Access } from '../auth/auth.types.ts';
 import { YandexError } from '../yandex/yandex.service.ts';
@@ -20,7 +21,7 @@ import { readCookies } from './auth-cookies.ts';
 
 export const auditClient = (request: FastifyRequest) => ({
   ip: request.ip,
-  userAgent: request.headers['user-agent']
+  userAgent: normalizeUserAgent(request.headers['user-agent'])
 });
 
 // Не передаём ошибки драйверов и параметры OAuth в ответы и стандартный лог Nest.

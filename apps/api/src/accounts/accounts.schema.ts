@@ -10,6 +10,8 @@ import {
   varchar
 } from 'drizzle-orm/pg-core';
 
+import { userAgentLimit } from './user-agent.ts';
+
 export const app = pgSchema('app');
 
 export const accounts = app.table('accounts', {
@@ -27,7 +29,6 @@ export const accounts = app.table('accounts', {
 });
 
 export const eventKind = app.enum('event_kind', ['created', 'login', 'logout', 'logout_all']);
-export const userAgentLimit = 512;
 
 export const securityEvents = app.table(
   'security_events',

@@ -13,8 +13,24 @@ import { AccountsRepository } from '../src/accounts/accounts.repository.ts';
 import { accounts, securityEvents } from '../src/accounts/accounts.schema.ts';
 import { AccountsService } from '../src/accounts/accounts.service.ts';
 import type { Account, YandexProfile } from '../src/accounts/accounts.types.ts';
+import { normalizeUserAgent } from '../src/accounts/user-agent.ts';
 import { auditClient } from '../src/api/auth-access.ts';
 import { createApp } from '../src/app.ts';
+
+describe('normalizeUserAgent', () => {
+  test.each([undefined, '', ' \t\r\n\u0000 '])('пропускает пустое значение %j', (value) => {
+    expect(normalizeUserAgent(value)).toBeUndefined();
+  });
+
+  test('убирает управляющие символы и сохраняет пробелы внутри строки', () => {
+    expect(normalizeUserAgent('  A\r\n\u0000B Browser/1.0  ')).toBe('AB Browser/1.0');
+  });
+
+  test('сохраняет целиком символ на границе 512 кодовых точек', () => {
+    const prefix = 'a'.repeat(511);
+    expect(normalizeUserAgent(`${prefix}🙂x`)).toBe(`${prefix}🙂`);
+  });
+});
 
 test('подставленные адреса из заголовков не заменяют адрес соединения', async ({
   onTestFinished
@@ -27,13 +43,13 @@ test('подставленные адреса из заголовков не з�
   const result = await server.inject({
     url: '/client',
     remoteAddress: '192.0.2.3',
-    headers: { 'x-forwarded-for': '192.0.2.4', 'x-real-ip': '192.0.2.5', 'user-agent': 'Agent' }
+    headers: { 'x-forwarded-for': '192.0.2.4', 'x-real-ip': '192.0.2.5', 'user-agent': 'Ag\tent' }
   });
   expect(result.json()).toEqual({ ip: '192.0.2.3', userAgent: 'Agent' });
 });
 
 describe.runIf(process.env.RUN_STORAGE_TESTS === '1')('аккаунты в локальном PostgreSQL', () => {
-  const client = { ip: '2001:db8::1', userAgent: 'A\r\n\u0000B' };
+  const client = { ip: '2001:db8::1', userAgent: 'Agent' };
   const ids: string[] = [];
   const nextId = () => {
     const id = randomUUIDv7();
@@ -97,7 +113,7 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')('аккаунты в ло�
       kind: 'created',
       occurredAt: expect.any(Date),
       ip: client.ip,
-      userAgent: 'AB'
+      userAgent: client.userAgent
     });
   });
 
@@ -143,7 +159,7 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')('аккаунты в ло�
       account: { id, version }
     } = await login({ yandexId: nextId() });
     const revoke = vi.fn(async () => true).mockResolvedValueOnce(false);
-    const device = { ip: '192.0.2.1', userAgent: '🙂'.repeat(600) };
+    const device = { ip: '192.0.2.1' };
     expect(await store.logout(id, version, client, false, revoke)).toBe(false);
     expect(await store.logout(id, version, device, false, revoke)).toBe(true);
     const everywhere = () => store.logout(id, version, client, true, revoke);
@@ -154,7 +170,7 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')('аккаунты в ло�
     expect(await store.find(id, version + 1)).toBeDefined();
     const rows = await events(id);
     expect(rows.map((row) => row.kind)).toEqual(['created', 'login', 'logout', 'logout_all']);
-    expect(rows[2].userAgent).toBe('🙂'.repeat(512));
+    expect(rows[2].userAgent).toBeNull();
   });
 
   test('каждое событие истекает через 90 суток независимо от новых входов', async () => {

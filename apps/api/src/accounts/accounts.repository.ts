@@ -3,7 +3,7 @@ import { and, eq, lte, sql } from 'drizzle-orm';
 
 import type { Database, DatabaseTransaction } from '../storage.types.ts';
 import { databaseToken } from '../storage/storage.module.ts';
-import { accounts, securityEvents, userAgentLimit } from './accounts.schema.ts';
+import { accounts, securityEvents } from './accounts.schema.ts';
 import type { Account, AccountClient, AccountRow, YandexProfile } from './accounts.types.ts';
 
 const toAccount = (row: AccountRow): Account => ({
@@ -92,14 +92,12 @@ export class AccountsRepository {
     client: AccountClient,
     kind: typeof securityEvents.$inferInsert.kind
   ) {
-    const agent = client.userAgent?.replace(/\p{Cc}/gu, '').trim();
-    const userAgent = agent ? Array.from(agent).slice(0, userAgentLimit).join('') : null;
     // Роль api может вставлять только перечисленные столбцы, даже для DEFAULT нужны права.
     await tx.execute(sql`
       insert into
         ${securityEvents} (account_id, kind, ip, user_agent)
       values
-        (${id}, ${kind}, ${client.ip}, ${userAgent})
+        (${id}, ${kind}, ${client.ip}, ${client.userAgent ?? null})
     `);
   }
 
