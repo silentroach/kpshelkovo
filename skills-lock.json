@@ -384,6 +384,14 @@
       "source": "trailofbits/skills",
       "sourceType": "github"
     },
+    "supabase-postgres-best-practices": {
+      "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "computedHash": "3eb972c2d7c818e544e35cc33ea8d7147d4d78ae08142ef40037b0fbac7a2505",
+      "ref": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
+      "source": "supabase/agent-skills",
+      "sourceType": "github"
+    },
     "svelte-code-writer": {
       "commit": "32e081d9b0e5f444bbdfda1cdad6a67a57275692",
       "computedHash": "8eccb2e23091d482aeaca1c95db6c5aa34d055ac2d0c9797efbbecbe5a8e4fd0",
@@ -398,6 +406,14 @@
       "ref": "32e081d9b0e5f444bbdfda1cdad6a67a57275692",
       "skillPath": "tools/skills/svelte-core-bestpractices/SKILL.md",
       "source": "sveltejs/ai-tools",
+      "sourceType": "github"
+    },
+    "valkey": {
+      "commit": "c7f563970ae4702d1c83c9da27ac8cdbca15fa7b",
+      "computedHash": "e0cd50defa75e08587e2a7c1cd0f59f9ba43008890e72d8bdeccdcd9768d3270",
+      "ref": "c7f563970ae4702d1c83c9da27ac8cdbca15fa7b",
+      "skillPath": "skills/valkey/SKILL.md",
+      "source": "valkey-io/valkey-skills",
       "sourceType": "github"
     },
     "wayfinder": {
