@@ -1,5 +1,7 @@
 import { dateTimeFromISO, formatDate, formatMonth } from '@shelkovo/format';
 
+import { buildMonthGridDays } from '@/lib/calendar/month-grid';
+
 import { toPublicEventCoordinates } from './public-coordinates';
 import type { EventCategory, EventMonth, EventRecord, EventStatus } from './types';
 
@@ -60,15 +62,13 @@ export const buildEventMapUrl = (
 };
 
 export const buildEventMonthCells = (month: EventMonth) => {
-  const first = dateTimeFromISO(`${month.id}-01`);
-  const gridStart = first.minus({ days: first.weekday - 1 });
   const days = new Map(month.days.map((day) => [day.date, day]));
-  return Array.from({ length: 42 }, (_, index) => {
-    const value = gridStart.plus({ days: index });
-    const date = value.toFormat('yyyy-MM-dd');
-    const inMonth = value.year === month.year && value.month === month.month;
-    return { number: value.day, date, inMonth, day: inMonth ? days.get(date) : undefined };
-  });
+  return buildMonthGridDays(month.year, month.month).map(({ id, day, isInMonth }) => ({
+    number: day,
+    date: id,
+    inMonth: isInMonth,
+    day: isInMonth ? days.get(id) : undefined
+  }));
 };
 
 export const eventPageDescription = (period: string, events: readonly EventRecord[]): string =>

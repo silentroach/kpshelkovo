@@ -1,3 +1,5 @@
+import type { MonthGridDay } from '@/lib/calendar/month-grid.types';
+
 import type { StatusKind } from './schema';
 
 export interface StatusCalendarRecordInput {
@@ -40,10 +42,7 @@ export interface StatusCalendarProjection {
   readonly byDay: ReadonlyMap<string, StatusCalendarDay>;
 }
 
-export interface StatusCalendarGridDay {
-  readonly id: string;
-  readonly day: number;
-  readonly isInMonth: boolean;
+export interface StatusCalendarGridDay extends MonthGridDay {
   readonly status?: StatusCalendarDay;
 }
 
