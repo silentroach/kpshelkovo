@@ -1,3 +1,4 @@
-CREATE SCHEMA "app";
+create schema "app";
+
 --> statement-breakpoint
-GRANT USAGE ON SCHEMA app TO api;
+grant usage on schema app to api;
