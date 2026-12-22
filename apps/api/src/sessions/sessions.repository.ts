@@ -45,15 +45,15 @@ export class SessionsRepository {
     return (await this.valkey.del(sessionKey(sid))) === 1;
   }
 
-  async createAttempt(
-    state: string,
-    binding: string,
-    value: z.input<typeof attempt>,
-    seconds: number
-  ) {
-    const key = attemptKey(state, binding);
-    const data = JSON.stringify(attempt.parse(value));
-    const saved = await this.valkey.set(key, data, 'EX', seconds, 'NX');
+  async createAttempt(input: {
+    readonly state: string;
+    readonly binding: string;
+    readonly value: z.input<typeof attempt>;
+    readonly seconds: number;
+  }) {
+    const key = attemptKey(input.state, input.binding);
+    const data = JSON.stringify(attempt.parse(input.value));
+    const saved = await this.valkey.set(key, data, 'EX', input.seconds, 'NX');
     if (!saved) throw new Error('Не удалось создать попытку входа');
   }
 

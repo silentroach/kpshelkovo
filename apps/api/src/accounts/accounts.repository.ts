@@ -86,7 +86,7 @@ export class AccountsRepository {
       .where(eq(accounts.id, id));
   }
 
-  async record(
+  async logSecurityEvent(
     tx: DatabaseTransaction,
     id: string,
     client: AccountClient,

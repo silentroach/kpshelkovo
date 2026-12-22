@@ -10,8 +10,8 @@ export class AccountsService {
   login<T>(profile: YandexProfile, client: AccountClient, issue: (account: Account) => Promise<T>) {
     return this.repository.transaction(async (tx) => {
       const { account, created } = await this.repository.upsertProfile(tx, profile);
-      if (created) await this.repository.record(tx, account.id, client, 'created');
-      await this.repository.record(tx, account.id, client, 'login');
+      if (created) await this.repository.logSecurityEvent(tx, account.id, client, 'created');
+      await this.repository.logSecurityEvent(tx, account.id, client, 'login');
       const issued = await issue(account);
       return { created, issued };
     });
@@ -35,7 +35,7 @@ export class AccountsService {
       } else if (!(await revoke())) {
         return false;
       }
-      await this.repository.record(tx, id, client, all ? 'logout_all' : 'logout');
+      await this.repository.logSecurityEvent(tx, id, client, all ? 'logout_all' : 'logout');
       return true;
     });
   }

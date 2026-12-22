@@ -45,10 +45,17 @@ export class SessionsService {
   }
 
   async begin(returnTo: string) {
+    // state связывает ответ Яндекса с попыткой входа, а binding в cookie — с браузером.
+    // verifier нужен серверу для обмена кода по PKCE.
     const state = token();
     const binding = token();
     const verifier = token();
-    await this.repository.createAttempt(state, binding, { verifier, returnTo }, attemptSeconds);
+    await this.repository.createAttempt({
+      state,
+      binding,
+      value: { verifier, returnTo },
+      seconds: attemptSeconds
+    });
     return { state, binding, verifier };
   }
 

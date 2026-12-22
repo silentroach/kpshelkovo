@@ -48,23 +48,33 @@ export const Current = createParamDecorator(
     context.switchToHttp().getRequest<{ [current]: Access }>()[current]
 );
 
+async function checkAccess(auth: AuthService, request: FastifyRequest) {
+  const write = request.method !== 'GET' && request.method !== 'HEAD';
+  if (write) auth.checkOrigin(request.headers.origin);
+  const access = await auth.access(readCookies(request).sid);
+  if (write && access) auth.checkToken(access, request.headers['x-csrf-token']);
+  return access;
+}
+
+@Injectable()
+export class LoginGuard implements CanActivate {
+  constructor(@Inject(AuthService) private readonly auth: AuthService) {}
+
+  async canActivate(context: ExecutionContext) {
+    await checkAccess(this.auth, context.switchToHttp().getRequest<FastifyRequest>());
+    return true;
+  }
+}
+
 @Injectable()
 export class AccessGuard implements CanActivate {
   constructor(@Inject(AuthService) private readonly auth: AuthService) {}
-
-  async check(request: FastifyRequest) {
-    const write = request.method !== 'GET' && request.method !== 'HEAD';
-    if (write) this.auth.checkOrigin(request.headers.origin);
-    const access = await this.auth.access(readCookies(request).sid);
-    if (write && access) this.auth.checkToken(access, request.headers['x-csrf-token']);
-    return access;
-  }
 
   async canActivate(context: ExecutionContext) {
     const http = context.switchToHttp();
     http.getResponse<FastifyReply>().header('Cache-Control', 'no-store');
     const request = http.getRequest<FastifyRequest & { [current]?: Access }>();
-    const access = await this.check(request);
+    const access = await checkAccess(this.auth, request);
     if (!access) throw new UnauthorizedException();
     request[current] = access;
     return true;

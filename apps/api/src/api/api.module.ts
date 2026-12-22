@@ -3,7 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 
 import { AuthModule } from '../auth/auth.module.ts';
 import { enabledAuthConfig, httpConfig } from '../config/config.ts';
-import { AccessGuard } from './auth-access.ts';
+import { AccessGuard, LoginGuard } from './auth-access.ts';
 import { HealthController } from './health.controller.ts';
 import { LoginController } from './login.controller.ts';
 import { PingController } from './ping.controller.ts';
@@ -26,7 +26,7 @@ export class ApiModule {
       module: ApiModule,
       imports: [config, storage, AuthModule],
       controllers: [HealthController, LoginController, SessionController],
-      providers: [AccessGuard]
+      providers: [AccessGuard, LoginGuard]
     };
   }
 }

@@ -8,7 +8,8 @@ import {
   Query,
   Req,
   Res,
-  UseFilters
+  UseFilters,
+  UseGuards
 } from '@nestjs/common';
 import type { callbackResponseSchema, loginResponseSchema } from '@shelkovo/api-contracts';
 import type { FastifyReply, FastifyRequest } from 'fastify';
@@ -16,27 +17,23 @@ import type { z } from 'zod';
 
 import { AuthService } from '../auth/auth.service.ts';
 import { attemptSeconds } from '../sessions/sessions.service.ts';
-import { AccessGuard, auditClient, AuthErrors } from './auth-access.ts';
+import { auditClient, AuthErrors, LoginGuard } from './auth-access.ts';
 import { readCookies, setBinding, setSession } from './auth-cookies.ts';
 import { confirmation, loginQuery, ZodPipe } from './inputs.ts';
 
 @Controller({ path: 'auth', version: '1' })
 @UseFilters(AuthErrors)
 export class LoginController {
-  constructor(
-    @Inject(AuthService) private readonly auth: AuthService,
-    @Inject(AccessGuard) private readonly guard: AccessGuard
-  ) {}
+  constructor(@Inject(AuthService) private readonly auth: AuthService) {}
 
   @Post('login')
+  @UseGuards(LoginGuard)
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
   async login(
     @Query(new ZodPipe(loginQuery)) query: z.infer<typeof loginQuery>,
-    @Req() request: FastifyRequest,
     @Res({ passthrough: true }) reply: FastifyReply
   ): Promise<z.infer<typeof loginResponseSchema>> {
-    await this.guard.check(request);
     const { binding, authorizationUrl } = await this.auth.begin(query.returnTo);
     setBinding(reply, binding, attemptSeconds);
     return { authorizationUrl };

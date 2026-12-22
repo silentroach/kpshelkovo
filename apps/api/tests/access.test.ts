@@ -113,6 +113,14 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')(
       return csrfResponseSchema.parse(await response.json()).csrfToken;
     };
 
+    test('при входе Origin и CSRF проверяются до параметров запроса', async () => {
+      const path = 'auth/login?unknown=1';
+      expect((await a.request(path, '', 'POST', '', 'https://other.example')).status).toBe(403);
+      expect((await a.request(path, '', 'POST')).status).toBe(400);
+      const cookie = jar(await login(randomUUIDv7()));
+      expect((await a.request(path, cookie, 'POST')).status).toBe(403);
+    });
+
     test('попытка привязана к браузеру, одноразовая, после отмены можно войти заново', async () => {
       expect((await a.request('auth/login', '', 'POST', '', 'https://other.example')).status).toBe(
         403
