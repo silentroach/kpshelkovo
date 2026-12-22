@@ -1,0 +1,56 @@
+name: КП Велегож-Парк Смарт
+short_name: Велегож-Парк Смарт
+slug: velegozh-park-smart
+website: https://www.velegozh-park.ru/pricesandconditions/genplan-smart
+is_baseline: false
+
+location:
+  address_text: Тульская область, Заокский район
+  lat: 54.746978
+  lng: 37.358230
+  district: Заокский район
+
+tariff:
+  # Дата сообщения о тарифе в задаче #1698.
+  date: '2026-12-21'
+  value: 4200
+  unit: rub_per_lot
+  period: month
+  note: По словам собственника, плата не зависит от площади участка.
+
+infrastructure:
+  roads: partial_asphalt
+  water: yes
+  security: yes
+  underground_electricity: full
+
+common_spaces:
+  water_access: yes
+  beach_zones: yes
+
+sources:
+  - title: Комментарий собственника в Instagram (пересказ)
+    url: https://www.instagram.com/reel/DgpRN6Pu9tG/?comment_id=17995432434109176
+    type: community
+    date_checked: 2026-12-22
+    comment: По словам собственника, за участок любой площади платят 4 200 ₽ в месяц.
+  - title: Официальный сайт «Велегож-Парк Смарт»
+    url: https://www.velegozh-park.ru/pricesandconditions/genplan-smart
+    type: official
+    date_checked: 2026-12-22
+    comment: Посёлок расположен между тремя прудами. У жителей есть доступ к воде. На сайте опубликованы тарифы на интернет.
+  - title: Коммуникации в «Смарте»
+    url: https://velegozh-park.ru/duplex
+    type: official
+    date_checked: 2026-12-22
+    comment: В «Смарте» есть центральный водопровод.
+  - title: Инженерные сети «Велегож Парка»
+    url: https://www.velegozh-park.ru/index/infrastructure/
+    type: official
+    date_checked: 2026-12-22
+    comment: По данным застройщика, во всех посёлках «Велегож Парка» коммуникации проложены под землёй.
+  - title: Карта и описание посёлка на сайте «Близ Оки»
+    url: https://blizoki.ru/settlements/velegozh-park-smart
+    type: official
+    date_checked: 2026-12-22
+    comment: В посёлке есть охрана, асфальтированные и щебёночные дороги. В карточке «Смарта» указан собственный пляж. Водопровод проходит по границе участков. На каждый участок выделяют до 15 кВт.
