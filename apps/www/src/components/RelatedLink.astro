@@ -1,0 +1,44 @@
+---
+import { formatTextHtml } from '@shelkovo/typography';
+
+interface Props {
+  readonly href: string;
+  readonly title: string;
+}
+const { href, title } = Astro.props;
+---
+
+<li>
+  <a {href} class="site-text-link" set:html={formatTextHtml(title)} />
+  {Astro.slots.has('default') && (
+    <p>
+      <slot />
+    </p>
+  )}
+</li>
+
+<style>
+  a {
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--color-text);
+    text-decoration-color: var(--color-border);
+  }
+  a:is(:hover, :active, :focus-visible) {
+    color: var(--color-primary);
+    text-decoration-color: currentColor;
+  }
+  a:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.125rem 0.625rem;
+    margin-block-start: 0.25rem;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+</style>
