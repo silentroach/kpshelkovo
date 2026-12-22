@@ -105,7 +105,9 @@ for name in api-pg api-valkey migrator; do
 done
 ```
 
-В PostgreSQL задайте `listen_addresses = ''`, оставьте сокет `/run/postgresql/.s.PGSQL.5432`. В начало `pg_hba.conf` добавьте `local kps api,migrator scram-sha-256`, сохраните локальный вход администратора через `peer`. Перезапустите кластер. На новой машине выполните:
+В [ops/storage](/ops/storage/) храним только отличия от пакетных настроек Ubuntu. Применяйте их вручную. Перед изменением сохраните копии затронутых файлов на VPS в каталоге, доступном только root. Для отката верните копии, уберите добавленные фрагменты и перезапустите затронутые службы. При изменении настроек systemd сначала выполните `systemctl daemon-reload`.
+
+В каталоге кластера PostgreSQL (`/etc/postgresql/18/main` для PostgreSQL 18) скопируйте [postgresql.conf](/ops/storage/postgresql.conf) в `conf.d/kps.conf`. Проверьте, что основной файл подключает `conf.d`. В начало штатного `pg_hba.conf` вставьте [правило API](/ops/storage/pg_hba.conf) перед общим правилом `peer`. Сохраните вход администратора через `peer`. Перезапустите кластер. На новой машине выполните:
 
 ```bash
 sudo -u postgres createdb kps
@@ -125,14 +127,16 @@ for role in api migrator; do
 done
 ```
 
-В `/etc/valkey/valkey.conf` задайте `port 0`, `unixsocket /run/valkey/valkey.sock`, `unixsocketperm 777` и `appendonly yes`. Процессы на VPS могут подключиться к сокету, но команды требуют пароля. Отключите пользователя по умолчанию и разрешите `api` только `PING`. Если в файле нет других правил пользователей или `aclfile`, добавьте:
+Скопируйте [valkey.conf](/ops/storage/valkey.conf) в `/etc/valkey/kps.conf` и в конце штатного `/etc/valkey/valkey.conf` добавьте `include /etc/valkey/kps.conf`. В файле проекта поясняется, почему для сессий выбрали `volatile-lru`. При обновлении заменяйте только `kps.conf`.
+
+Процессы на VPS могут подключиться к сокету, но команды требуют пароля. Правила доступа с хешем пароля храните только на VPS. На новой машине отключите пользователя по умолчанию и разрешите `api` только `PING`. Если в основном файле нет других правил пользователей или `aclfile`, добавьте:
 
 ```bash
 hash=$(sha256sum "$secrets/api-valkey" | cut -d ' ' -f1)
 printf 'user default reset off\nuser api reset on #%s +ping\n' "$hash" >> /etc/valkey/valkey.conf
 ```
 
-Через `systemctl edit valkey-server` в секции `[Service]` задайте `RuntimeDirectoryPreserve=yes`. Контейнеры монтируют каталоги сокетов: если systemd удалит каталог, приложение после перезапуска службы продолжит видеть старый каталог. Перезапустите Valkey. Проверьте `ss -lx` и отсутствие слушающих TCP-портов 5432 и 6379 через `ss -lnt`. Убедитесь, что с неверными паролями обе службы отказывают в доступе.
+Установите [дополнение systemd](/ops/storage/valkey-server.service.conf) в `/etc/systemd/system/valkey-server.service.d/kps.conf` и выполните `systemctl daemon-reload`. Перезапустите Valkey. Проверьте `ss -lx` и отсутствие слушающих TCP-портов 5432 и 6379 через `ss -lnt`. Убедитесь, что с неверными паролями обе службы отказывают в доступе.
 
 После проверки удалите временные файлы: `rm "$secrets"/{api-pg,api-valkey,migrator}` и `rmdir "$secrets"`. При загрузке VPS проверьте, что обе службы успели создать каталоги до запуска реплик. Обычная поставка запускает миграции один раз из проверенного образа под ролью `migrator`. При ошибке проверьте доступность сокета, пароль и журнал миграций, прежде чем повторить поставку. Схема должна оставаться совместимой с предыдущим образом. Работайте только с вымышленными данными до [настройки резервных копий](https://github.com/silentroach/kpshelkovo/issues/1663) и разрешения регистрации.
 
