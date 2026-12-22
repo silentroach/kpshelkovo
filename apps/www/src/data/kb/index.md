@@ -26,6 +26,11 @@ flags: [exclude-from-site-search]
 
 - [Автобус до Михнево](/kb/transport/)
 
+## Досуг
+
+- [Календарь событий](/events/)
+- [Сквош в Грин Форесте](@greenforest-squash-time)
+
 ## Полезное не только соседям
 
 - [Перед покупкой участка](/kb/before-you-buy/)
