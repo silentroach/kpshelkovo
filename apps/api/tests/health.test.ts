@@ -1,4 +1,6 @@
 import { okResponseSchema, unavailableResponseSchema } from '@shelkovo/api-contracts';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { Redis } from 'ioredis';
 import { expect, test, vi } from 'vitest';
 
 import { createApp } from '../src/app.ts';
@@ -9,12 +11,8 @@ const get = (url: string, path: string) => fetch(`${url}/api/${path}`, { redirec
 const healthStorage = () => ({
   check: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
   close: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
-  get db(): never {
-    throw new Error('Health не должен обращаться к PostgreSQL напрямую');
-  },
-  get valkey(): never {
-    throw new Error('Health не должен обращаться к Valkey напрямую');
-  }
+  db: drizzle.mock(),
+  valkey: new Redis({ lazyConnect: true })
 });
 
 const expectOk = async (response: Response) => {

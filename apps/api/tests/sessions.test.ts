@@ -5,6 +5,7 @@ import { Redis } from 'ioredis';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
 
+import { SessionsRepository } from '../src/sessions/sessions.repository.ts';
 import { SessionsService } from '../src/sessions/sessions.service.ts';
 
 const day = 86400;
@@ -12,7 +13,7 @@ const keyFor = (sid: string) => `as:${createHash('sha256').update(sid).digest('h
 
 test('ошибка Valkey не подменяется отсутствием сессии или попытки', async () => {
   const redis = new Redis({ lazyConnect: true });
-  const sessions = new SessionsService({ valkey: redis });
+  const sessions = new SessionsService(new SessionsRepository(redis));
   const failure = new Error('Valkey unavailable');
   using _get = vi.spyOn(redis, 'get').mockRejectedValue(failure);
   using _getdel = vi.spyOn(redis, 'getdel').mockRejectedValue(failure);
@@ -38,7 +39,7 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')('сессии в лока�
       retryStrategy: () => null
     });
     await redis.connect();
-    sessions = new SessionsService({ valkey: redis });
+    sessions = new SessionsService(new SessionsRepository(redis));
   });
 
   afterAll(() => redis?.disconnect());

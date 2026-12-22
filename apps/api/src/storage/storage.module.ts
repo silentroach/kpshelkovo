@@ -11,10 +11,32 @@ import { storageConfig } from '../config/config.ts';
 import { createStorage } from '../storage.ts';
 import type { Storage, StorageMode } from '../storage.types.ts';
 
-export const storageToken = Symbol('storage');
+const storageToken = Symbol('storage');
+export const databaseToken = Symbol('database');
+export const valkeyToken = Symbol('valkey');
+export const storageCheckToken = Symbol('storageCheck');
 
 @Global()
-@Module({})
+@Module({
+  providers: [
+    {
+      provide: databaseToken,
+      inject: [storageToken],
+      useFactory: (storage: Storage) => storage.db
+    },
+    {
+      provide: valkeyToken,
+      inject: [storageToken],
+      useFactory: (storage: Storage) => storage.valkey
+    },
+    {
+      provide: storageCheckToken,
+      inject: [storageToken],
+      useFactory: (storage: Storage) => () => storage.check()
+    }
+  ],
+  exports: [databaseToken, valkeyToken, storageCheckToken]
+})
 export class StorageModule implements OnApplicationShutdown {
   constructor(@Inject(storageToken) private readonly storage: Storage) {}
 
@@ -22,8 +44,7 @@ export class StorageModule implements OnApplicationShutdown {
     if (typeof source !== 'string')
       return {
         module: StorageModule,
-        providers: [{ provide: storageToken, useValue: source }],
-        exports: [storageToken]
+        providers: [{ provide: storageToken, useValue: source }]
       };
     const config = storageConfig(source);
     return {
@@ -35,8 +56,7 @@ export class StorageModule implements OnApplicationShutdown {
           inject: [config.KEY],
           useFactory: (credentials: ConfigType<typeof config>) => createStorage(credentials, source)
         }
-      ],
-      exports: [storageToken]
+      ]
     };
   }
 

@@ -2,12 +2,12 @@ import { Controller, Get, Header, HttpException, HttpStatus, Inject } from '@nes
 import type { okResponseSchema, unavailableResponseSchema } from '@shelkovo/api-contracts';
 import type { z } from 'zod';
 
-import type { Storage } from '../storage.types.ts';
-import { storageToken } from '../storage/storage.module.ts';
+import type { StorageCheck } from '../storage.types.ts';
+import { storageCheckToken } from '../storage/storage.module.ts';
 
 @Controller('health')
 export class HealthController {
-  constructor(@Inject(storageToken) private readonly storage: Storage) {}
+  constructor(@Inject(storageCheckToken) private readonly checkStorage: StorageCheck) {}
 
   @Get('live')
   @Header('Cache-Control', 'no-store')
@@ -23,7 +23,7 @@ export class HealthController {
       timer = setTimeout(() => reject(new Error('Таймаут проверки')), 2000);
     });
     try {
-      await Promise.race([this.storage.check(), deadline]);
+      await Promise.race([this.checkStorage(), deadline]);
     } catch {
       const body: z.infer<typeof unavailableResponseSchema> = { status: 'unavailable' };
       throw new HttpException(body, HttpStatus.SERVICE_UNAVAILABLE);

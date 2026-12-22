@@ -9,8 +9,9 @@ import { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
 
+import { AccountsRepository } from '../src/accounts/accounts.repository.ts';
 import { accounts, securityEvents } from '../src/accounts/accounts.schema.ts';
-import { AccountsService, deleteExpiredEvents } from '../src/accounts/accounts.service.ts';
+import { AccountsService } from '../src/accounts/accounts.service.ts';
 import type { Account, YandexProfile } from '../src/accounts/accounts.types.ts';
 import { auditClient } from '../src/api/auth-access.ts';
 import { createApp } from '../src/app.ts';
@@ -51,7 +52,7 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')('аккаунты в ло�
     api = new Pool({ ...connection, user: 'api', password: local.API_PG_PASSWORD });
     owner = new Pool({ ...connection, user: 'migrator', password: docker.MIGRATOR_PASSWORD });
     db = drizzle(owner);
-    store = new AccountsService({ db: drizzle(api) });
+    store = new AccountsService(new AccountsRepository(drizzle(api)));
   });
 
   afterAll(async () => {
@@ -173,7 +174,7 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')('аккаунты в ло�
           .update(securityEvents)
           .set({ occurredAt: sql`now() - interval '2159 hours'` })
           .where(eq(securityEvents.id, firstLogin.id));
-        await deleteExpiredEvents(tx);
+        await new AccountsRepository(tx).deleteExpiredEvents();
         const rows = await tx
           .select()
           .from(securityEvents)
