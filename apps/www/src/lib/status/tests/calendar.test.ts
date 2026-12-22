@@ -295,6 +295,19 @@ describe('buildStatusCalendarProjection', () => {
 });
 
 describe('buildStatusCalendarYearGrid', () => {
+  it('attaches a leap-day record only in February even when March shows the same date', () => {
+    const projection = buildStatusCalendarProjection(
+      [record('outage', 'incident', '2024-02-29T12:00:00+03:00', '2024-02-29T13:00:00+03:00')],
+      BUILD_NOW_MS
+    );
+    const { months } = buildStatusCalendarYearGrid(projection, 2024);
+    const occurrences = months.flatMap((month) =>
+      month.weeks.flat().filter((day) => day.id === '2024-02-29')
+    );
+
+    expect(occurrences.map((day) => day.status?.recordIds)).toEqual([['outage'], undefined]);
+  });
+
   it('builds twelve six-week Monday-first months even without records', () => {
     const projection = buildStatusCalendarProjection([], BUILD_NOW_MS);
     const year = buildStatusCalendarYearGrid(projection, 2026);

@@ -1,10 +1,6 @@
-import {
-  compareRuText,
-  dateTimeFromISO,
-  dateTimeFromParts,
-  formatMonth,
-  padNumber
-} from '@shelkovo/format';
+import { compareRuText, dateTimeFromISO, formatMonth, padNumber } from '@shelkovo/format';
+
+import { buildMonthGridDays } from '@/lib/calendar/month-grid';
 
 import type {
   StatusCalendarDay,
@@ -33,20 +29,14 @@ const buildMonthGrid = (
   year: number,
   month: number
 ): StatusCalendarMonthGrid => {
-  const firstDay = dateTimeFromParts({ year, month, day: 1 });
-  const gridStart = firstDay.minus({ days: firstDay.weekday - 1 });
-  const days: StatusCalendarGridDay[] = Array.from({ length: 42 }, (_, index) => {
-    const date = gridStart.plus({ days: index });
-    const id = dayId(date.year, date.month, date.day);
-    const isInMonth = date.year === year && date.month === month;
-
-    return {
+  const days = buildMonthGridDays(year, month).map<StatusCalendarGridDay>(
+    ({ id, day, isInMonth }) => ({
       id,
-      day: date.day,
+      day,
       isInMonth,
       status: isInMonth ? calendar.byDay.get(id) : undefined
-    };
-  });
+    })
+  );
   const weeks = Array.from({ length: 6 }, (_, index) => days.slice(index * 7, (index + 1) * 7));
 
   return {
