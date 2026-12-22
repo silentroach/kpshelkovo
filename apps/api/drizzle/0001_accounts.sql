@@ -15,31 +15,11 @@ create table "app"."accounts" (
 );
 
 --> statement-breakpoint
-comment on column app.accounts.id is 'Внутренний идентификатор аккаунта';
+comment on column app.accounts.version is 'Смена версии отзывает все сессии аккаунта';
 
---> statement-breakpoint
-comment on column app.accounts.yandex_id is 'Идентификатор пользователя в Яндексе';
-
---> statement-breakpoint
-comment on column app.accounts.version is 'Версия сессий для выхода на всех устройствах';
-
---> statement-breakpoint
-comment on column app.accounts.first_name is 'Имя в профиле';
-
---> statement-breakpoint
-comment on column app.accounts.last_name is 'Фамилия в профиле';
-
---> statement-breakpoint
 comment on column app.accounts.email is 'Последний известный основной адрес почты из Яндекса';
 
---> statement-breakpoint
 comment on column app.accounts.avatar_id is 'Идентификатор аватара в Яндексе';
-
---> statement-breakpoint
-comment on column app.accounts.registered_at is 'Время регистрации на сайте';
-
---> statement-breakpoint
-comment on column app.accounts.last_login_at is 'Время последнего успешного входа';
 
 --> statement-breakpoint
 create table "app"."security_events" (
@@ -52,22 +32,9 @@ create table "app"."security_events" (
 );
 
 --> statement-breakpoint
-comment on column app.security_events.id is 'Идентификатор события безопасности';
+comment on column app.security_events.ip is 'IP-адрес подключения к API, без учёта заголовков прокси';
 
---> statement-breakpoint
-comment on column app.security_events.account_id is 'Аккаунт, к которому относится событие';
-
---> statement-breakpoint
-comment on column app.security_events.kind is 'Тип события: регистрация, вход или выход';
-
---> statement-breakpoint
-comment on column app.security_events.occurred_at is 'Время события';
-
---> statement-breakpoint
-comment on column app.security_events.ip is 'IP-адрес подключения к API';
-
---> statement-breakpoint
-comment on column app.security_events.user_agent is 'Заголовок User-Agent клиента';
+comment on column app.security_events.user_agent is 'User-Agent без управляющих символов';
 
 --> statement-breakpoint
 alter table "app"."security_events"
@@ -76,7 +43,6 @@ add constraint "security_events_account_id_accounts_id_fk" foreign key ("account
 --> statement-breakpoint
 create index "idx_security_events_occurred_at" on "app"."security_events" using btree ("occurred_at");
 
---> statement-breakpoint
 create index "idx_security_events_account_id" on "app"."security_events" using btree ("account_id");
 
 --> statement-breakpoint
@@ -84,7 +50,6 @@ grant
 select
   on app.accounts to api;
 
---> statement-breakpoint
 grant insert (
   yandex_id,
   first_name,
@@ -93,7 +58,6 @@ grant insert (
   avatar_id
 ) on app.accounts to api;
 
---> statement-breakpoint
 grant
 update (
   version,
@@ -104,5 +68,4 @@ update (
   last_login_at
 ) on app.accounts to api;
 
---> statement-breakpoint
 grant insert (account_id, kind, ip, user_agent) on app.security_events to api;
