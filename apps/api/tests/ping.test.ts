@@ -1,5 +1,5 @@
+import { okResponseSchema } from '@shelkovo/api-contracts';
 import { expect, test } from 'vitest';
-import { z } from 'zod';
 
 import { createApp } from '../src/app.ts';
 
@@ -13,5 +13,5 @@ test('GET /api/v1/ping отвечает без авторизации и зап�
   const response = await fetch(`${await app.getUrl()}/api/v1/ping`, { redirect: 'error' });
   expect(response.status).toBe(200);
   expect(response.headers.get('cache-control')).toBe('no-store');
-  z.strictObject({ status: z.literal('ok') }).parse(await response.json());
+  okResponseSchema.parse(await response.json());
 });

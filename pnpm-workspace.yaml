@@ -9,4 +9,5 @@ minimumReleaseAge: 2880
 autoInstallPeers: false
 
 overrides:
+  '@esbuild-kit/core-utils@3.3.2>esbuild': 0.25.12
   vite: ^8

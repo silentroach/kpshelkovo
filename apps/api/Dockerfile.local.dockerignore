@@ -3,6 +3,9 @@
 !pnpm-lock.yaml
 !pnpm-workspace.yaml
 !tsconfig.base.json
+!packages/api-contracts/package.json
+!packages/api-contracts/tsconfig.json
+!packages/api-contracts/src/**/*.ts
 !apps/api/package.json
 !apps/api/tsconfig.json
 !apps/api/src/**/*.ts

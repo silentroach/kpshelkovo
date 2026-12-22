@@ -1,0 +1,60 @@
+name: kps1658
+
+services:
+  postgres:
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    ports:
+      - '127.0.0.1:15432:5432'
+    environment:
+      POSTGRES_DB: kps
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      MIGRATOR_PASSWORD: ${MIGRATOR_PASSWORD:?}
+      API_PG_PASSWORD: ${API_PG_PASSWORD:?}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    configs:
+      - source: roles
+        target: /docker-entrypoint-initdb.d/roles.sql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - PGPASSWORD="$$API_PG_PASSWORD" psql -h 127.0.0.1 -U api -d kps -Atc 'SELECT 1' | grep -qx 1
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  valkey:
+    image: valkey/valkey:9-alpine@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
+    ports:
+      - '127.0.0.1:16379:6379'
+    environment:
+      VALKEYCLI_AUTH: ${API_VALKEY_PASSWORD:?}
+    command:
+      - sh
+      - -ec
+      - |
+        hash=$$(printf %s "$$VALKEYCLI_AUTH" | sha256sum | cut -d ' ' -f1)
+        exec docker-entrypoint.sh valkey-server - <<EOF
+        user default reset off
+        user api reset on #$$hash +ping
+        EOF
+    healthcheck:
+      test: ['CMD-SHELL', 'valkey-cli --user api ping | grep -qx PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+configs:
+  roles:
+    content: |
+      \getenv api_password API_PG_PASSWORD
+      \getenv migrator_password MIGRATOR_PASSWORD
+      CREATE ROLE api LOGIN PASSWORD :'api_password';
+      CREATE ROLE migrator LOGIN PASSWORD :'migrator_password';
+      REVOKE ALL ON DATABASE kps, postgres, template1 FROM PUBLIC;
+      REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+      GRANT CONNECT ON DATABASE kps TO api;
+      GRANT CONNECT, CREATE ON DATABASE kps TO migrator;
+
+volumes:
+  postgres-data:
