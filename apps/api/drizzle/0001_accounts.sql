@@ -15,6 +15,33 @@ create table "app"."accounts" (
 );
 
 --> statement-breakpoint
+comment on column app.accounts.id is 'Внутренний идентификатор аккаунта';
+
+--> statement-breakpoint
+comment on column app.accounts.yandex_id is 'Идентификатор пользователя в Яндексе';
+
+--> statement-breakpoint
+comment on column app.accounts.version is 'Версия сессий для выхода на всех устройствах';
+
+--> statement-breakpoint
+comment on column app.accounts.first_name is 'Имя в профиле';
+
+--> statement-breakpoint
+comment on column app.accounts.last_name is 'Фамилия в профиле';
+
+--> statement-breakpoint
+comment on column app.accounts.email is 'Последний известный основной адрес почты из Яндекса';
+
+--> statement-breakpoint
+comment on column app.accounts.avatar_id is 'Идентификатор аватара в Яндексе';
+
+--> statement-breakpoint
+comment on column app.accounts.registered_at is 'Время регистрации на сайте';
+
+--> statement-breakpoint
+comment on column app.accounts.last_login_at is 'Время последнего успешного входа';
+
+--> statement-breakpoint
 create table "app"."security_events" (
   "id" uuid primary key default uuidv7() not null,
   "account_id" uuid not null,
@@ -23,6 +50,24 @@ create table "app"."security_events" (
   "ip" "inet" not null,
   "user_agent" varchar(512)
 );
+
+--> statement-breakpoint
+comment on column app.security_events.id is 'Идентификатор события безопасности';
+
+--> statement-breakpoint
+comment on column app.security_events.account_id is 'Аккаунт, к которому относится событие';
+
+--> statement-breakpoint
+comment on column app.security_events.kind is 'Тип события: регистрация, вход или выход';
+
+--> statement-breakpoint
+comment on column app.security_events.occurred_at is 'Время события';
+
+--> statement-breakpoint
+comment on column app.security_events.ip is 'IP-адрес подключения к API';
+
+--> statement-breakpoint
+comment on column app.security_events.user_agent is 'Заголовок User-Agent клиента';
 
 --> statement-breakpoint
 alter table "app"."security_events"
