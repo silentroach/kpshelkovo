@@ -8,11 +8,15 @@ function removeChip(button: HTMLButtonElement, fallback: HTMLElement) {
 }
 
 function filterLabel(control: HTMLInputElement | HTMLSelectElement) {
-  if (control instanceof HTMLSelectElement) return control.value;
+  if (control instanceof HTMLSelectElement) {
+    return control.value;
+  }
   if (control.type === 'checkbox') {
     return control.checked ? control.labels?.[0]?.textContent.trim() : '';
   }
-  if (control.dataset.state !== 'value') return '';
+  if (control.dataset.state !== 'value') {
+    return '';
+  }
 
   const value = control.value.trim().replace('.', ',');
   switch (control.id) {
@@ -66,7 +70,9 @@ function updateFilters() {
   let count = 0;
   for (const { control, button, label, additional } of chips) {
     const text = filterLabel(control);
-    if (text && additional) count++;
+    if (text && additional) {
+      count++;
+    }
     button.hidden = !text || (additional && !extra.hidden);
     if (text && label.textContent !== text) {
       label.textContent = text;
@@ -83,7 +89,9 @@ more.addEventListener('click', () => {
   updateFilters();
 });
 filters.addEventListener('input', (event) => {
-  if (event.target instanceof HTMLInputElement && event.target.type === 'text') updateFilters();
+  if (event.target instanceof HTMLInputElement && event.target.type === 'text') {
+    updateFilters();
+  }
 });
 filters.addEventListener('change', updateFilters);
 updateFilters();
@@ -97,7 +105,9 @@ for (const button of parcels) {
   });
 }
 restore.addEventListener('click', () => {
-  for (const button of parcels) button.hidden = false;
+  for (const button of parcels) {
+    button.hidden = false;
+  }
   parcels[0].focus();
   restore.disabled = true;
 });

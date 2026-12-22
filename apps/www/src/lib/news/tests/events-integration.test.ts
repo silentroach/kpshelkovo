@@ -43,7 +43,9 @@ const readMarkdown = (path: string) => {
   const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(
     readFileSync(new URL(path, import.meta.url), 'utf8')
   );
-  if (!match) throw new Error(`Missing frontmatter: ${path}`);
+  if (!match) {
+    throw new Error(`Missing frontmatter: ${path}`);
+  }
   return { data: parse(match[1]) as unknown, body: match[2].trim() };
 };
 const migrated = sourcePaths.map((path) => {

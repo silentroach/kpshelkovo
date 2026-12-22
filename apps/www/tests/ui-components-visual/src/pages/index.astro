@@ -324,7 +324,9 @@ const locations = [
       >('.errors [required]')) {
         const errorId = control.getAttribute('aria-describedby');
         const error = errorId && document.getElementById(errorId);
-        if (!error) continue;
+        if (!error) {
+          continue;
+        }
 
         const update = () => syncFieldError(control, error);
         update();

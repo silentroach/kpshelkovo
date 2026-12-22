@@ -115,16 +115,22 @@ for (const [device, viewport] of [
       await expect(marker).toHaveAttribute('aria-hidden', 'true');
       await expect(marker).toBeVisible();
       const markerBox = await marker.boundingBox();
-      if (!markerBox) throw new Error('Missing map marker');
+      if (!markerBox) {
+        throw new Error('Missing map marker');
+      }
       expect(markerBox.width).toBe(18);
       expect(markerBox.height).toBe(18);
 
       const openMapsBox = await openMaps.boundingBox();
-      if (!openMapsBox) throw new Error('Missing native OpenMaps action');
+      if (!openMapsBox) {
+        throw new Error('Missing native OpenMaps action');
+      }
       expect(markerBox.y).toBeGreaterThan(openMapsBox.y + openMapsBox.height);
       for (const text of ['30', 'сентября']) {
         const dateBox = await target.getByText(text, { exact: true }).boundingBox();
-        if (!dateBox) throw new Error(`Missing date text: ${text}`);
+        if (!dateBox) {
+          throw new Error(`Missing date text: ${text}`);
+        }
         const overlaps =
           dateBox.x < openMapsBox.x + openMapsBox.width &&
           dateBox.x + dateBox.width > openMapsBox.x &&
@@ -153,7 +159,9 @@ for (const [device, viewport] of [
       const calendar = await target
         .getByRole('link', { name: 'Добавить в календарь' })
         .boundingBox();
-      if (!copyright || !calendar) throw new Error('Missing copyright or calendar action');
+      if (!copyright || !calendar) {
+        throw new Error('Missing copyright or calendar action');
+      }
       expect(copyright.y).toBeGreaterThan(calendar.y + calendar.height);
       await page.mouse.move(0, 0);
       await canvas.getByRole('link', { name: 'Яндекс Карты', exact: true }).blur();

@@ -18,11 +18,13 @@ if (typeof customElements !== 'undefined' && !customElements.get('ui-multi-selec
     private controller?: AbortController;
     private dismissal?: AbortController;
 
-    connectedCallback() {
+    public connectedCallback() {
       const trigger = this.querySelector<HTMLButtonElement>('.ui-select');
       const panel = this.querySelector('fieldset');
       const label = panel?.querySelector('legend')?.textContent;
-      if (!trigger || !panel || !label) return;
+      if (!trigger || !panel || !label) {
+        return;
+      }
 
       this.controller = new AbortController();
       const listeners = { signal: this.controller.signal };
@@ -34,7 +36,9 @@ if (typeof customElements !== 'undefined' && !customElements.get('ui-multi-selec
           (span) => span.textContent
         );
         syncMultiSelectLabel(trigger, label, selection);
-        if (!panel.hidden) reveal();
+        if (!panel.hidden) {
+          reveal();
+        }
       };
 
       const close = () => {
@@ -49,7 +53,9 @@ if (typeof customElements !== 'undefined' && !customElements.get('ui-multi-selec
       };
 
       const closeOutside = (event: Event) => {
-        if (event.composedPath().includes(this)) return;
+        if (event.composedPath().includes(this)) {
+          return;
+        }
         close();
         if (document.activeElement === document.body) {
           trigger.focus({ preventScroll: true });
@@ -57,13 +63,17 @@ if (typeof customElements !== 'undefined' && !customElements.get('ui-multi-selec
       };
 
       const onKeydown = (event: KeyboardEvent) => {
-        if (event.key !== 'Escape') return;
+        if (event.key !== 'Escape') {
+          return;
+        }
         event.preventDefault();
         finish();
       };
 
       const toggle = () => {
-        if (!panel.hidden) return close();
+        if (!panel.hidden) {
+          return close();
+        }
         panel.hidden = false;
         trigger.ariaExpanded = 'true';
         panel.scrollTop = 0;
@@ -81,8 +91,12 @@ if (typeof customElements !== 'undefined' && !customElements.get('ui-multi-selec
 
       const clear = () => {
         const checked = panel.querySelectorAll<HTMLInputElement>('input:checked');
-        if (!checked.length) return;
-        for (const input of checked) input.checked = false;
+        if (!checked.length) {
+          return;
+        }
+        for (const input of checked) {
+          input.checked = false;
+        }
         panel.dispatchEvent(new Event('change', { bubbles: true }));
       };
 
@@ -94,7 +108,7 @@ if (typeof customElements !== 'undefined' && !customElements.get('ui-multi-selec
       panel.querySelector('[data-done]')?.addEventListener('click', finish, listeners);
     }
 
-    disconnectedCallback() {
+    public disconnectedCallback() {
       this.dismissal?.abort();
       this.controller?.abort();
     }

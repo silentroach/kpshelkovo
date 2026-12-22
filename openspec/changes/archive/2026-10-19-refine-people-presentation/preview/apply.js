@@ -46,7 +46,11 @@
   }
   const contacts = main.querySelector('.person-profile__contacts');
   const photo = main.querySelector('.person-profile__photo');
-  if (photo) contacts.after(photo);
-  if (!contacts.querySelector('.person-profile__contact-link')) contacts.remove();
+  if (photo) {
+    contacts.after(photo);
+  }
+  if (!contacts.querySelector('.person-profile__contact-link')) {
+    contacts.remove();
+  }
   main.classList.add('person-profile--preview');
 })();

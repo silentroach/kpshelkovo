@@ -1,7 +1,9 @@
 import type { RoadSnapshot } from './types.ts';
 
 const describeRoads = (snapshot?: RoadSnapshot): ReadonlyMap<number, string> => {
-  if (!snapshot) return new Map();
+  if (!snapshot) {
+    return new Map();
+  }
   const nodes = new Map(snapshot.nodes.map((node) => [node.id, node]));
   return new Map(
     snapshot.ways.map((way) => [

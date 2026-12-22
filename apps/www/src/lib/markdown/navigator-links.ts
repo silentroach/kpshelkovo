@@ -29,7 +29,9 @@ const transformLinks = (nodes: readonly MarkdownIconNode[]): void => {
       );
     }
 
-    if (node.children) transformLinks(node.children);
+    if (node.children) {
+      transformLinks(node.children);
+    }
   }
 };
 

@@ -10,7 +10,9 @@ export const getStaticPaths = async () =>
 
 export const GET: APIRoute = async ({ params }) => {
   const set = params.id ? await loadMapSelectionSet(params.id) : undefined;
-  if (!set) return new Response('Not found', { status: 404 });
+  if (!set) {
+    return new Response('Not found', { status: 404 });
+  }
   return createJsonResponse(set, {
     headers: { 'Content-Type': 'application/json; charset=utf-8' }
   });

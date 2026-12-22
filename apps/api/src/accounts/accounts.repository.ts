@@ -20,13 +20,13 @@ const current = (id: string, version: number) =>
 
 @Injectable()
 export class AccountsRepository {
-  constructor(@Inject(databaseToken) private readonly db: Database) {}
+  public constructor(@Inject(databaseToken) private readonly db: Database) {}
 
-  transaction<T>(run: (tx: DatabaseTransaction) => Promise<T>) {
+  public transaction<T>(run: (tx: DatabaseTransaction) => Promise<T>) {
     return this.db.transaction(run);
   }
 
-  async upsertProfile(tx: DatabaseTransaction, profile: YandexProfile) {
+  public async upsertProfile(tx: DatabaseTransaction, profile: YandexProfile) {
     // PostgreSQL 18: OLD отсутствует только при вставке, в том числе при гонке входов.
     const result = await tx.execute<AccountRow & { readonly created: boolean }>(sql`
       insert into
@@ -65,12 +65,12 @@ export class AccountsRepository {
     return { account: toAccount(row), created: row.created };
   }
 
-  async find(id: string, version: number) {
+  public async find(id: string, version: number) {
     const [row] = await this.db.select().from(accounts).where(current(id, version));
     return row ? toAccount(row) : undefined;
   }
 
-  async lockCurrent(tx: DatabaseTransaction, id: string, version: number) {
+  public async lockCurrent(tx: DatabaseTransaction, id: string, version: number) {
     const [row] = await tx
       .select({ id: accounts.id })
       .from(accounts)
@@ -79,14 +79,14 @@ export class AccountsRepository {
     return Boolean(row);
   }
 
-  async incrementVersion(tx: DatabaseTransaction, id: string) {
+  public async incrementVersion(tx: DatabaseTransaction, id: string) {
     await tx
       .update(accounts)
       .set({ version: sql`${accounts.version} + 1` })
       .where(eq(accounts.id, id));
   }
 
-  async logSecurityEvent(
+  public async logSecurityEvent(
     tx: DatabaseTransaction,
     id: string,
     client: AccountClient,
@@ -103,7 +103,7 @@ export class AccountsRepository {
     `);
   }
 
-  deleteExpiredEvents() {
+  public deleteExpiredEvents() {
     return this.db
       .delete(securityEvents)
       .where(lte(securityEvents.occurredAt, sql`now() - interval '2160 hours'`));

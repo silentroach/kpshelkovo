@@ -509,7 +509,9 @@ it.each([true, false])(
     const { marker } = setupMaps();
     vi.mocked(loadYandexMaps).mockResolvedValue();
     const element = mount({ coordinates: { lng: 37, lat: 55 } });
-    if (!link) element.querySelector('template')!.innerHTML = '<span><img alt="" /></span>';
+    if (!link) {
+      element.querySelector('template')!.innerHTML = '<span><img alt="" /></span>';
+    }
     approach(element);
     await Promise.resolve();
     const content = marker.mock.calls[0]![1];
@@ -814,7 +816,9 @@ it.each(['invalid data', 'SDK failure'] as const)(
     vi.mocked(loadYandexMaps).mockRejectedValue(new Error('SDK unavailable'));
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const element = mount();
-    if (failure === 'invalid data') element.dataset.preview = '{';
+    if (failure === 'invalid data') {
+      element.dataset.preview = '{';
+    }
     approach(element);
     await vi.waitFor(() =>
       expect(element.querySelector<HTMLElement>('[data-message]')?.hidden).toBe(false)
@@ -845,8 +849,11 @@ it.each(['resolve', 'reject'] as const)(
     const currentMap = create.mock.results[1]!.value;
     const currentChildren = currentMap.addChild.mock.calls.length;
 
-    if (outcome === 'resolve') imported.resolve(extras);
-    else imported.reject(new Error('Stale control'));
+    if (outcome === 'resolve') {
+      imported.resolve(extras);
+    } else {
+      imported.reject(new Error('Stale control'));
+    }
     await new Promise((resolve) => window.setTimeout(resolve, 0));
     expect(oldMap.addChild).not.toHaveBeenCalled();
     expect(currentMap.addChild).toHaveBeenCalledTimes(currentChildren);

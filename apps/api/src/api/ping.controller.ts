@@ -6,7 +6,7 @@ import type { z } from 'zod';
 export class PingController {
   @Get()
   @Header('Cache-Control', 'no-store')
-  ping(): z.infer<typeof okResponseSchema> {
+  public ping(): z.infer<typeof okResponseSchema> {
     return { status: 'ok' };
   }
 }

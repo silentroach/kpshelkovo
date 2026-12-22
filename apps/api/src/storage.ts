@@ -47,7 +47,9 @@ export const createStorage = (env: NodeJS.ProcessEnv, mode: StorageMode = 'local
   pool.on('error', () => console.warn('PostgreSQL: соединение потеряно'));
   let disconnected = false;
   valkey.on('error', () => {
-    if (!disconnected) console.warn('Valkey: ошибка соединения');
+    if (!disconnected) {
+      console.warn('Valkey: ошибка соединения');
+    }
     disconnected = true;
   });
   valkey.on('ready', () => {

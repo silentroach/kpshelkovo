@@ -12,7 +12,9 @@ export const resolveParcels = (
   );
   const plots = genplans.flatMap((snapshot) => snapshot.plots);
   const byCode = new Map(plots.map((plot) => [plot.code, plot]));
-  if (byCode.size !== plots.length) throw new Error('duplicate genplan code across sources');
+  if (byCode.size !== plots.length) {
+    throw new Error('duplicate genplan code across sources');
+  }
   const confirmed = new Map(
     matches.flatMap((match) => match.codes.map((code) => [code, match] as const))
   );
@@ -24,18 +26,24 @@ export const resolveParcels = (
 
   for (const match of matches) {
     const numbers = match.cadastral_numbers;
-    if (!numbers) continue;
+    if (!numbers) {
+      continue;
+    }
     const active = match.codes.flatMap((code) => {
       const plot = byCode.get(code);
       return plot ? [plot] : [];
     });
-    if (!active.length) continue;
+    if (!active.length) {
+      continue;
+    }
     const collision = numbers.find((number) => claimed.has(number));
     if (collision) {
       conflicts.push(`${active[0]?.code}: multiple confirmations for ${collision}`);
       continue;
     }
-    for (const number of numbers) claimed.set(number, active[0]!.code);
+    for (const number of numbers) {
+      claimed.set(number, active[0]!.code);
+    }
     const stale = active.find((plot) => {
       const saved = match.source_cadastral_references[plot.code];
       return typeof saved === 'string'
@@ -68,7 +76,9 @@ export const resolveParcels = (
 
   for (const plot of plots) {
     const match = confirmed.get(plot.code);
-    if (match?.cadastral_numbers) continue;
+    if (match?.cadastral_numbers) {
+      continue;
+    }
     if (match) {
       // Missing former aliases are fine, but a changed source reference voids the confirmation.
       const active = match.codes.filter((code) => byCode.has(code));
@@ -110,8 +120,9 @@ export const resolveParcels = (
       continue;
     }
     if (match && !group.match) {
-      for (const direct of group.plots)
+      for (const direct of group.plots) {
         conflicts.push(`${direct.code}: direct reference collides with confirmed group ${number}`);
+      }
       group.plots.length = 0;
     }
     group.match = match;
@@ -121,7 +132,9 @@ export const resolveParcels = (
 
   for (const [cadastralNumber, group] of grouped) {
     const feature = features.get(cadastralNumber);
-    if (!feature) throw new Error(`missing validated feature ${cadastralNumber}`);
+    if (!feature) {
+      throw new Error(`missing validated feature ${cadastralNumber}`);
+    }
     const sorted = group.plots.sort((a, b) => a.code.localeCompare(b.code));
     if (
       sorted.length > 1 &&

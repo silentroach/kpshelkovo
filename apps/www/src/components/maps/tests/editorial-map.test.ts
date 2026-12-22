@@ -54,7 +54,9 @@ it.each(['top', 'right', 'bottom', 'left', undefined] as const)(
         published.features[0]?.properties.captionPosition,
         client.features[0]?.captionPosition
       ]).toEqual([captionPosition, captionPosition, captionPosition]);
-      if (captionPosition === undefined) expect(serialized).not.toContain('captionPosition');
+      if (captionPosition === undefined) {
+        expect(serialized).not.toContain('captionPosition');
+      }
       createEditorialMapObjects(window.ymaps3!, client);
       expect(sdk.marker.mock.calls[0]?.[0].coordinates).toEqual([37, 55]);
       expect(sdk.marker.mock.calls[0]?.[1].dataset.captionPosition).toBe(captionPosition);

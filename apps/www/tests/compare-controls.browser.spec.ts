@@ -110,7 +110,9 @@ test('defers the hidden settlement preview until desktop without shifting conten
 }) => {
   const mapRequests: string[] = [];
   page.on('request', (request) => {
-    if (request.url().includes('api-maps.yandex.ru')) mapRequests.push(request.url());
+    if (request.url().includes('api-maps.yandex.ru')) {
+      mapRequests.push(request.url());
+    }
   });
   await page.setViewportSize(mobileViewports[1]);
   await page.goto('/815/compare/settlements/shelkovo/', { waitUntil: 'networkidle' });
@@ -338,7 +340,9 @@ test('keeps SSR cards and retries explorer hydration after a data failure', asyn
   });
   page.on('request', (request) => {
     const url = request.url();
-    if (explorerGraphPattern.test(url)) graphRequests.push(url);
+    if (explorerGraphPattern.test(url)) {
+      graphRequests.push(url);
+    }
   });
 
   await page.goto('/815/compare/', { waitUntil: 'domcontentloaded' });
@@ -379,7 +383,9 @@ test('recovers a failed component after browser reload without an automatic relo
     await route.continue();
   });
   page.on('request', (request) => {
-    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documents += 1;
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) {
+      documents += 1;
+    }
     const url = request.url();
     if (isExplorerDataUrl(url)) {
       explorerDataRequests.push(url);
@@ -399,7 +405,9 @@ test('recovers a failed component after browser reload without an automatic relo
     expect(documents).toBe(documentCount);
     expect(graphRequests.length).toBeGreaterThan(0);
     expect(explorerDataRequests).toHaveLength(documentCount);
-    if (documentCount === 1) await page.reload({ waitUntil: 'domcontentloaded' });
+    if (documentCount === 1) {
+      await page.reload({ waitUntil: 'domcontentloaded' });
+    }
   }
 
   blocked = false;
@@ -518,7 +526,9 @@ for (const initialWidth of [767, 768]) {
   }) => {
     const hydrationMessages: string[] = [];
     page.on('console', (message) => {
-      if (/hydration|mismatch/iu.test(message.text())) hydrationMessages.push(message.text());
+      if (/hydration|mismatch/iu.test(message.text())) {
+        hydrationMessages.push(message.text());
+      }
     });
     await page.setViewportSize({ width: initialWidth, height: 900 });
     await page.goto('/815/compare/', { waitUntil: 'networkidle' });
@@ -527,7 +537,9 @@ for (const initialWidth of [767, 768]) {
     await expect(button).toBeEnabled();
 
     for (const manualChoice of [false, true]) {
-      if (manualChoice) await button.click();
+      if (manualChoice) {
+        await button.click();
+      }
       const expectedMap = manualChoice ? initialWidth === 767 : initialWidth === 768;
       for (const width of [initialWidth, initialWidth === 767 ? 768 : 767, initialWidth]) {
         await page.setViewportSize({ width, height: 900 });
@@ -556,7 +568,9 @@ test('releases and reconnects one explorer media subscription through Astro navi
 }) => {
   const hydrationMessages: string[] = [];
   page.on('console', (message) => {
-    if (/hydration|mismatch/iu.test(message.text())) hydrationMessages.push(message.text());
+    if (/hydration|mismatch/iu.test(message.text())) {
+      hydrationMessages.push(message.text());
+    }
   });
   await page.addInitScript(`
     const matchMedia = window.matchMedia.bind(window);
@@ -635,7 +649,9 @@ test('keeps keyboard-selected tariff filters fully visible on mobile', async ({ 
         .poll(() =>
           page.locator(`[data-testid="price-${id}"] + label`).evaluate((label) => {
             const group = label.closest('[data-testid="price-filter-group"]');
-            if (!group) throw new Error('Price filter group is missing');
+            if (!group) {
+              throw new Error('Price filter group is missing');
+            }
             const bounds = group.getBoundingClientRect();
             const rect = label.getBoundingClientRect();
             return rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1;
@@ -688,7 +704,9 @@ test('keeps every tariff filter usable beside the map button on mobile', async (
             label.evaluate((element) => {
               const scroller = element.closest<HTMLElement>('[data-testid="price-filter-group"]');
 
-              if (!scroller) return false;
+              if (!scroller) {
+                return false;
+              }
 
               const scrollerRect = scroller.getBoundingClientRect();
               const labelRect = element.getBoundingClientRect();

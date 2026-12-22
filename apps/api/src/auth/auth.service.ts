@@ -25,34 +25,43 @@ const destination = (origin: string, path?: string) => {
     url.username ||
     url.password ||
     /^\/(?:api|auth\/callback)(?:\/|$)/i.test(url.pathname)
-  )
+  ) {
     return fallback;
+  }
   return url.href;
 };
 
 @Injectable()
 export class AuthService {
-  constructor(
+  public constructor(
     @Inject(authConfig.KEY) private readonly config: ConfigType<typeof authConfig>,
     @Inject(AccountsService) private readonly accounts: AccountsService,
     @Inject(SessionsService) private readonly sessions: SessionsService,
     @Inject(YandexService) private readonly yandex: YandexService
   ) {}
 
-  checkOrigin(origin?: string) {
-    if (origin !== this.config.origin) throw new ForbiddenException();
+  public checkOrigin(origin?: string) {
+    if (origin !== this.config.origin) {
+      throw new ForbiddenException();
+    }
   }
 
-  async access(sid?: string): Promise<Access | undefined> {
-    if (!sid) return;
+  public async access(sid?: string): Promise<Access | undefined> {
+    if (!sid) {
+      return;
+    }
     const session = await this.sessions.read(sid);
-    if (!session) return;
+    if (!session) {
+      return;
+    }
     const account = await this.accounts.find(session.id, session.version);
-    if (!account) return;
+    if (!account) {
+      return;
+    }
     return { sid, account, csrfToken: session.csrfToken };
   }
 
-  checkToken(access: Access, token?: string | readonly string[]) {
+  public checkToken(access: Access, token?: string | readonly string[]) {
     if (
       typeof token !== 'string' ||
       Buffer.byteLength(token) !== Buffer.byteLength(access.csrfToken) ||
@@ -62,7 +71,7 @@ export class AuthService {
     }
   }
 
-  async begin(returnTo?: string) {
+  public async begin(returnTo?: string) {
     const attempt = await this.sessions.begin(destination(this.config.origin, returnTo));
     return {
       binding: attempt.binding,
@@ -70,33 +79,43 @@ export class AuthService {
     };
   }
 
-  async confirm(
+  public async confirm(
     input: Confirmation,
     client: AccountClient,
     binding?: string,
     previousSid?: string
   ) {
-    if (!binding) throw new BadRequestException();
+    if (!binding) {
+      throw new BadRequestException();
+    }
     const attempt = await this.sessions.consume(input.state, binding);
-    if (!attempt || !input.code || input.error !== undefined) throw new BadRequestException();
+    if (!attempt || !input.code || input.error !== undefined) {
+      throw new BadRequestException();
+    }
     const profile = await this.yandex.exchange(input.code, attempt.verifier);
     const { created, issued } = await this.accounts.login(profile, client, (account) =>
       this.sessions.issue(account.id, account.version)
     );
-    if (previousSid) await this.sessions.revoke(previousSid);
+    if (previousSid) {
+      await this.sessions.revoke(previousSid);
+    }
     return { issued, redirectUrl: created ? `${this.config.origin}/profile/` : attempt.returnTo };
   }
 
-  async renew(access: Access) {
+  public async renew(access: Access) {
     const seconds = await this.sessions.renew(access.sid);
-    if (!seconds) throw new UnauthorizedException();
+    if (!seconds) {
+      throw new UnauthorizedException();
+    }
     return seconds;
   }
 
-  async logout({ account, sid }: Access, client: AccountClient, all: boolean) {
+  public async logout({ account, sid }: Access, client: AccountClient, all: boolean) {
     const done = await this.accounts.logout(account.id, account.version, client, all, () =>
       this.sessions.revoke(sid)
     );
-    if (!done) throw new UnauthorizedException();
+    if (!done) {
+      throw new UnauthorizedException();
+    }
   }
 }

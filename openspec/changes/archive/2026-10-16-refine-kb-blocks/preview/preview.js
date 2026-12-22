@@ -50,7 +50,9 @@ function update() {
       return;
   }
   frames.forEach((frame, index) => {
-    if (!frame.src.endsWith('/' + paths[index])) frame.src = paths[index];
+    if (!frame.src.endsWith('/' + paths[index])) {
+      frame.src = paths[index];
+    }
   });
   document.querySelector('#before-link').href = paths[0];
   document.querySelector('#after-link').href = paths[1];
@@ -61,7 +63,9 @@ function update() {
   resize();
 }
 
-for (const control of [page, width, tocStyle]) control.addEventListener('change', update);
+for (const control of [page, width, tocStyle]) {
+  control.addEventListener('change', update);
+}
 jump.addEventListener('click', () => {
   for (const frame of frames) {
     const document = frame.contentDocument;
@@ -72,11 +76,12 @@ jump.addEventListener('click', () => {
           )
         : document.querySelector('.kb-preview-toc, .ui-markdown-toc__title');
     const block = target?.closest('.ui-callout') ?? target;
-    if (block)
+    if (block) {
       frame.contentWindow.scrollTo(
         0,
         block.getBoundingClientRect().top + frame.contentWindow.scrollY - 80
       );
+    }
   }
 });
 new ResizeObserver(resize).observe(document.querySelector('.comparison'));

@@ -55,8 +55,11 @@ describe('people photos', () => {
     const payload = JSON.parse(JSON.stringify(buildPeoplePublicPayload({ profiles: [profile] })));
     expect(z.fromJSONSchema(schema('https://example.com')).safeParse(payload).success).toBe(true);
     expect(payload.profiles[0].photo).toEqual(photo);
-    if (!photo) expect(payload.profiles[0]).not.toHaveProperty('photo');
-    else if (!photo.source) expect(payload.profiles[0].photo).not.toHaveProperty('source');
+    if (!photo) {
+      expect(payload.profiles[0]).not.toHaveProperty('photo');
+    } else if (!photo.source) {
+      expect(payload.profiles[0].photo).not.toHaveProperty('source');
+    }
     expect(payload.profiles[0].body_markdown).toBe(profile.body);
 
     const blocks = parseMarkdownFragment(buildPersonMarkdown(profile));
@@ -98,7 +101,9 @@ describe('people photos', () => {
       .parse(entities)
       .find((entity) => entity['@type'] === 'Person');
     expect(person?.image).toBe(photo?.src);
-    if (!photo) expect(person).not.toHaveProperty('image');
+    if (!photo) {
+      expect(person).not.toHaveProperty('image');
+    }
   });
 
   it('describes optional photos and sources in JSON Schema and OpenAPI', () => {

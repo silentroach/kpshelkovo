@@ -6,7 +6,9 @@ const MINUTE_MS = 60_000;
 const connectPlaceAvailability = (root: HTMLElement): (() => void) | undefined => {
   const document = root.ownerDocument;
   const window = document.defaultView;
-  if (!window) return;
+  if (!window) {
+    return;
+  }
 
   const hoursElement = root.matches('[data-opening-hours]')
     ? root
@@ -26,7 +28,9 @@ const connectPlaceAvailability = (root: HTMLElement): (() => void) | undefined =
       end: Number(row.dataset.closureEnd ?? Infinity)
     }))
     .sort((a, b) => a.order - b.order);
-  if (!hours && !rows.some(({ start, end }) => Number.isFinite(Math.min(start, end)))) return;
+  if (!hours && !rows.some(({ start, end }) => Number.isFinite(Math.min(start, end)))) {
+    return;
+  }
 
   const activeList = groups
     .find((group) => group.dataset.placeClosureGroup === 'active')
@@ -47,8 +51,12 @@ const connectPlaceAvailability = (root: HTMLElement): (() => void) | undefined =
       const ended = now >= end;
       const isActive = !ended && (activeAtBuild || now >= start);
       active ||= isActive;
-      if (start > now) nextStart = Math.min(nextStart, start);
-      if (end > now) nextBoundary = Math.min(nextBoundary, end);
+      if (start > now) {
+        nextStart = Math.min(nextStart, start);
+      }
+      if (end > now) {
+        nextBoundary = Math.min(nextBoundary, end);
+      }
 
       row.hidden = ended;
       const list = isActive ? activeList : upcomingList;
@@ -56,18 +64,24 @@ const connectPlaceAvailability = (root: HTMLElement): (() => void) | undefined =
         const nextRow = rows.find((item) => item.order > order && item.row.parentElement === list);
         focusedLink ??= row.querySelector('a:focus') ?? undefined;
         list.insertBefore(row, nextRow?.row ?? null);
-        for (const label of row.querySelectorAll<HTMLElement>('[data-closure-active]'))
+        for (const label of row.querySelectorAll<HTMLElement>('[data-closure-active]')) {
           label.hidden = !isActive;
+        }
         const upcoming = row.querySelector<HTMLElement>('[data-closure-upcoming]');
-        if (upcoming) upcoming.hidden = isActive;
+        if (upcoming) {
+          upcoming.hidden = isActive;
+        }
       }
     }
 
-    for (const group of groups)
+    for (const group of groups) {
       group.hidden = !group.querySelector('[data-place-closure]:not([hidden])');
+    }
     focusedLink?.focus({ preventScroll: true });
 
-    if (hoursBlock) hoursBlock.hidden = active;
+    if (hoursBlock) {
+      hoursBlock.hidden = active;
+    }
     if (hours && status && announcement) {
       const nextClosure = Number.isFinite(nextStart) ? nextStart : undefined;
       const closingTime = active
@@ -77,16 +91,22 @@ const connectPlaceAvailability = (root: HTMLElement): (() => void) | undefined =
       status.dataset.open = String(Boolean(closingTime));
       status.title = label;
       status.hidden = active;
-      if (announcement.textContent !== label) announcement.textContent = label;
+      if (announcement.textContent !== label) {
+        announcement.textContent = label;
+      }
     }
 
     const nextMinute = hours && !active ? now + MINUTE_MS - (now % MINUTE_MS) : Infinity;
     const nextUpdate = Math.min(nextBoundary, nextStart, nextMinute);
-    if (Number.isFinite(nextUpdate)) timer = window.setTimeout(refresh, nextUpdate - now);
+    if (Number.isFinite(nextUpdate)) {
+      timer = window.setTimeout(refresh, nextUpdate - now);
+    }
   };
 
   const onVisibilityChange = (): void => {
-    if (document.visibilityState === 'visible') refresh();
+    if (document.visibilityState === 'visible') {
+      refresh();
+    }
   };
 
   refresh();
@@ -100,18 +120,20 @@ const connectPlaceAvailability = (root: HTMLElement): (() => void) | undefined =
 };
 
 export const definePlaceAvailabilityElement = (name: string): void => {
-  if (customElements.get(name)) return;
+  if (customElements.get(name)) {
+    return;
+  }
 
   customElements.define(
     name,
     class extends HTMLElement {
-      disconnect?: () => void;
+      public disconnect?: () => void;
 
-      connectedCallback(): void {
+      public connectedCallback(): void {
         this.disconnect = connectPlaceAvailability(this);
       }
 
-      disconnectedCallback(): void {
+      public disconnectedCallback(): void {
         this.disconnect?.();
         this.disconnect = undefined;
       }

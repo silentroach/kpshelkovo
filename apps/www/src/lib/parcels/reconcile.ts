@@ -28,7 +28,9 @@ const agreedOfferFields = (
   const codes = plots.map((plot) => plot.code).join(', ');
   const agreed = <K extends keyof RawOfferFields>(field: K): RawOfferFields[K] => {
     const value = offers[0]![field];
-    if (offers.every((offer) => same(offer[field], value))) return value;
+    if (offers.every((offer) => same(offer[field], value))) {
+      return value;
+    }
     conflicts.push(`${codes}: conflicting ${field}`);
     return previous?.[field];
   };
@@ -146,7 +148,9 @@ export const reconcileParcels = (
       conflicts.push(`${codes.join(', ')}: previous record ${retained.path} would be reused twice`);
       continue;
     }
-    if (retained) consumed.add(retained);
+    if (retained) {
+      consumed.add(retained);
+    }
 
     const code =
       retained && codes.includes(retained.data.code)
@@ -154,7 +158,9 @@ export const reconcileParcels = (
         : candidate.match?.primary_code && codes.includes(candidate.match.primary_code)
           ? candidate.match.primary_code
           : codes[0];
-    if (!code) throw new Error(`empty candidate ${candidate.cadastralNumber}`);
+    if (!code) {
+      throw new Error(`empty candidate ${candidate.cadastralNumber}`);
+    }
     const aliases = codes.filter((item) => item !== code);
     const statuses = new Set(candidate.plots.map((plot) => plot.status));
     const status = statuses.size === 1 ? candidate.plots[0]?.status : retained?.data.status;
@@ -182,7 +188,9 @@ export const reconcileParcels = (
     let offer: RawOfferFields | undefined = retained?.data;
     if (pricePlot) {
       const observedOn = observationDates.get(pricePlot);
-      if (!observedOn) throw new Error(`missing date for ${pricePlot.code}`);
+      if (!observedOn) {
+        throw new Error(`missing date for ${pricePlot.code}`);
+      }
       const last = priceHistory.at(-1);
       if (last && last.on > observedOn) {
         conflicts.push(`${code}: source date ${observedOn} predates price history ${last.on}`);
@@ -227,17 +235,21 @@ export const reconcileParcels = (
     });
     const path = parcelRecordPath(code);
     records.push({ path, data, body: retained?.body ?? '' });
-    if (!retained) added.push(path);
-    else {
-      if (retained.path !== path) renamed.push(`${retained.path} -> ${path}`);
+    if (!retained) {
+      added.push(path);
+    } else {
+      if (retained.path !== path) {
+        renamed.push(`${retained.path} -> ${path}`);
+      }
       if (
         !same(retained.data.geometry, data.geometry) ||
         !same(
           retained.data.cadastral_parts?.map((part) => part.geometry),
           data.cadastral_parts?.map((part) => part.geometry)
         )
-      )
+      ) {
         geometryChanged.push(path);
+      }
       if (
         !same(
           {
@@ -254,17 +266,21 @@ export const reconcileParcels = (
             cadastral_parts: data.cadastral_parts?.map((part) => ({ ...part, geometry: undefined }))
           }
         )
-      )
+      ) {
         detailsChanged.push(path);
+      }
     }
   }
   const currentPaths = new Set(records.map((record) => record.path));
-  if (currentPaths.size !== records.length)
+  if (currentPaths.size !== records.length) {
     throw new Error('duplicate parcel paths after reconciliation');
+  }
   const usedCodes = new Set<string>();
   for (const record of records) {
     for (const code of [record.data.code, ...record.data.aliases]) {
-      if (usedCodes.has(code)) throw new Error(`duplicate current parcel code ${code}`);
+      if (usedCodes.has(code)) {
+        throw new Error(`duplicate current parcel code ${code}`);
+      }
       usedCodes.add(code);
     }
   }

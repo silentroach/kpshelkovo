@@ -74,7 +74,9 @@ const buildData = async (): Promise<CompareData> => {
 let buildSnapshot: Promise<CompareData> | undefined;
 
 export const loadAllData = (): Promise<CompareData> => {
-  if (import.meta.env.DEV) return buildData();
+  if (import.meta.env.DEV) {
+    return buildData();
+  }
 
   buildSnapshot ??= buildData();
   return buildSnapshot;

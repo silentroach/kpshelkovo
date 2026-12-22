@@ -745,10 +745,11 @@ describe('Pagefind search client', () => {
         });
       const response = { results: [{ id: 'first', data }] };
       const { runtime, search } = runtimeWith(response);
-      if (inverse)
+      if (inverse) {
         search.mockImplementation(async (query) =>
           query.startsWith('"') ? responseWith() : response
         );
+      }
       const client = createPagefindSearchClient({
         available: true,
         loadPagefind: async () => runtime
@@ -774,29 +775,45 @@ describe('Pagefind search client', () => {
     const value = {
       ...validResult(1),
       get content() {
-        if (stage === 'inverse normalization') throw cause;
+        if (stage === 'inverse normalization') {
+          throw cause;
+        }
         return 'Текст';
       },
       get meta() {
-        if (stage === 'normalization') throw cause;
+        if (stage === 'normalization') {
+          throw cause;
+        }
         return validResult(1).meta;
       }
     };
     const { runtime, options, init, search } = runtimeWith(responseWith(value));
     const loadPagefind = vi.fn(async () => runtime);
-    if (stage === 'import') loadPagefind.mockRejectedValue(cause);
-    if (stage === 'options') options.mockRejectedValue(cause);
-    if (stage === 'init') init.mockRejectedValue(cause);
-    if (stage === 'broad') search.mockRejectedValue(cause);
-    if (stage === 'exact')
+    if (stage === 'import') {
+      loadPagefind.mockRejectedValue(cause);
+    }
+    if (stage === 'options') {
+      options.mockRejectedValue(cause);
+    }
+    if (stage === 'init') {
+      init.mockRejectedValue(cause);
+    }
+    if (stage === 'broad') {
+      search.mockRejectedValue(cause);
+    }
+    if (stage === 'exact') {
       search.mockImplementation(async (query) => {
-        if (query.startsWith('"')) throw cause;
+        if (query.startsWith('"')) {
+          throw cause;
+        }
         return responseWith(value);
       });
-    if (stage === 'inverse normalization')
+    }
+    if (stage === 'inverse normalization') {
       search.mockImplementation(async (query) =>
         query.startsWith('"') ? responseWith() : responseWith(value)
       );
+    }
     const client = createPagefindSearchClient({ available: true, loadPagefind });
     await expect(client.search('калькуля')).rejects.toBe(cause);
   });
@@ -1397,7 +1414,9 @@ describe('Pagefind search client', () => {
   it('drops an older parcel response after a newer designation finishes', async () => {
     const older = Promise.withResolvers<PagefindSearchResponse>();
     const search = vi.fn<PagefindRuntime['search']>(async (query) => {
-      if (query === 'L43') return older.promise;
+      if (query === 'L43') {
+        return older.promise;
+      }
       return responseWith({
         raw_url: '/map/?p=SHP-A10',
         meta: { title: 'SHP-A10', part: 'shp', sectionId: 'parcels' }

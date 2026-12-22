@@ -68,8 +68,9 @@ export const selectPlaceRelatedMaterials = (
 ): PlaceRelatedMaterials => {
   const statuses = place.backlinks.status.map((ref): PlaceStatusMaterial => {
     const incident = status.byId.get(ref.sourceId);
-    if (!incident)
+    if (!incident) {
       throw new Error(`place "${place.slug}" references missing status "${ref.sourceId}"`);
+    }
     return { ref, incident };
   });
   const priority = statuses

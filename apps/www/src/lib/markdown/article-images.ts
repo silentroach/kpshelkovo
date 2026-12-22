@@ -43,14 +43,22 @@ export const prepareArticleImages = async (
   source: string,
   sizes: string
 ): Promise<ReadonlyMap<string, ArticleImagePreview> | undefined> => {
-  if (!markdown.includes('![')) return;
+  if (!markdown.includes('![')) {
+    return;
+  }
   const urls = new Set<string>();
   const collect = (node: ReturnType<typeof parseMarkdownFragment>[number]): void => {
-    if (node.type === 'image' && isArticleImage(node.url)) urls.add(node.url);
-    if ('children' in node) node.children.forEach(collect);
+    if (node.type === 'image' && isArticleImage(node.url)) {
+      urls.add(node.url);
+    }
+    if ('children' in node) {
+      node.children.forEach(collect);
+    }
   };
   resolveMarkdownResourceReferences(parseMarkdownFragment(markdown)).forEach(collect);
-  if (!urls.size) return;
+  if (!urls.size) {
+    return;
+  }
   return new Map(
     await Promise.all(
       Array.from(urls, async (url) => [url, await preparePreview(url, source, sizes)] as const)

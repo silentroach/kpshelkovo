@@ -28,7 +28,7 @@ import { logoutQuery, ZodPipe } from './inputs.ts';
 @UseGuards(AccessGuard)
 @UseFilters(AuthErrors)
 export class SessionController {
-  constructor(@Inject(AuthService) private readonly auth: AuthService) {}
+  public constructor(@Inject(AuthService) private readonly auth: AuthService) {}
 
   private async renew(access: Access, reply: FastifyReply): Promise<void> {
     const seconds = await this.auth.renew(access);
@@ -36,7 +36,7 @@ export class SessionController {
   }
 
   @Get('session')
-  async session(
+  public async session(
     @Current() access: Access,
     @Res({ passthrough: true }) reply: FastifyReply
   ): Promise<z.infer<typeof sessionResponseSchema>> {
@@ -46,7 +46,7 @@ export class SessionController {
   }
 
   @Get('profile')
-  async profile(
+  public async profile(
     @Current() access: Access,
     @Res({ passthrough: true }) reply: FastifyReply
   ): Promise<z.infer<typeof profileResponseSchema>> {
@@ -56,13 +56,13 @@ export class SessionController {
   }
 
   @Get('session/csrf')
-  csrf(@Current() access: Access): z.infer<typeof csrfResponseSchema> {
+  public csrf(@Current() access: Access): z.infer<typeof csrfResponseSchema> {
     return { csrfToken: access.csrfToken };
   }
 
   @Delete('session')
   @HttpCode(204)
-  async logout(
+  public async logout(
     @Current() access: Access,
     @Query(new ZodPipe(logoutQuery)) query: z.infer<typeof logoutQuery>,
     @Req() request: FastifyRequest,

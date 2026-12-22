@@ -27,7 +27,9 @@ export const createNewsArticleMentionRefs = (
       place ? [createPlaceMentionTarget(place.slug, place.name, place.nameCases)] : []
     )
   ];
-  if (!mentions.length) return [];
+  if (!mentions.length) {
+    return [];
+  }
   return createEntityMentionSourceRefs(mentions, {
     source: {
       section: 'news',

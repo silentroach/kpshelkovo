@@ -4,7 +4,9 @@ import type { RoadSnapshot } from './types.ts';
 export const serializeRoadSnapshot = (snapshot: RoadSnapshot): string => {
   const nodeTags: RawRoadSnapshot['nodeTags'] = {};
   const nodes = snapshot.nodes.map<RawRoadSnapshot['nodes'][number]>(({ id, lat, lon, tags }) => {
-    if (tags) nodeTags[id] = tags;
+    if (tags) {
+      nodeTags[id] = tags;
+    }
     return [id, lat, lon];
   });
   const data = {

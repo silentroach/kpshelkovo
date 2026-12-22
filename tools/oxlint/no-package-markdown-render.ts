@@ -8,10 +8,14 @@ export const noPackageMarkdownRenderRule = defineRule({
   createOnce(context) {
     return {
       ImportDeclaration(node) {
-        if (node.source.value !== '@shelkovo/markdown' || node.importKind === 'type') return;
+        if (node.source.value !== '@shelkovo/markdown' || node.importKind === 'type') {
+          return;
+        }
 
         for (const specifier of node.specifiers) {
-          if (specifier.type !== 'ImportSpecifier' || specifier.importKind === 'type') continue;
+          if (specifier.type !== 'ImportSpecifier' || specifier.importKind === 'type') {
+            continue;
+          }
 
           const { imported } = specifier;
           const name = imported.type === 'Identifier' ? imported.name : imported.value;

@@ -9,7 +9,9 @@ export const resolveMapSelectionSets = (
 
   const resolve = (id: string, sourceId: string): ResolvedMapSelectionSet => {
     const cached = completed.get(id);
-    if (cached) return cached;
+    if (cached) {
+      return cached;
+    }
 
     const cycleStart = resolving.indexOf(id);
     if (cycleStart !== -1) {
@@ -35,10 +37,11 @@ export const resolveMapSelectionSets = (
     }
     resolving.pop();
 
-    if (parcelCodes.size + placeSlugs.size === 0)
+    if (parcelCodes.size + placeSlugs.size === 0) {
       throw new Error(
         `map selection set "${sourceId}" resolves to an empty set via: ${[...resolving, id].join(' -> ')}`
       );
+    }
 
     const result: ResolvedMapSelectionSet = {
       id,

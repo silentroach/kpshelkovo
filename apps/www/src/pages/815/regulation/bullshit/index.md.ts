@@ -25,8 +25,12 @@ import { absoluteUrl } from '@/lib/site';
 export const prerender = true;
 
 const resolveLinks = (node: ReturnType<typeof parseMarkdownFragment>[number]): void => {
-  if (node.type === 'link') node.url = absoluteUrl(node.url);
-  if ('children' in node) node.children.forEach(resolveLinks);
+  if (node.type === 'link') {
+    node.url = absoluteUrl(node.url);
+  }
+  if ('children' in node) {
+    node.children.forEach(resolveLinks);
+  }
 };
 
 export const GET: APIRoute = async () => {

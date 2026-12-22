@@ -47,7 +47,9 @@ export const startSettlementsExplorer = (
   };
 
   const load = async (): Promise<void> => {
-    if ((state !== 'idle' && state !== 'data-error') || disposed) return;
+    if ((state !== 'idle' && state !== 'data-error') || disposed) {
+      return;
+    }
 
     state = 'loading';
     error.hidden = true;
@@ -55,14 +57,20 @@ export const startSettlementsExplorer = (
     const [loadedClient, payload] = await Promise.allSettled([
       client ??
         runtime.loadClient().catch((cause: unknown) => {
-          if (!disposed && root.isConnected) showError(cause, true);
+          if (!disposed && root.isConnected) {
+            showError(cause, true);
+          }
           throw cause;
         }),
       runtime.loadPayload(payloadUrl)
     ]);
-    if (disposed || !root.isConnected) return;
+    if (disposed || !root.isConnected) {
+      return;
+    }
 
-    if (loadedClient.status === 'rejected') return;
+    if (loadedClient.status === 'rejected') {
+      return;
+    }
     client = loadedClient.value;
     if (payload.status === 'rejected') {
       showError(payload.reason, false);
@@ -79,7 +87,9 @@ export const startSettlementsExplorer = (
   };
 
   const retryLoad = (): void => {
-    if (state === 'data-error') void load();
+    if (state === 'data-error') {
+      void load();
+    }
   };
 
   retry.addEventListener('click', retryLoad);
@@ -88,7 +98,9 @@ export const startSettlementsExplorer = (
   return () => {
     disposed = true;
     retry.removeEventListener('click', retryLoad);
-    if (instance) client?.unmount(instance);
+    if (instance) {
+      client?.unmount(instance);
+    }
   };
 };
 
@@ -99,7 +111,9 @@ const getElements = (): ExplorerBootstrapElements | undefined => {
   const message = error?.querySelector<HTMLElement>('[data-explorer-error-message]');
   const payloadUrl = root?.dataset.explorerPayloadUrl;
 
-  if (!root || !error || !message || !retry || !payloadUrl) return;
+  if (!root || !error || !message || !retry || !payloadUrl) {
+    return;
+  }
 
   return { root, error, message, retry, payloadUrl };
 };
@@ -110,7 +124,9 @@ export const installSettlementsExplorer = (): void => {
 
   const connect = (): void => {
     const elements = getElements();
-    if (!elements || elements.root === activeRoot) return;
+    if (!elements || elements.root === activeRoot) {
+      return;
+    }
 
     stop?.();
     activeRoot = elements.root;

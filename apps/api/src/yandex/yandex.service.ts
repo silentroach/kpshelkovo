@@ -8,7 +8,7 @@ import type { YandexProfile } from '../accounts/accounts.types.ts';
 import { authConfig } from '../config/config.ts';
 
 export class YandexError extends Error {
-  constructor() {
+  public constructor() {
     super('Yandex ID request failed');
   }
 }
@@ -34,9 +34,11 @@ const profileSchema = z.object({
 
 @Injectable()
 export class YandexService {
-  constructor(@Inject(authConfig.KEY) private readonly config: ConfigType<typeof authConfig>) {}
+  public constructor(
+    @Inject(authConfig.KEY) private readonly config: ConfigType<typeof authConfig>
+  ) {}
 
-  authorize(state: string, verifier: string): string {
+  public authorize(state: string, verifier: string): string {
     const url = new URL('https://oauth.yandex.ru/authorize');
     url.search = new URLSearchParams({
       response_type: 'code',
@@ -65,7 +67,7 @@ export class YandexService {
     return response.json();
   }
 
-  async exchange(code: string, verifier: string): Promise<YandexProfile> {
+  public async exchange(code: string, verifier: string): Promise<YandexProfile> {
     try {
       const token = tokenSchema.parse(
         await this.request('https://oauth.yandex.ru/token', {

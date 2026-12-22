@@ -10,11 +10,13 @@ export const confirmation = z.union([
 ]);
 
 export class ZodPipe<T> implements PipeTransform<unknown, T> {
-  constructor(private readonly schema: z.ZodType<T>) {}
+  public constructor(private readonly schema: z.ZodType<T>) {}
 
-  transform(value: unknown): T {
+  public transform(value: unknown): T {
     const result = this.schema.safeParse(value);
-    if (!result.success) throw new BadRequestException();
+    if (!result.success) {
+      throw new BadRequestException();
+    }
     return result.data;
   }
 }

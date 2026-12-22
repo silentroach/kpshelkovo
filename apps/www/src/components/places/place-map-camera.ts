@@ -32,10 +32,15 @@ export function createMapCamera(
 
   const toggleLayer = (layer: ParcelPart | PlaceMapLayer, enabled: boolean): void => {
     // Enabling a missing part can complete a set after a failed request.
-    if (!enabled || initialFit !== 'set') cancelInitialFit();
+    if (!enabled || initialFit !== 'set') {
+      cancelInitialFit();
+    }
     if (isPlaceLayer(layer)) {
-      if (enabled && canFitLayer(layer)) layerFits.add(layer);
-      else layerFits.delete(layer);
+      if (enabled && canFitLayer(layer)) {
+        layerFits.add(layer);
+      } else {
+        layerFits.delete(layer);
+      }
     }
   };
 
@@ -44,13 +49,23 @@ export function createMapCamera(
     getBounds: () => LngLatBounds | undefined
   ): LngLatBounds | undefined => {
     if (isPlaceLayer(target)) {
-      if (!layerFits.delete(target) || !canFitLayer(target)) return;
-    } else if (initialFit !== target) return;
+      if (!layerFits.delete(target) || !canFitLayer(target)) {
+        return;
+      }
+    } else if (initialFit !== target) {
+      return;
+    }
 
     const bounds = getBounds();
-    if (target === 'set' && !bounds) return;
-    if (target === initialFit) cancelInitialFit();
-    if (bounds) preserveView = true;
+    if (target === 'set' && !bounds) {
+      return;
+    }
+    if (target === initialFit) {
+      cancelInitialFit();
+    }
+    if (bounds) {
+      preserveView = true;
+    }
     return bounds;
   };
 

@@ -54,8 +54,9 @@ export const readGenplanSnapshots = async (directory: string): Promise<GenplanSn
       PARCEL_PARTS.map(async (part) => {
         const path = join(directory, 'genplans', `${part}.json`);
         const snapshot = GenplanSnapshotSchema.parse(JSON.parse(await readFile(path, 'utf8')));
-        if (snapshot.part !== part)
+        if (snapshot.part !== part) {
           throw new Error(`genplan ${path} declares ${snapshot.part}, expected ${part}`);
+        }
         return [part, snapshot] as const;
       })
     )
@@ -76,7 +77,9 @@ export const readParcelMatches = async (directory: string): Promise<ConfirmedMat
       numbers.add(number);
     }
     for (const code of match.codes) {
-      if (codes.has(code)) throw new Error(`duplicate confirmed code ${code}`);
+      if (codes.has(code)) {
+        throw new Error(`duplicate confirmed code ${code}`);
+      }
       codes.add(code);
     }
   }

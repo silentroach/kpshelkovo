@@ -13,7 +13,9 @@ export const getStaticPaths = (async () =>
 
 export const GET: APIRoute = async ({ params }) => {
   const event = params.id ? await loadEvent(params.id) : undefined;
-  if (!event?.icsUrl) return new Response('Not found', { status: 404 });
+  if (!event?.icsUrl) {
+    return new Response('Not found', { status: 404 });
+  }
 
   return new Response(buildEventIcs(event, absoluteUrl('/'), new Date()), {
     headers: {

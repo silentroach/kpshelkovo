@@ -7,12 +7,17 @@ test('recovers a failed lazy import only after a browser reload', async ({ page 
   const requests: string[] = [];
   let documents = 0;
   page.on('request', (request) => {
-    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documents += 1;
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) {
+      documents += 1;
+    }
   });
   await page.route(searchChunk, async (route) => {
     requests.push(route.request().url());
-    if (blocked) await route.abort('failed');
-    else await route.continue();
+    if (blocked) {
+      await route.abort('failed');
+    } else {
+      await route.continue();
+    }
   });
   await page.goto('/', { waitUntil: 'networkidle' });
   expect(requests).toHaveLength(0);
@@ -34,7 +39,9 @@ test('recovers a failed lazy import only after a browser reload', async ({ page 
     expect(requests.length).toBeGreaterThan(0);
     await dialog.getByRole('button', { name: 'Закрыть' }).click();
     await expect(opener).toBeFocused();
-    if (documentCount === 1) await page.reload({ waitUntil: 'networkidle' });
+    if (documentCount === 1) {
+      await page.reload({ waitUntil: 'networkidle' });
+    }
   }
 
   blocked = false;

@@ -12,12 +12,15 @@ export const getStaticPaths = (async () =>
   }))) satisfies GetStaticPaths;
 const data = await loadInventoryData();
 const kind = data.byKind.get(Astro.params.kind ?? '');
-if (!kind || kind.group !== Astro.params.group)
+if (!kind || kind.group !== Astro.params.group) {
   throw new Error(
     `inventory kind "${Astro.params.group}/${Astro.params.kind}" not found`,
   );
+}
 const group = data.byGroup.get(kind.group);
-if (!group) throw new Error(`inventory group "${kind.group}" not found`);
+if (!group) {
+  throw new Error(`inventory group "${kind.group}" not found`);
+}
 const searchable = kind.offers.length > 0;
 const description = `${kind.title}: предложения соседей в Шелково, условия пользования и контакты владельцев.`;
 const bodyHtml = renderMarkdown(kind.body, { idPrefix: kind.bodyIdPrefix });

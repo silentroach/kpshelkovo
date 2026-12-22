@@ -298,7 +298,9 @@ describe('event cards', () => {
       );
       const widget = document.querySelector('aside')!;
       const text = widget.textContent.replaceAll('\u00a0', ' ');
-      for (const part of expected) expect(text).toContain(part);
+      for (const part of expected) {
+        expect(text).toContain(part);
+      }
       expect(widget.querySelector('h2')?.textContent.trim()).toBe(record.title);
       expect(widget.querySelector('a[download]')).toBeFalsy();
       expect(document.querySelector('header a[download]')?.getAttribute('href')).toBe(
@@ -582,7 +584,9 @@ describe('event calendar pages', () => {
       expect(schema.endDate).toBe(
         record.id === evening.id ? '2026-09-02T16:00:00.000Z' : record.through
       );
-      if (record.status === 'conditional') expect(schema.eventStatus).toBeUndefined();
+      if (record.status === 'conditional') {
+        expect(schema.eventStatus).toBeUndefined();
+      }
     }
   });
 

@@ -528,7 +528,9 @@ describe('site header menu', () => {
     const brand = document.querySelector<HTMLElement>('.site-header-brand');
     const navigation = document.querySelector<HTMLElement>('.site-header-mobile-actions');
     const trigger = navigation?.querySelector<HTMLButtonElement>('button');
-    if (!brand || !navigation || !trigger) throw new Error('Expected responsive header');
+    if (!brand || !navigation || !trigger) {
+      throw new Error('Expected responsive header');
+    }
     trigger.focus();
     navigation.style.display = 'none';
     trigger.blur();
@@ -544,7 +546,9 @@ describe('site header menu', () => {
     `;
     const trigger = document.querySelector<HTMLButtonElement>('.site-header-mobile-actions button');
     const outside = document.querySelector<HTMLButtonElement>('[data-outside]');
-    if (!trigger || !outside) throw new Error('Expected focus targets');
+    if (!trigger || !outside) {
+      throw new Error('Expected focus targets');
+    }
     trigger.focus();
     outside.focus();
     expect(document.activeElement).toBe(outside);
@@ -561,7 +565,9 @@ describe('site header menu', () => {
     const summary = menu?.querySelector<HTMLElement>('summary');
     const panel = menu?.querySelector<HTMLElement>('.site-header-mobile-panel');
     const link = panel?.querySelector<HTMLAnchorElement>('a');
-    if (!menu || !summary || !panel || !link) throw new Error('Expected mobile menu');
+    if (!menu || !summary || !panel || !link) {
+      throw new Error('Expected mobile menu');
+    }
     const states = [panel.inert];
     // happy-dom toggles summary before MouseEvent bubbles; test our handler without that default.
     summary.dispatchEvent(new Event('click', { bubbles: true, cancelable: true }));

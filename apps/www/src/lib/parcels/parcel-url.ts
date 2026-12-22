@@ -25,8 +25,12 @@ export const getUrlWithParcel = (href: string, code: string): string => {
 
 export const getUrlWithoutParcel = (href: string, expectedCode?: string): string | undefined => {
   const url = new URL(href);
-  if (!url.searchParams.has(PARCEL_QUERY_PARAM)) return;
-  if ((url.searchParams.get(PARCEL_QUERY_PARAM) || undefined) !== expectedCode) return;
+  if (!url.searchParams.has(PARCEL_QUERY_PARAM)) {
+    return;
+  }
+  if ((url.searchParams.get(PARCEL_QUERY_PARAM) || undefined) !== expectedCode) {
+    return;
+  }
 
   const query = queryWithoutParcel(url);
   url.search = query ? `?${query}` : '';

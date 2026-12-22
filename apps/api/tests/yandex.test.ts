@@ -113,7 +113,9 @@ test.each([
   ['нет ID', [token(), Response.json({ client_id: 'app', login: 'fake-login' })]],
   ['чужое приложение', [token(), Response.json({ client_id: 'other', id: '42' })]]
 ] as const)('%s: ошибка без данных запроса и ответа', async (_, responses) => {
-  for (const response of responses) fetcher.mockResolvedValueOnce(response);
+  for (const response of responses) {
+    fetcher.mockResolvedValueOnce(response);
+  }
   const result = yandex.exchange('fake-code', verifier);
   await expect(result).rejects.toBeInstanceOf(YandexError);
   await expect(result).rejects.toMatchObject({ message: 'Yandex ID request failed' });
@@ -135,7 +137,9 @@ test.for(['token', 'info'])(
       init?.signal?.throwIfAborted();
       return token();
     });
-    if (stage === 'info') fetcher.mockResolvedValueOnce(token());
+    if (stage === 'info') {
+      fetcher.mockResolvedValueOnce(token());
+    }
     await expect(yandex.exchange('code', verifier)).rejects.toSatisfy(
       (failure: Error) =>
         failure instanceof YandexError && !failure.cause && !failure.stack?.includes('fake-token')

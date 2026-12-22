@@ -25,8 +25,11 @@ export const installMapPreviewGestures = (element: HTMLElement, map: YMap): Abor
     options
   );
   const release = (event: PointerEvent): void => {
-    if (event.pointerType === 'touch') touches.delete(event.pointerId);
-    else if (event.pointerType === 'mouse') mouseDown = false;
+    if (event.pointerType === 'touch') {
+      touches.delete(event.pointerId);
+    } else if (event.pointerType === 'mouse') {
+      mouseDown = false;
+    }
     updateBehaviors();
   };
   window.addEventListener('pointerup', release, options);

@@ -9,7 +9,9 @@ export const resolveParcelListings = (
   records: readonly { readonly data: RawParcel }[]
 ): ReadonlyMap<string, ParcelListing> => {
   const result = ParcelListingsSchema.safeParse(parse(yaml));
-  if (!result.success) throw new Error(`listings.yaml: ${result.error.message}`);
+  if (!result.success) {
+    throw new Error(`listings.yaml: ${result.error.message}`);
+  }
 
   const listings = new Map<string, ParcelListing>();
   const origins = new Map<string, string>();
@@ -19,12 +21,18 @@ export const resolveParcelListings = (
       ({ data }) => data.code === raw.parcel || data.aliases.includes(raw.parcel)
     );
     const record = matches[0];
-    if (!record) throw new Error(`${origin}: missing parcel`);
-    if (matches.length > 1) throw new Error(`${origin}: ambiguous parcel`);
+    if (!record) {
+      throw new Error(`${origin}: missing parcel`);
+    }
+    if (matches.length > 1) {
+      throw new Error(`${origin}: ambiguous parcel`);
+    }
 
     const parcel = record.data;
     const previous = origins.get(parcel.code);
-    if (previous) throw new Error(`${origin} conflicts with ${previous} for ${parcel.code}`);
+    if (previous) {
+      throw new Error(`${origin} conflicts with ${previous} for ${parcel.code}`);
+    }
 
     const numbers = parcel.cadastral_parts?.map((part) => part.cadastral_number) ?? [
       parcel.cadastral_number!

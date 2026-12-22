@@ -88,7 +88,9 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')(
       expect(response.status).toBe(200);
       const { authorizationUrl } = loginResponseSchema.parse(await response.json());
       const state = new URL(authorizationUrl).searchParams.get('state');
-      if (!state) throw new Error('В URL авторизации нет state');
+      if (!state) {
+        throw new Error('В URL авторизации нет state');
+      }
       return {
         state,
         cookie: [jar(response), cookie].filter(Boolean).join('; ')

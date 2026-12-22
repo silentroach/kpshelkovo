@@ -12,8 +12,9 @@ export const getStaticPaths = (async () =>
 const group = (await loadInventoryData()).groups.find(
   (entry) => entry.id === Astro.params.group,
 );
-if (!group)
+if (!group) {
   throw new Error(`inventory group "${Astro.params.group}" not found`);
+}
 ---
 
 <BaseLayout

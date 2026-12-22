@@ -12,9 +12,9 @@ const token = () => randomBytes(32).toString('base64url');
 
 @Injectable()
 export class SessionsService {
-  constructor(@Inject(SessionsRepository) private readonly repository: SessionsRepository) {}
+  public constructor(@Inject(SessionsRepository) private readonly repository: SessionsRepository) {}
 
-  async issue(id: string, version: number) {
+  public async issue(id: string, version: number) {
     const sid = token();
     const csrfToken = token();
     const issuedAt = Date.now();
@@ -23,28 +23,34 @@ export class SessionsService {
     return { sid, csrfToken, maxAge: idleSeconds };
   }
 
-  async read(sid: string) {
+  public async read(sid: string) {
     const value = await this.repository.load(sid);
-    if (!value || value.issuedAt + lifetimeMs <= Date.now()) return;
+    if (!value || value.issuedAt + lifetimeMs <= Date.now()) {
+      return;
+    }
     return { id: value.id, version: value.version, csrfToken: value.csrfToken };
   }
 
-  async renew(sid: string) {
+  public async renew(sid: string) {
     const value = await this.repository.load(sid);
-    if (!value) return;
+    if (!value) {
+      return;
+    }
 
     const now = Date.now();
     const deadline = Math.min(now + idleSeconds * 1000, value.issuedAt + lifetimeMs);
     const maxAge = Math.floor((deadline - now) / 1000);
-    if (maxAge < 1 || !(await this.repository.renew(sid, deadline))) return;
+    if (maxAge < 1 || !(await this.repository.renew(sid, deadline))) {
+      return;
+    }
     return maxAge;
   }
 
-  revoke(sid: string) {
+  public revoke(sid: string) {
     return this.repository.revoke(sid);
   }
 
-  async begin(returnTo: string) {
+  public async begin(returnTo: string) {
     // state связывает ответ Яндекса с попыткой входа, а binding в cookie — с браузером.
     // verifier нужен серверу для обмена кода по PKCE.
     const state = token();
@@ -59,7 +65,7 @@ export class SessionsService {
     return { state, binding, verifier };
   }
 
-  consume(state: string, binding: string) {
+  public consume(state: string, binding: string) {
     return this.repository.consume(state, binding);
   }
 }

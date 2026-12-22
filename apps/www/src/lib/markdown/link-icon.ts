@@ -8,7 +8,9 @@ export const decorateMarkdownLink = (
   labelClass: string,
   paths: readonly MarkdownIconPath[]
 ): void => {
-  if (link.children[0]?.data?.hProperties?.className === iconClass) return;
+  if (link.children[0]?.data?.hProperties?.className === iconClass) {
+    return;
+  }
 
   const icon = md.text('');
   icon.data = {

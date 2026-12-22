@@ -63,18 +63,24 @@ const parseBounds = (filters: Filters) => {
   for (const key of bounds) {
     const field = parseNumberField(filters[key], isPrice(key));
     if (field.kind === 'invalid') {
-      if (key === 'unitTo') return 'Проверьте цену сотки в разделе «Ещё фильтры».';
+      if (key === 'unitTo') {
+        return 'Проверьте цену сотки в разделе «Ещё фильтры».';
+      }
       return isPrice(key)
         ? 'Укажите цену участка в целых рублях, не меньше нуля.'
         : 'Укажите площадь участка числом в сотках.';
     }
-    if (field.kind === 'value') values[key] = field.value;
+    if (field.kind === 'value') {
+      values[key] = field.value;
+    }
   }
   const { priceFrom, priceTo, areaFrom, areaTo } = values;
-  if (priceFrom !== undefined && priceTo !== undefined && priceFrom > priceTo)
+  if (priceFrom !== undefined && priceTo !== undefined && priceFrom > priceTo) {
     return 'Минимальная цена не может быть выше максимальной.';
-  if (areaFrom !== undefined && areaTo !== undefined && areaFrom > areaTo)
+  }
+  if (areaFrom !== undefined && areaTo !== undefined && areaFrom > areaTo) {
     return 'Минимальная площадь не может быть больше максимальной.';
+  }
   return values;
 };
 
@@ -92,7 +98,9 @@ export const readFilters = (
   const bound = (key: Bound) => {
     const text = params.get(key) ?? '';
     const field = parseNumberField(text, isPrice(key));
-    if (field.kind !== 'value') return '';
+    if (field.kind !== 'value') {
+      return '';
+    }
     return isPrice(key) ? formatRubles(field.value) : text;
   };
   const code = params.get('p')?.toUpperCase() ?? '';
@@ -130,18 +138,30 @@ export const hasConditions = (filters: Filters) =>
 export const writeFilters = (filters: Filters): URLSearchParams => {
   const params = new URLSearchParams();
   for (const key of ['p', 'q', 'type'] as const) {
-    if (filters[key]) params.set(key, filters[key]);
+    if (filters[key]) {
+      params.set(key, filters[key]);
+    }
   }
   for (const key of ['parts', 'features'] as const) {
-    if (filters[key].length) params.set(key, filters[key].join(','));
+    if (filters[key].length) {
+      params.set(key, filters[key].join(','));
+    }
   }
   for (const key of bounds) {
     const field = parseNumberField(filters[key], isPrice(key));
-    if (field.kind === 'value') params.set(key, isPrice(key) ? String(field.value) : filters[key]);
+    if (field.kind === 'value') {
+      params.set(key, isPrice(key) ? String(field.value) : filters[key]);
+    }
   }
-  if (filters.deal) params.set('deal', '1');
-  if (filters.resale) params.set('resale', '1');
-  if (filters.sort !== 'price') params.set('sort', filters.sort);
+  if (filters.deal) {
+    params.set('deal', '1');
+  }
+  if (filters.resale) {
+    params.set('resale', '1');
+  }
+  if (filters.sort !== 'price') {
+    params.set('sort', filters.sort);
+  }
   return params;
 };
 
@@ -157,13 +177,16 @@ const normalize = (text: string) =>
     .replace(/[АВЕКМНРСТХУ]/gu, (letter) => 'ABEKMHPCTXY'['АВЕКМНРСТХУ'.indexOf(letter)]!);
 
 const matchNumber = ({ parcel }: BuySummary, query: string) => {
-  if (!query) return 1;
+  if (!query) {
+    return 1;
+  }
   const codes = [parcel.code, ...parcel.aliases];
   if (
     codes.some((code) => code === query || code.slice(4) === query) ||
     parcel.cadastralNumbers.includes(query)
-  )
+  ) {
     return 2;
+  }
   return codes.some((code) => code.includes(query)) ||
     parcel.cadastralNumbers.some((number) => number.includes(query))
     ? 1
@@ -179,23 +202,42 @@ function* candidates(
   const { priceFrom, priceTo, areaFrom, areaTo, unitTo } = limits;
   for (const row of rows) {
     const { parcel, offer, comparison, unitPrice } = row;
-    if (filters.p && parcel.code !== filters.p) continue;
-    if (filters.features.length && !parcel.features.some((f) => filters.features.includes(f)))
+    if (filters.p && parcel.code !== filters.p) {
       continue;
-    if (filters.type && Boolean(offer.house) !== (filters.type === 'house')) continue;
-    if (filters.resale && (offer.source !== 'developer' || !offer.secondarySale)) continue;
-    if (filters.deal && (!comparison || comparison.difference >= 0)) continue;
-    if (areaFrom !== undefined && (parcel.areaM2 === undefined || parcel.areaM2 / 100 < areaFrom))
+    }
+    if (filters.features.length && !parcel.features.some((f) => filters.features.includes(f))) {
       continue;
-    if (areaTo !== undefined && (parcel.areaM2 === undefined || parcel.areaM2 / 100 > areaTo))
+    }
+    if (filters.type && Boolean(offer.house) !== (filters.type === 'house')) {
       continue;
-    if (unitTo !== undefined && (unitPrice === undefined || unitPrice / 1000 > unitTo)) continue;
-    if (priceFrom !== undefined && (offer.price === undefined || offer.price < priceFrom)) continue;
+    }
+    if (filters.resale && (offer.source !== 'developer' || !offer.secondarySale)) {
+      continue;
+    }
+    if (filters.deal && (!comparison || comparison.difference >= 0)) {
+      continue;
+    }
+    if (areaFrom !== undefined && (parcel.areaM2 === undefined || parcel.areaM2 / 100 < areaFrom)) {
+      continue;
+    }
+    if (areaTo !== undefined && (parcel.areaM2 === undefined || parcel.areaM2 / 100 > areaTo)) {
+      continue;
+    }
+    if (unitTo !== undefined && (unitPrice === undefined || unitPrice / 1000 > unitTo)) {
+      continue;
+    }
+    if (priceFrom !== undefined && (offer.price === undefined || offer.price < priceFrom)) {
+      continue;
+    }
     const rank = matchNumber(row, query);
-    if (!rank) continue;
+    if (!rank) {
+      continue;
+    }
     let over = 0;
     if (priceTo !== undefined) {
-      if (offer.price === undefined) continue;
+      if (offer.price === undefined) {
+        continue;
+      }
       over = Math.max(0, offer.price - priceTo);
     }
     yield { row, rank, over };
@@ -205,9 +247,13 @@ function* candidates(
 export const partCounts = (rows: readonly BuySummary[], filters: Filters) => {
   const counts = { shr: 0, shf: 0, shp: 0, shv: 0, all: 0 };
   const limits = parseBounds(filters);
-  if (typeof limits === 'string') return counts;
+  if (typeof limits === 'string') {
+    return counts;
+  }
   for (const { row, over } of candidates(rows, filters, limits)) {
-    if (over) continue;
+    if (over) {
+      continue;
+    }
     counts[row.parcel.part]++;
     counts.all++;
   }
@@ -250,12 +296,16 @@ const sortValue = (row: BuySummary, sort: Sort) => {
 
 export const selectRows = (rows: readonly BuySummary[], filters: Filters): Selection => {
   const limits = parseBounds(filters);
-  if (typeof limits === 'string') return { rows: [], error: limits };
+  if (typeof limits === 'string') {
+    return { rows: [], error: limits };
+  }
   let nearest: BuySummary | undefined;
   let excess: number | undefined;
   const selected = [];
   for (const { row, rank, over } of candidates(rows, filters, limits)) {
-    if (filters.parts.length && !filters.parts.includes(row.parcel.part)) continue;
+    if (filters.parts.length && !filters.parts.includes(row.parcel.part)) {
+      continue;
+    }
     if (over) {
       if (excess === undefined || over < excess) {
         nearest = row;
@@ -265,16 +315,24 @@ export const selectRows = (rows: readonly BuySummary[], filters: Filters): Selec
     }
     selected.push({ row, rank, value: sortValue(row, filters.sort) });
   }
-  if (!selected.length && nearest) return { rows: [], nearest, excess };
+  if (!selected.length && nearest) {
+    return { rows: [], nearest, excess };
+  }
   const direction = filters.sort.startsWith('-') ? -1 : 1;
   const neighbors = sortMetric(filters.sort) === 'neighbors';
   selected.sort((a, b) => {
-    if (a.rank !== b.rank) return b.rank - a.rank;
+    if (a.rank !== b.rank) {
+      return b.rank - a.rank;
+    }
     const x = a.value;
     const y = b.value;
     if (x !== y) {
-      if (x === undefined) return 1;
-      if (y === undefined) return -1;
+      if (x === undefined) {
+        return 1;
+      }
+      if (y === undefined) {
+        return -1;
+      }
       return (
         direction *
         (typeof x === 'number' && typeof y === 'number'
@@ -284,7 +342,9 @@ export const selectRows = (rows: readonly BuySummary[], filters: Filters): Selec
     }
     if (neighbors) {
       const diff = a.row.scheme.sharedBoundaryM - b.row.scheme.sharedBoundaryM;
-      if (diff) return direction * diff;
+      if (diff) {
+        return direction * diff;
+      }
     }
     return collator.compare(a.row.parcel.code, b.row.parcel.code);
   });

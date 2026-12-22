@@ -22,30 +22,34 @@ const attempt = z.strictObject({ verifier: secret, returnTo: z.string().min(1) }
 
 @Injectable()
 export class SessionsRepository {
-  constructor(@Inject(valkeyToken) private readonly valkey: Redis) {}
+  public constructor(@Inject(valkeyToken) private readonly valkey: Redis) {}
 
-  async load(sid: string) {
+  public async load(sid: string) {
     const raw = await this.valkey.get(sessionKey(sid));
-    if (raw === null) return;
+    if (raw === null) {
+      return;
+    }
     return session.parse(JSON.parse(raw));
   }
 
-  async createSession(sid: string, value: z.input<typeof session>, deadline: number) {
+  public async createSession(sid: string, value: z.input<typeof session>, deadline: number) {
     const data = JSON.stringify(session.parse(value));
     const saved = await this.valkey.set(sessionKey(sid), data, 'PXAT', deadline, 'NX');
-    if (!saved) throw new Error('Не удалось создать сессию');
+    if (!saved) {
+      throw new Error('Не удалось создать сессию');
+    }
   }
 
-  async renew(sid: string, deadline: number) {
+  public async renew(sid: string, deadline: number) {
     // Если между GET и PEXPIREAT произошёл выход, ключ останется удалённым.
     return (await this.valkey.pexpireat(sessionKey(sid), deadline)) === 1;
   }
 
-  async revoke(sid: string) {
+  public async revoke(sid: string) {
     return (await this.valkey.del(sessionKey(sid))) === 1;
   }
 
-  async createAttempt(input: {
+  public async createAttempt(input: {
     readonly state: string;
     readonly binding: string;
     readonly value: z.input<typeof attempt>;
@@ -54,12 +58,16 @@ export class SessionsRepository {
     const key = attemptKey(input.state, input.binding);
     const data = JSON.stringify(attempt.parse(input.value));
     const saved = await this.valkey.set(key, data, 'EX', input.seconds, 'NX');
-    if (!saved) throw new Error('Не удалось создать попытку входа');
+    if (!saved) {
+      throw new Error('Не удалось создать попытку входа');
+    }
   }
 
-  async consume(state: string, binding: string) {
+  public async consume(state: string, binding: string) {
     const raw = await this.valkey.getdel(attemptKey(state, binding));
-    if (raw === null) return;
+    if (raw === null) {
+      return;
+    }
     return attempt.parse(JSON.parse(raw));
   }
 }

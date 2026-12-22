@@ -11,7 +11,7 @@ import { SessionController } from './session.controller.ts';
 
 @Module({ controllers: [PingController] })
 export class ApiModule {
-  static register(storage?: DynamicModule, env: NodeJS.ProcessEnv = {}): DynamicModule {
+  public static register(storage?: DynamicModule, env: NodeJS.ProcessEnv = {}): DynamicModule {
     const auth = storage && enabledAuthConfig(env);
     const config = ConfigModule.forRoot({
       isGlobal: true,
@@ -19,9 +19,12 @@ export class ApiModule {
       skipProcessEnv: true,
       load: auth ? [httpConfig, auth] : [httpConfig]
     });
-    if (!storage) return { module: ApiModule, imports: [config] };
-    if (!auth)
+    if (!storage) {
+      return { module: ApiModule, imports: [config] };
+    }
+    if (!auth) {
       return { module: ApiModule, imports: [config, storage], controllers: [HealthController] };
+    }
     return {
       module: ApiModule,
       imports: [config, storage, AuthModule],

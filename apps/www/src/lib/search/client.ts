@@ -55,14 +55,18 @@ const cleanText = (value: unknown): string | undefined => {
  */
 const trustedPagefindExcerpt = (value: unknown): NormalizedPagefindExcerpt | undefined => {
   const excerpt = cleanText(value);
-  if (!excerpt) return;
+  if (!excerpt) {
+    return;
+  }
 
   const cutStart = excerpt.startsWith(excerptCutMarker);
   const cutEnd = excerpt.endsWith(excerptCutMarker);
   const html = excerpt
     .slice(cutStart ? excerptCutMarker.length : 0, cutEnd ? -excerptCutMarker.length : undefined)
     .trim();
-  if (!html) return;
+  if (!html) {
+    return;
+  }
 
   return { html, cutStart, cutEnd };
 };
@@ -182,8 +186,12 @@ const normalizeParcelResult = (value: unknown, query: string): SearchResult | un
   const meta = asRecord(rawResult?.meta);
   const title = cleanText(meta?.title);
   const part = cleanText(meta?.part);
-  if (!title || !PARCEL_CODE.test(title) || !part || !partNames[part]) return;
-  if ((cleanText(rawResult?.raw_url) ?? cleanText(rawResult?.url)) !== `/map/?p=${title}`) return;
+  if (!title || !PARCEL_CODE.test(title) || !part || !partNames[part]) {
+    return;
+  }
+  if ((cleanText(rawResult?.raw_url) ?? cleanText(rawResult?.url)) !== `/map/?p=${title}`) {
+    return;
+  }
 
   const alias = asStringList(cleanText(meta?.aliases)?.split(',')).find(
     (code) => code === query || code.slice(code.indexOf('-') + 1) === query

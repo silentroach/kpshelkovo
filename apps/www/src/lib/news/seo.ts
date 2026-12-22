@@ -36,7 +36,9 @@ export interface TechArticleInput extends Omit<ArticleInput, 'type'> {}
 const imageValue = (
   image: string | readonly string[] | undefined
 ): string | readonly string[] | undefined => {
-  if (!image) return undefined;
+  if (!image) {
+    return undefined;
+  }
   if (typeof image !== 'string') {
     return image.map((item) => absoluteUrl(item));
   }

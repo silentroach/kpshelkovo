@@ -101,7 +101,9 @@ describe('font budget', () => {
               item.weight === weight && item.src[0].endsWith(`-${subset}-${weight}-normal.woff2`)
           );
           expect(variant, `${font.name} ${subset} ${weight}`).toBeDefined();
-          if (!variant) continue;
+          if (!variant) {
+            continue;
+          }
           expect(readFileSync(variant.src[0]).subarray(0, 4).toString()).toBe('wOF2');
           const ranges = variant.unicodeRange.join(',');
           expect(ranges).toContain(

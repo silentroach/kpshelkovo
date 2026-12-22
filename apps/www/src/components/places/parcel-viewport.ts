@@ -10,7 +10,9 @@ export const getFullMapBounds = (
   const [top, right, bottom, left] = margin;
   const innerWidth = size.x - left - right;
   const innerHeight = size.y - top - bottom;
-  if (innerWidth <= 0 || innerHeight <= 0) return bounds;
+  if (innerWidth <= 0 || innerHeight <= 0) {
+    return bounds;
+  }
 
   const first = projection.toWorldCoordinates(bounds[0]);
   const second = projection.toWorldCoordinates(bounds[1]);

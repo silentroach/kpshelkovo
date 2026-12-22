@@ -38,14 +38,15 @@ export const storageCheckToken = Symbol('storageCheck');
   exports: [databaseToken, valkeyToken, storageCheckToken]
 })
 export class StorageModule implements OnApplicationShutdown {
-  constructor(@Inject(storageToken) private readonly storage: Storage) {}
+  public constructor(@Inject(storageToken) private readonly storage: Storage) {}
 
-  static register(source: StorageMode | Storage): DynamicModule {
-    if (typeof source !== 'string')
+  public static register(source: StorageMode | Storage): DynamicModule {
+    if (typeof source !== 'string') {
       return {
         module: StorageModule,
         providers: [{ provide: storageToken, useValue: source }]
       };
+    }
     const config = storageConfig(source);
     return {
       module: StorageModule,
@@ -60,7 +61,7 @@ export class StorageModule implements OnApplicationShutdown {
     };
   }
 
-  onApplicationShutdown() {
+  public onApplicationShutdown() {
     return this.storage.close();
   }
 }

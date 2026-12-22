@@ -130,7 +130,9 @@ describe('SearchDialog', () => {
       await fireEvent.click(retryButton, { detail: 0 });
       expect(search).toHaveBeenCalledTimes(3);
       expect(document.activeElement).toBe(retryButton);
-      if (focusTarget === 'input') input.focus();
+      if (focusTarget === 'input') {
+        input.focus();
+      }
       pending.resolve(readyResponse('вода', [resultAt(1)]));
       await waitFor(() => expect(view.getAllByRole('link')).toHaveLength(1));
       await waitFor(() =>
@@ -178,7 +180,9 @@ describe('SearchDialog', () => {
       retryButton.focus();
       await fireEvent.click(retryButton);
       const closeButton = view.getByRole('button', { name: 'Закрыть' });
-      if (focusTarget === 'close') closeButton.focus();
+      if (focusTarget === 'close') {
+        closeButton.focus();
+      }
       pending.resolve(readyResponse('вода', []));
       await waitFor(() => expect(view.queryByRole('button', { name: 'Повторить' })).toBeNull());
       await waitFor(() =>
@@ -194,19 +198,19 @@ describe('SearchDialog', () => {
       vi.stubGlobal(
         'IntersectionObserver',
         class {
-          readonly root = null;
-          readonly rootMargin = '0px';
-          readonly scrollMargin = '0px';
-          readonly thresholds: readonly number[] = [];
-          constructor(callback: IntersectionObserverCallback) {
+          public readonly root = null;
+          public readonly rootMargin = '0px';
+          public readonly scrollMargin = '0px';
+          public readonly thresholds: readonly number[] = [];
+          public constructor(callback: IntersectionObserverCallback) {
             intersections.push(() =>
               callback([{ isIntersecting: true } as IntersectionObserverEntry], this)
             );
           }
-          readonly observe = vi.fn();
-          readonly disconnect = vi.fn();
-          readonly takeRecords = (): IntersectionObserverEntry[] => [];
-          readonly unobserve = vi.fn();
+          public readonly observe = vi.fn();
+          public readonly disconnect = vi.fn();
+          public readonly takeRecords = (): IntersectionObserverEntry[] => [];
+          public readonly unobserve = vi.fn();
         }
       );
       const first = Array.from({ length: 8 }, (_, index) => resultAt(index + 1));
@@ -225,7 +229,9 @@ describe('SearchDialog', () => {
       await enterDebouncedQuery(view.getByRole('searchbox'), 'вода');
       await waitFor(() => expect(view.getAllByRole('link')).toHaveLength(8));
       const firstLink = view.getAllByRole('link')[0];
-      if (!firstLink) throw new Error('Missing first search result');
+      if (!firstLink) {
+        throw new Error('Missing first search result');
+      }
       intersections[0]?.();
       const retryButton = await waitFor(() => view.getByRole('button', { name: 'Повторить' }));
       expect(view.getAllByRole('link')).toHaveLength(8);
@@ -244,7 +250,9 @@ describe('SearchDialog', () => {
       expect(search).toHaveBeenCalledTimes(3);
       await fireEvent.click(retryButton);
       expect(document.activeElement).toBe(retryButton);
-      if (focusTarget === 'existing link') firstLink.focus();
+      if (focusTarget === 'existing link') {
+        firstLink.focus();
+      }
       pendingSuccess.resolve(readyResponse('вода', more, 10));
       await waitFor(() => expect(view.getAllByRole('link')).toHaveLength(10));
       await waitFor(() =>
@@ -287,8 +295,11 @@ describe('SearchDialog', () => {
       expect(view.getByRole('link').getAttribute('href')).toBe('/news/result-2/')
     );
     input.focus();
-    if (settlement === 'reject') pending.reject(error);
-    else pending.resolve(readyResponse('старый', [resultAt(1)]));
+    if (settlement === 'reject') {
+      pending.reject(error);
+    } else {
+      pending.resolve(readyResponse('старый', [resultAt(1)]));
+    }
     await pending.promise.catch(() => {});
     expect(view.getByRole('link').getAttribute('href')).toBe('/news/result-2/');
     expect(view.queryByRole('button', { name: 'Повторить' })).toBeNull();
@@ -514,21 +525,21 @@ describe('SearchDialog', () => {
     vi.stubGlobal(
       'IntersectionObserver',
       class {
-        readonly root = null;
-        readonly rootMargin = '0px';
-        readonly scrollMargin = '0px';
-        readonly thresholds: readonly number[] = [];
+        public readonly root = null;
+        public readonly rootMargin = '0px';
+        public readonly scrollMargin = '0px';
+        public readonly thresholds: readonly number[] = [];
 
-        constructor(callback: IntersectionObserverCallback) {
+        public constructor(callback: IntersectionObserverCallback) {
           intersections.push(() =>
             callback([{ isIntersecting: true } as IntersectionObserverEntry], this)
           );
         }
 
-        readonly observe = vi.fn();
-        readonly disconnect = vi.fn();
-        readonly takeRecords = (): IntersectionObserverEntry[] => [];
-        readonly unobserve = vi.fn();
+        public readonly observe = vi.fn();
+        public readonly disconnect = vi.fn();
+        public readonly takeRecords = (): IntersectionObserverEntry[] => [];
+        public readonly unobserve = vi.fn();
       }
     );
     const textData = Array.from({ length: 9 }, (_, index) =>
@@ -689,8 +700,11 @@ describe('SearchDialog', () => {
       await requestOpen(opener);
       await enterDebouncedQuery(view.getByRole('searchbox'), 'вода');
       await waitFor(() => expect(dialogFrom(view.container).dataset.searchState).toBe('results'));
-      if (settlement === 'resolve') pending.resolve(response);
-      else pending.reject(new Error('old page exact failure'));
+      if (settlement === 'resolve') {
+        pending.resolve(response);
+      } else {
+        pending.reject(new Error('old page exact failure'));
+      }
       await waitFor(() => expect(view.getAllByRole('link')).toHaveLength(1));
       view.unmount();
 
@@ -923,21 +937,21 @@ describe('SearchDialog', () => {
       vi.stubGlobal(
         'IntersectionObserver',
         class {
-          readonly root = null;
-          readonly rootMargin = '0px';
-          readonly scrollMargin = '0px';
-          readonly thresholds: readonly number[] = [];
+          public readonly root = null;
+          public readonly rootMargin = '0px';
+          public readonly scrollMargin = '0px';
+          public readonly thresholds: readonly number[] = [];
 
-          constructor(callback: IntersectionObserverCallback) {
+          public constructor(callback: IntersectionObserverCallback) {
             intersections.push(() =>
               callback([{ isIntersecting: true } as IntersectionObserverEntry], this)
             );
           }
 
-          readonly disconnect = disconnect;
-          readonly observe = observe;
-          readonly takeRecords = (): IntersectionObserverEntry[] => [];
-          readonly unobserve = vi.fn();
+          public readonly disconnect = disconnect;
+          public readonly observe = observe;
+          public readonly takeRecords = (): IntersectionObserverEntry[] => [];
+          public readonly unobserve = vi.fn();
         }
       );
       const initialPending = deferred<SearchResponse | undefined>();

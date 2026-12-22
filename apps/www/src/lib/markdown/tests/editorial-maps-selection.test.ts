@@ -116,7 +116,9 @@ describe('short editorial maps', () => {
       JSON.parse(page.querySelector('editorial-map')?.getAttribute('data-geometry') ?? '')
     );
     const code = appendEditorialMapCaptions(parseMarkdownFragment(body), 'article', ready)[0];
-    if (code?.type !== 'code') throw new Error('missing code');
+    if (code?.type !== 'code') {
+      throw new Error('missing code');
+    }
     const companion = RawEditorialGeometrySchema.parse(JSON.parse(code.value));
     expect(companion.features).toEqual(toPublicEditorialGeometry(html).features);
     expect(companion.features.slice(1, 3)).toEqual(set.geometry?.features);
@@ -365,7 +367,9 @@ describe('short editorial maps', () => {
       JSON.parse(page.querySelector('editorial-map')?.getAttribute('data-geometry') ?? '')
     );
     const code = appendEditorialMapCaptions(parseMarkdownFragment(body), 'article', ready)[0];
-    if (code?.type !== 'code') throw new Error('missing code');
+    if (code?.type !== 'code') {
+      throw new Error('missing code');
+    }
     const published = RawEditorialGeometrySchema.parse(JSON.parse(code.value));
     expect(htmlGeometry.features.map((feature) => feature.geometry)).toEqual(
       geometry.features.map((feature) => feature.geometry)
@@ -425,7 +429,9 @@ describe('short editorial maps', () => {
       appendEditorialMapCaptions(parseMarkdownFragment(body), 'article', resolver);
     const nodes = create();
     const code = nodes[0];
-    if (code?.type !== 'code') throw new Error('missing code');
+    if (code?.type !== 'code') {
+      throw new Error('missing code');
+    }
     const published = JSON.parse(code.value);
     expect({
       type: published.type,

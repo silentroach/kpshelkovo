@@ -86,7 +86,9 @@ for (const width of [390, 767, 768, 1440]) {
 
     const toc = page.getByRole('navigation', { name: 'Содержание', exact: true });
     const summary = toc.locator('summary');
-    if (width < 768) await summary.click();
+    if (width < 768) {
+      await summary.click();
+    }
     await toc.getByRole('link', { name: /^5\. Стоимость услуг/u }).click();
 
     const target = page.locator(':target');
@@ -140,16 +142,22 @@ test.describe('contents motion', () => {
     const toc = page.getByRole('navigation', { name: 'Содержание', exact: true });
     const summary = toc.locator('summary');
     const sampled = await toc.locator('details').evaluate(async (details) => {
-      if (!(details instanceof HTMLDetailsElement)) throw new Error('Expected native disclosure');
+      if (!(details instanceof HTMLDetailsElement)) {
+        throw new Error('Expected native disclosure');
+      }
       details.open = true;
       details.getBoundingClientRect();
       const fullHeight = details
         .querySelector('.ui-markdown-toc__inner')
         ?.getBoundingClientRect().height;
       const animations = details.getAnimations({ subtree: true });
-      for (const animation of animations) animation.pause();
+      for (const animation of animations) {
+        animation.pause();
+      }
       await Promise.all(animations.map((animation) => animation.ready));
-      for (const animation of animations) animation.currentTime = 50;
+      for (const animation of animations) {
+        animation.currentTime = 50;
+      }
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
       return {
         height:
@@ -164,7 +172,9 @@ test.describe('contents motion', () => {
     expect(sampled.height).toBeLessThan(sampled.fullHeight ?? 0);
     await summary.click();
     await toc.locator('details').evaluate((details) => {
-      for (const animation of details.getAnimations({ subtree: true })) animation.finish();
+      for (const animation of details.getAnimations({ subtree: true })) {
+        animation.finish();
+      }
     });
     await expect(toc.getByRole('link').first()).not.toBeVisible();
 

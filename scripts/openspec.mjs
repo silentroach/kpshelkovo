@@ -17,15 +17,18 @@ export const generatedSkillNames = [
 
 export function verifyGeneratedSkills(directory) {
   for (const name of generatedSkillNames) {
-    if (!existsSync(join(directory, name, 'SKILL.md')))
+    if (!existsSync(join(directory, name, 'SKILL.md'))) {
       throw new Error(`Missing generated skill: ${name}`);
+    }
   }
   for (const name of readdirSync(directory)) {
-    if (name.startsWith('openspec-') && !generatedSkillNames.includes(name))
+    if (name.startsWith('openspec-') && !generatedSkillNames.includes(name)) {
       throw new Error(`Unexpected OpenSpec skill: ${name}`);
+    }
   }
-  if (readFileSync(join(directory, '.openspec-target'), 'utf8').trim() !== 'agents')
+  if (readFileSync(join(directory, '.openspec-target'), 'utf8').trim() !== 'agents') {
     throw new Error('Unexpected OpenSpec target');
+  }
 }
 
 export function generateOpenSpec(destination) {

@@ -104,7 +104,9 @@ export const resolveEditorialMapSelection = (
   if (!map.selection || !selectionHasReferences(map.selection)) {
     return { geometry: { type: 'FeatureCollection', features: [] }, parcelLabels: [] };
   }
-  if (!resolver) throw new Error(`${context} requires an editorial map resolver`);
+  if (!resolver) {
+    throw new Error(`${context} requires an editorial map resolver`);
+  }
   try {
     const resolved = resolver(map.selection, context);
     EditorialMapDataSchema.parse({

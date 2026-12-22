@@ -65,19 +65,20 @@ describe('parcel layer selection', () => {
       ['--parcel-map-boundary', '#64748b'],
       ['--parcel-map-selection', '#365f7d'],
       ['--parcel-map-set', '#815592']
-    ])
+    ]) {
       document.documentElement.style.setProperty(name, color);
+    }
     Object.defineProperty(window, 'ymaps3', {
       configurable: true,
       value: {
         YMapFeature: class {
-          update = vi.fn();
-          constructor(props: YMapFeatureProps) {
+          public update = vi.fn();
+          public constructor(props: YMapFeatureProps) {
             features.push({ props, update: this.update });
           }
         },
         YMapMarker: class {
-          constructor(_props: object, element: HTMLButtonElement) {
+          public constructor(_props: object, element: HTMLButtonElement) {
             labels.push(element);
           }
         }
@@ -87,7 +88,9 @@ describe('parcel layer selection', () => {
 
   const layer = () => {
     const sdk = window.ymaps3;
-    if (!sdk) throw new Error('Map SDK missing');
+    if (!sdk) {
+      throw new Error('Map SDK missing');
+    }
     return createParcelLayer(
       map as Partial<YMap> as YMap,
       sdk,
@@ -153,7 +156,9 @@ describe('parcel layer selection', () => {
     const instance = layer();
     instance.enable('shr', [parcel]);
     const button = labels[0];
-    if (!button) throw new Error('Parcel label missing');
+    if (!button) {
+      throw new Error('Parcel label missing');
+    }
     button.dispatchEvent(new MouseEvent('click', { detail: 1 }));
     expect(onSelectionChange).toHaveBeenLastCalledWith(parcel, undefined);
     button.dispatchEvent(new MouseEvent('click', { detail: 0 }));

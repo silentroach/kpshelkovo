@@ -9,7 +9,9 @@ import { PARCEL_PARTS } from '../src/lib/parcels/schema.ts';
 const site = resolve('dist/site');
 const output = resolve(process.argv[2] ?? 'dist/site/search');
 const failOnErrors = (errors: readonly string[]): void => {
-  if (errors.length) throw new Error(errors.join('\n'));
+  if (errors.length) {
+    throw new Error(errors.join('\n'));
+  }
 };
 
 try {
@@ -30,18 +32,24 @@ try {
   const codes = new Set<string>();
   for (const parcel of parcels) {
     for (const code of [parcel.code, ...(parcel.aliases ?? [])]) {
-      if (codes.has(code)) throw new Error(`Duplicate parcel designation: ${code}`);
+      if (codes.has(code)) {
+        throw new Error(`Duplicate parcel designation: ${code}`);
+      }
       codes.add(code);
     }
   }
 
   const created = await pagefind.createIndex({ rootSelector: '[data-pagefind-root]' });
   failOnErrors(created.errors);
-  if (!created.index) throw new Error('Pagefind did not create an index');
+  if (!created.index) {
+    throw new Error('Pagefind did not create an index');
+  }
   const index = created.index;
   const directory = await index.addDirectory({ path: site });
   failOnErrors(directory.errors);
-  if (!directory.page_count) throw new Error('Pagefind did not index HTML pages');
+  if (!directory.page_count) {
+    throw new Error('Pagefind did not index HTML pages');
+  }
 
   for (const parcel of parcels) {
     const aliases = parcel.aliases ?? [];

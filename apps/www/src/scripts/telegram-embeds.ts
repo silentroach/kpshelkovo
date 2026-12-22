@@ -7,10 +7,16 @@ const connect = (): void => {
   const placeholders = [...document.querySelectorAll(placeholderSelector)].filter(
     (placeholder) => !requested.has(placeholder)
   );
-  if (placeholders.length === 0) return;
+  if (placeholders.length === 0) {
+    return;
+  }
 
-  for (const placeholder of placeholders) requested.add(placeholder);
-  if (loading) return;
+  for (const placeholder of placeholders) {
+    requested.add(placeholder);
+  }
+  if (loading) {
+    return;
+  }
   loading = true;
 
   // Telegram scans the current document each time its script runs and exposes no rescan API.

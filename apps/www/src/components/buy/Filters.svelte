@@ -40,7 +40,7 @@
   const locationLabel = 'Расположение';
   let extras = $derived.by(() => {
     const items = [];
-    if (unitPrice.kind === 'value')
+    if (unitPrice.kind === 'value') {
       items.push({
         key: 'unitTo',
         label: `Сотка до ${filters.unitTo} тыс. ₽`,
@@ -48,6 +48,7 @@
           filters.unitTo = '';
         }
       });
+    }
     if (filters.type) {
       items.push({
         key: 'type',
@@ -58,7 +59,7 @@
       });
     }
     for (const [key, label] of checks) {
-      if (filters[key])
+      if (filters[key]) {
         items.push({
           key,
           label,
@@ -66,32 +67,43 @@
             filters[key] = false;
           }
         });
+      }
     }
     return items;
   });
 
   function skipSeparator(input: HTMLInputElement, action: string) {
     const pos = input.selectionStart;
-    if (pos === null || pos !== input.selectionEnd) return;
-    if (action === 'deleteContentBackward' && input.value[pos - 1] === '\u00a0')
+    if (pos === null || pos !== input.selectionEnd) {
+      return;
+    }
+    if (action === 'deleteContentBackward' && input.value[pos - 1] === '\u00a0') {
       input.setSelectionRange(pos - 1, pos - 1);
-    if (action === 'deleteContentForward' && input.value[pos] === '\u00a0')
+    }
+    if (action === 'deleteContentForward' && input.value[pos] === '\u00a0') {
       input.setSelectionRange(pos + 1, pos + 1);
+    }
   }
 
   function groupPrice(input: HTMLInputElement) {
     const text = input.value.trim().replace(/₽$/u, '').trimEnd();
     const field = parseNumberField(text, true);
-    if (field.kind === 'invalid' || (field.kind === 'empty' && input.value.includes('₽'))) return;
+    if (field.kind === 'invalid' || (field.kind === 'empty' && input.value.includes('₽'))) {
+      return;
+    }
     const formatted = field.kind === 'empty' ? '' : formatRubles(field.value);
-    if (formatted === input.value) return;
+    if (formatted === input.value) {
+      return;
+    }
     // При вставке и правке в середине сохраняем число цифр справа от курсора.
     const right = input.value
       .slice(input.selectionStart ?? input.value.length)
       .replace(/\D/gu, '').length;
     let pos = formatted.length;
     for (let left = formatted === '0' ? 0 : right; left && pos > 0;) {
-      if (formatted[--pos] !== '\u00a0') left--;
+      if (formatted[--pos] !== '\u00a0') {
+        left--;
+      }
     }
     input.value = formatted;
     input.setSelectionRange(pos, pos);

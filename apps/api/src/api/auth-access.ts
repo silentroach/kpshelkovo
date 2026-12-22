@@ -26,7 +26,7 @@ export const auditClient = (request: FastifyRequest) => ({
 // Не передаём ошибки драйверов и параметры OAuth в ответы и стандартный лог Nest.
 @Catch()
 export class AuthErrors implements ExceptionFilter {
-  catch(error: unknown, host: ArgumentsHost) {
+  public catch(error: unknown, host: ArgumentsHost) {
     const reply = host.switchToHttp().getResponse<FastifyReply>();
     reply.header('Cache-Control', 'no-store').header('Referrer-Policy', 'no-referrer');
     if (
@@ -36,7 +36,9 @@ export class AuthErrors implements ExceptionFilter {
     ) {
       return reply.code(error.getStatus()).send(error.getResponse());
     }
-    if (error instanceof YandexError) return reply.code(502).send();
+    if (error instanceof YandexError) {
+      return reply.code(502).send();
+    }
     return reply.code(503).send({ status: 'unavailable' });
   }
 }
@@ -50,17 +52,21 @@ export const Current = createParamDecorator(
 
 async function checkAccess(auth: AuthService, request: FastifyRequest) {
   const write = request.method !== 'GET' && request.method !== 'HEAD';
-  if (write) auth.checkOrigin(request.headers.origin);
+  if (write) {
+    auth.checkOrigin(request.headers.origin);
+  }
   const access = await auth.access(readCookies(request).sid);
-  if (write && access) auth.checkToken(access, request.headers['x-csrf-token']);
+  if (write && access) {
+    auth.checkToken(access, request.headers['x-csrf-token']);
+  }
   return access;
 }
 
 @Injectable()
 export class LoginGuard implements CanActivate {
-  constructor(@Inject(AuthService) private readonly auth: AuthService) {}
+  public constructor(@Inject(AuthService) private readonly auth: AuthService) {}
 
-  async canActivate(context: ExecutionContext) {
+  public async canActivate(context: ExecutionContext) {
     await checkAccess(this.auth, context.switchToHttp().getRequest<FastifyRequest>());
     return true;
   }
@@ -68,14 +74,16 @@ export class LoginGuard implements CanActivate {
 
 @Injectable()
 export class AccessGuard implements CanActivate {
-  constructor(@Inject(AuthService) private readonly auth: AuthService) {}
+  public constructor(@Inject(AuthService) private readonly auth: AuthService) {}
 
-  async canActivate(context: ExecutionContext) {
+  public async canActivate(context: ExecutionContext) {
     const http = context.switchToHttp();
     http.getResponse<FastifyReply>().header('Cache-Control', 'no-store');
     const request = http.getRequest<FastifyRequest & { [current]?: Access }>();
     const access = await checkAccess(this.auth, request);
-    if (!access) throw new UnauthorizedException();
+    if (!access) {
+      throw new UnauthorizedException();
+    }
     request[current] = access;
     return true;
   }

@@ -103,13 +103,18 @@ describe('club place layer', () => {
       ]
     };
     const fetch = vi.fn(async (url: string) => {
-      if (url === baseLayerUrl) return clubBase();
-      if (url === clubLayerUrl) return Response.json({ places: [clubDto], roads: clubRoads });
-      if (url === infrastructureLayerUrl)
+      if (url === baseLayerUrl) {
+        return clubBase();
+      }
+      if (url === clubLayerUrl) {
+        return Response.json({ places: [clubDto], roads: clubRoads });
+      }
+      if (url === infrastructureLayerUrl) {
         return Response.json({
           places: [{ ...publicPlace, slug: infrastructure.slug, mapLayer: 'infra' }],
           roads
         });
+      }
       throw new Error('Unexpected map request');
     });
     vi.stubGlobal('fetch', fetch);
@@ -123,7 +128,9 @@ describe('club place layer', () => {
         ({ props: { geometry } }) =>
           geometry.type === 'MultiLineString' && geometry.coordinates[0]?.[0]?.[0] === startLng
       );
-      if (!feature) throw new Error(`Missing road feature starting at longitude ${startLng}`);
+      if (!feature) {
+        throw new Error(`Missing road feature starting at longitude ${startLng}`);
+      }
       return feature;
     };
     const clubRoadFeature = roadFeature(37.745);
@@ -323,7 +330,9 @@ describe('club place layer', () => {
   it.each(['manual', 'highlight'])(
     'keeps a late club layer hidden after disabling a %s request, then reuses it',
     async (cause) => {
-      if (cause === 'highlight') window.history.replaceState({}, '', `/map/?h=${club.slug}`);
+      if (cause === 'highlight') {
+        window.history.replaceState({}, '', `/map/?h=${club.slug}`);
+      }
       const pending = Promise.withResolvers<Response>();
       const fetch = vi.fn((url: string) =>
         url === baseLayerUrl ? Promise.resolve(clubBase()) : pending.promise
@@ -470,14 +479,21 @@ describe('club place layer', () => {
     async (intent) => {
       const pending = Promise.withResolvers<Response>();
       const fetch = vi.fn(async (url: string) => {
-        if (url === baseLayerUrl) return clubBase();
-        if (url === clubLayerUrl) return pending.promise;
-        if (url === infrastructureLayerUrl)
+        if (url === baseLayerUrl) {
+          return clubBase();
+        }
+        if (url === clubLayerUrl) {
+          return pending.promise;
+        }
+        if (url === infrastructureLayerUrl) {
           return Response.json({
             places: [{ ...publicPlace, slug: infrastructure.slug, mapLayer: 'infra' }],
             roads
           });
-        if (url === '/map/data/selection-sets/mixed.json') return Response.json(definition);
+        }
+        if (url === '/map/data/selection-sets/mixed.json') {
+          return Response.json(definition);
+        }
         throw new Error('Unexpected map request');
       });
       vi.stubGlobal('fetch', fetch);
@@ -495,7 +511,9 @@ describe('club place layer', () => {
       expect(map.update).not.toHaveBeenCalled();
       const response = clubResponse();
       const json = vi.spyOn(response, 'json');
-      if (intent === 'disable') await fireEvent.click(checkbox);
+      if (intent === 'disable') {
+        await fireEvent.click(checkbox);
+      }
       pending.resolve(response);
       if (intent === 'disable') {
         await waitFor(() => expect(json).toHaveBeenCalledOnce());
@@ -513,8 +531,9 @@ describe('club place layer', () => {
         ).toBe('true')
       );
       const cameraMoves = map.update.mock.calls.map(([update]) => update.location);
-      if (intent === 'disable') expect(cameraMoves).toHaveLength(0);
-      else if (intent === 'fit')
+      if (intent === 'disable') {
+        expect(cameraMoves).toHaveLength(0);
+      } else if (intent === 'fit') {
         expect(cameraMoves).toEqual([
           {
             bounds: getSelectionSetBounds([], [{ ...club, geometry: undefined }, infrastructure]),
@@ -522,7 +541,7 @@ describe('club place layer', () => {
             easing: 'ease-in-out'
           }
         ]);
-      else
+      } else {
         expect(cameraMoves).toEqual([
           {
             center: [club.coordinates.lng, club.coordinates.lat],
@@ -531,6 +550,7 @@ describe('club place layer', () => {
             easing: 'ease-in-out'
           }
         ]);
+      }
       expect(fetch.mock.calls.map(([url]) => url)).toEqual([
         baseLayerUrl,
         clubLayerUrl,
@@ -545,12 +565,17 @@ describe('club place layer', () => {
     async (reduced) => {
       vi.stubGlobal('matchMedia', () => ({ matches: reduced }));
       const fetch = vi.fn(async (url: string) => {
-        if (url === baseLayerUrl) return clubBase();
-        if (url === clubLayerUrl) return clubResponse();
-        if (url === infrastructureLayerUrl)
+        if (url === baseLayerUrl) {
+          return clubBase();
+        }
+        if (url === clubLayerUrl) {
+          return clubResponse();
+        }
+        if (url === infrastructureLayerUrl) {
           return Response.json({
             places: [{ ...publicPlace, slug: infrastructure.slug, mapLayer: 'infra' }]
           });
+        }
         throw new Error('Unexpected map request');
       });
       vi.stubGlobal('fetch', fetch);
@@ -573,7 +598,9 @@ describe('club place layer', () => {
       );
       const index = timeout.mock.calls.findIndex(([, delay]) => delay === 5_000);
       const expire = timeout.mock.calls[index]?.[0];
-      if (typeof expire !== 'function') throw new Error('Missing highlight timer');
+      if (typeof expire !== 'function') {
+        throw new Error('Missing highlight timer');
+      }
       window.clearTimeout(timeout.mock.results[index]?.value);
       expire();
       expect(checkbox.checked).toBe(true);
@@ -671,9 +698,12 @@ describe('club place layer', () => {
         await fireEvent.click(checkbox);
         await fireEvent.click(checkbox);
       }
-      if (action === 'clear')
+      if (action === 'clear') {
         await fireEvent.click(screen.getByRole('button', { name: 'Снять набор' }));
-      if (action === 'unmount') view.unmount();
+      }
+      if (action === 'unmount') {
+        view.unmount();
+      }
       const calls = map.update.mock.calls.length;
       const added = map.addChild.mock.calls.length;
       pending.resolve(response);
@@ -692,7 +722,9 @@ describe('club place layer', () => {
         expect(map.addChild).toHaveBeenCalledTimes(added + 1);
       } else {
         expect(map.addChild).toHaveBeenCalledTimes(added);
-        if (action === 'clear') expect(checkbox.checked).toBe(false);
+        if (action === 'clear') {
+          expect(checkbox.checked).toBe(false);
+        }
       }
       expect(map.update).toHaveBeenCalledTimes(calls);
     }

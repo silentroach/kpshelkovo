@@ -36,7 +36,9 @@ export const buildRoadMapPayload = (
   for (const way of network.ways) {
     const line = way.nodes.map((id) => {
       const node = network.nodes.get(id);
-      if (!node) throw new Error(`Road ${way.source}:${way.id} references missing node ${id}`);
+      if (!node) {
+        throw new Error(`Road ${way.source}:${way.id} references missing node ${id}`);
+      }
       return node.position;
     });
     for (const { surface, line: fragment } of clip(line).flatMap(split)) {

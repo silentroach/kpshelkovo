@@ -24,13 +24,13 @@ import { confirmation, loginQuery, ZodPipe } from './inputs.ts';
 @Controller({ path: 'auth', version: '1' })
 @UseFilters(AuthErrors)
 export class LoginController {
-  constructor(@Inject(AuthService) private readonly auth: AuthService) {}
+  public constructor(@Inject(AuthService) private readonly auth: AuthService) {}
 
   @Post('login')
   @UseGuards(LoginGuard)
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
-  async login(
+  public async login(
     @Query(new ZodPipe(loginQuery)) query: z.infer<typeof loginQuery>,
     @Res({ passthrough: true }) reply: FastifyReply
   ): Promise<z.infer<typeof loginResponseSchema>> {
@@ -42,7 +42,7 @@ export class LoginController {
   @Post('callback')
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
-  async callback(
+  public async callback(
     @Body(new ZodPipe(confirmation)) input: z.infer<typeof confirmation>,
     @Req() request: FastifyRequest,
     @Res({ passthrough: true }) reply: FastifyReply

@@ -6,7 +6,9 @@ import type { LocalRoad, LocalRoadPoint } from './local-types.ts';
 const mapLocalRoads = (roads: RawLocalRoads): readonly LocalRoad[] => {
   const ids = new Set<string>();
   return roads.map(({ id, points }) => {
-    if (ids.has(id)) throw new Error(`Duplicate local road ID: ${id}`);
+    if (ids.has(id)) {
+      throw new Error(`Duplicate local road ID: ${id}`);
+    }
     ids.add(id);
     return {
       id,

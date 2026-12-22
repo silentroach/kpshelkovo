@@ -10,10 +10,13 @@ import type { ParcelUpdate, SavedParcel } from './update-types.ts';
 
 const parseRecord = (source: string, path: string): SavedParcel => {
   const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(source);
-  if (!match) throw new Error(`${path}: missing Markdown frontmatter`);
+  if (!match) {
+    throw new Error(`${path}: missing Markdown frontmatter`);
+  }
   const data = RawParcelSchema.parse(parse(match[1] ?? ''));
-  if (path !== parcelRecordPath(data.code))
+  if (path !== parcelRecordPath(data.code)) {
     throw new Error(`${path}: path does not match ${data.code}`);
+  }
   return { path, data, body: source.slice(match[0].length) };
 };
 
@@ -22,7 +25,9 @@ export const readSavedParcels = async (directory: string): Promise<readonly Save
   for (const part of ['shr', 'shf', 'shp', 'shv']) {
     const folder = join(directory, part);
     const files = await readdir(folder).catch((error: NodeJS.ErrnoException) => {
-      if (error.code === 'ENOENT') return [];
+      if (error.code === 'ENOENT') {
+        return [];
+      }
       throw error;
     });
     for (const letter of files.sort()) {
@@ -37,13 +42,17 @@ export const readSavedParcels = async (directory: string): Promise<readonly Save
   const numbers = new Set<string>();
   for (const record of records) {
     for (const code of [record.data.code, ...record.data.aliases]) {
-      if (used.has(code)) throw new Error(`duplicate saved code ${code}`);
+      if (used.has(code)) {
+        throw new Error(`duplicate saved code ${code}`);
+      }
       used.add(code);
     }
     for (const number of record.data.cadastral_parts?.map((part) => part.cadastral_number) ?? [
       record.data.cadastral_number!
     ]) {
-      if (numbers.has(number)) throw new Error(`duplicate saved cadastral number ${number}`);
+      if (numbers.has(number)) {
+        throw new Error(`duplicate saved cadastral number ${number}`);
+      }
       numbers.add(number);
     }
   }
@@ -76,10 +85,16 @@ export const writeParcelUpdate = async (directory: string, update: ParcelUpdate)
     };
     const text = `---\n${stringify(data, { lineWidth: 0 })}---\n${record.body}`;
     const old = await readFile(file, 'utf8').catch((error: NodeJS.ErrnoException) => {
-      if (error.code === 'ENOENT') return undefined;
+      if (error.code === 'ENOENT') {
+        return undefined;
+      }
       throw error;
     });
-    if (old !== text) await writeAtomic(file, text);
+    if (old !== text) {
+      await writeAtomic(file, text);
+    }
   }
-  for (const path of update.deleted) await rm(join(directory, path));
+  for (const path of update.deleted) {
+    await rm(join(directory, path));
+  }
 };

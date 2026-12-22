@@ -8,10 +8,15 @@ export const decodeSnapshot = (snapshot: BuySnapshot): readonly BuySummary[] =>
     let closed: CheckpointDistance | undefined;
     for (const [key, meters] of Object.entries(row.checkpoints)) {
       const gate = snapshot.checkpoints[key];
-      if (!gate) throw new Error(`Unknown checkpoint: ${key}`);
+      if (!gate) {
+        throw new Error(`Unknown checkpoint: ${key}`);
+      }
       const distance = { slug: `${key}-checkpoint`, name: gate.name, meters };
-      if (gate.open) open = distance;
-      else closed = distance;
+      if (gate.open) {
+        open = distance;
+      } else {
+        closed = distance;
+      }
     }
     const { parcel, offer, comparison, scheme } = row;
     const house = offer.house && { areaM2: offer.house.area };

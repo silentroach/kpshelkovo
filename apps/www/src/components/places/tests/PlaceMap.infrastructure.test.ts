@@ -97,9 +97,15 @@ describe('PlaceMap infrastructure layer', () => {
 
   it('loads infrastructure as one layer with passive roads and preserves parcel selection', async () => {
     const fetch = vi.fn(async (url: string) => {
-      if (url === baseLayerUrl) return baseResponse();
-      if (url === infrastructureLayerUrl) return infrastructureResponse();
-      if (url === '/map/data/parcels/shr.json') return Response.json([parcel]);
+      if (url === baseLayerUrl) {
+        return baseResponse();
+      }
+      if (url === infrastructureLayerUrl) {
+        return infrastructureResponse();
+      }
+      if (url === '/map/data/parcels/shr.json') {
+        return Response.json([parcel]);
+      }
       throw new Error('Unexpected map request');
     });
     vi.stubGlobal('fetch', fetch);
@@ -141,7 +147,9 @@ describe('PlaceMap infrastructure layer', () => {
     parcelFeature?.props.onClick?.({} as never, {} as never);
     expect(window.location.search).toContain(`p=${parcel.code}`);
     await fireEvent.click(screen.getByRole('checkbox', { name: 'Инфраструктура' }));
-    for (const feature of roadFeatures) expect(map.removeChild).toHaveBeenCalledWith(feature);
+    for (const feature of roadFeatures) {
+      expect(map.removeChild).toHaveBeenCalledWith(feature);
+    }
     expect(screen.queryByRole('link', { name: 'OpenStreetMap' })).toBeNull();
     expect(screen.queryByText('Асфальт')).toBeNull();
   });
@@ -159,7 +167,9 @@ describe('PlaceMap infrastructure layer', () => {
       const checkbox = await ready();
       expect(fetch.mock.calls.map(([url]) => url)).toEqual([baseLayerUrl, infrastructureLayerUrl]);
       await fireEvent.click(checkbox);
-      if (enableWhilePending) await fireEvent.click(checkbox);
+      if (enableWhilePending) {
+        await fireEvent.click(checkbox);
+      }
       const late = infrastructureResponse({ gravel: [], asphalt: mixedRoads.asphalt });
       const json = vi.spyOn(late, 'json');
       response.resolve(late);
@@ -188,8 +198,12 @@ describe('PlaceMap infrastructure layer', () => {
         Promise.resolve(infrastructureResponse({ gravel: [], asphalt: [] }))
       );
     vi.stubGlobal('fetch', async (url: string) => {
-      if (url === baseLayerUrl) return baseResponse();
-      if (url === infrastructureLayerUrl) return loadInfrastructure();
+      if (url === baseLayerUrl) {
+        return baseResponse();
+      }
+      if (url === infrastructureLayerUrl) {
+        return loadInfrastructure();
+      }
       return Response.json({ places: [{ ...publicPlace, slug: 'club', mapLayer: 'club' }] });
     });
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -280,7 +294,9 @@ describe('PlaceMap infrastructure layer', () => {
       });
       const index = timeout.mock.calls.findIndex(([, delay]) => delay === 5_000);
       const expire = timeout.mock.calls[index]?.[0];
-      if (typeof expire !== 'function') throw new Error('missing highlight timer');
+      if (typeof expire !== 'function') {
+        throw new Error('missing highlight timer');
+      }
       window.clearTimeout(timeout.mock.results[index]?.value);
       expire();
       expect((checkbox as HTMLInputElement).checked).toBe(true);
@@ -399,9 +415,12 @@ describe('PlaceMap infrastructure layer', () => {
         await fireEvent.click(checkbox);
         await fireEvent.click(checkbox);
       }
-      if (action === 'clear')
+      if (action === 'clear') {
         await fireEvent.click(screen.getByRole('button', { name: 'Снять набор' }));
-      if (action === 'unmount') view.unmount();
+      }
+      if (action === 'unmount') {
+        view.unmount();
+      }
       const calls = map.update.mock.calls.length;
       pending.resolve(Response.json(definition));
       await pending.promise;

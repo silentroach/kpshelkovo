@@ -17,7 +17,9 @@ function trim(path: string): string {
   const url = path.startsWith('/') ? path : `/${path}`;
   const base = COMPARE_BASE.replace(/\/$/, '');
 
-  if (url === base || url === `${base}/`) return '/';
+  if (url === base || url === `${base}/`) {
+    return '/';
+  }
   if (url.startsWith(`${base}/`)) {
     return url.slice(base.length) || '/';
   }

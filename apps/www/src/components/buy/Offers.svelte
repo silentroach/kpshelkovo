@@ -40,7 +40,9 @@
   const details = new WeakMap<BuySummary, Promise<BuyRow>>();
   function load(row: BuySummary) {
     const cached = details.get(row);
-    if (cached) return cached;
+    if (cached) {
+      return cached;
+    }
     const request = import('./load-detail')
       .then(({ loadDetail }) => loadDetail(row))
       .catch((error) => {

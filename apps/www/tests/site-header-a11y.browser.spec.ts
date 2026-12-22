@@ -237,7 +237,9 @@ for (const hasTouch of [false, true]) {
               eventName,
               () => {
                 const panel = document.querySelector('.site-header-mobile-panel');
-                if (!panel) throw new Error('Expected mobile menu panel');
+                if (!panel) {
+                  throw new Error('Expected mobile menu panel');
+                }
                 sessionStorage.setItem(eventName, getComputedStyle(panel).opacity);
               },
               { once: true }
@@ -343,7 +345,9 @@ test('keeps mobile input immediate through repeated toggles and a layout change'
     const trigger = page.locator('summary[aria-label="Меню"]');
     const panel = page.locator('.site-header-mobile-panel');
     await trigger.evaluate((element) => {
-      if (!(element instanceof HTMLElement)) throw new Error('Expected menu trigger');
+      if (!(element instanceof HTMLElement)) {
+        throw new Error('Expected menu trigger');
+      }
       element.click();
       element.click();
       element.click();

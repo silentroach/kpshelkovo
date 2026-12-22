@@ -32,7 +32,9 @@ const money = (value: number, suffix = ''): string =>
 
 function area(value: number): string {
   const text = num(value);
-  if (Number.isInteger(value)) return `${text} соток`;
+  if (Number.isInteger(value)) {
+    return `${text} соток`;
+  }
   return `${text} сот.`;
 }
 
@@ -53,8 +55,12 @@ function join(value: string): string {
 }
 
 const unit = (value: unknown): Tariff['unit'] => {
-  if (value === 'perSotka') return 'perSotka';
-  if (value === 'perLot') return 'perLot';
+  if (value === 'perSotka') {
+    return 'perSotka';
+  }
+  if (value === 'perLot') {
+    return 'perLot';
+  }
   return 'fixed';
 };
 
@@ -65,7 +71,9 @@ const tariffParts = (tariff: TariffSource): readonly TariffPart[] => tariff.part
  */
 export function formatTariffAuto(tariff: TariffLike): string {
   const text = formatTariff(tariff.normalizedPerSotkaMonth);
-  if (!tariff.normalizedIsEstimate) return text;
+  if (!tariff.normalizedIsEstimate) {
+    return text;
+  }
   return `~${text}`;
 }
 
@@ -96,8 +104,12 @@ export function formatTariffBase(tariff: Tariff): string {
 }
 
 function period(value: Tariff['period']): string {
-  if (value === 'month') return 'в месяц';
-  if (value === 'quarter') return 'в квартал';
+  if (value === 'month') {
+    return 'в месяц';
+  }
+  if (value === 'quarter') {
+    return 'в квартал';
+  }
   return 'в год';
 }
 
@@ -156,7 +168,9 @@ export interface LotCalc {
  * Generic tooltip for compact cards.
  */
 export function getTariffHint(tariff: TariffLike): string | undefined {
-  if (!tariff.normalizedIsEstimate) return;
+  if (!tariff.normalizedIsEstimate) {
+    return;
+  }
   return 'Тариф приведен к сотке автоматически';
 }
 
@@ -166,7 +180,9 @@ export function getLotCalc(
   common?: CommonSpaces
 ): LotCalc | undefined {
   const item = getLotBreakdown(lots, infra, common);
-  if (!item) return;
+  if (!item) {
+    return;
+  }
 
   if (item.exact) {
     return {
@@ -212,7 +228,9 @@ export function getTariffCalc(
   const multi = calculation.parts.length > 1;
   const lot = calculation.normalizedIsEstimate;
 
-  if (!multi && !lot) return;
+  if (!multi && !lot) {
+    return;
+  }
 
   const rows = calculation.parts.map((part, i) => {
     const item = part.source;

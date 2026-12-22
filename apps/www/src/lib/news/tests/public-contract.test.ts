@@ -133,14 +133,18 @@ const contractObjects = (
 ): readonly ContractObject[] => {
   if (schema.$ref) {
     const definition = standalone.$defs?.[schema.$ref.replace('#/$defs/', '')];
-    if (!definition) throw new Error(`Unresolved schema reference: ${schema.$ref}`);
+    if (!definition) {
+      throw new Error(`Unresolved schema reference: ${schema.$ref}`);
+    }
     return contractObjects(definition, value, path);
   }
   if (schema.type === 'array' && schema.items && Array.isArray(value)) {
     const items = schema.items;
     return value.flatMap((item, index) => contractObjects(items, item, `${path}[${index}]`));
   }
-  if (schema.type !== 'object') return [];
+  if (schema.type !== 'object') {
+    return [];
+  }
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     throw new Error(`Expected an object at ${path}`);
   }
@@ -329,7 +333,9 @@ describe('serialized news contracts', () => {
   ] as const)('rejects a constraint violation at %s.%s (%j)', async (path, key, invalid) => {
     const payload = await serializedFeed(dataset());
     const object = contractObjects(standalone, payload).find((object) => object.path === path);
-    if (!object) throw new Error(`Missing contract object at ${path}`);
+    if (!object) {
+      throw new Error(`Missing contract object at ${path}`);
+    }
     object.value[key] = invalid;
     expectValid(payload, false, `${path}.${key}`);
   });

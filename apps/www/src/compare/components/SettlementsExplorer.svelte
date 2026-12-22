@@ -40,7 +40,9 @@
   // Считаем расстояние от Шелково до поселка.
   function getDistanceFromShelkovo(settlement: ExplorerSettlement): number {
     const baseline = shelkovo;
-    if (!baseline || settlement.isBaseline) return 0;
+    if (!baseline || settlement.isBaseline) {
+      return 0;
+    }
     return calculateDistance(
       baseline.location.lat,
       baseline.location.lng,
@@ -61,7 +63,9 @@
     [...list]
       .sort((a, b) => {
         const diff = a.tariff.normalizedPerSotkaMonth - b.tariff.normalizedPerSotkaMonth;
-        if (diff !== 0) return diff;
+        if (diff !== 0) {
+          return diff;
+        }
         return compareRuText(a.shortName, b.shortName);
       })
       .forEach((item) => {
@@ -90,13 +94,17 @@
       priceFilter
     });
     const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    if (nextUrl === currentUrl) return;
+    if (nextUrl === currentUrl) {
+      return;
+    }
 
     window.history.replaceState(window.history.state, '', nextUrl);
   };
 
   const setPriceFilter = (nextFilter: ExplorerPriceFilter): void => {
-    if (nextFilter === priceFilter) return;
+    if (nextFilter === priceFilter) {
+      return;
+    }
 
     priceFilter = nextFilter;
     mapFitRevision += 1;
@@ -111,10 +119,15 @@
     if (priceFilter !== 'all') {
       result = result.filter((s) => {
         const comparison = comparisons[s.slug];
-        if (!comparison) return true;
-        if (priceFilter === 'cheaper') return comparison.isCheaper;
-        if (priceFilter === 'more_expensive')
+        if (!comparison) {
+          return true;
+        }
+        if (priceFilter === 'cheaper') {
+          return comparison.isCheaper;
+        }
+        if (priceFilter === 'more_expensive') {
           return !comparison.isCheaper && comparison.tariffDelta !== 0 && !s.isBaseline;
+        }
         return true;
       });
     }
@@ -124,12 +137,16 @@
       switch (sortBy) {
         case 'rating_desc': {
           const diff = b.rating - a.rating;
-          if (diff !== 0) return diff;
+          if (diff !== 0) {
+            return diff;
+          }
           return compareRuText(a.shortName, b.shortName);
         }
         case 'rating_asc': {
           const diff = a.rating - b.rating;
-          if (diff !== 0) return diff;
+          if (diff !== 0) {
+            return diff;
+          }
           return compareRuText(a.shortName, b.shortName);
         }
         case 'tariff_asc':

@@ -231,8 +231,9 @@ describe('event public representations', () => {
       event('timed', '01.01.2027 18:00', { status: 'conditional' })
     ];
     const markdown = records.map((record) => buildEventMarkdown(record, site)).join('\n');
-    for (const value of ['время уточняется', 'При наборе группы', '/events/calendar/timed.ics'])
+    for (const value of ['время уточняется', 'При наборе группы', '/events/calendar/timed.ics']) {
       expect(markdown).toContain(value);
+    }
     expect(markdown).not.toContain('/events/calendar/date.ics');
     expect(markdown).not.toContain('20:00');
   });

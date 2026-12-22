@@ -21,8 +21,12 @@ const getBuildMode = async (page: Page): Promise<HeroMode> => {
 const getOppositeMode = (mode: HeroMode): HeroMode => (mode === 'day' ? 'night' : 'day');
 
 const getHeroAssetMode = (url: string): HeroMode | undefined => {
-  if (url.includes('home-hero-day')) return 'day';
-  if (url.includes('home-hero-night')) return 'night';
+  if (url.includes('home-hero-day')) {
+    return 'day';
+  }
+  if (url.includes('home-hero-night')) {
+    return 'night';
+  }
 
   return;
 };
@@ -30,10 +34,14 @@ const getHeroAssetMode = (url: string): HeroMode | undefined => {
 const collectHeroRequests = (page: Page): HeroMode[] => {
   const modes: HeroMode[] = [];
   page.on('request', (request) => {
-    if (request.resourceType() !== 'image') return;
+    if (request.resourceType() !== 'image') {
+      return;
+    }
 
     const mode = getHeroAssetMode(request.url());
-    if (mode) modes.push(mode);
+    if (mode) {
+      modes.push(mode);
+    }
   });
 
   return modes;
@@ -50,7 +58,9 @@ test('loads only the runtime panorama on a JavaScript full load', async ({ page 
 
   await expect(image).toBeVisible();
   const src = await image.getAttribute('src');
-  if (!src) throw new Error('Expected the runtime hero source');
+  if (!src) {
+    throw new Error('Expected the runtime hero source');
+  }
   expect(getHeroAssetMode(src)).toBe(runtimeMode);
   expect(heroRequests).toEqual([runtimeMode]);
 });

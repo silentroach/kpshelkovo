@@ -8,13 +8,16 @@ type ParagraphChild = ReturnType<typeof md.paragraph>['children'][number];
 
 const literalParagraph = (text: string) => {
   // The document serializer recognizes a one-text-node [TOC] paragraph.
-  if (text.trim() === '[TOC]')
+  if (text.trim() === '[TOC]') {
     return md.paragraph([md.text(text.slice(0, -1)), md.text(text.slice(-1))]);
+  }
 
   const lines = text.split('\n');
   return md.paragraph(
     lines.flatMap<ParagraphChild>((line, index) => {
-      if (index === 0) return [md.text(line)];
+      if (index === 0) {
+        return [md.text(line)];
+      }
       // A hard break followed by the paragraph boundary would print a literal backslash.
       return [{ type: 'break' }, md.text(index === lines.length - 1 ? line || ' ' : line)];
     })
@@ -30,7 +33,9 @@ export const transformTelegramEmbeds = (
     switch (node.type) {
       case 'code': {
         const embed = parseTelegramEmbed(node, source);
-        if (!embed) return [node];
+        if (!embed) {
+          return [node];
+        }
         const text = embed.text.replace(/\r\n?/gu, '\n');
         // A single blank line separates paragraphs; longer runs keep each break.
         const paragraphs = text.trim() ? text.split(/(?<=[^\n])\n\n(?=[^\n])/u) : [];

@@ -107,25 +107,40 @@ describe('PlaceMap selection sets', () => {
       const view = render(PlaceMap, { props: { places: [place] } });
       await waitFor(() => expect(fetch).toHaveBeenCalledWith('/map/data/parcels/shr.json'));
       const canvas = mapElements[0]!;
-      if (action === 'pointer') await fireEvent.pointerDown(canvas);
-      if (action === 'wheel') await fireEvent.wheel(canvas);
-      if (action === 'key') await fireEvent.keyDown(canvas, { key: 'ArrowUp' });
-      if (action === 'blank-click') mapClickHandlers[0]?.();
+      if (action === 'pointer') {
+        await fireEvent.pointerDown(canvas);
+      }
+      if (action === 'wheel') {
+        await fireEvent.wheel(canvas);
+      }
+      if (action === 'key') {
+        await fireEvent.keyDown(canvas, { key: 'ArrowUp' });
+      }
+      if (action === 'blank-click') {
+        mapClickHandlers[0]?.();
+      }
       if (action === 'disable') {
         await fireEvent.click(screen.getByRole('button', { name: 'Слои' }));
         await fireEvent.click(screen.getByRole('checkbox', { name: 'Ривер' }));
       }
-      if (action === 'clear')
+      if (action === 'clear') {
         await fireEvent.click(screen.getByRole('button', { name: 'Снять набор' }));
-      if (action === 'unmount') view.unmount();
+      }
+      if (action === 'unmount') {
+        view.unmount();
+      }
       pending.resolve(Response.json([parcel]));
       if (action === 'disable' || action === 'unmount') {
         await pending.promise;
         await Promise.resolve();
-      } else await waitFor(() => expect(areaFeatures).toHaveLength(1));
+      } else {
+        await waitFor(() => expect(areaFeatures).toHaveLength(1));
+      }
       expect(fetch).toHaveBeenCalledTimes(2);
       expect(fitCalls()).toHaveLength(0);
-      if (action === 'disable' || action === 'unmount') expect(areaFeatures).toHaveLength(0);
+      if (action === 'disable' || action === 'unmount') {
+        expect(areaFeatures).toHaveLength(0);
+      }
     }
   );
 
@@ -166,8 +181,12 @@ describe('PlaceMap selection sets', () => {
   it('does not fit partial data, retries one failed part and preserves cancellation across quick toggles', async () => {
     const park = { ...parcel, code: 'SHP-A1', aliases: [], part: 'shp' };
     const fetch = vi.fn(async (url: string) => {
-      if (url === setUrl) return Response.json({ ...definition, parcels: ['SHR-L43', 'SHP-A1'] });
-      if (url.endsWith('shp.json')) return new Response(undefined, { status: 503 });
+      if (url === setUrl) {
+        return Response.json({ ...definition, parcels: ['SHR-L43', 'SHP-A1'] });
+      }
+      if (url.endsWith('shp.json')) {
+        return new Response(undefined, { status: 503 });
+      }
       return Response.json([parcel]);
     });
     vi.stubGlobal('fetch', fetch);
@@ -213,7 +232,9 @@ describe('PlaceMap selection sets', () => {
   it('reports an outline failure without breaking individual membership or removal', async () => {
     vi.stubGlobal('fetch', requestSet({ ...definition, outline: true }));
     const add = map.addChild.mockImplementation((object) => {
-      if (object.props?.id === 'parcel-selection-set-outline') throw new Error('outline rejected');
+      if (object.props?.id === 'parcel-selection-set-outline') {
+        throw new Error('outline rejected');
+      }
     });
     window.history.replaceState({}, '', '/map/?set=test-set');
     render(PlaceMap, { props: { places: [place] } });
@@ -235,7 +256,9 @@ describe('PlaceMap selection sets', () => {
     );
     const marker = markerElements.find((element) => element.dataset.selectionSet)!;
     const endHighlight = timeout.mock.calls.find(([, delay]) => delay === 5_000)?.[0];
-    if (typeof endHighlight !== 'function') throw new Error('Highlight timer missing');
+    if (typeof endHighlight !== 'function') {
+      throw new Error('Highlight timer missing');
+    }
     endHighlight();
     expect(marker.dataset.highlighted).toBeUndefined();
     expect(marker.dataset.selectionSet).toBe('true');
@@ -282,7 +305,9 @@ describe('PlaceMap selection sets', () => {
     expect(map.removeChild).toHaveBeenCalledWith(selected);
     expect(restored.props.style?.stroke).toEqual(strokes);
     const expire = timeout.mock.calls.find(([, delay]) => delay === 5_000)?.[0];
-    if (typeof expire !== 'function') throw new Error('Highlight timer missing');
+    if (typeof expire !== 'function') {
+      throw new Error('Highlight timer missing');
+    }
     expire();
     expect(map.addChild.mock.calls.filter(([child]) => child === restored)).toHaveLength(1);
     expect(map.removeChild).not.toHaveBeenCalledWith(restored);

@@ -47,7 +47,9 @@ describe('editorial map companion AST', () => {
         ]
       `);
     expect(caption?.type).toBe('paragraph');
-    if (caption?.type !== 'paragraph') throw new Error('missing map caption');
+    if (caption?.type !== 'paragraph') {
+      throw new Error('missing map caption');
+    }
     expect(caption.children).toMatchInlineSnapshot(`
       [
         {
@@ -75,7 +77,9 @@ describe('editorial map companion AST', () => {
     const quote = nodes[0];
 
     expect(quote?.type).toBe('blockquote');
-    if (quote?.type !== 'blockquote') throw new Error('missing blockquote');
+    if (quote?.type !== 'blockquote') {
+      throw new Error('missing blockquote');
+    }
     expect(quote.children.map((node) => node.type)).toMatchInlineSnapshot(`
       [
         "paragraph",
@@ -94,7 +98,9 @@ describe('editorial map companion AST', () => {
       'test article'
     );
     const code = nodes[0];
-    if (code?.type !== 'code') throw new Error('missing map code');
+    if (code?.type !== 'code') {
+      throw new Error('missing map code');
+    }
     const original = JSON.parse(input);
     const published = JSON.parse(code.value);
     expect(input).toContain('[37.123456789,56.123456789]');
@@ -162,7 +168,9 @@ describe('editorial map companion AST', () => {
       'test article'
     );
     const code = nodes[0];
-    if (code?.type !== 'code') throw new Error('missing map code');
+    if (code?.type !== 'code') {
+      throw new Error('missing map code');
+    }
 
     expect(code.value).not.toContain('37.123456790');
     expect(JSON.parse(code.value).features[0].geometry.coordinates[0][0]).toEqual([

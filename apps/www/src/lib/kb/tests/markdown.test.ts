@@ -86,7 +86,9 @@ describe('kb markdown companions', () => {
         ])
       }
     );
-    if (!entry) throw new Error('Expected KB page');
+    if (!entry) {
+      throw new Error('Expected KB page');
+    }
     const html = renderMarkdown(entry.body, { adaptive: true, allowTables: true });
     expect(html.match(/href="\/map\/gate\/"/gu)).toHaveLength(2);
     expect(entry.mentions).toHaveLength(1);
@@ -114,7 +116,9 @@ describe('kb markdown companions', () => {
       }
     ]);
     expect(entry).toBeDefined();
-    if (!entry) throw new Error('Expected KB page');
+    if (!entry) {
+      throw new Error('Expected KB page');
+    }
     const html = renderMarkdown(entry.body, { allowTables: true });
     expect(html).toContain('data-ui-sticky-table-shell');
     expect(html).toContain('role="region"');
@@ -158,7 +162,9 @@ describe('kb markdown companions', () => {
         ])
       }
     );
-    if (!entry) throw new Error('Expected KB page');
+    if (!entry) {
+      throw new Error('Expected KB page');
+    }
     expect(renderMarkdown(entry.body, { allowTables: true })).toContain('href="/map/gate/"');
     expect(buildKbPageMarkdown(entry)).toContain('[КПП](/map/gate/)');
     expect(createKbPageMentionRefs(entry).map((ref) => ref.excerpt)).toMatchInlineSnapshot(`

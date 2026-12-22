@@ -15,7 +15,9 @@ export const resolveParcelOffer = (
       house: listing.house
     };
   }
-  if (parcel.status !== 'available' && parcel.status !== 'reserved') return;
+  if (parcel.status !== 'available' && parcel.status !== 'reserved') {
+    return;
+  }
 
   const price = parcel.priceHistory.at(-1)?.price;
   const previous = parcel.priceHistory.at(-2);
@@ -44,7 +46,9 @@ export const selectParcelOffers = (
   // В отличие от byCode, parcels содержит одну запись на позицию, независимо от алиасов.
   for (const parcel of dataset.parcels) {
     const offer = resolveParcelOffer(parcel, dataset.listings?.get(parcel.code));
-    if (!offer) continue;
+    if (!offer) {
+      continue;
+    }
     positions.push({
       parcel,
       offer,
@@ -69,14 +73,18 @@ export const compareParcelOffers = (
       position.unitPrice !== undefined && position.parcel.areaM2 !== undefined
   );
   for (const group of Map.groupBy(land, locationKey).values()) {
-    if (group.length < 6) continue;
+    if (group.length < 6) {
+      continue;
+    }
     group.sort((a, b) => a.unitPrice - b.unitPrice);
     for (const { parcel, unitPrice } of group) {
       const peers = group.filter(
         ({ parcel: other }) =>
           other.code !== parcel.code && Math.abs(other.areaM2 - parcel.areaM2) * 5 <= parcel.areaM2
       );
-      if (peers.length < 5) continue;
+      if (peers.length < 5) {
+        continue;
+      }
       const middle = Math.floor(peers.length / 2);
       const median =
         peers.length % 2

@@ -16,10 +16,12 @@ const indexEntries = <T extends { readonly id: string }>(
 ): ReadonlyMap<string, T> => {
   const index = new Map<string, T>();
   for (const entry of entries) {
-    if (!isInventoryId(entry.id))
+    if (!isInventoryId(entry.id)) {
       throw new Error(`inventory source "${directory}/${entry.id}.md" has invalid id`);
-    if (index.has(entry.id))
+    }
+    if (index.has(entry.id)) {
       throw new Error(`duplicate inventory id "${entry.id}" in "${directory}/${entry.id}.md"`);
+    }
     index.set(entry.id, entry);
   }
   return index;
@@ -37,18 +39,20 @@ export const buildInventoryDataset = (
   indexEntries(input.offers, 'offers');
   const registry = options.mentionRegistry ?? new Map();
   for (const entry of input.kinds) {
-    if (!isInventoryGroup(entry.data.group))
+    if (!isInventoryGroup(entry.data.group)) {
       throw new Error(
         `inventory kind "kinds/${entry.id}.md" references unknown group "${entry.data.group}"`
       );
+    }
   }
   const owners = input.owners
     .map((entry) => {
       const parcel = options.parcels.get(entry.data.parcel);
-      if (!parcel)
+      if (!parcel) {
         throw new Error(
           `inventory owner "owners/${entry.id}.md" references unknown parcel "${entry.data.parcel}"`
         );
+      }
       return mapRawInventoryOwner(entry, parcel.code);
     })
     .sort((a, b) => compareRuText(a.name, b.name) || compareRuText(a.id, b.id));
@@ -56,15 +60,17 @@ export const buildInventoryDataset = (
   const offers = input.offers
     .map((entry) => {
       const owner = byOwner.get(entry.data.owner);
-      if (!owner)
+      if (!owner) {
         throw new Error(
           `inventory offer "offers/${entry.id}.md" references unknown owner "${entry.data.owner}"`
         );
+      }
       const kind = kindEntries.get(entry.data.kind);
-      if (!kind)
+      if (!kind) {
         throw new Error(
           `inventory offer "offers/${entry.id}.md" references unknown kind "${entry.data.kind}"`
         );
+      }
       return mapRawInventoryOffer(entry, owner, kind, registry);
     })
     .sort(compareOffers);

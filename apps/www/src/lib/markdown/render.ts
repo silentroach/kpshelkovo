@@ -47,7 +47,9 @@ const protectedCodeRanges = (markdown: string, source: string) => {
   let end = 0;
   const visit = (node: MarkdownNode): void => {
     if (node.type === 'code' || node.type === 'inlineCode') {
-      if (node.type === 'code') parseTelegramEmbed(node, source);
+      if (node.type === 'code') {
+        parseTelegramEmbed(node, source);
+      }
       if (node.position) {
         end = node.position.end.offset ?? end;
         // Inline code can only protect the start of a line after its opening line.
@@ -281,7 +283,9 @@ export const renderMarkdownWithMetadata = (
       );
       transformTelegramLinks(document, reserveId);
       transformNavigatorLinks(document, reserveId);
-      if (options?.articleImages) applyArticleImages(document, options.articleImages);
+      if (options?.articleImages) {
+        applyArticleImages(document, options.articleImages);
+      }
       if (options?.allowTables) {
         wrapMarkdownTables(document);
       }

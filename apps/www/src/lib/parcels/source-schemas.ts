@@ -118,12 +118,13 @@ export const GenplanSnapshotSchema = z
   .superRefine(({ plots }, ctx) => {
     const ids = new Set<string>();
     plots.forEach(({ id }, index) => {
-      if (ids.has(id))
+      if (ids.has(id)) {
         ctx.addIssue({
           code: 'custom',
           path: ['plots', index, 'id'],
           message: `duplicate plot id ${id}`
         });
+      }
       ids.add(id);
     });
   })

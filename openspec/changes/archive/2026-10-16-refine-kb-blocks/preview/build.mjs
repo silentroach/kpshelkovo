@@ -24,7 +24,9 @@ function groupOfferToc(document, list) {
   const introduction = /^\d+\./u.test(items[0].textContent.trim())
     ? undefined
     : items.shift().querySelector('a');
-  if (introduction) introduction.classList.add('kb-preview-toc__intro');
+  if (introduction) {
+    introduction.classList.add('kb-preview-toc__intro');
+  }
   const appendixIndex = items.findIndex((item) => /^Приложение\s*№/.test(item.textContent.trim()));
   const layout = document.createElement('div');
   layout.className = 'kb-preview-toc__groups';
@@ -62,7 +64,9 @@ function groupOfferToc(document, list) {
 function frameToc(document, grouped = false) {
   const title = document.querySelector('.ui-markdown-toc__title');
   const list = document.querySelector('.ui-markdown-toc__list');
-  if (!title || !list) return;
+  if (!title || !list) {
+    return;
+  }
   const separator = list.nextElementSibling;
   const prose = title.parentElement;
   const nodes = [...prose.childNodes];
@@ -76,7 +80,9 @@ function frameToc(document, grouped = false) {
     const heading = document.createElement('div');
     heading.className = 'kb-preview-toc__heading';
     heading.append(title);
-    if (introduction) heading.append(introduction);
+    if (introduction) {
+      heading.append(introduction);
+    }
     inner.append(heading, layout);
   } else {
     inner.append(title, list);
@@ -146,8 +152,12 @@ for (const name of pages) {
   const before = await readFile(join(root, `before-${name}.html`), 'utf8');
   for (const mode of name === 'offer' ? ['expanded', 'grouped'] : ['expanded']) {
     const variant = readDocument(before);
-    if (name === 'offer') documentRow(variant);
-    if (name === 'contacts') highlightContactNote(variant);
+    if (name === 'offer') {
+      documentRow(variant);
+    }
+    if (name === 'contacts') {
+      highlightContactNote(variant);
+    }
     frameToc(variant, mode === 'grouped');
     const style = variant.createElement('style');
     style.textContent = styles;

@@ -33,8 +33,9 @@ describe('reglament markdown companions', () => {
       '/815/regulation/schemas/estimate-2026.schema.json',
       '/815/regulation/openapi/estimate-2026.openapi.json',
       '/815/regulation/llms.txt'
-    ])
+    ]) {
       expect(markdown).toContain(`https://example.com${path}`);
+    }
     expect(markdown).toContain(
       '[Исходный PDF final.pdf](https://media.kpshelkovo.online/815/regulation/final.pdf)'
     );

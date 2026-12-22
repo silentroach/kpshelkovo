@@ -38,7 +38,9 @@ describe('RawPlaceSchema', () => {
     ['09.12.2026', '08.12.2026']
   ])('rejects a nonpositive closure from %s to %s', (started_at, ended_at) => {
     const result = RawPlaceSchema.safeParse({ ...place, closures: [{ started_at, ended_at }] });
-    if (result.success) throw new Error('nonpositive closure passed validation');
+    if (result.success) {
+      throw new Error('nonpositive closure passed validation');
+    }
     expect(result.error.issues[0]?.path).toEqual(['closures', 0, 'ended_at']);
   });
 
@@ -47,7 +49,9 @@ describe('RawPlaceSchema', () => {
     [{ started_at: '08.12.2026', ended_at: '30.02.2027' }, 'ended_at']
   ])('rejects invalid closure dates in %j', (closure, field) => {
     const result = RawPlaceSchema.safeParse({ ...place, closures: [closure] });
-    if (result.success) throw new Error('invalid closure date passed validation');
+    if (result.success) {
+      throw new Error('invalid closure date passed validation');
+    }
     expect(result.error.issues[0]?.path).toEqual(['closures', 0, field]);
   });
 
@@ -58,8 +62,9 @@ describe('RawPlaceSchema', () => {
         ...place,
         closures: [{ started_at: '08.12.2026', source_url }]
       });
-      if (result.success)
+      if (result.success) {
         throw new Error('non-HTTPS external URL or non-root path passed validation');
+      }
       expect(result.error.issues[0]?.path).toEqual(['closures', 0, 'source_url']);
     }
   );
@@ -134,7 +139,9 @@ describe('RawPlaceSchema', () => {
     for (const ordered of [periods, periods.toReversed()]) {
       const result = RawPlaceSchema.safeParse({ ...place, opening_hours: { periods: ordered } });
       expect(result.success).toBe(false);
-      if (result.success) throw new Error('conflicting periods passed validation');
+      if (result.success) {
+        throw new Error('conflicting periods passed validation');
+      }
       expect(result.error.issues).toHaveLength(1);
       expect(result.error.issues[0]?.message).toContain(
         `conflict on wed: 09:00–13:00 and ${opensAt}–${closesAt}`

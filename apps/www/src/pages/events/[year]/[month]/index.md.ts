@@ -13,6 +13,8 @@ export const getStaticPaths = (async () =>
 
 export const GET: APIRoute = async ({ params }) => {
   const month = (await loadEventsData()).calendar.byMonth.get(`${params.year}-${params.month}`);
-  if (!month) throw new Error(`events month "${params.year}-${params.month}" not found`);
+  if (!month) {
+    throw new Error(`events month "${params.year}-${params.month}" not found`);
+  }
   return createMarkdownResponse(buildEventsMonthMarkdown(month, canonRoot()));
 };

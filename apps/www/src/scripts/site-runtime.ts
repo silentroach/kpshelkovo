@@ -309,7 +309,9 @@ const bindSiteNavDropdown = (dropdown: HTMLElement): void => {
         dropdown.contains(document.activeElement) ||
         (event.target instanceof Node && dropdown.contains(event.target));
       setOpen(false);
-      if (restoreFocus) button.focus();
+      if (restoreFocus) {
+        button.focus();
+      }
     },
     { signal }
   );
@@ -323,7 +325,9 @@ const bindSiteNavDropdown = (dropdown: HTMLElement): void => {
     'click',
     (event) => {
       if (event.target instanceof Element && event.target.closest('a')) {
-        if (menu.contains(document.activeElement)) button.focus();
+        if (menu.contains(document.activeElement)) {
+          button.focus();
+        }
         setOpen(false);
       }
     },
@@ -333,7 +337,9 @@ const bindSiteNavDropdown = (dropdown: HTMLElement): void => {
   window.matchMedia(SITE_NAV_DESKTOP_MEDIA).addEventListener(
     'change',
     () => {
-      if (dropdown.contains(document.activeElement)) focusVisibleHeaderBrand();
+      if (dropdown.contains(document.activeElement)) {
+        focusVisibleHeaderBrand();
+      }
       setOpen(false);
     },
     { signal }
@@ -400,7 +406,9 @@ const bindSiteHeaderMenu = (): void => {
   document.addEventListener('astro:page-load', hydrate);
   window.matchMedia(SITE_NAV_DESKTOP_MEDIA).addEventListener('change', () => {
     document.querySelectorAll<HTMLDetailsElement>(SITE_HEADER_MENU_SELECTOR).forEach((menu) => {
-      if (menu.contains(document.activeElement)) focusVisibleHeaderBrand();
+      if (menu.contains(document.activeElement)) {
+        focusVisibleHeaderBrand();
+      }
       setSiteHeaderMenuOpen(menu, false);
     });
   });
@@ -431,7 +439,9 @@ const bindSiteHeaderMenu = (): void => {
     }
 
     const link = event.target.closest('details.site-header-menu a');
-    if (!link && !event.target.closest(SEARCH_TRIGGER_SELECTOR)) return;
+    if (!link && !event.target.closest(SEARCH_TRIGGER_SELECTOR)) {
+      return;
+    }
 
     document.querySelectorAll<HTMLDetailsElement>(SITE_HEADER_MENU_SELECTOR).forEach((menu) => {
       if (link && menu.contains(document.activeElement)) {

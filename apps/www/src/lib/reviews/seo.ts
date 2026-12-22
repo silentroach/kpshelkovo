@@ -113,7 +113,9 @@ const reviewedOrganizationSchema = (type: ReviewOrganizationAspectType): SchemaD
 const reviewEntitySchemas = (review: Review): readonly SchemaDoc[] => {
   const url = absoluteUrl(review.url);
   return sortReviewAspects(review.aspects).flatMap((aspect) => {
-    if (aspect.type === 'place' || !aspect.rating) return [];
+    if (aspect.type === 'place' || !aspect.rating) {
+      return [];
+    }
 
     const reviewBody = aspect.body ? extractMarkdownText(aspect.body) : undefined;
 
@@ -203,8 +205,12 @@ export const reviewsCollectionPageSchema = (
     }
   ];
 
-  if (list) docs.push(list);
-  if (breadcrumb) docs.push(breadcrumb);
+  if (list) {
+    docs.push(list);
+  }
+  if (breadcrumb) {
+    docs.push(breadcrumb);
+  }
 
   return docs;
 };
@@ -251,7 +257,9 @@ export const reviewPageSchema = (input: ReviewPageInput): readonly SchemaDoc[] =
     }))
   ];
 
-  if (breadcrumb) docs.push(breadcrumb);
+  if (breadcrumb) {
+    docs.push(breadcrumb);
+  }
 
   return docs;
 };

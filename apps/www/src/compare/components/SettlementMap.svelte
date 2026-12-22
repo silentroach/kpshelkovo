@@ -48,7 +48,9 @@
 
   function getRange(list: readonly SettlementMapData[]): Range | undefined {
     const vals = list.filter((item) => !item.isBaseline).map((item) => item.normalizedTariff);
-    if (vals.length === 0) return;
+    if (vals.length === 0) {
+      return;
+    }
     return { min: Math.min(...vals), max: Math.max(...vals) };
   }
 
@@ -106,7 +108,9 @@
     startFromMoscow ? { location: MOSCOW_LOCATION, margin: [0, 0, 0, 0] } : getMapView();
 
   function clearMarkers(): void {
-    if (!map) return;
+    if (!map) {
+      return;
+    }
 
     closePopup();
     for (const item of marks) {
@@ -116,7 +120,9 @@
   }
 
   function syncMarkers(ym: typeof ymaps3): void {
-    if (!map) return;
+    if (!map) {
+      return;
+    }
 
     const { YMapMarker } = ym;
     const range = getRange(settlements);
@@ -124,7 +130,9 @@
 
     for (const item of marks) {
       if (!currentSlugs.has(item.slug)) {
-        if (item.el === activeMarker) closePopup();
+        if (item.el === activeMarker) {
+          closePopup();
+        }
         map.removeChild?.(item.marker);
         marks = marks.filter((m) => m !== item);
       }
@@ -165,12 +173,16 @@
   }
 
   async function initializeMap(): Promise<void> {
-    if (destroyed || !mapContainer || !ymapsLoaded) return;
+    if (destroyed || !mapContainer || !ymapsLoaded) {
+      return;
+    }
 
     try {
       await waitForStableLayout();
 
-      if (destroyed || !mapContainer) return;
+      if (destroyed || !mapContainer) {
+        return;
+      }
 
       const ymaps3 = window.ymaps3;
 
@@ -181,7 +193,9 @@
       }
 
       await ymaps3.ready;
-      if (destroyed || !mapContainer) return;
+      if (destroyed || !mapContainer) {
+        return;
+      }
 
       const view = getInitialMapView();
       map = createYandexMap(ymaps3, mapContainer, { location: view.location }).map;
@@ -202,11 +216,15 @@
       const currentMap = map;
       void createOpenMapsControl(ymaps3, 'bottom right')
         .then((control) => {
-          if (destroyed || map !== currentMap) return;
+          if (destroyed || map !== currentMap) {
+            return;
+          }
           currentMap.addChild(control);
         })
         .catch((err) => {
-          if (destroyed || map !== currentMap) return;
+          if (destroyed || map !== currentMap) {
+            return;
+          }
           if (hasAutofitted) {
             requestAutofit();
             hasAutofitted = false;
@@ -219,7 +237,9 @@
           isLoading = false;
         });
     } catch (err) {
-      if (destroyed) return;
+      if (destroyed) {
+        return;
+      }
       if (map) {
         clearMarkers();
         map.destroy();
@@ -239,7 +259,9 @@
   }
 
   async function syncMap(autofit = false): Promise<boolean> {
-    if (destroyed || !mapContainer) return false;
+    if (destroyed || !mapContainer) {
+      return false;
+    }
 
     const ymaps3 = window.ymaps3;
     if (!ymaps3) {
@@ -251,15 +273,21 @@
     try {
       if (!map || mapInitialization) {
         await initMap();
-        if (destroyed || !map) return false;
-        if (!autofit) return true;
+        if (destroyed || !map) {
+          return false;
+        }
+        if (!autofit) {
+          return true;
+        }
       }
 
       closePopup();
       syncMarkers(ymaps3);
       error = undefined;
       isLoading = false;
-      if (!autofit) return true;
+      if (!autofit) {
+        return true;
+      }
 
       const view = getMapView();
       if (!map.update) {
@@ -295,7 +323,9 @@
     activeMarker = undefined;
     tip = undefined;
 
-    if (restoreFocus && marker?.isConnected) marker.focus();
+    if (restoreFocus && marker?.isConnected) {
+      marker.focus();
+    }
   }
 
   async function open(item: SettlementMapData, el: HTMLElement, moveFocus: boolean): Promise<void> {
@@ -305,13 +335,17 @@
 
     tip = { item, x: 24, y: 24, up: false };
     await tick();
-    if (activeMarker !== el) return;
+    if (activeMarker !== el) {
+      return;
+    }
 
     if (mapContainer) {
       const mapBox = mapContainer.getBoundingClientRect();
       const dotBox = el.getBoundingClientRect();
       const p = 12;
-      if (popupEl) popupEl.style.maxWidth = `${Math.max(0, mapBox.width - 2 * p)}px`;
+      if (popupEl) {
+        popupEl.style.maxWidth = `${Math.max(0, mapBox.width - 2 * p)}px`;
+      }
       const w = popupEl?.offsetWidth || 256;
       const cx = dotBox.left - mapBox.left + dotBox.width / 2;
       const cy = dotBox.top - mapBox.top + dotBox.height / 2;
@@ -342,10 +376,14 @@
       };
     }
 
-    if (!moveFocus) return;
+    if (!moveFocus) {
+      return;
+    }
 
     await tick();
-    if (activeMarker === el) popupLink?.focus();
+    if (activeMarker === el) {
+      popupLink?.focus();
+    }
   }
 
   const loadMap = async (): Promise<void> => {
@@ -355,11 +393,15 @@
 
     try {
       await loadYandexMaps();
-      if (destroyed || request !== mapLoadRequest) return;
+      if (destroyed || request !== mapLoadRequest) {
+        return;
+      }
 
       ymapsLoaded = true;
     } catch (loadError) {
-      if (destroyed || request !== mapLoadRequest) return;
+      if (destroyed || request !== mapLoadRequest) {
+        return;
+      }
 
       console.error('Map setup error:', loadError);
       error = loadError instanceof Error ? loadError.message : 'Карта недоступна';
@@ -368,7 +410,9 @@
   };
 
   const retryMap = (): void => {
-    if (isLoading) return;
+    if (isLoading) {
+      return;
+    }
 
     ymapsLoaded = false;
     void loadMap();
@@ -398,19 +442,29 @@
     installYandexMapsRuntimeHeadPersistence();
 
     const onDown = (evt: PointerEvent): void => {
-      if (!tip) return;
+      if (!tip) {
+        return;
+      }
 
       const node = evt.target;
-      if (!(node instanceof Node)) return;
-      if (popupEl?.contains(node)) return;
+      if (!(node instanceof Node)) {
+        return;
+      }
+      if (popupEl?.contains(node)) {
+        return;
+      }
 
       closePopup();
     };
 
     const refresh = (): void => {
-      if (!ymapsLoaded || error) return;
+      if (!ymapsLoaded || error) {
+        return;
+      }
 
-      if (!startFromMoscow || hasAutofitted) requestAutofit();
+      if (!startFromMoscow || hasAutofitted) {
+        requestAutofit();
+      }
       void synchronizePendingMap();
     };
 
@@ -452,7 +506,9 @@
     mapContainer = element;
 
     return () => {
-      if (mapContainer === element) mapContainer = undefined;
+      if (mapContainer === element) {
+        mapContainer = undefined;
+      }
     };
   };
 
@@ -460,7 +516,9 @@
     popupEl = element;
 
     return () => {
-      if (popupEl === element) popupEl = undefined;
+      if (popupEl === element) {
+        popupEl = undefined;
+      }
     };
   };
 
@@ -468,7 +526,9 @@
     popupLink = element;
 
     return () => {
-      if (popupLink === element) popupLink = undefined;
+      if (popupLink === element) {
+        popupLink = undefined;
+      }
     };
   };
 
@@ -480,10 +540,14 @@
     if (!signatureReady) {
       previousSettlementSignature = signature;
       previousFitRevision = currentFitRevision;
-      if ((currentFitRevision ?? 0) > 0) requestAutofit();
+      if ((currentFitRevision ?? 0) > 0) {
+        requestAutofit();
+      }
       signatureReady = true;
     } else if (signature !== previousSettlementSignature) {
-      if (currentFitRevision === undefined) requestAutofit();
+      if (currentFitRevision === undefined) {
+        requestAutofit();
+      }
       previousSettlementSignature = signature;
     }
     if (currentFitRevision !== previousFitRevision) {
@@ -492,7 +556,9 @@
     }
 
     return () => {
-      if (!shouldSync) return;
+      if (!shouldSync) {
+        return;
+      }
 
       let cancelled = false;
       queueMicrotask(() => {

@@ -228,7 +228,9 @@ describe('hydrateHomeServiceSummary', () => {
     { name: 'malformed JSON', payload: '{' }
   ])('preserves the complete server snapshot when payload is $name', ({ payload }) => {
     renderSummary(payload);
-    if (payload === undefined) document.querySelector('[data-home-service-windows]')?.remove();
+    if (payload === undefined) {
+      document.querySelector('[data-home-service-windows]')?.remove();
+    }
     const serverHtml = document.body.innerHTML;
 
     hydrateHomeServiceSummary(document, END);

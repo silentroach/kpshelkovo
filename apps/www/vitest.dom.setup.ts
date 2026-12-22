@@ -4,15 +4,15 @@ import { afterEach, beforeAll, beforeEach } from 'vitest';
 const createYmapsMock = (): unknown => ({
   ready: Promise.resolve(),
   YMap: class {
-    addChild(): void {}
-    removeChild(): void {}
-    update(): void {}
-    destroy(): void {}
+    public addChild(): void {}
+    public removeChild(): void {}
+    public update(): void {}
+    public destroy(): void {}
   },
   YMapDefaultSchemeLayer: class {},
   YMapDefaultFeaturesLayer: class {},
   YMapMarker: class {
-    update(): void {}
+    public update(): void {}
   }
 });
 

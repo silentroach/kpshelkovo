@@ -260,7 +260,9 @@ export const parcelContours = [
   ]
 ] as const;
 export const parcelFetch = vi.fn(async (url: string) => {
-  if (url === '/map/data/parcels/shr.json') return Response.json([parcel]);
+  if (url === '/map/data/parcels/shr.json') {
+    return Response.json([parcel]);
+  }
   throw new Error(`Unexpected request: ${url}`);
 });
 export const details: ParcelDetailsPublicDto = {
@@ -312,8 +314,12 @@ const installYandexMaps = (): void => {
         readonly onUpdate?: MapEventUpdateHandler;
         readonly onClick?: (object?: unknown) => void;
       }) {
-        if (props.onUpdate) mapUpdateHandlers.push(props.onUpdate);
-        if (props.onClick) mapClickHandlers.push(props.onClick);
+        if (props.onUpdate) {
+          mapUpdateHandlers.push(props.onUpdate);
+        }
+        if (props.onClick) {
+          mapClickHandlers.push(props.onClick);
+        }
         return {};
       }),
       YMapMarker: vi.fn(function YMapMarker(
@@ -355,7 +361,9 @@ export const registerPlaceMapSetup = (): void => {
       return {
         YMapClusterer: vi.fn(function YMapClusterer(props: YMapClustererProps) {
           clustererProps.push(props);
-          for (const feature of props.features) props.marker(feature);
+          for (const feature of props.features) {
+            props.marker(feature);
+          }
           return { update: clustererUpdates };
         }),
         clusterByGrid: vi.fn(() => ({ render: vi.fn() }))

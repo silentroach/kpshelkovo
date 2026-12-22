@@ -16,7 +16,9 @@ const DisplayConfigSchema = z
 const offset = DisplayConfigSchema.parse(parseYaml(displayConfig));
 
 const mapGeometry = (parcel: Parcel): ParcelGeometry => {
-  if (parcel.cadastralParts.length === 1) return parcel.cadastralParts[0]!.geometry;
+  if (parcel.cadastralParts.length === 1) {
+    return parcel.cadastralParts[0]!.geometry;
+  }
   return {
     type: 'MultiPolygon',
     coordinates: parcel.cadastralParts.flatMap(({ geometry }) =>
@@ -90,13 +92,17 @@ export const splitParcelMapPayload = (
 
   for (const parcel of payload) {
     const part = parts[parcel.part];
-    if (!part) throw new Error(`unknown parcel part "${parcel.part}"`);
+    if (!part) {
+      throw new Error(`unknown parcel part "${parcel.part}"`);
+    }
 
     for (const code of [parcel.code, ...(parcel.aliases ?? [])]) {
       if (!code.startsWith(`${parcel.part.toUpperCase()}-`)) {
         throw new Error(`parcel code "${code}" does not belong to part "${parcel.part}"`);
       }
-      if (seen.has(code)) throw new Error(`duplicate parcel code "${code}"`);
+      if (seen.has(code)) {
+        throw new Error(`duplicate parcel code "${code}"`);
+      }
       seen.add(code);
     }
     part.push(parcel);

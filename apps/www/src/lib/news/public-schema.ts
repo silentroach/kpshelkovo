@@ -201,9 +201,15 @@ export const buildNewsPublicJsonSchema = (id: string): Record<string, unknown> =
       if (jsonSchema.type === 'integer' && jsonSchema.maximum === Number.MAX_SAFE_INTEGER) {
         delete jsonSchema.maximum;
       }
-      if (jsonSchema.format === 'date-time') delete jsonSchema.pattern;
-      if (jsonSchema.pattern) jsonSchema.pattern = jsonSchema.pattern.replaceAll('\\/', '/');
-      if (jsonSchema.enum || jsonSchema.const !== undefined) delete jsonSchema.type;
+      if (jsonSchema.format === 'date-time') {
+        delete jsonSchema.pattern;
+      }
+      if (jsonSchema.pattern) {
+        jsonSchema.pattern = jsonSchema.pattern.replaceAll('\\/', '/');
+      }
+      if (jsonSchema.enum || jsonSchema.const !== undefined) {
+        delete jsonSchema.type;
+      }
     }
   }),
   $id: id

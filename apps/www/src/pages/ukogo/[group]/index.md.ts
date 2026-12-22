@@ -14,6 +14,8 @@ export const getStaticPaths = (async () => {
 export const GET: APIRoute = async ({ params }) => {
   const data = await loadInventoryData();
   const group = data.groups.find((entry) => entry.id === params.group);
-  if (!group) throw new Error(`inventory group "${params.group}" not found`);
+  if (!group) {
+    throw new Error(`inventory group "${params.group}" not found`);
+  }
   return createMarkdownResponse(buildInventoryGroupMarkdown(group));
 };

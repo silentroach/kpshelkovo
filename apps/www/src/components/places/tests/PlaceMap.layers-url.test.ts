@@ -284,7 +284,9 @@ describe('PlaceMap initial layers from URL', () => {
     ).toEqual([infrastructure.coordinates.lng, infrastructure.coordinates.lat]);
     const index = timeout.mock.calls.findIndex(([, delay]) => delay === 5_000);
     const expire = timeout.mock.calls[index]?.[0];
-    if (typeof expire !== 'function') throw new Error('Highlight timer missing');
+    if (typeof expire !== 'function') {
+      throw new Error('Highlight timer missing');
+    }
     window.clearTimeout(timeout.mock.results[index]?.value);
     expire();
     expect(window.location.search).toBe('?l=shf');
@@ -303,11 +305,13 @@ describe('PlaceMap initial layers from URL', () => {
       await ready();
       await waitFor(() => expect(areaFeatures).toHaveLength(2));
       const fitCalls = map.update.mock.calls.filter(([update]) => update.location?.bounds);
-      if (target) expect(fitCalls).toHaveLength(0);
-      else
+      if (target) {
+        expect(fitCalls).toHaveLength(0);
+      } else {
         expect(fitCalls[0]?.[0].location.bounds).toEqual(
           getSelectionSetBounds(ParcelMapPublicSchema.parse([parcel]), [])
         );
+      }
       expect(
         checkbox('Форест').checked &&
           checkbox('Ривер').checked &&

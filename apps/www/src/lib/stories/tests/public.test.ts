@@ -201,7 +201,9 @@ describe('stories public contract', () => {
     vi.spyOn(news, 'loadNewsData').mockResolvedValue(data);
     const paths = await getStaticPaths();
     const [path] = paths;
-    if (!path) throw new Error('static story path missing');
+    if (!path) {
+      throw new Error('static story path missing');
+    }
     expect(paths.map((entry) => entry.params)).toEqual([{ id: story.id }]);
     const response = await getStoryMarkdown({ props: path.props } as never);
     const index = await getStoriesMarkdown({} as never);

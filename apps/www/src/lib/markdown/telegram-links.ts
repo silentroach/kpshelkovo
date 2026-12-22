@@ -12,7 +12,9 @@ const transformLinks = (nodes: readonly MarkdownIconNode[]): void => {
   for (const node of nodes) {
     if (node.type === 'link' && isTelegramUrl(node.url)) {
       const first = node.children[0];
-      if (first?.data?.hProperties?.className === ICON_CLASS) continue;
+      if (first?.data?.hProperties?.className === ICON_CLASS) {
+        continue;
+      }
 
       const url = new URL(node.url);
       const username =
@@ -32,7 +34,9 @@ const transformLinks = (nodes: readonly MarkdownIconNode[]): void => {
       ]);
     }
 
-    if (node.children) transformLinks(node.children);
+    if (node.children) {
+      transformLinks(node.children);
+    }
   }
 };
 

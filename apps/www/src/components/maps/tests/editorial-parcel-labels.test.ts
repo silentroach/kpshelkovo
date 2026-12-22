@@ -16,13 +16,15 @@ it('adds noninteractive label markers only at the shared zoom threshold and clea
   } as Partial<YMap> as YMap;
   const markers: Array<{ readonly element: HTMLElement }> = [];
   class Marker {
-    constructor(_options: unknown, element: HTMLElement) {
+    public constructor(_options: unknown, element: HTMLElement) {
       markers.push({ element });
     }
   }
   vi.stubGlobal('ymaps3', { YMapMarker: Marker });
   const sdk = window.ymaps3;
-  if (!sdk) throw new Error('Map SDK missing');
+  if (!sdk) {
+    throw new Error('Map SDK missing');
+  }
   const labels: readonly EditorialParcelLabel[] = [{ text: 'A8/A9', coordinates: [37, 55] }];
   const layer = createEditorialParcelLabels(sdk, map, labels);
 

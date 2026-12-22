@@ -18,12 +18,16 @@ const marker: Construct = {
     let size = 0;
     const read: State = (code) => {
       if (code === equals) {
-        if (size === 2) return nok(code);
+        if (size === 2) {
+          return nok(code);
+        }
         size += 1;
         effects.consume(code);
         return read;
       }
-      if (size !== 2) return nok(code);
+      if (size !== 2) {
+        return nok(code);
+      }
 
       const token = effects.exit('editorialMarkerCandidate');
       const before = classifyCharacter(previous);
@@ -47,9 +51,13 @@ const marker: Construct = {
 
     for (let index = 0; index < events.length; index += 1) {
       const event = events[index];
-      if (!event) continue;
+      if (!event) {
+        continue;
+      }
       const [kind, token] = event;
-      if (kind !== 'enter' || token.type !== 'editorialMarkerCandidate') continue;
+      if (kind !== 'enter' || token.type !== 'editorialMarkerCandidate') {
+        continue;
+      }
 
       const opener = opening === undefined ? undefined : events[opening]?.[1];
       if (token._close && opener && opening !== undefined) {
@@ -69,7 +77,9 @@ const marker: Construct = {
     }
 
     for (const [, token] of events) {
-      if (token.type === 'editorialMarkerCandidate') token.type = 'data';
+      if (token.type === 'editorialMarkerCandidate') {
+        token.type = 'data';
+      }
     }
     return events;
   }

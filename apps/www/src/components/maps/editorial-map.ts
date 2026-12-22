@@ -46,8 +46,12 @@ const drawingStyle = (
   solidLineStroke?: DrawingStyle['stroke']
 ): DrawingStyle => {
   const style: DrawingStyle = { interactive: false, simplificationRate: 0, fillRule: 'evenodd' };
-  if (feature.fill !== undefined) style.fill = feature.fill;
-  if (feature.fillOpacity !== undefined) style.fillOpacity = feature.fillOpacity;
+  if (feature.fill !== undefined) {
+    style.fill = feature.fill;
+  }
+  if (feature.fillOpacity !== undefined) {
+    style.fillOpacity = feature.fillOpacity;
+  }
   if (
     feature.stroke !== undefined ||
     feature.strokeWidth !== undefined ||
@@ -55,10 +59,18 @@ const drawingStyle = (
     feature.strokeDasharray !== undefined
   ) {
     const stroke: NonNullable<DrawingStyle['stroke']>[number] = {};
-    if (feature.stroke !== undefined) stroke.color = feature.stroke;
-    if (feature.strokeWidth !== undefined) stroke.width = feature.strokeWidth;
-    if (feature.strokeOpacity !== undefined) stroke.opacity = feature.strokeOpacity;
-    if (feature.strokeDasharray !== undefined) stroke.dash = [...feature.strokeDasharray];
+    if (feature.stroke !== undefined) {
+      stroke.color = feature.stroke;
+    }
+    if (feature.strokeWidth !== undefined) {
+      stroke.width = feature.strokeWidth;
+    }
+    if (feature.strokeOpacity !== undefined) {
+      stroke.opacity = feature.strokeOpacity;
+    }
+    if (feature.strokeDasharray !== undefined) {
+      stroke.dash = [...feature.strokeDasharray];
+    }
     style.stroke =
       solidLineStroke &&
       feature.geometry.type === 'LineString' &&
@@ -81,14 +93,18 @@ export const createEditorialMapObjects = (
     if (feature.geometry.type === 'Point') {
       const marker = document.createElement('div');
       marker.className = 'editorial-map-marker';
-      if (feature.captionPosition !== undefined)
+      if (feature.captionPosition !== undefined) {
         marker.dataset.captionPosition = feature.captionPosition;
+      }
       if (!feature.captionOnly) {
         const dot = document.createElement('span');
         dot.className = 'editorial-map-marker__dot ui-map-marker';
-        if (feature.iconContent !== undefined) dot.textContent = feature.iconContent;
-        if (feature.markerColor !== undefined)
+        if (feature.iconContent !== undefined) {
+          dot.textContent = feature.iconContent;
+        }
+        if (feature.markerColor !== undefined) {
           dot.style.setProperty('--ui-map-marker-color', feature.markerColor);
+        }
         marker.append(dot);
       }
       if (feature.iconCaption !== undefined) {
@@ -133,7 +149,9 @@ export const getEditorialMapBounds = (
       }
     }
   });
-  if (positions.length === 0 && extraCoordinates.length === 0) return;
+  if (positions.length === 0 && extraCoordinates.length === 0) {
+    return;
+  }
 
   let minLng = Infinity;
   let maxLng = -Infinity;

@@ -12,7 +12,9 @@ export const buildEventNewsLinks = (articles: readonly EventNewsReference[]): Ev
   for (const article of articles) {
     for (const id of article.eventIds) {
       const urls = links.get(id) ?? [];
-      if (!urls.includes(article.url)) urls.push(article.url);
+      if (!urls.includes(article.url)) {
+        urls.push(article.url);
+      }
       links.set(id, urls);
     }
   }

@@ -70,7 +70,9 @@ const photos = [
     const showPhoto = (): void => {
       active?.abort();
       const frame = frames[photo.selectedIndex];
-      if (!frame) return;
+      if (!frame) {
+        return;
+      }
       panorama.replaceChildren(frame.content.cloneNode(true));
       const options = [
         ...panorama.querySelectorAll<HTMLTemplateElement>(
@@ -102,7 +104,9 @@ const photos = [
         ),
       ].find(({ dataset }) => dataset.homeHeroScene === scene.value);
       play.disabled = !template;
-      if (!host || !image || !template) return;
+      if (!host || !image || !template) {
+        return;
+      }
 
       active = new AbortController();
       const { signal } = active;
@@ -112,7 +116,9 @@ const photos = [
         return;
       }
 
-      if (!signal.aborted) mountHeroScene(host, template, image, signal);
+      if (!signal.aborted) {
+        mountHeroScene(host, template, image, signal);
+      }
     };
 
     photo.addEventListener('change', showPhoto);

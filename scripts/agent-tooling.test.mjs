@@ -35,8 +35,11 @@ test('project setup restores a missing workflow independently of the caller prof
     assert.deepEqual(tree(actual), tree(expected));
     assert.equal(readFileSync(join(temp, 'profile/openspec/config.json'), 'utf8'), profile);
   } finally {
-    if (previous === undefined) delete process.env.XDG_CONFIG_HOME;
-    else process.env.XDG_CONFIG_HOME = previous;
+    if (previous === undefined) {
+      delete process.env.XDG_CONFIG_HOME;
+    } else {
+      process.env.XDG_CONFIG_HOME = previous;
+    }
     rmSync(temp, { recursive: true, force: true });
   }
 });

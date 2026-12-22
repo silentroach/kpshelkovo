@@ -18,7 +18,9 @@ export const applyArticleImages = (
         textLength += node.value.length;
       } else if (node.type === 'image') {
         const preview = previews.get(node.url);
-        if (!preview) return;
+        if (!preview) {
+          return;
+        }
         const early = first && block < 3 && textLength <= 600;
         first = false;
         const original = node.url;
@@ -32,11 +34,15 @@ export const applyArticleImages = (
           sizes: preview.sizes,
           loading: early ? 'eager' : 'lazy'
         };
-        if (!linked) nodes[index] = { type: 'link', url: original, children: [node] };
+        if (!linked) {
+          nodes[index] = { type: 'link', url: original, children: [node] };
+        }
       }
     });
   };
   document.children.forEach((node, index) => {
-    if ('children' in node) visit(node.children, index, false);
+    if ('children' in node) {
+      visit(node.children, index, false);
+    }
   });
 };

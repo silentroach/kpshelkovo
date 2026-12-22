@@ -7,17 +7,17 @@ import { storageCheckToken } from '../storage/storage.module.ts';
 
 @Controller('health')
 export class HealthController {
-  constructor(@Inject(storageCheckToken) private readonly checkStorage: StorageCheck) {}
+  public constructor(@Inject(storageCheckToken) private readonly checkStorage: StorageCheck) {}
 
   @Get('live')
   @Header('Cache-Control', 'no-store')
-  live(): z.infer<typeof okResponseSchema> {
+  public live(): z.infer<typeof okResponseSchema> {
     return { status: 'ok' };
   }
 
   @Get('ready')
   @Header('Cache-Control', 'no-store')
-  async ready(): Promise<z.infer<typeof okResponseSchema>> {
+  public async ready(): Promise<z.infer<typeof okResponseSchema>> {
     let timer: NodeJS.Timeout | undefined;
     const deadline = new Promise<never>((_, reject) => {
       timer = setTimeout(() => reject(new Error('Таймаут проверки')), 2000);

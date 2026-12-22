@@ -4,7 +4,9 @@ const optionalSize = async (url: URL): Promise<number | undefined> =>
   stat(url)
     .then((asset) => asset.size)
     .catch((error: NodeJS.ErrnoException): undefined => {
-      if (error.code === 'ENOENT') return;
+      if (error.code === 'ENOENT') {
+        return;
+      }
       throw error;
     });
 

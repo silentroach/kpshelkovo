@@ -22,7 +22,9 @@ let structuredPosition = 0;
 const renderedItems = items.map((item, index) => {
   const isStructuredItem = Boolean(item.href) || index === lastIndex;
 
-  if (isStructuredItem) structuredPosition += 1;
+  if (isStructuredItem) {
+    structuredPosition += 1;
+  }
 
   return {
     item,

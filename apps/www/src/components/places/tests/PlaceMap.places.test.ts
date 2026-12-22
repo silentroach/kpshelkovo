@@ -34,7 +34,9 @@ vi.mock(import('@/lib/yandex-maps/runtime'), async (importOriginal) => {
     waitForStableLayout: async () => {},
     loadYandexMaps: async () => {
       const maps = window.ymaps3;
-      if (!maps) return runtime.loadYandexMaps();
+      if (!maps) {
+        return runtime.loadYandexMaps();
+      }
       await maps.ready;
     }
   };
@@ -492,7 +494,9 @@ describe('PlaceMap', () => {
 
     const link = markerElements.find((element) => element instanceof HTMLAnchorElement);
     const caption = markerElements.find((element) => !(element instanceof HTMLAnchorElement));
-    if (!link || !caption) throw new Error('Map markers are missing');
+    if (!link || !caption) {
+      throw new Error('Map markers are missing');
+    }
     expect(link.getAttribute('href')).toBe('/map/hunting-ponds/');
     expect(caption.querySelector('.editorial-map-marker__caption')?.textContent).toBe(
       '<b>Вход</b>'
@@ -599,7 +603,9 @@ describe('PlaceMap', () => {
         element instanceof HTMLAnchorElement && element.href.endsWith('/hunting-ponds/')
     );
     const canvas = mapElements[0];
-    if (!link || !canvas) throw new Error('Place marker is missing');
+    if (!link || !canvas) {
+      throw new Error('Place marker is missing');
+    }
     canvas.append(link);
     link.focus();
     expect(document.activeElement).toBe(link);
@@ -607,7 +613,9 @@ describe('PlaceMap', () => {
     expect(objects).toHaveLength(3);
 
     const pondFeature = props.features.find(({ id }) => id === pondsPlace.slug);
-    if (!pondFeature) throw new Error('Place feature is missing');
+    if (!pondFeature) {
+      throw new Error('Place feature is missing');
+    }
     const renderFeatures = (features: YMapClustererProps['features']): void => {
       props.onRender?.([
         {
@@ -623,7 +631,9 @@ describe('PlaceMap', () => {
 
     props.cluster([37.74, 55.06], props.features);
     const cluster = markerElements.at(-1);
-    if (!cluster) throw new Error('Cluster marker is missing');
+    if (!cluster) {
+      throw new Error('Cluster marker is missing');
+    }
     renderFeatures(props.features);
     link.replaceWith(cluster);
     expect(map.removeChild.mock.calls.map(([object]) => object)).toEqual(objects);
@@ -640,8 +650,9 @@ describe('PlaceMap', () => {
     expect(map.removeChild).toHaveBeenCalledTimes(6);
 
     const options = listen.mock.calls.find(([type]) => type === 'focus')?.[2];
-    if (!options || typeof options === 'boolean' || !options.signal)
+    if (!options || typeof options === 'boolean' || !options.signal) {
       throw new Error('Marker event signal is missing');
+    }
     expect(options.signal.aborted).toBe(false);
     view.unmount();
     expect(options.signal.aborted).toBe(true);
@@ -662,11 +673,15 @@ describe('PlaceMap', () => {
       await waitFor(() => expect(clustererProps).toHaveLength(1));
       const props = clustererProps[0]!;
       const canvas = mapElements[0];
-      if (!canvas) throw new Error('Map canvas missing');
+      if (!canvas) {
+        throw new Error('Map canvas missing');
+      }
 
       props.cluster([37.74, 55.06], props.features);
       const cluster = markerElements.at(-1);
-      if (!(cluster instanceof HTMLButtonElement)) throw new Error('Cluster button missing');
+      if (!(cluster instanceof HTMLButtonElement)) {
+        throw new Error('Cluster button missing');
+      }
       canvas.append(cluster);
       cluster.focus();
       await fireEvent.keyDown(cluster, { key });
@@ -680,7 +695,9 @@ describe('PlaceMap', () => {
         expect(document.activeElement).toBe(canvas);
       }
       const update = mapUpdateHandlers[0];
-      if (!update) throw new Error('Map update listener missing');
+      if (!update) {
+        throw new Error('Map update listener missing');
+      }
       update({
         type: 'update',
         location: { center: [37.74, 55.06], zoom: 16, bounds: map.bounds },
@@ -689,7 +706,9 @@ describe('PlaceMap', () => {
       });
       expect(document.activeElement).toBe(canvas);
 
-      if (removeBeforeRender) cluster.remove();
+      if (removeBeforeRender) {
+        cluster.remove();
+      }
       props.onRender?.(
         props.features.map((feature) => ({
           clusterId: String(feature.id),
@@ -698,7 +717,9 @@ describe('PlaceMap', () => {
           features: [feature]
         }))
       );
-      if (!removeBeforeRender) cluster.remove();
+      if (!removeBeforeRender) {
+        cluster.remove();
+      }
       await Promise.resolve();
       expect(canvas.contains(document.activeElement)).toBe(true);
 
@@ -706,7 +727,9 @@ describe('PlaceMap', () => {
         (element) =>
           element instanceof HTMLAnchorElement && element.href.endsWith('/hunting-ponds/')
       );
-      if (!firstMarker) throw new Error('First place marker missing');
+      if (!firstMarker) {
+        throw new Error('First place marker missing');
+      }
       canvas.append(firstMarker);
       await waitFor(() => expect(document.activeElement).toBe(firstMarker));
       expect(
@@ -727,10 +750,14 @@ describe('PlaceMap', () => {
       await waitFor(() => expect(clustererProps).toHaveLength(1));
       const props = clustererProps[0]!;
       const canvas = mapElements[0];
-      if (!canvas) throw new Error('Map canvas missing');
+      if (!canvas) {
+        throw new Error('Map canvas missing');
+      }
       props.cluster([37.74, 55.06], props.features);
       const cluster = markerElements.at(-1);
-      if (!(cluster instanceof HTMLButtonElement)) throw new Error('Cluster button missing');
+      if (!(cluster instanceof HTMLButtonElement)) {
+        throw new Error('Cluster button missing');
+      }
       canvas.append(cluster);
       cluster.focus();
       cluster.click();
@@ -757,7 +784,9 @@ describe('PlaceMap', () => {
         (element) =>
           element instanceof HTMLAnchorElement && element.href.endsWith('/hunting-ponds/')
       );
-      if (!firstMarker) throw new Error('First place marker missing');
+      if (!firstMarker) {
+        throw new Error('First place marker missing');
+      }
       canvas.append(firstMarker);
       await Promise.resolve();
       expect(document.activeElement).toBe(otherControl);
@@ -775,10 +804,14 @@ describe('PlaceMap', () => {
       await waitFor(() => expect(clustererProps).toHaveLength(1));
       const props = clustererProps[0]!;
       const canvas = mapElements[0];
-      if (!canvas) throw new Error('Map canvas missing');
+      if (!canvas) {
+        throw new Error('Map canvas missing');
+      }
       props.cluster([37.74, 55.06], props.features);
       const cluster = markerElements.at(-1);
-      if (!(cluster instanceof HTMLButtonElement)) throw new Error('Cluster button missing');
+      if (!(cluster instanceof HTMLButtonElement)) {
+        throw new Error('Cluster button missing');
+      }
       canvas.append(cluster);
       cluster.focus();
       cluster.click();
@@ -811,7 +844,9 @@ describe('PlaceMap', () => {
         (element) =>
           element instanceof HTMLAnchorElement && element.href.endsWith('/hunting-ponds/')
       );
-      if (!firstMarker) throw new Error('First place marker missing');
+      if (!firstMarker) {
+        throw new Error('First place marker missing');
+      }
       canvas.append(firstMarker);
       await waitFor(() => expect(document.activeElement).toBe(firstMarker));
       firstMarker.blur();
@@ -830,10 +865,14 @@ describe('PlaceMap', () => {
       const props = clustererProps[0]!;
       const canvas = mapElements[0];
       const update = mapUpdateHandlers[0];
-      if (!canvas || !update) throw new Error('Cluster focus fixtures missing');
+      if (!canvas || !update) {
+        throw new Error('Cluster focus fixtures missing');
+      }
       props.cluster([37.74, 55.06], props.features);
       const cluster = markerElements.at(-1);
-      if (!(cluster instanceof HTMLButtonElement)) throw new Error('Cluster button missing');
+      if (!(cluster instanceof HTMLButtonElement)) {
+        throw new Error('Cluster button missing');
+      }
       canvas.append(cluster);
       cluster.focus();
       cluster.click();
@@ -875,7 +914,9 @@ describe('PlaceMap', () => {
       );
       cluster.remove();
       const firstMarker = markerElements.find((element) => element instanceof HTMLAnchorElement);
-      if (!firstMarker) throw new Error('First place marker missing');
+      if (!firstMarker) {
+        throw new Error('First place marker missing');
+      }
       canvas.append(firstMarker);
       await Promise.resolve();
       expect(document.activeElement).toBe(otherControl);
@@ -890,10 +931,14 @@ describe('PlaceMap', () => {
     await waitFor(() => expect(clustererProps).toHaveLength(1));
     const props = clustererProps[0]!;
     const canvas = mapElements[0];
-    if (!canvas) throw new Error('Map canvas missing');
+    if (!canvas) {
+      throw new Error('Map canvas missing');
+    }
     props.cluster([37.74, 55.06], props.features);
     const cluster = markerElements.at(-1);
-    if (!(cluster instanceof HTMLButtonElement)) throw new Error('Cluster button missing');
+    if (!(cluster instanceof HTMLButtonElement)) {
+      throw new Error('Cluster button missing');
+    }
     canvas.append(cluster);
     cluster.focus();
     cluster.click();
@@ -915,7 +960,9 @@ describe('PlaceMap', () => {
       }
     ]);
     const firstMarker = markerElements.find((element) => element instanceof HTMLAnchorElement);
-    if (!firstMarker) throw new Error('Place marker missing');
+    if (!firstMarker) {
+      throw new Error('Place marker missing');
+    }
     canvas.append(firstMarker);
     await Promise.resolve();
     expect(document.activeElement).toBe(cluster);
@@ -953,7 +1000,9 @@ describe('PlaceMap', () => {
     const index = timeout.mock.calls.findIndex(([, delay]) => delay === 5_000);
     const expire = timeout.mock.calls[index]?.[0];
     const timer = timeout.mock.results[index]?.value;
-    if (typeof expire !== 'function') throw new Error('Place highlight timer is missing');
+    if (typeof expire !== 'function') {
+      throw new Error('Place highlight timer is missing');
+    }
     window.clearTimeout(timer);
     expire();
     expect(map.removeChild).toHaveBeenCalledTimes(3);
@@ -1081,7 +1130,9 @@ describe('PlaceMap', () => {
     const mapElement = mapElements[0];
     const update = mapUpdateHandlers[0];
 
-    if (!mapElement || !update) throw new Error('map update listener is missing');
+    if (!mapElement || !update) {
+      throw new Error('map update listener is missing');
+    }
 
     update({
       type: 'update',
@@ -1109,7 +1160,9 @@ describe('PlaceMap', () => {
 
     const props = clustererProps[0];
 
-    if (!props) throw new Error('clusterer props are missing');
+    if (!props) {
+      throw new Error('clusterer props are missing');
+    }
 
     props.cluster([37.731568, 55.060615], props.features);
     const cluster = markerElements.at(-1);

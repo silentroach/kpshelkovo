@@ -24,8 +24,9 @@ export const buildMapSelectionSets = async (
     .map(([path, source]) => {
       const match = /\/([^/]+)\.json$/.exec(path);
       const id = match?.[1];
-      if (!id || !mapSelectionSetId.test(id))
+      if (!id || !mapSelectionSetId.test(id)) {
         throw new Error(`invalid map selection set filename "${path}"`);
+      }
       let raw;
       try {
         raw = mapSelectionSetRawSchema.parse(JSON.parse(source));
@@ -34,16 +35,20 @@ export const buildMapSelectionSets = async (
       }
       const parcelCodes = raw.parcels.map((code) => {
         const parcel = parcels.byCode.get(code.toUpperCase());
-        if (!parcel)
+        if (!parcel) {
           throw new Error(`map selection set "${id}" references unknown parcel "${code}"`);
+        }
         return parcel.code;
       });
       const placeSlugs = [...new Set(raw.places)];
       for (const slug of placeSlugs) {
         const place = places.bySlug.get(slug);
-        if (!place) throw new Error(`map selection set "${id}" references unknown place "${slug}"`);
-        if (!place.showOnMap)
+        if (!place) {
+          throw new Error(`map selection set "${id}" references unknown place "${slug}"`);
+        }
+        if (!place.showOnMap) {
           throw new Error(`map selection set "${id}" references hidden place "${slug}"`);
+        }
       }
       const domain = mapRawSelectionSet(id, {
         parcels: [...new Set(parcelCodes)].sort(),

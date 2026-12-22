@@ -36,22 +36,32 @@
   }[] = [];
 
   const summary = $derived.by(() => {
-    if (!rows.length) return 'В каталоге пока нет предложений.';
+    if (!rows.length) {
+      return 'В каталоге пока нет предложений.';
+    }
 
     let minPrice: number | undefined;
     let minUnitPrice: number | undefined;
     for (const { offer, unitPrice } of rows) {
-      if (offer.house) continue;
-      if (offer.price !== undefined && (minPrice === undefined || offer.price < minPrice))
+      if (offer.house) {
+        continue;
+      }
+      if (offer.price !== undefined && (minPrice === undefined || offer.price < minPrice)) {
         minPrice = offer.price;
-      if (unitPrice !== undefined && (minUnitPrice === undefined || unitPrice < minUnitPrice))
+      }
+      if (unitPrice !== undefined && (minUnitPrice === undefined || unitPrice < minUnitPrice)) {
         minUnitPrice = unitPrice;
+      }
     }
 
     const total = count(rows.length, ['предложение', 'предложения', 'предложений']);
     const prices = [];
-    if (minPrice !== undefined) prices.push(`от ${money(minPrice)} за участок`);
-    if (minUnitPrice !== undefined) prices.push(`от ${money(minUnitPrice)} за сотку`);
+    if (minPrice !== undefined) {
+      prices.push(`от ${money(minPrice)} за участок`);
+    }
+    if (minUnitPrice !== undefined) {
+      prices.push(`от ${money(minUnitPrice)} за сотку`);
+    }
     return `В каталоге ${total}.${prices.length ? ` Цены ${prices.join(' и ')}.` : ''}`;
   });
 
@@ -75,14 +85,22 @@
   });
 
   $effect(() => {
-    if (!ready) return;
+    if (!ready) {
+      return;
+    }
     const params = writeFilters(filters);
-    if (origin) params.set('similar', origin.parcel.code);
+    if (origin) {
+      params.set('similar', origin.parcel.code);
+    }
     const url = new URL(location.href);
     const compare = url.searchParams.get('compare');
-    if (compare) params.set('compare', compare);
+    if (compare) {
+      params.set('compare', compare);
+    }
     url.search = params.toString();
-    if (url.href !== location.href) history.replaceState(history.state, '', url);
+    if (url.href !== location.href) {
+      history.replaceState(history.state, '', url);
+    }
   });
 
   function reset() {

@@ -24,7 +24,9 @@ const schema = z.object({
 const authConfigFor = (env: NodeJS.ProcessEnv) =>
   registerAs('auth', () => {
     const config = schema.safeParse(env);
-    if (!config.success) throw new Error('Проверьте настройки входа через Яндекс ID');
+    if (!config.success) {
+      throw new Error('Проверьте настройки входа через Яндекс ID');
+    }
     return {
       origin: config.data.API_SITE_ORIGIN,
       clientId: config.data.API_YANDEX_CLIENT_ID,
@@ -35,6 +37,8 @@ const authConfigFor = (env: NodeJS.ProcessEnv) =>
 export const authConfig = authConfigFor(process.env);
 
 export const enabledAuthConfig = (env: NodeJS.ProcessEnv) => {
-  if (env.API_YANDEX_ENABLED === undefined || env.API_YANDEX_ENABLED === 'false') return;
+  if (env.API_YANDEX_ENABLED === undefined || env.API_YANDEX_ENABLED === 'false') {
+    return;
+  }
   return env === process.env ? authConfig : authConfigFor(env);
 };

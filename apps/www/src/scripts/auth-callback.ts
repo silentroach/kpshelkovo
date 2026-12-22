@@ -24,7 +24,9 @@ const completeSignIn = async (): Promise<void> => {
     body: JSON.stringify(code ? { state, code } : { state, error }),
     signal: AbortSignal.timeout(30000)
   });
-  if (!response.ok) throw new Error('Sign-in failed');
+  if (!response.ok) {
+    throw new Error('Sign-in failed');
+  }
 
   const { redirectUrl } = z.parse(z.object({ redirectUrl: z.string() }), await response.json());
   const target = new URL(redirectUrl);
