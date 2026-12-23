@@ -1,0 +1,40 @@
+---
+import AccountAvatar from './AccountAvatar.astro';
+import UserIcon from './UserIcon.astro';
+---
+
+<button
+  type="button"
+  class="ui-btn ui-btn-ghost"
+  data-account-trigger
+  aria-label="Войти"
+  aria-haspopup="dialog"
+  aria-controls="account-login"
+>
+  <span data-guest>
+    <UserIcon />
+  </span>
+  <AccountAvatar />
+</button>
+
+<style>
+  button {
+    --avatar-size: 2rem;
+    --initials-size: 0.8125rem;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border-radius: var(--radius-full);
+  }
+
+  button:is(:hover, :focus-visible, [aria-expanded='true']) {
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+  }
+
+  [data-guest] {
+    display: flex;
+    font-size: 1.125rem;
+  }
+</style>

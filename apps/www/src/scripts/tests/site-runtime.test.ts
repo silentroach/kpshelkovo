@@ -92,6 +92,15 @@ afterEach(() => {
 });
 
 describe('Yandex Metrika', () => {
+  beforeEach(() => {
+    const listeners = vi.spyOn(document, 'addEventListener');
+    return () => {
+      for (const [type, listener, options] of listeners.mock.calls) {
+        document.removeEventListener(type, listener, options);
+      }
+    };
+  });
+
   it('does not install analytics without the build-time marker', async () => {
     vi.useFakeTimers();
     const append = vi.spyOn(document.head, 'append').mockImplementation(() => {});
@@ -122,8 +131,11 @@ describe('Yandex Metrika', () => {
     `);
   });
 
-  it('loads the counter and records client navigation with the marker', async () => {
+  it('counts the initial profile and each return once, preserving public URLs', async () => {
     vi.useFakeTimers();
+    const profile = `${location.origin}/profile/`;
+    history.replaceState({}, '', '/profile/?private=1#security');
+    vi.spyOn(document, 'referrer', 'get').mockReturnValue(`${profile}?private=2`);
     document.documentElement.dataset.siteMetrikaId = '108975391';
     const append = vi.spyOn(document.head, 'append').mockImplementation(() => {});
 
@@ -131,8 +143,11 @@ describe('Yandex Metrika', () => {
     await import('../site-runtime');
     window.dispatchEvent(new Event('load'));
     await vi.advanceTimersByTimeAsync(1_000);
-    history.replaceState({}, '', '/news/');
-    document.dispatchEvent(new Event('astro:page-load'));
+    const news = `${location.origin}/news/?tag=1#section`;
+    for (const path of ['/profile/#parcels', news, '/profile/?private=3', '/profile/#security']) {
+      history.replaceState({}, '', path);
+      document.dispatchEvent(new Event('astro:page-load'));
+    }
 
     expect(append).toHaveBeenCalledOnce();
     const script = append.mock.calls[0]?.[0];
@@ -140,7 +155,29 @@ describe('Yandex Metrika', () => {
       throw new Error('Expected counter script');
     }
     expect(script.src).toBe('https://mc.yandex.ru/metrika/tag.js?id=108975391');
-    expect(window.ym?.a?.at(-1)).toEqual([108975391, 'hit', location.href]);
+    expect(window.ym?.a).toEqual([
+      [108975391, 'init', expect.objectContaining({ url: profile, referrer: profile })],
+      [108975391, 'hit', news],
+      [108975391, 'hit', profile]
+    ]);
+  });
+
+  it('counts a profile transition before the delayed init only once', async () => {
+    vi.useFakeTimers();
+    document.documentElement.dataset.siteMetrikaId = '108975391';
+    vi.spyOn(document.head, 'append').mockImplementation(() => {});
+    const initialUrl = location.href;
+    vi.resetModules();
+    await import('../site-runtime');
+    window.dispatchEvent(new Event('load'));
+    history.replaceState({}, '', '/profile/?private=1#security');
+    document.dispatchEvent(new Event('astro:page-load'));
+    await vi.advanceTimersByTimeAsync(1_000);
+
+    expect(window.ym?.a).toEqual([
+      [108975391, 'hit', `${location.origin}/profile/`],
+      [108975391, 'init', expect.objectContaining({ url: initialUrl })]
+    ]);
   });
 
   it('queues goals before the delayed counter load', async () => {
@@ -1026,8 +1063,13 @@ describe('desktop site navigation dropdown', () => {
       return result;
     });
     const { button, dropdown, menu } = renderDropdown();
+    const accountMenu = document.createElement('div');
+    accountMenu.id = 'account-menu';
+    accountMenu.hidePopover = vi.fn();
+    document.body.append(accountMenu);
 
     dropdown.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+    expect(accountMenu.hidePopover).toHaveBeenCalledOnce();
     const hiddenStates = [menu.inert];
 
     button.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));

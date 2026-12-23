@@ -10,8 +10,15 @@
   "exports": {
     ".": {
       "types": "./src/index.ts",
+      "browser": "./src/index.ts",
       "development": "./src/index.ts",
       "default": "./dist/index.js"
+    },
+    "./responses": {
+      "types": "./src/responses.ts",
+      "browser": "./src/responses.ts",
+      "development": "./src/responses.ts",
+      "default": "./dist/responses.js"
     }
   },
   "scripts": {

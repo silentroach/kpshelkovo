@@ -103,7 +103,18 @@ const installMetrikaStub = (): YandexMetrika => {
   return ym;
 };
 
-const loadMetrika = (id: number): void => {
+const PROFILE_URL = `${location.origin}/profile/`;
+
+const metrikaUrl = (href: string): string => {
+  const [path] = href.split(/[?#]/u, 1);
+  return path === PROFILE_URL ||
+    path === `${location.origin}/profile` ||
+    path === `${PROFILE_URL}index.html`
+    ? PROFILE_URL
+    : href;
+};
+
+const loadMetrika = (id: number, initialUrl: string): void => {
   if (window.__shelkovoYmLoaded) {
     return;
   }
@@ -124,10 +135,10 @@ const loadMetrika = (id: number): void => {
   ym(id, 'init', {
     accurateTrackBounce: true,
     clickmap: false,
-    referrer: document.referrer,
+    referrer: metrikaUrl(document.referrer),
     ssr: true,
     trackLinks: true,
-    url: location.href,
+    url: initialUrl,
     webvisor: false
   });
   installActiveVisitTracker(() => window.ym?.(id, 'reachGoal', '60_sec'));
@@ -142,8 +153,14 @@ const bindMetrikaLoader = (): void => {
 
   window.__shelkovoYmDeferred = true;
   installMetrikaStub();
+  const initialUrl = metrikaUrl(location.href);
   const scheduleAfterLoad = (): void => {
-    window.setTimeout(() => loadMetrika(id), 1000);
+    window.setTimeout(() => {
+      // A transition during the delay already queued its own hit.
+      const currentUrl = metrikaUrl(location.href);
+      const involvesProfile = initialUrl === PROFILE_URL || currentUrl === PROFILE_URL;
+      loadMetrika(id, involvesProfile ? initialUrl : currentUrl);
+    }, 1000);
   };
 
   if (document.readyState === 'complete') {
@@ -162,14 +179,15 @@ const bindMetrikaTransitions = (): void => {
   }
 
   window.__shelkovoYmTransitions = true;
-  let href = location.href;
+  let href = metrikaUrl(location.href);
 
   document.addEventListener('astro:page-load', () => {
-    if (location.href === href) {
+    const nextHref = metrikaUrl(location.href);
+    if (nextHref === href) {
       return;
     }
 
-    href = location.href;
+    href = nextHref;
     window.ym?.(id, 'hit', href);
   });
 };
@@ -232,6 +250,10 @@ const bindSiteNavDropdown = (dropdown: HTMLElement): void => {
   const { signal } = controller;
 
   const setOpen = (isOpen: boolean): void => {
+    // Наведение мыши, в отличие от клика, не закрывает popover автоматически.
+    if (isOpen) {
+      document.getElementById('account-menu')?.hidePopover();
+    }
     dropdown.toggleAttribute('data-open', isOpen);
     button.setAttribute('aria-expanded', String(isOpen));
     menu.inert = !isOpen;

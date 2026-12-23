@@ -1,0 +1,86 @@
+<div class="account-login">
+  <div data-intro>
+    <p>
+      При первом входе мы создадим ваш профиль на сайте. Вы увидите, какие
+      данные мы запрашиваем у Яндекса:
+    </p>
+    <ul>
+      <li>аватарку</li>
+      <li>имя и фамилию</li>
+      <li>
+        электронную почту <span class="ui-muted">(по желанию)</span>
+      </li>
+    </ul>
+    <p>
+      Если вы не против, поделитесь адресом, чтобы мы могли с вами связаться.
+    </p>
+  </div>
+  <p data-expired hidden>
+    Чтобы открыть личный кабинет, войдите ещё раз.
+  </p>
+  <p data-login-error hidden role="alert"></p>
+  <button type="button" class="ui-btn ui-btn-solid ui-btn-md" data-login>
+    <span aria-hidden="true">Я</span>
+    Войти с Яндекс ID
+  </button>
+  <a class="site-text-link" href="/kb/privacy/">
+    Как мы обрабатываем ваши данные
+  </a>
+</div>
+
+<style>
+  .account-login {
+    max-width: 25.625rem;
+    overflow-wrap: anywhere;
+  }
+
+  ul {
+    list-style: disc;
+    padding-inline-start: 1.4em;
+    margin-block: 0.75rem;
+  }
+
+  li::marker {
+    color: var(--color-primary);
+  }
+
+  li + li {
+    margin-top: 0.1875rem;
+  }
+
+  [data-login-error] {
+    margin-top: 1rem;
+    color: var(--color-danger-text);
+  }
+
+  [data-login] {
+    width: 100%;
+    min-height: 3.125rem;
+    margin-block: 1.375rem 0.875rem;
+    border-color: transparent;
+    background: #171717;
+    color: white;
+    font-size: 1.0625rem;
+  }
+
+  [data-login]:hover {
+    background: #333;
+  }
+
+  [data-login] span {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.5625rem;
+    aspect-ratio: 1;
+    border-radius: var(--radius-full);
+    background: #fc3f1d;
+    font:
+      1.1875rem Arial,
+      sans-serif;
+  }
+
+  a {
+    font-size: 0.9375rem;
+  }
+</style>
