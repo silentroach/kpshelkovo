@@ -41,8 +41,8 @@ export function selectSection() {
   });
 }
 
-export function show(selector: string, visible: boolean) {
-  document.querySelectorAll<HTMLElement>(selector).forEach((element) => {
+export function show(selector: string, visible: boolean, root: ParentNode = document) {
+  root.querySelectorAll<HTMLElement>(selector).forEach((element) => {
     element.toggleAttribute('hidden', !visible);
   });
 }
@@ -58,22 +58,30 @@ export function renderIdentity(identity?: Identity, email?: string) {
     address.textContent = email ?? '';
   }
   show('[data-email-row]', !!email);
-  show('[data-avatar]', !!identity);
-  show('[data-guest]', !identity);
-  const initials = name
+  renderAvatar(document, identity);
+}
+
+export function renderAvatar(root: ParentNode, identity?: Identity) {
+  show('[data-avatar]', !!identity, root);
+  show('[data-guest]', !identity, root);
+  const initials = (identity?.name.trim() ?? '')
     .split(/\s+/, 2)
     .map((word) => Array.from(word)[0])
     .join('')
     .toUpperCase();
-  document.querySelectorAll('[data-initials]').forEach((element) => {
+  root.querySelectorAll<HTMLElement>('[data-initials]').forEach((element) => {
     element.textContent = initials;
+    element.hidden = !initials;
   });
-  show('[data-initials]', !!initials);
-  show('[data-fallback]', !initials);
-  document.querySelectorAll<HTMLImageElement>('[data-avatar] img').forEach((image) => {
-    image.hidden = true;
-    image.removeAttribute('src');
+  show('[data-fallback]', !initials, root);
+  root.querySelectorAll<HTMLImageElement>('[data-avatar] img').forEach((image) => {
     if (!identity?.avatarId || !/^[\w-]+(?:\/[\w-]+)*$/u.test(identity.avatarId)) {
+      image.hidden = true;
+      image.removeAttribute('src');
+      return;
+    }
+    const url = `https://avatars.yandex.net/get-yapic/${identity.avatarId}/islands-200`;
+    if (image.src === url) {
       return;
     }
     image.onload = () => {
@@ -82,6 +90,7 @@ export function renderIdentity(identity?: Identity, email?: string) {
     image.onerror = () => {
       image.hidden = true;
     };
-    image.src = `https://avatars.yandex.net/get-yapic/${identity.avatarId}/islands-200`;
+    image.src = url;
+    image.hidden = !image.complete || !image.naturalWidth;
   });
 }

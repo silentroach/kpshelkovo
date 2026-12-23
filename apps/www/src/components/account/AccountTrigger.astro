@@ -34,7 +34,13 @@ import UserIcon from './UserIcon.astro';
   }
 
   [data-guest] {
-    display: flex;
+    display: grid;
+    place-items: center;
+    width: var(--avatar-size);
+    height: var(--avatar-size);
+    border-radius: var(--radius-full);
+    outline: 1px solid color-mix(in oklab, currentColor 20%, transparent);
+    outline-offset: -1px;
     font-size: 1.125rem;
   }
 </style>

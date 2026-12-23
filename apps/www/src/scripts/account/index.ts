@@ -1,6 +1,6 @@
 import { Changed, Expired, expire, forget, marker } from './session';
 import type { Account, AccountState } from './types';
-import { renderIdentity, selectSection, show, showDialog } from './view';
+import { renderAvatar, renderIdentity, selectSection, show, showDialog } from './view';
 
 const unavailable = 'Личный кабинет временно недоступен.';
 const changed = 'Не удалось проверить сеанс. Обновите страницу.';
@@ -61,6 +61,8 @@ function handleError(state: AccountState, error: unknown, onFailure: () => void)
   onFailure();
 }
 
+let loadedApi: typeof import('./api') | undefined;
+
 async function run(
   state: AccountState,
   operation: (api: typeof import('./api')) => Promise<void>,
@@ -72,7 +74,7 @@ async function run(
   }
   try {
     // Гостю на публичной странице не нужны схемы API и кеша.
-    const api = await import('./api');
+    const api = (loadedApi ??= await import('./api'));
     if (state.signal.aborted) {
       return;
     }
@@ -241,8 +243,15 @@ function mount(menu: HTMLElement) {
   if (!state.expected) {
     forget();
   }
-  if (state.profile || state.expected) {
+  // При переходе Astro восстанавливаем шапку до первого кадра новой страницы.
+  const cached = state.expected ? loadedApi?.cachedIdentity(state.expected) : undefined;
+  if (cached && !state.profile) {
+    render(state, 'signed', cached);
+  } else if (state.profile || state.expected) {
     render(state, 'loading');
+    if (cached) {
+      state.triggers.forEach((button) => renderAvatar(button, cached));
+    }
     readAccount(state);
   } else {
     render(state, 'guest');
@@ -270,6 +279,7 @@ function stop() {
   dispose = undefined;
 }
 document.addEventListener('astro:before-swap', stop);
+document.addEventListener('astro:after-swap', start);
 document.addEventListener('astro:page-load', start);
 window.addEventListener('pagehide', stop);
 window.addEventListener('pageshow', start);

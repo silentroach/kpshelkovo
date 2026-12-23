@@ -1,11 +1,11 @@
 - file: static/AccountControls.astro_astro_type_script_index_0_lang.XXXXXXXX.js
-  bytes: 6120
-  brotli: 2208
-  gzip: 2550
+  bytes: 6396
+  brotli: 2321
+  gzip: 2667
 - file: static/BaseLayout.XXXXXXXX.css
-  bytes: 68403
-  brotli: 10932
-  gzip: 12303
+  bytes: 68558
+  brotli: 10970
+  gzip: 12327
 - file: static/BaseLayout.astro_astro_type_script_index_0_lang.XXXXXXXX.js
   bytes: 11542
   brotli: 3674
@@ -211,9 +211,9 @@
   brotli: 12960
   gzip: 14487
 - file: static/api.XXXXXXXX.js
-  bytes: 38499
-  brotli: 11033
-  gzip: 12333
+  bytes: 38520
+  brotli: 11039
+  gzip: 12346
 - file: static/async.XXXXXXXX.js
   bytes: 133
   brotli: 113

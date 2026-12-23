@@ -9,6 +9,8 @@ import { cachedIdentity, remember } from './cache';
 import { Changed, Expired, marker } from './session';
 import type { Account } from './types';
 
+export { cachedIdentity };
+
 export function checkSession(expected?: string) {
   if (marker() !== expected) {
     throw new Changed();

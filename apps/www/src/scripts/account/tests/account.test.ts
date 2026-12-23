@@ -47,6 +47,23 @@ it('сохраняет сегменты идентификатора фото и
   expect(document.querySelector('img[src]')).toBeNull();
 });
 
+it('восстанавливает шапку сразу после замены страницы и не показывает прежний аккаунт при смене маркера', async () => {
+  remember('marker01', { name: 'Иван', avatarId: '123/photo' });
+  await openPage('<span data-avatar hidden><img alt=""></span>');
+  const avatar = document.querySelector<HTMLImageElement>('[data-avatar] img')!;
+  document.dispatchEvent(new Event('astro:before-swap'));
+  document.dispatchEvent(new Event('astro:after-swap'));
+  expect(avatar.getAttribute('src')).toContain('/123/photo/');
+  expect(request).not.toHaveBeenCalled();
+
+  document.dispatchEvent(new Event('astro:before-swap'));
+  document.cookie = '__Host-sm=marker02; Secure; Path=/';
+  request.mockResolvedValueOnce(Response.json({ firstName: 'Анна' }));
+  document.dispatchEvent(new Event('astro:after-swap'));
+  expect(avatar.hasAttribute('src')).toBe(false);
+  await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(1));
+});
+
 it('после 401 предлагает повторный вход и прекращает проверку сессии на публичных страницах', async () => {
   remember('marker01', { name: 'Иван' });
   request.mockResolvedValueOnce(new Response(null, { status: 401 }));
