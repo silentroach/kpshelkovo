@@ -30,9 +30,11 @@ beforeAll(() => {
   HTMLHeadElement.prototype.appendChild = function appendChildForTests<T extends Node>(node: T): T {
     if (node instanceof HTMLScriptElement && node.src.includes('api-maps.yandex.ru')) {
       ensureYmapsMock();
+      // The global Event constructor can change before the timer fires.
+      const loadEvent = new Event('load');
       window.setTimeout(() => {
         node.dataset.loaded = 'true';
-        node.dispatchEvent(new Event('load'));
+        node.dispatchEvent(loadEvent);
       }, 0);
       return node;
     }

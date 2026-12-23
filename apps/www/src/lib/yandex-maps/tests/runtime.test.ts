@@ -20,6 +20,21 @@ afterEach(() => {
   vi.resetModules();
 });
 
+it('loads the mock SDK even if the global Event constructor changes before delivery', async () => {
+  vi.stubEnv('PUBLIC_YANDEX_MAPS_API_KEY', 'test-key');
+  const { loadYandexMaps } = await import('../runtime');
+  vi.useFakeTimers();
+  try {
+    const loading = loadYandexMaps();
+    vi.stubGlobal('Event', class Event {});
+    await vi.runAllTimersAsync();
+    await expect(loading).resolves.toBeUndefined();
+  } finally {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  }
+});
+
 it('starts a new script request when Yandex Maps is retried after an error', async () => {
   vi.stubEnv('PUBLIC_YANDEX_MAPS_API_KEY', 'test-key');
   let requests = 0;
