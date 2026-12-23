@@ -77,7 +77,7 @@
 
 ### Requirement: HTML и Markdown представляют одну страницу KB
 
-Каждая HTML-страница `/kb/` SHALL иметь Markdown companion: `/kb/index.md` для корня и `/kb/<путь>/index.md` для вложенной страницы. Оба представления SHALL передавать заголовок и подготовленное редакционное содержание одной страницы; Markdown SHALL сохранять поддержанные флаги и вести внутренние ссылки на HTML-страницы KB к соответствующим companions. HTTP-выдача Markdown определяется [public-markdown-delivery](/openspec/specs/public-markdown-delivery/spec.md).
+Каждая HTML-страница KB SHALL иметь Markdown companion: `/kb/index.md` для корня и `/kb/<путь>/index.md` для вложенной страницы. Оба представления SHALL сохранять заголовок и подготовленное редакционное содержание без внутреннего журнала `sources`. Markdown SHALL сохранять поддержанные флаги и заменять внутренние ссылки на HTML-страницы KB ссылками на их companions. HTTP-выдачу определяет [public-markdown-delivery](/openspec/specs/public-markdown-delivery/spec.md).
 
 #### Scenario: Читатель и машинный потребитель открывают одну страницу
 
@@ -88,6 +88,11 @@
 
 - **WHEN** исходное тело страницы содержит ссылку на другую страницу `/kb/`
 - **THEN** в Markdown companion ссылка ведёт к Markdown companion целевой страницы
+
+#### Scenario: Редактор указал источник в журнале и в тексте
+
+- **WHEN** редактор записал в `sources` адрес источника с пояснением и вставил ссылку на тот же источник в текст
+- **THEN** HTML и публичный Markdown сохраняют авторскую ссылку, а запись журнала и редакционное пояснение не публикуются
 
 ### Requirement: Оглавление справки различимо как навигация
 
