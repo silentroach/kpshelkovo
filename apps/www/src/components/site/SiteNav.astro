@@ -334,6 +334,11 @@ const isDirectoryCurrent = Boolean(
     line-height: 1.25rem;
   }
 
+  .site-nav-header > :global([data-account-trigger]) {
+    /* Разница радиусов кнопки профиля (18 px) и точки статуса (6 px). */
+    margin-inline-start: -0.75rem;
+  }
+
   .site-nav-link {
     position: relative;
     isolation: isolate;

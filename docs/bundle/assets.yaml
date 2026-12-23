@@ -3,9 +3,9 @@
   brotli: 2208
   gzip: 2550
 - file: static/BaseLayout.XXXXXXXX.css
-  bytes: 68310
-  brotli: 10923
-  gzip: 12290
+  bytes: 68403
+  brotli: 10932
+  gzip: 12303
 - file: static/BaseLayout.astro_astro_type_script_index_0_lang.XXXXXXXX.js
   bytes: 11542
   brotli: 3674
