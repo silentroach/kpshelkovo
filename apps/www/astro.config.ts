@@ -9,6 +9,7 @@ import { wwwFonts } from '@shelkovo/ui/fonts';
 import compressor from 'astro-compressor';
 import { defineConfig, type AstroIntegration } from 'astro/config';
 
+import { clientAssetName, clientScriptName } from './src/integrations/client-asset-names';
 import { clientBundleAnalysis } from './src/integrations/client-bundle-analysis';
 import { indexNowUrlManifest } from './src/integrations/indexnow-url-manifest';
 import { pagefindDevSnapshot } from './src/integrations/pagefind-dev-snapshot';
@@ -97,13 +98,17 @@ export default defineConfig({
     ],
     build: {
       // Keep processed scripts external so CSP does not need broad inline JS.
-      assetsInlineLimit: 0
+      assetsInlineLimit: 0,
+      rolldownOptions: { output: { assetFileNames: clientAssetName } }
     },
     environments: {
       client: {
         build: {
           rolldownOptions: {
             output: {
+              assetFileNames: clientAssetName,
+              entryFileNames: clientScriptName,
+              chunkFileNames: clientScriptName,
               codeSplitting: {
                 groups: [{ name: 'vendor-zod', test: /\/node_modules\/zod\// }]
               }
