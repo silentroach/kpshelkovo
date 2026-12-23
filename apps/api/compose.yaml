@@ -9,6 +9,7 @@ services:
       POSTGRES_DB: kps
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
       MIGRATOR_PASSWORD: ${MIGRATOR_PASSWORD:?}
+      WORKER_PASSWORD: ${WORKER_PASSWORD:?}
       API_PG_PASSWORD: ${API_PG_PASSWORD:?}
     volumes:
       - postgres-data:/var/lib/postgresql
@@ -51,11 +52,13 @@ configs:
     content: |
       \getenv api_password API_PG_PASSWORD
       \getenv migrator_password MIGRATOR_PASSWORD
+      \getenv worker_password WORKER_PASSWORD
+      CREATE ROLE worker LOGIN PASSWORD :'worker_password';
       CREATE ROLE api LOGIN PASSWORD :'api_password';
       CREATE ROLE migrator LOGIN PASSWORD :'migrator_password';
       REVOKE ALL ON DATABASE kps, postgres, template1 FROM PUBLIC;
       REVOKE CREATE ON SCHEMA public FROM PUBLIC;
-      GRANT CONNECT ON DATABASE kps TO api;
+      GRANT CONNECT ON DATABASE kps TO api, worker;
       GRANT CONNECT, CREATE ON DATABASE kps TO migrator;
 
 volumes:

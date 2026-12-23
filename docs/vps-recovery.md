@@ -65,6 +65,7 @@ loginctl enable-linger kps-api
 systemctl start "user@$(id -u kps-api).service"
 install -d -m 755 /usr/local/lib/kps-api
 install -m 644 ops/api/kps-api.container.in /usr/local/lib/kps-api/
+install -m 644 ops/api/kps-worker.container.in /usr/local/lib/kps-api/
 install -m 755 ops/api/release /usr/local/lib/kps-api/
 ```
 
@@ -85,7 +86,7 @@ api podman info --format '{{.Host.Security.Rootless}} {{.Host.CgroupsVersion}}'
 deploy ALL=(kps-api) NOPASSWD: /usr/local/lib/kps-api/release
 ```
 
-Проверьте `visudo -c` и `sudo -l -U deploy`. Оба файла в `/usr/local/lib/kps-api` обновляет администратор при изменении [скрипта](/ops/api/release) или [шаблона](/ops/api/kps-api.container.in). Доставка образа их не перезаписывает. Для `deploy-api` обязателен `DEPLOY_KNOWN_HOSTS` с проверенным ключом хоста.
+Проверьте `visudo -c` и `sudo -l -U deploy`. Администратор обновляет [скрипт](/ops/api/release) и шаблоны [API](/ops/api/kps-api.container.in) и [фоновой службы](/ops/api/kps-worker.container.in) вместе. Доставка образа их не перезаписывает. Для `deploy-api` обязателен `DEPLOY_KNOWN_HOSTS` с проверенным ключом хоста.
 
 При push в `master` после общей сборки параллельно стартуют публикация статики и упаковка API. Образ подписывает `ci.yml` через GitHub OIDC. Переключение на VPS начинается после успеха обоих заданий. Если проверка подписи не прошла, проверьте доступ `kps-api` к GHCR, адрес репозитория, путь workflow и ветку в сертификате. Службы с рабочим образом продолжают работать.
 
@@ -93,14 +94,39 @@ deploy ALL=(kps-api) NOPASSWD: /usr/local/lib/kps-api/release
 
 До первого обновления с хранилищами проверьте `good` и публичный `ping`. Сохраните прежние файлы из `/usr/local/lib/kps-api`. На время замены файлов остановите новые поставки. Сначала установите [конфигурацию сайта](/ops/nginx/kpshelkovo-online.conf), выполните `nginx -t` и только после успеха перезагрузите конфигурацию. Извне `/api/health/live` и `/api/health/ready` должны возвращать `404`.
 
-Инструкция ниже рассчитана на чистые выделенные службы. Установите `postgresql` и `valkey-server`. Для существующей базы сначала сверьте роли и права. Повторно создавать роли и заменять пароли при обновлении приложения не нужно.
+#### Добавить очистку на работающем сервере
 
-В закрытой консоли root без трассировки подготовьте три разных пароля. Не сохраняйте их в репозитории или в переменных Actions. Podman хранит секреты локально у `kps-api`. Для переноса на другой сервер потребуется защищённая копия или смена паролей.
+До первого выпуска с очисткой проверьте, что роли и секрета `worker` ещё нет. Сохраните копию `pg_hba.conf`, добавьте `worker` в [правило API](/ops/storage/pg_hba.conf) и перечитайте конфигурацию PostgreSQL. Вход в nginx и API оставьте закрытым. В закрытой консоли root без трассировки выполните:
+
+```bash
+(
+    set -euo pipefail
+    umask 077
+    file=$(mktemp /run/kps-worker.XXXXXXXX)
+    trap 'rm -f "$file"' EXIT
+    openssl rand -hex 32 | tr -d '\n' > "$file"
+    sudo -u postgres psql -X -v ON_ERROR_STOP=1 kps <<'SQL'
+create role worker login;
+grant connect on database kps to worker;
+SQL
+    { cat "$file"; echo; cat "$file"; echo; } |
+        setsid --wait sudo -u postgres psql -X -v ON_ERROR_STOP=1 kps -c '\password worker'
+    api podman secret create worker - < "$file"
+)
+```
+
+При ошибке сверьте состояние роли и секрета перед повтором. После успешной поставки перейдите к [проверке реплик](#проверить-реплики). Действующие пароли `api`, `migrator` и Valkey остаются прежними.
+
+#### Настроить хранилища на новой машине
+
+Инструкция ниже рассчитана на чистые выделенные службы. Установите `postgresql` и `valkey-server`.
+
+В закрытой консоли root без трассировки подготовьте четыре разных пароля. Не сохраняйте их в репозитории или в переменных Actions. Podman хранит секреты локально у `kps-api`. Для переноса на другой сервер потребуется защищённая копия или смена паролей.
 
 ```bash
 umask 077
 secrets=$(mktemp -d /run/kps.XXXXXXXX)
-for name in api-pg api-valkey migrator; do
+for name in api-pg api-valkey migrator worker; do
     openssl rand -hex 32 | tr -d '\n' | tee "$secrets/$name" | api podman secret create "$name" -
 done
 ```
@@ -114,12 +140,13 @@ sudo -u postgres createdb kps
 sudo -u postgres psql -X -v ON_ERROR_STOP=1 kps <<'SQL'
 CREATE ROLE api LOGIN;
 CREATE ROLE migrator LOGIN;
+CREATE ROLE worker LOGIN;
 REVOKE ALL ON DATABASE kps, postgres, template1 FROM PUBLIC;
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
-GRANT CONNECT ON DATABASE kps TO api;
+GRANT CONNECT ON DATABASE kps TO api, worker;
 GRANT CONNECT, CREATE ON DATABASE kps TO migrator;
 SQL
-for role in api migrator; do
+for role in api migrator worker; do
     file=$role
     if [ "$role" = api ]; then file=api-pg; fi
     { cat "$secrets/$file"; echo; cat "$secrets/$file"; echo; } |
@@ -138,7 +165,7 @@ printf 'user default reset off\nuser api reset on #%s +ping\n' "$hash" >> /etc/v
 
 Установите [дополнение systemd](/ops/storage/valkey-server.service.conf) в `/etc/systemd/system/valkey-server.service.d/kps.conf` и выполните `systemctl daemon-reload`. Перезапустите Valkey. Проверьте `ss -lx` и отсутствие слушающих TCP-портов 5432 и 6379 через `ss -lnt`. Убедитесь, что с неверными паролями обе службы отказывают в доступе.
 
-После проверки удалите временные файлы: `rm "$secrets"/{api-pg,api-valkey,migrator}` и `rmdir "$secrets"`. При загрузке VPS проверьте, что обе службы успели создать каталоги до запуска реплик. Обычная поставка запускает миграции один раз из проверенного образа под ролью `migrator`. При ошибке проверьте доступность сокета, пароль и журнал миграций, прежде чем повторить поставку. Схема должна оставаться совместимой с предыдущим образом. Работайте только с вымышленными данными до [настройки резервных копий](https://github.com/silentroach/kpshelkovo/issues/1663) и разрешения регистрации.
+После проверки удалите временные файлы: `rm "$secrets"/{api-pg,api-valkey,migrator,worker}` и `rmdir "$secrets"`. При загрузке VPS проверьте, что обе службы успели создать каталоги до запуска реплик. Обычная поставка запускает миграции один раз из проверенного образа под ролью `migrator`. При ошибке проверьте доступность сокета, пароль и журнал миграций, прежде чем повторить поставку. Схема должна оставаться совместимой с предыдущим образом. Работайте только с вымышленными данными до [настройки резервных копий](https://github.com/silentroach/kpshelkovo/issues/1663) и разрешения регистрации.
 
 ### Проверить реплики
 
@@ -170,7 +197,9 @@ api grep '^Image=' /home/kps-api/.config/containers/systemd/kps-api-{3101,3102}.
 
 Только при совпадении обоих digest с `good` выполните `api systemctl --user restart kps-api-{3101,3102}.service`. `Pull=never` исключает загрузку из реестра. Проверьте обе реплики и ответ nginx.
 
-В `good` и `previous` после digest стоит `storage`, если образ использует хранилища. Старые записи содержат только digest. Для них при откате сервер проверяет `ping`, служебных маршрутов у такого образа нет. При повреждении записи остановитесь и сверьте её с журналом поставки.
+В `good` и `previous` после digest стоит `worker` для двух реплик с хранилищами и одной службы `kps-worker`, `storage` для реплик без очистки. Старые записи содержат только digest. Для них при откате сервер проверяет `ping`. При повреждении записи остановитесь и сверьте её с журналом поставки.
+
+Для режима `worker` проверьте `api podman logs --tail 5 kps-worker` и digest всех трёх контейнеров. Очистка выполняется при запуске и каждый час. В журнале `cleanup ok` и два счётчика. При сбое systemd повторяет запуск через 15 секунд. При откате к версии без очистки скрипт останавливает службу и удаляет её Quadlet. Проверьте, что `/api/v1/profile` и `POST /api/v1/deletion` возвращают `404` снаружи и на обеих репликах. Откат не вернёт удалённые данные.
 
 Для повторной поставки `good` с хранилищами или возврата к `previous` с проверкой подписи нужен доступ к GHCR. Сверьте нужный digest с журналом успешной поставки. На доверенной машине с Bash 5, SSH, curl и jq проверьте ключ хоста и загрузите ключ доставки в SSH-агент. Из корня репозитория выберите одну команду:
 

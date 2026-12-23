@@ -50,7 +50,7 @@ export class SessionsService {
     return this.repository.revoke(sid);
   }
 
-  public async begin(returnTo: string) {
+  public async begin(returnTo: string, deletion?: string) {
     // state связывает ответ Яндекса с попыткой входа, а binding в cookie — с браузером.
     // verifier нужен серверу для обмена кода по PKCE.
     const state = token();
@@ -59,7 +59,7 @@ export class SessionsService {
     await this.repository.createAttempt({
       state,
       binding,
-      value: { verifier, returnTo },
+      value: { verifier, returnTo, deletion },
       seconds: attemptSeconds
     });
     return { state, binding, verifier };
@@ -67,5 +67,15 @@ export class SessionsService {
 
   public consume(state: string, binding: string) {
     return this.repository.consume(state, binding);
+  }
+
+  public async grant(binding: string) {
+    const grant = token();
+    await this.repository.grant(binding, grant, attemptSeconds);
+    return grant;
+  }
+
+  public consumeGrant(binding: string, grant: string) {
+    return this.repository.consumeGrant(binding, grant);
   }
 }

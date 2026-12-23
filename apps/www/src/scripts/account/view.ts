@@ -12,16 +12,11 @@ export function showDialog(id: string, event?: MouseEvent, message?: string) {
     text.textContent = message;
   }
   openDialog(dialog, event);
-  const login = dialog.querySelector<HTMLButtonElement>('[data-login]');
-  if (login) {
-    login.focus();
-    return;
-  }
-  const title = dialog.querySelector('h2');
-  if (title) {
-    title.tabIndex = -1;
-    title.focus({ preventScroll: true });
-  }
+  dialog
+    .querySelector<HTMLButtonElement>(
+      '[data-login], .content form[method="dialog"] button[type="submit"]'
+    )
+    ?.focus({ preventScroll: true });
 }
 
 export function selectSection() {

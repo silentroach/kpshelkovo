@@ -1,5 +1,7 @@
 import { callbackResponseSchema } from '@shelkovo/api-contracts';
 
+import { deletionKey, forget } from './account/session';
+
 const completeSignIn = async (): Promise<void> => {
   const params = new URLSearchParams(location.search);
   history.replaceState(history.state, '', '/auth/callback/');
@@ -28,7 +30,7 @@ const completeSignIn = async (): Promise<void> => {
     throw new Error('Sign-in failed');
   }
 
-  const { redirectUrl } = callbackResponseSchema.parse(await response.json());
+  const { redirectUrl, deletion } = callbackResponseSchema.parse(await response.json());
   const target = new URL(redirectUrl);
   if (
     target.origin !== location.origin ||
@@ -37,6 +39,10 @@ const completeSignIn = async (): Promise<void> => {
     target.password
   ) {
     throw new Error('Invalid redirect');
+  }
+  forget();
+  if (deletion) {
+    sessionStorage.setItem(deletionKey, deletion);
   }
   location.replace(target.href);
 };

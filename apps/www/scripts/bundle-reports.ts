@@ -38,9 +38,9 @@ export const formatAssetReport = (
 ): string => {
   const report = new Document(new Map());
   for (const [file, sizes] of sortedFiles(assets)) {
-    const row = report.createNode(sizes);
+    const row = report.createNode({ raw: sizes.bytes, brotli: sizes.brotli, gzip: sizes.gzip });
     row.flow = true;
-    report.set(file, row);
+    report.setIn([file, 'bytes'], row);
   }
   return report.toString({ lineWidth: 0 });
 };

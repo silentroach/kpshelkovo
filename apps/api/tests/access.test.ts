@@ -9,11 +9,12 @@ import {
   sessionResponseSchema
 } from '@shelkovo/api-contracts';
 import { parseSetCookie } from 'cookie';
+import type { Redis } from 'ioredis';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 
+import { bootstrap } from '../src/app.ts';
 import { SessionsService } from '../src/sessions/sessions.service.ts';
-import { createStorageApp } from '../src/storage-app.ts';
-import { createStorage } from '../src/storage.ts';
+import { StorageModule, valkeyToken } from '../src/storage/storage.module.ts';
 import { YandexError, YandexService } from '../src/yandex/yandex.service.ts';
 import { storageEnv } from './storage-env.ts';
 
@@ -26,9 +27,11 @@ const env = {
 };
 const base = '/api/v1/';
 const replica = async () => {
-  const storage = createStorage(storageEnv());
-  await once(storage.valkey, 'ready', { signal: AbortSignal.timeout(2000) });
-  const app = await createStorageApp(storage, env);
+  const app = await bootstrap(StorageModule.register('local', storageEnv()), env);
+  const valkey = app.get<Redis>(valkeyToken);
+  if (valkey.status !== 'ready') {
+    await once(valkey, 'ready', { signal: AbortSignal.timeout(2000) });
+  }
   const sessions = app.get(SessionsService);
   const yandex = app.get(YandexService);
   await app.listen(0, '127.0.0.1');
@@ -50,7 +53,13 @@ const replica = async () => {
       headers: { cookie, 'content-type': 'application/json', ...(source && { origin: source }) },
       body: JSON.stringify({ state, ...result })
     });
-  return { sessions, yandex, request, callback, close: () => app.close() };
+  const confirm = (cookie: string, csrf: string, grant: string) =>
+    fetch(`${url}${base}deletion`, {
+      method: 'POST',
+      headers: { cookie, origin, 'x-csrf-token': csrf, 'content-type': 'application/json' },
+      body: JSON.stringify({ grant })
+    });
+  return { sessions, yandex, request, callback, confirm, close: () => app.close() };
 };
 
 const cookies = (response: Response) =>
@@ -113,6 +122,120 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')(
       const response = await a.request('session/csrf', cookie);
       return csrfResponseSchema.parse(await response.json()).csrfToken;
     };
+
+    const verify = async (cookie: string) => {
+      const response = await a.request('deletion/verify', cookie, 'POST', await token(cookie));
+      expect(response.status).toBe(200);
+      const { authorizationUrl } = loginResponseSchema.parse(await response.json());
+      return {
+        state: new URL(authorizationUrl).searchParams.get('state') ?? '',
+        cookie: `${jar(response)}; ${cookie}`
+      };
+    };
+
+    test('проверка не меняет сеанс и не регистрирует другой ID', async () => {
+      const cookie = jar(await login(randomUUIDv7()));
+      const csrf = await token(cookie);
+      const other = randomUUIDv7();
+      const attempt = await verify(cookie);
+      vi.mocked(b.yandex.exchange).mockResolvedValueOnce({ yandexId: other });
+      const result = await b.callback(attempt);
+      expect(callbackResponseSchema.parse(await result.json()).deletion).toBe('retry');
+      expect(jar(result)).toBe('');
+      expect((await b.callback(attempt)).status).toBe(400);
+      expect(await redirectUrl(await login(other, '/news/'))).toBe(`${origin}/profile/`);
+      const cancelled = await b.callback(await verify(cookie), { error: 'access_denied' });
+      expect(callbackResponseSchema.parse(await cancelled.json()).deletion).toBe('retry');
+      const switched = await verify(cookie);
+      expect(
+        (
+          await b.callback({
+            state: switched.state,
+            cookie: switched.cookie.replace(cookie, jar(await login(other)))
+          })
+        ).status
+      ).toBe(401);
+      expect(await token(cookie)).toBe(csrf);
+    });
+
+    test('удаление отзывает оба сеанса, отмена заменяет ограниченные сеансы', async () => {
+      const id = randomUUIDv7();
+      const cookie = jar(await login(id));
+      const second = jar(await login(id));
+      const csrf = await token(cookie);
+      expect((await a.request('deletion/verify', cookie, 'POST')).status).toBe(403);
+      expect(
+        (await b.request('deletion/verify', cookie, 'POST', csrf, 'https://other.example')).status
+      ).toBe(403);
+      const attempt = await verify(cookie);
+      vi.mocked(b.yandex.exchange).mockResolvedValueOnce({ yandexId: id });
+      const response = await b.callback(attempt);
+      const { deletion, redirectUrl: target } = callbackResponseSchema.parse(await response.json());
+      if (!deletion || deletion === 'retry') {
+        throw new Error('Проверка не прошла');
+      }
+      expect(target).toBe(`${origin}/profile/#security`);
+      expect((await b.confirm(second, await token(second), deletion)).status).toBe(400);
+      expect((await b.confirm(cookie, csrf, 'a'.repeat(43))).status).toBe(400);
+      expect((await a.confirm(cookie, '', deletion)).status).toBe(403);
+      const accepted = await a.confirm(cookie, csrf, deletion);
+      expect(accepted.status).toBe(204);
+      const limited = jar(accepted);
+      expect(limited).not.toEqual(cookie);
+      expect((await b.confirm(cookie, csrf, deletion)).status).toBe(401);
+      expect((await a.request('profile', second)).status).toBe(401);
+      const pending = await login(id, '/news/');
+      expect(await redirectUrl(pending)).toBe(`${origin}/profile/`);
+      const another = jar(pending);
+      const key = await token(limited);
+      expect(key).not.toBe(csrf);
+      expect(await (await b.request('session', another)).json()).toEqual({ pending: true });
+      expect(await (await a.request('session', limited)).json()).toEqual({ pending: true });
+      expect(await (await b.request('profile', limited)).json()).toEqual({
+        pending: true,
+        csrfToken: key
+      });
+      expect((await b.request('deletion/verify', limited, 'POST', key)).status).toBe(403);
+      expect((await b.request('session?all=true', limited, 'DELETE', key)).status).toBe(403);
+      const exiting = jar(await login(id));
+      expect((await a.request('session', exiting, 'DELETE', await token(exiting))).status).toBe(
+        204
+      );
+      expect((await b.request('deletion', limited, 'DELETE', csrf)).status).toBe(403);
+      const restored = await b.request('deletion', limited, 'DELETE', key);
+      expect(restored.status).toBe(204);
+      expect((await a.request('profile', another)).status).toBe(401);
+      expect((await a.request('profile', limited)).status).toBe(401);
+      expect(await (await a.request('profile', jar(restored))).json()).toMatchObject({
+        firstName: 'Мира'
+      });
+    });
+
+    test('при сбоях выдачи сеанса после запроса и отмены статус можно проверить новым входом', async () => {
+      const id = randomUUIDv7();
+      const cookie = jar(await login(id));
+      const attempt = await verify(cookie);
+      vi.mocked(b.yandex.exchange).mockResolvedValueOnce({ yandexId: id });
+      const result = callbackResponseSchema.parse(await (await b.callback(attempt)).json());
+      if (!result.deletion || result.deletion === 'retry') {
+        throw new Error('Проверка не прошла');
+      }
+      using issue = vi.spyOn(a.sessions, 'issue');
+      issue.mockRejectedValueOnce(new Error('offline'));
+      const failed = await a.confirm(cookie, await token(cookie), result.deletion);
+      expect(failed.status).toBe(503);
+      expect(cookies(failed)).toHaveLength(0);
+      expect((await b.request('profile', cookie)).status).toBe(401);
+      const limited = jar(await login(id));
+      expect(await (await b.request('session', limited)).json()).toEqual({ pending: true });
+      issue.mockRejectedValueOnce(new Error('offline'));
+      const response = await a.request('deletion', limited, 'DELETE', await token(limited));
+      expect(response.status).toBe(503);
+      expect(cookies(response)).toHaveLength(0);
+      expect((await b.request('profile', limited)).status).toBe(401);
+      const fresh = jar(await login(id));
+      expect(await (await a.request('profile', fresh)).json()).toMatchObject({ firstName: 'Мира' });
+    });
 
     test('при входе Origin и CSRF проверяются до параметров запроса', async () => {
       const path = 'auth/login?unknown=1';
@@ -180,7 +303,7 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')(
       const profile = profileResponseSchema.parse(
         await (await b.request('profile', cookie)).json()
       );
-      expect(profile.email).toBe('test@example.org');
+      expect(profile).toMatchObject({ email: 'test@example.org' });
       expect(profile.csrfToken).toBe(await token(cookie));
       expect((await b.request('profile', cookie.split('; ')[1])).status).toBe(401);
       const second = await login(id, '/news/?page=2#item');

@@ -6,14 +6,16 @@ dir=$(mktemp -d "$PWD/.api-check.XXXXXXXX")
 project="kps-check-$(openssl rand -hex 8)"
 compose=(docker compose -p "$project" -f apps/api/compose.yaml -f apps/api/compose.ci.yaml)
 cleanup() {
-    docker rm -f "$project" >/dev/null 2>&1 || :
+    docker rm -f "$project" "$project-worker" >/dev/null 2>&1 || :
     "${compose[@]}" down -v
     rm -rf "$dir"
 }
 trap cleanup EXIT
 
 # Disposable credentials for an isolated Compose project only.
-export API_PG_PASSWORD API_VALKEY_PASSWORD MIGRATOR_PASSWORD POSTGRES_PASSWORD
+export API_PG_PASSWORD API_VALKEY_PASSWORD MIGRATOR_PASSWORD POSTGRES_PASSWORD WORKER_PASSWORD
+WORKER_PASSWORD=$(openssl rand -hex 32)
+printf %s "$WORKER_PASSWORD" > "$dir/worker"
 API_PG_PASSWORD=$(openssl rand -hex 32)
 API_VALKEY_PASSWORD=$(openssl rand -hex 32)
 MIGRATOR_PASSWORD=$(openssl rand -hex 32)
@@ -37,11 +39,22 @@ for pass in 1 2; do
     if [[ $pass == 2 ]]; then [[ $journal == "$first" ]]; fi
     first=$journal
 done
-[[ $(sql "SELECT has_database_privilege('api','kps','CREATE') OR has_schema_privilege('api','app','CREATE') OR has_schema_privilege('api','public','CREATE')") == f ]]
+for role in api worker; do
+    [[ $(sql "select has_database_privilege('$role','kps','CREATE')
+        or has_schema_privilege('$role','app','CREATE')
+        or has_schema_privilege('$role','public','CREATE')") == f ]]
+done
+[[ $(sql "select has_function_privilege('worker','app.cleanup()','EXECUTE')
+    and not has_function_privilege('api','app.cleanup()','EXECUTE')
+    and not has_table_privilege('api','app.accounts','DELETE,TRUNCATE')") == t ]]
+for relation in app.accounts app.security_events; do
+    [[ $(sql "select has_any_column_privilege('worker','$relation','SELECT,INSERT,UPDATE,REFERENCES')
+        or has_table_privilege('worker','$relation','DELETE,TRUNCATE,TRIGGER')") == f ]]
+done
 "${run[@]}" -d --name "$project" -p 127.0.0.1::3000 \
     -v "${project}_valkey-socket:/run/valkey:ro" \
     -v "$dir/api-pg:/run/secrets/api-pg:ro" -v "$dir/api-valkey:/run/secrets/api-valkey:ro" \
-    "$image" dist/server.js
+    "$image" dist/server.js --mode web
 docker exec "$project" /nodejs/bin/node -e "if(require('fs').existsSync('/run/secrets/migrator')) process.exit(1)"
 addr=$(docker port "$project" 3000/tcp)
 for path in v1/ping health/ready; do
@@ -50,3 +63,24 @@ for path in v1/ping health/ready; do
     [[ $response == '200:no-store' ]]
     jq -es '. == [{"status":"ok"}]' "$dir/body"
 done
+[[ $(curl -sS -o /dev/null -w '%{http_code}' -X POST "http://$addr/api/v1/deletion") == 404 ]]
+if "${run[@]}" --rm --network=none "$image" dist/server.js -m unknown 2>"$dir/error"; then exit 1; fi
+grep -q 'Допустимые режимы' "$dir/error"
+sql "insert into app.accounts(yandex_id, deletion_requested_at) values ('expired', now() - interval '25 hours')"
+"${run[@]}" -d --name "$project-worker" --network=none \
+    -v "$dir/worker:/run/secrets/worker:ro" "$image" dist/server.js -m worker
+wait_for_cleanup() {
+    for _ in {1..20}; do
+        if [[ $(sql "select count(*) from app.accounts where yandex_id='expired'") == 0 ]]; then return 0; fi
+        sleep 1
+    done
+    return 1
+}
+wait_for_cleanup
+docker logs "$project-worker" | grep '^cleanup ok .*accounts_deleted.*1'
+docker exec "$project-worker" /nodejs/bin/node -e \
+    "require('net').connect(3000,'127.0.0.1').on('connect',()=>process.exit(1)).on('error',e=>process.exit(e.code==='ECONNREFUSED'?0:1))"
+docker kill "$project-worker"
+sql "insert into app.accounts(yandex_id, deletion_requested_at) values ('expired', now() - interval '25 hours')"
+docker start "$project-worker"
+wait_for_cleanup

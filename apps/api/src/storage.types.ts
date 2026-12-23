@@ -11,5 +11,5 @@ export interface Storage {
   readonly db: Database;
   readonly valkey: Redis;
   readonly check: StorageCheck;
-  readonly close: () => Promise<void>;
+  readonly close: () => void;
 }

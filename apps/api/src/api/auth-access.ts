@@ -68,7 +68,13 @@ export class LoginGuard implements CanActivate {
   public constructor(@Inject(AuthService) private readonly auth: AuthService) {}
 
   public async canActivate(context: ExecutionContext) {
-    await checkAccess(this.auth, context.switchToHttp().getRequest<FastifyRequest>());
+    const access = await checkAccess(
+      this.auth,
+      context.switchToHttp().getRequest<FastifyRequest>()
+    );
+    if (access?.account.deletionRequestedAt) {
+      throw new ForbiddenException();
+    }
     return true;
   }
 }

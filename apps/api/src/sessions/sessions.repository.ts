@@ -2,23 +2,17 @@ import { createHash } from 'node:crypto';
 
 import { Inject, Injectable } from '@nestjs/common';
 import type { Redis } from 'ioredis';
-import { z } from 'zod';
+import type { z } from 'zod';
 
 import { valkeyToken } from '../storage/storage.module.ts';
+import { attempt, session } from './sessions.schemas.ts';
 
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 const sessionKey = (sid: string) => `as:${digest(sid)}`;
 const attemptKey = (state: string, binding: string) =>
   `aa:${digest(JSON.stringify([state, binding]))}`;
 
-const secret = z.base64url().length(43);
-const session = z.strictObject({
-  id: z.string().min(1),
-  version: z.int().nonnegative(),
-  csrfToken: secret,
-  issuedAt: z.int().positive()
-});
-const attempt = z.strictObject({ verifier: secret, returnTo: z.string().min(1) });
+const grantKey = (binding: string, grant: string) => `aa:delete:${digest(binding + grant)}`;
 
 @Injectable()
 export class SessionsRepository {
@@ -69,5 +63,15 @@ export class SessionsRepository {
       return;
     }
     return attempt.parse(JSON.parse(raw));
+  }
+
+  public async grant(binding: string, grant: string, seconds: number) {
+    if (!(await this.valkey.set(grantKey(binding, grant), '1', 'EX', seconds, 'NX'))) {
+      throw new Error('Не удалось сохранить подтверждение');
+    }
+  }
+
+  public async consumeGrant(binding: string, grant: string) {
+    return (await this.valkey.getdel(grantKey(binding, grant))) === '1';
   }
 }

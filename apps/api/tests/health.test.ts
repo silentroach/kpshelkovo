@@ -53,9 +53,10 @@ test('только ready зависит от хранилищ и замечае�
   try {
     await app.listen(0, '127.0.0.1');
     const url = await app.getUrl();
-    for (const path of ['auth/login', 'auth/callback']) {
+    for (const path of ['auth/login', 'auth/callback', 'deletion/verify', 'deletion']) {
       expect((await fetch(`${url}/api/v1/${path}`, { method: 'POST' })).status).toBe(404);
     }
+    expect((await fetch(`${url}/api/v1/deletion`, { method: 'DELETE' })).status).toBe(404);
     for (const path of [
       'v1/health/live',
       'v1/health/ready',

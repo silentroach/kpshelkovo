@@ -4,7 +4,7 @@ import { z } from 'zod';
 
 export const password = z.string().regex(/^[0-9a-f]{64}$/);
 
-export const secret = (name: 'api-pg' | 'api-valkey' | 'migrator') => {
+export const secret = (name: 'api-pg' | 'api-valkey' | 'migrator' | 'worker') => {
   const value = readFileSync(`/run/secrets/${name}`, 'utf8').trim();
   if (!password.safeParse(value).success) {
     throw new Error(`Некорректный секрет: ${name}`);

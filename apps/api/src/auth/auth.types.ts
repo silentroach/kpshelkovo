@@ -6,6 +6,11 @@ export interface Access {
   readonly csrfToken: string;
 }
 
+export interface Authorization {
+  readonly binding: string;
+  readonly authorizationUrl: string;
+}
+
 export interface Confirmation {
   readonly state: string;
   readonly code?: string;
