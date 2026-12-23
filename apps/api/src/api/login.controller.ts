@@ -34,7 +34,7 @@ export class LoginController {
     @Query(new ZodPipe(loginQuery)) query: z.infer<typeof loginQuery>,
     @Res({ passthrough: true }) reply: FastifyReply
   ): Promise<z.infer<typeof loginResponseSchema>> {
-    const { binding, authorizationUrl } = await this.auth.begin(query.returnTo);
+    const { binding, authorizationUrl } = await this.auth.beginLogin(query.returnTo);
     setBinding(reply, binding, attemptSeconds);
     return { authorizationUrl };
   }
@@ -49,14 +49,16 @@ export class LoginController {
   ): Promise<z.infer<typeof callbackResponseSchema>> {
     this.auth.checkOrigin(request.headers.origin);
     const { binding, sid } = readCookies(request);
-    const { issued, redirectUrl } = await this.auth.confirm(
+    const { issued, redirectUrl, deletion } = await this.auth.confirm(
       input,
       auditClient(request),
       binding,
       sid
     );
     setBinding(reply, '', 0);
-    setSession(reply, issued.sid, issued.maxAge);
-    return { redirectUrl };
+    if (issued) {
+      setSession(reply, issued.sid, issued.maxAge);
+    }
+    return { redirectUrl, deletion };
   }
 }

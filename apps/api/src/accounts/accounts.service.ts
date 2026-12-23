@@ -19,12 +19,39 @@ export class AccountsService {
       }
       await this.repository.logSecurityEvent(tx, account.id, client, 'login');
       const issued = await issue(account);
-      return { created, issued };
+      return { created, issued, pending: !!account.deletionRequestedAt };
     });
   }
 
   public find(id: string, version: number) {
     return this.repository.find(id, version);
+  }
+
+  public verifyDeletion(account: Account, client: AccountClient, yandexId: string) {
+    return this.repository.transaction(async (tx) => {
+      if (!(await this.repository.verifyIdentity(tx, account, yandexId))) {
+        return false;
+      }
+      await this.repository.logSecurityEvent(tx, account.id, client, 'deletion_verified');
+      return true;
+    });
+  }
+
+  public changeDeletion(account: Account, client: AccountClient, action: 'request' | 'cancel') {
+    return this.repository.transaction(async (tx) => {
+      const cancel = action === 'cancel';
+      const version = await this.repository.changeDeletion(tx, account, cancel);
+      if (!version) {
+        return;
+      }
+      await this.repository.logSecurityEvent(
+        tx,
+        account.id,
+        client,
+        cancel ? 'deletion_cancelled' : 'deletion_requested'
+      );
+      return version;
+    });
   }
 
   public logout(

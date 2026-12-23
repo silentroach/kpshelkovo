@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, lte, sql } from 'drizzle-orm';
+import { and, eq, isNull, isNotNull, sql } from 'drizzle-orm';
 
 import type { Database, DatabaseTransaction } from '../storage.types.ts';
 import { databaseToken } from '../storage/storage.module.ts';
@@ -9,6 +9,7 @@ import type { Account, AccountClient, AccountRow, YandexProfile } from './accoun
 const toAccount = (row: AccountRow): Account => ({
   id: row.id,
   version: row.version,
+  deletionRequestedAt: row.deletionRequestedAt ? new Date(row.deletionRequestedAt) : undefined,
   firstName: row.firstName ?? undefined,
   lastName: row.lastName ?? undefined,
   email: row.email ?? undefined,
@@ -55,6 +56,7 @@ export class AccountsRepository {
       returning
         id,
         version,
+        deletion_requested_at as "deletionRequestedAt",
         first_name as "firstName",
         last_name as "lastName",
         email,
@@ -101,9 +103,35 @@ export class AccountsRepository {
     `);
   }
 
-  public deleteExpiredEvents() {
-    return this.db
-      .delete(securityEvents)
-      .where(lte(securityEvents.occurredAt, sql`now() - interval '2160 hours'`));
+  public async verifyIdentity(tx: DatabaseTransaction, account: Account, yandexId: string) {
+    const [row] = await tx
+      .select({ id: accounts.id })
+      .from(accounts)
+      .where(
+        and(
+          current(account.id, account.version),
+          eq(accounts.yandexId, yandexId),
+          isNull(accounts.deletionRequestedAt)
+        )
+      )
+      .for('update');
+    return !!row;
+  }
+
+  public async changeDeletion(tx: DatabaseTransaction, account: Account, cancel: boolean) {
+    const [row] = await tx
+      .update(accounts)
+      .set({
+        deletionRequestedAt: cancel ? null : sql`clock_timestamp()`,
+        version: sql`${accounts.version} + 1`
+      })
+      .where(
+        and(
+          current(account.id, account.version),
+          cancel ? isNotNull(accounts.deletionRequestedAt) : isNull(accounts.deletionRequestedAt)
+        )
+      )
+      .returning({ version: accounts.version });
+    return row?.version;
   }
 }

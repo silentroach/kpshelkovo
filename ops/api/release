@@ -25,7 +25,7 @@ read_record() {
     local record
     [[ -r $1 ]] || { echo "Cannot read release record: $1" >&2; return 1; }
     record=$(<"$1")
-    if [[ ! $record =~ ^(sha256:[a-f0-9]{64})(\ storage)?$ ]]; then
+    if [[ ! $record =~ ^(sha256:[a-f0-9]{64})(\ storage|\ worker)?$ ]]; then
         echo "Invalid release record: $1" >&2
         return 1
     fi
@@ -41,7 +41,7 @@ if [[ -e $state/good ]]; then
     previous_mode=$mode
     podman image exists "$repo@$previous"
 fi
-candidate_mode=' storage'
+candidate_mode=' worker'
 if [[ ${2:-} == restore ]]; then
     read_record "$state/previous"
     [[ $digest == "$candidate" ]] || { echo "Digest does not match previous release" >&2; exit 1; }
@@ -58,10 +58,33 @@ check_pair() {
         curl -fsS --max-time 3 "http://127.0.0.1:$port/api/$path" |
             jq -es '. == [{"status":"ok"}]' >/dev/null || return 1
     done
+    if [[ $2 == ' worker' ]]; then
+        status=$(podman inspect --type container --format '{{.State.Running}} {{.Image}} {{.ImageName}}' kps-worker) || return 1
+        [[ $status == "true $expected $repo@$1" ]] || return 1
+        podman logs kps-worker | grep '^cleanup ok ' >/dev/null || return 1
+    fi
+}
+
+stop_worker() {
+    if [[ -e $units/kps-worker.container ]]; then
+        if [[ $(systemctl --user show -p LoadState --value kps-worker.service) != not-found ]]; then
+            systemctl --user stop kps-worker.service
+        fi
+        rm -f "$units/kps-worker.container"
+    fi
 }
 
 activate() {
     local port file storage='/^#storage /d'
+    local active=("${services[@]}")
+    if [[ $2 == ' worker' ]]; then
+        file="$units/kps-worker.container"
+        sed "s|@IMAGE@|$repo@$1|" /usr/local/lib/kps-api/kps-worker.container.in > "$file.new"
+        mv "$file.new" "$file"
+        active+=(kps-worker.service)
+    else
+        stop_worker
+    fi
     if [[ -n $2 ]]; then storage='s/^#storage //'; fi
     for port in "${ports[@]}"; do
         file="$units/kps-api-$port.container"
@@ -71,9 +94,9 @@ activate() {
     done
     systemctl --user daemon-reload
     # A crash loop on the rejected image must not exhaust the rollback's start limit.
-    systemctl --user reset-failed "${services[@]}"
-    systemctl --user restart "${services[@]}"
-    for _ in {1..20}; do
+    systemctl --user reset-failed "${active[@]}"
+    systemctl --user restart "${active[@]}"
+    for _ in {1..40}; do
         if check_pair "$1" "$2" 2>/dev/null; then
             return 0
         fi
@@ -91,6 +114,7 @@ rollback() {
         activate "$previous" "$previous_mode"
         echo "RESTORED $previous"
     else
+        stop_worker
         systemctl --user stop "${services[@]}"
         for port in "${ports[@]}"; do
             rm -f "$units/kps-api-$port.container"

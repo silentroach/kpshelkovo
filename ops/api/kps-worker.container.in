@@ -1,0 +1,24 @@
+[Unit]
+Description=KPS account cleanup
+
+[Container]
+Image=@IMAGE@
+Pull=never
+ContainerName=kps-worker
+Network=none
+ReadOnly=true
+DropCapability=all
+NoNewPrivileges=true
+Exec=dist/server.js --mode worker
+Tmpfs=/run/secrets:rw,noexec,nosuid,nodev,mode=0755
+Volume=/run/postgresql:/run/postgresql:ro
+Secret=worker,uid=65532,mode=0400
+
+[Service]
+Restart=always
+RestartSec=15
+TimeoutStartSec=45
+TimeoutStopSec=20
+
+[Install]
+WantedBy=default.target

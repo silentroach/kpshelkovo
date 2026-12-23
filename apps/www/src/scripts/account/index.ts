@@ -4,6 +4,8 @@ import { renderAvatar, renderIdentity, selectSection, show, showDialog } from '.
 
 const unavailable = 'Личный кабинет временно недоступен.';
 const changed = 'Не удалось проверить сеанс. Обновите страницу.';
+const retryVerification =
+  'Не удалось подтвердить Яндекс ID. Повторите проверку с тем же аккаунтом Яндекса, с которым вошли на сайт.';
 
 function render(
   context: AccountState,
@@ -15,7 +17,8 @@ function render(
   context.notice = notice;
   renderIdentity(data, data?.email);
   show('[data-loading]', state === 'loading');
-  show('[data-signed]', !!data);
+  show('[data-signed]', !!data && !data.pending);
+  show('[data-pending]', !!data?.pending);
   show('[data-unsigned]', state === 'guest' || state === 'expired');
   show('[data-offline]', state === 'offline');
   show('[data-expired]', state === 'expired');
@@ -40,6 +43,7 @@ function render(
 }
 
 function stale(state: AccountState) {
+  forget();
   render(state, 'offline');
   state.notice = changed;
   showDialog('account-notice', undefined, changed);
@@ -96,6 +100,16 @@ function readAccount(state: AccountState, button?: HTMLButtonElement) {
       const data = await api.readAccount(state.profile, state.signal, state.expected);
       if (!state.signal.aborted) {
         render(state, 'signed', data);
+        if (state.profile && !data.pending) {
+          const grant = api.takeGrant();
+          if (grant === 'retry') {
+            showDialog('account-notice', undefined, retryVerification);
+          } else if (grant) {
+            state.grant = grant;
+            document.querySelector<HTMLButtonElement>('[data-start-deletion]')?.focus();
+            showDialog('account-deletion');
+          }
+        }
       }
     },
     () => render(state, 'offline'),
@@ -146,6 +160,75 @@ function logout(state: AccountState, button: HTMLButtonElement) {
     },
     () =>
       showDialog('account-notice', undefined, 'Не удалось подтвердить выход. Попробуйте ещё раз.'),
+    button
+  );
+}
+
+function deletion(state: AccountState, button: HTMLButtonElement) {
+  const action = button.dataset.deletion;
+  const token = state.account?.csrfToken;
+  if (!token || !state.profile) {
+    return;
+  }
+  const grant = state.grant;
+  state.grant = undefined;
+  button.closest('dialog')?.close();
+  void run(
+    state,
+    async (api) => {
+      if (action === 'verify') {
+        const url = await api.login(state.signal, token);
+        state.signal.throwIfAborted();
+        api.checkSession(state.expected);
+        location.assign(url);
+        return;
+      }
+      if (action !== 'confirm' && action !== 'cancel') {
+        return;
+      }
+      const result = await api.changeDeletion(state.signal, token, action, grant);
+      state.signal.throwIfAborted();
+      if (result === 'retry') {
+        api.checkSession(state.expected);
+        showDialog('account-notice', undefined, retryVerification);
+        return;
+      }
+      forget();
+      const previous = state.expected;
+      state.expected = marker();
+      if (!state.expected || state.expected === previous) {
+        throw new Changed();
+      }
+      render(state, 'loading');
+      const data = await api.readAccount(true, state.signal, state.expected);
+      state.signal.throwIfAborted();
+      if (!!data.pending !== (action === 'confirm')) {
+        throw new Changed();
+      }
+      if (action === 'cancel') {
+        history.replaceState(history.state, '', '/profile/');
+        selectSection();
+      }
+      render(state, 'signed', data);
+      document
+        .querySelector<HTMLElement>(
+          data.pending ? '[data-deletion="cancel"]' : '[data-section="profile"]'
+        )
+        ?.focus();
+    },
+    () => {
+      if (action === 'verify') {
+        showDialog('account-notice', undefined, 'Не удалось начать проверку. Попробуйте ещё раз.');
+        return;
+      }
+      forget();
+      render(state, 'offline');
+      showDialog(
+        'account-notice',
+        undefined,
+        'Не удалось узнать, прошёл ли запрос. Обновите страницу и проверьте статус в кабинете. Если потребуется, войдите снова.'
+      );
+    },
     button
   );
 }
@@ -211,6 +294,12 @@ function bindActions(state: AccountState) {
       if (!state.account) {
         return;
       }
+      if (button.matches('[data-start-deletion]')) {
+        return showDialog('account-deletion-start', event);
+      }
+      if (button.matches('[data-deletion]')) {
+        return deletion(state, button);
+      }
       if (button.matches('[data-confirm]')) {
         showDialog('account-confirm', event);
       }
@@ -222,6 +311,13 @@ function bindActions(state: AccountState) {
   );
 
   if (state.profile) {
+    document.getElementById('account-deletion')?.addEventListener(
+      'close',
+      () => {
+        state.grant = undefined;
+      },
+      { signal }
+    );
     selectSection();
     // При переходе к якорю ClientRouter отправляет popstate без hashchange.
     window.addEventListener('popstate', selectSection, { signal });
@@ -240,6 +336,17 @@ function mount(menu: HTMLElement) {
   };
   bindMenu(state);
   bindActions(state);
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (!document.hidden && marker() !== state.expected) {
+        forget();
+        stop();
+        start();
+      }
+    },
+    { signal: state.signal }
+  );
   if (!state.expected) {
     forget();
   }

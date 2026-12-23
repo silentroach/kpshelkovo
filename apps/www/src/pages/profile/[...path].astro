@@ -4,6 +4,7 @@ import { FoldedMapIcon } from '@shelkovo/ui/icons';
 import AccountAvatar from '@/components/account/AccountAvatar.astro';
 import AccountLogin from '@/components/account/AccountLogin.astro';
 import UserIcon from '@/components/account/UserIcon.astro';
+import Dialog from '@/components/Dialog.astro';
 import PageHeading from '@/components/PageHeading.astro';
 import { accountEnabled } from '@/config/account';
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -43,6 +44,44 @@ const title = 'Личный кабинет';
       <div data-unsigned hidden>
         <AccountLogin />
       </div>
+      <section data-pending hidden class="danger">
+        <h2 class="ui-card-title">
+          <svg
+            aria-hidden="true"
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+          Мы получили запрос на удаление
+        </h2>
+        <p>
+          Мы удалим аккаунт не раньше чем через сутки после подтверждения. До
+          тех пор вы можете передумать и отменить удаление.
+        </p>
+        <div class="actions">
+          <button
+            type="button"
+            class="ui-btn ui-btn-solid ui-btn-md"
+            data-deletion="cancel"
+          >
+            Отменить удаление
+          </button>
+          <button
+            type="button"
+            class="ui-btn ui-btn-outline ui-btn-md"
+            data-logout
+          >
+            Выйти
+          </button>
+        </div>
+      </section>
       <div data-signed hidden>
         <nav aria-label={title}>
           <a href="/profile/" data-section="profile" aria-current="page">
@@ -97,10 +136,70 @@ const title = 'Личный кабинет';
           >
             Завершить все сеансы
           </button>
+          <div class="danger">
+            <h3 class="ui-card-title">Удаление аккаунта</h3>
+            <p>Мы удалим ваш профиль и все, что с ним связано, с сайта.</p>
+            <button
+              type="button"
+              class="ui-btn ui-btn-solid ui-btn-danger ui-btn-md"
+              data-start-deletion
+              aria-haspopup="dialog"
+              aria-controls="account-deletion-start"
+            >
+              Удалить
+            </button>
+          </div>
         </section>
       </div>
     </div>
   </main>
+  {[false, true].map((verified) => (
+    <Dialog
+      id={verified ? 'account-deletion' : 'account-deletion-start'}
+      title={
+        verified
+          ? 'Подтвердить удаление аккаунта?'
+          : 'Вы уверены, что хотите удалить аккаунт?'
+      }
+    >
+      {verified ? (
+        <>
+          <p>
+            Мы завершим все прежние сеансы. В этом браузере вы сможете отменить
+            удаление или выйти.
+          </p>
+          <p>
+            Мы удалим аккаунт не раньше чем через сутки. Восстановить его после
+            удаления нельзя.
+          </p>
+        </>
+      ) : (
+        <>
+          <p>
+            Для безопасности мы попросим вас ещё раз войти с тем же Яндекс ID.
+            Так мы убедимся, что аккаунт удаляете именно вы.
+          </p>
+          <p>
+            После подтверждения мы завершим все прежние сеансы и отметим аккаунт
+            на удаление. У вас будут сутки, чтобы отменить удаление в личном
+            кабинете. Затем мы удалим аккаунт.
+          </p>
+        </>
+      )}
+      <form method="dialog" class="actions">
+        <button type="submit" class="ui-btn ui-btn-outline ui-btn-md">
+          Оставить аккаунт
+        </button>
+        <button
+          type="button"
+          class="ui-btn ui-btn-solid ui-btn-danger ui-btn-md"
+          data-deletion={verified ? 'confirm' : 'verify'}
+        >
+          {verified ? 'Подтвердить удаление' : 'Войти через Яндекс'}
+        </button>
+      </form>
+    </Dialog>
+  ))}
 </BaseLayout>
 
 <style>
@@ -156,8 +255,57 @@ const title = 'Личный кабинет';
   }
 
   h2 + p,
-  button {
+  h3 + p,
+  p + p,
+  .account-body button:not(.actions button) {
     margin-top: 1rem;
+  }
+
+  div.danger {
+    margin-top: 2rem;
+  }
+
+  .danger {
+    max-width: 42.5rem;
+    background: var(--color-danger-soft);
+    border-inline-start: 3px solid var(--color-danger);
+    padding: clamp(1rem, 3vw, 1.5rem);
+  }
+
+  .danger :is(h2, h3),
+  :global(dialog[id^='account-deletion'] > header h2) {
+    color: var(--color-danger-text);
+  }
+
+  .danger h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  .danger svg {
+    flex: none;
+  }
+
+  .actions {
+    display: flex;
+    gap: 0.625rem;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+  }
+
+  form.actions {
+    justify-content: flex-end;
+  }
+
+  :global(dialog[id^='account-deletion']) {
+    inline-size: min(33rem, 100vw - 2rem);
+  }
+
+  @media (width <= 32rem) {
+    .actions button {
+      width: 100%;
+    }
   }
 
   .identity {

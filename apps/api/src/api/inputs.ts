@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 export const loginQuery = z.strictObject({ returnTo: z.string().max(4096).optional() });
 export const logoutQuery = z.strictObject({ all: z.enum(['true', 'false']).optional() });
+export const deletionForm = z.strictObject({ grant: z.base64url().length(43) });
 const state = z.string().min(1).max(256);
 export const confirmation = z.union([
   z.strictObject({ state, code: z.string().min(1).max(2048) }),

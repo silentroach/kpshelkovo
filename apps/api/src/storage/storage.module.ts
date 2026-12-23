@@ -6,8 +6,10 @@ import {
   type OnApplicationShutdown
 } from '@nestjs/common';
 import { ConfigModule, type ConfigType } from '@nestjs/config';
+import { Pool } from 'pg';
 
-import { storageConfig } from '../config/config.ts';
+import { apiDatabaseConfig, valkeyConfig } from '../config/config.ts';
+import { DatabaseModule } from '../database/database.module.ts';
 import { createStorage } from '../storage.ts';
 import type { Storage, StorageMode } from '../storage.types.ts';
 
@@ -40,22 +42,29 @@ export const storageCheckToken = Symbol('storageCheck');
 export class StorageModule implements OnApplicationShutdown {
   public constructor(@Inject(storageToken) private readonly storage: Storage) {}
 
-  public static register(source: StorageMode | Storage): DynamicModule {
+  public static register(
+    source: StorageMode | Storage,
+    env: NodeJS.ProcessEnv = process.env
+  ): DynamicModule {
     if (typeof source !== 'string') {
       return {
         module: StorageModule,
         providers: [{ provide: storageToken, useValue: source }]
       };
     }
-    const config = storageConfig(source);
+    const config = valkeyConfig(source, env);
     return {
       module: StorageModule,
-      imports: [ConfigModule.forFeature(config)],
+      imports: [
+        DatabaseModule.forRoot(apiDatabaseConfig(source, env)),
+        ConfigModule.forFeature(config)
+      ],
       providers: [
         {
           provide: storageToken,
-          inject: [config.KEY],
-          useFactory: (credentials: ConfigType<typeof config>) => createStorage(credentials, source)
+          inject: [Pool, config.KEY],
+          useFactory: (pool: Pool, credentials: ConfigType<typeof config>): Storage =>
+            createStorage(pool, source, credentials.API_VALKEY_PASSWORD)
         }
       ]
     };

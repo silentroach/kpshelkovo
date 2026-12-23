@@ -7,9 +7,8 @@
   apps/www/src/pages/815/regulation/bullshit/index.astro?astro&type=script&index=0&lang.ts: 1529
 AccountControls.js:
   apps/www/src/components/account/AccountControls.astro?astro&type=script&index=0&lang.ts: 0
-  apps/www/src/scripts/account/index.ts: 6591
-  apps/www/src/scripts/account/session.ts: 418
-  apps/www/src/scripts/account/view.ts: 2592
+  apps/www/src/scripts/account/index.ts: 9572
+  apps/www/src/scripts/account/view.ts: 2501
 BaseLayout.js:
   apps/www/src/layouts/BaseLayout.astro?astro&type=script&index=0&lang.ts: 0
   apps/www/src/lib/home/status.ts: 1580
@@ -118,17 +117,16 @@ TelegramWidgetScript.js:
   apps/www/src/components/site/TelegramWidgetScript.astro?astro&type=script&index=0&lang.ts: 0
   apps/www/src/scripts/telegram-embeds.ts: 1099
 account-api.js:
-  apps/www/src/scripts/account/api.ts: 2223
+  apps/www/src/scripts/account/api.ts: 3194
   apps/www/src/scripts/account/cache.ts: 667
-  packages/api-contracts/src/responses.ts: 480
 async.js:
   node_modules/.pnpm/svelte@5.61.1/node_modules/svelte/src/internal/disclose-version.js: 203
   node_modules/.pnpm/svelte@5.61.1/node_modules/svelte/src/internal/flags/async.js: 116
   node_modules/.pnpm/svelte@5.61.1/node_modules/svelte/src/internal/init-operations.js: 113
 auth-callback.js:
   apps/www/src/pages/auth/callback/index.astro?astro&type=script&index=0&lang.ts: 0
-  apps/www/src/scripts/auth-callback.ts: 1345
-  packages/api-contracts/src/callback.ts: 138
+  apps/www/src/scripts/auth-callback.ts: 1428
+  packages/api-contracts/src/callback.ts: 200
 buy.js:
   apps/www/src/components/CopyButton.svelte: 1424
   apps/www/src/components/CopyButton.svelte?svelte&type=style&lang.css: 0
@@ -233,6 +231,8 @@ prefetch.js:
   virtual:astro:adapter-config/client: 72
 preload-helper.js:
   vite/preload-helper.js: 3755
+responses.js:
+  packages/api-contracts/src/responses.ts: 708
 runtime.js:
   apps/www/src/lib/yandex-maps/create-map.ts: 463
   apps/www/src/lib/yandex-maps/open-maps-control.ts: 349
@@ -248,6 +248,8 @@ search-lazy.js:
   apps/www/src/lib/search/client.ts: 12891
   apps/www/src/lib/search/result-load-error.ts: 208
   apps/www/src/lib/search/session.svelte.ts: 3021
+session.js:
+  apps/www/src/scripts/account/session.ts: 498
 status-calendar-year-month.js:
   apps/www/src/lib/status/month-calendar.dom.ts: 788
   apps/www/src/pages/status/calendar/[year]/[month]/index.astro?astro&type=script&index=0&lang.ts: 125
@@ -370,16 +372,16 @@ svelte.js:
 timeline.dom.js:
   apps/www/src/lib/status/timeline.dom.ts: 5825
 vendor-zod.js:
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/api.js: 1120
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/checks.js: 1575
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/api.js: 1300
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/checks.js: 2008
   node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/core.js: 2844
   node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/errors.js: 1429
   node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/parse.js: 2412
   node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js: 173
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js: 14679
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js: 9232
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js: 17420
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js: 9314
   node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/versions.js: 126
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/mini/schemas.js: 3362
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/mini/schemas.js: 3991
 ymaps3-clusterer.js:
   node_modules/.pnpm/@yandex+ymaps3-clusterer@0.0.13/node_modules/@yandex/ymaps3-clusterer/dist/esm/YMapClusterer/YMapClusterer.js: 3635
   node_modules/.pnpm/@yandex+ymaps3-clusterer@0.0.13/node_modules/@yandex/ymaps3-clusterer/dist/esm/YMapClusterer/helpers/throttle.js: 620

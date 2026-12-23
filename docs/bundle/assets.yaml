@@ -1,133 +1,270 @@
-815-compare-rating.css: { bytes: 7899, brotli: 1167, gzip: 1343 }
-815-compare-rating.js: { bytes: 575, brotli: 276, gzip: 350 }
-815-compare-settlements-slug.css: { bytes: 14296, brotli: 2296, gzip: 2667 }
-815-compare.css: { bytes: 15491, brotli: 2672, gzip: 3044 }
-815-compare.js: { bytes: 2110, brotli: 1008, gzip: 1164 }
-815-regulation-assets.css: { bytes: 3402, brotli: 632, gzip: 760 }
-815-regulation-bullshit.css: { bytes: 3885, brotli: 899, gzip: 1085 }
-815-regulation-bullshit.js: { bytes: 942, brotli: 411, gzip: 500 }
-815-regulation.css: { bytes: 2098, brotli: 512, gzip: 628 }
-815-tldr.css: { bytes: 897, brotli: 281, gzip: 336 }
-AccountControls.js: { bytes: 6419, brotli: 2329, gzip: 2675 }
-BaseLayout.css: { bytes: 68558, brotli: 10970, gzip: 12327 }
-BaseLayout.js: { bytes: 11550, brotli: 3677, gzip: 4227 }
-Breadcrumbs.css: { bytes: 2418, brotli: 534, gzip: 628 }
-CatalogPillLink.css: { bytes: 917, brotli: 334, gzip: 441 }
-ClientRouter.js: { bytes: 14646, brotli: 4479, gzip: 5008 }
-CommonSpacesTable.js: { bytes: 1325, brotli: 664, gzip: 783 }
-ComparisonTable.js: { bytes: 2998, brotli: 1201, gzip: 1427 }
-ContactListItem.css: { bytes: 700, brotli: 244, gzip: 289 }
-ContactMethods.css: { bytes: 1657, brotli: 421, gzip: 518 }
-Details.css: { bytes: 4852, brotli: 1347, gzip: 1578 }
-Details.js: { bytes: 13188, brotli: 4843, gzip: 5649 }
-Dialog.js: { bytes: 53 }
-DifferencesToggle.css: { bytes: 244, brotli: 131, gzip: 171 }
-DifferencesToggle.js: { bytes: 844, brotli: 500, gzip: 566 }
-EditorialMapScript.js: { bytes: 3339, brotli: 1283, gzip: 1484 }
-EventList.css: { bytes: 555, brotli: 197, gzip: 256 }
-EventMonthPage.css: { bytes: 3620, brotli: 711, gzip: 866 }
-EventWidget.css: { bytes: 4379, brotli: 977, gzip: 1171 }
-HeadingAction.css: { bytes: 802, brotli: 237, gzip: 307 }
-HomeServiceSummary.js: { bytes: 2058, brotli: 802, gzip: 968 }
-InfrastructureTable.js: { bytes: 2536, brotli: 960, gzip: 1147 }
-InventoryKindList.css: { bytes: 461, brotli: 170, gzip: 229 }
-InventoryOffer.css: { bytes: 3815, brotli: 713, gzip: 831 }
-InventoryPage.css: { bytes: 376, brotli: 151, gzip: 184 }
-LinkWithIcon.css: { bytes: 488, brotli: 200, gzip: 244 }
-MapPreview.css: { bytes: 1200, brotli: 350, gzip: 457 }
-MapPreview.js: { bytes: 5009, brotli: 1771, gzip: 2035 }
-NewsArchiveSummary.css: { bytes: 261, brotli: 115, gzip: 159 }
-NewsList.css: { bytes: 2077, brotli: 559, gzip: 679 }
-NewsMeta.css: { bytes: 1033, brotli: 291, gzip: 368 }
-NewsTagList.css: { bytes: 1513, brotli: 431, gzip: 530 }
-NotFoundView.css: { bytes: 1647, brotli: 619, gzip: 720 }
-PageHeading.css: { bytes: 903, brotli: 290, gzip: 371 }
-PlaceMap.js: { bytes: 39179, brotli: 12884, gzip: 14462 }
-PlaceOpeningHours.js: { bytes: 78, brotli: 72 }
-RelatedLinksList.css: { bytes: 874, brotli: 345, gzip: 414 }
-ReviewMeta.css: { bytes: 863, brotli: 267, gzip: 324 }
-Search.js: { bytes: 452, brotli: 273, gzip: 330 }
-ServiceTable.js: { bytes: 923, brotli: 474, gzip: 560 }
-ShelkovoArea.css: { bytes: 217, brotli: 126, gzip: 159 }
-StatusCalendarDayMarker.css: { bytes: 519, brotli: 186, gzip: 249 }
-StatusIncidentMeta.css: { bytes: 422, brotli: 196, gzip: 231 }
-StatusIncidentRow.css: { bytes: 1748, brotli: 381, gzip: 450 }
-StatusServiceState.js: { bytes: 739, brotli: 385, gzip: 455 }
-StatusServiceTimeline.js: { bytes: 4876, brotli: 1993, gzip: 2256 }
-StatusTimelineLegend.css: { bytes: 4878, brotli: 1075, gzip: 1296 }
-StickyTableScript.js: { bytes: 1016, brotli: 424, gzip: 499 }
-StoryStatus.css: { bytes: 97, brotli: 81 }
-TelegramWidgetScript.js: { bytes: 660, brotli: 354, gzip: 410 }
-account-api.js: { bytes: 2112, brotli: 975, gzip: 1087 }
-async.js: { bytes: 127, brotli: 112 }
-auth-callback.css: { bytes: 383, brotli: 192, gzip: 235 }
-auth-callback.js: { bytes: 1003, brotli: 492, gzip: 601 }
-buy.css: { bytes: 21518, brotli: 3956, gzip: 4441 }
-buy.js: { bytes: 55210, brotli: 17299, gzip: 19963 }
-currency.js: { bytes: 580, brotli: 336, gzip: 375 }
-dialog.js: { bytes: 879, brotli: 397, gzip: 488 }
-editorial-map.css: { bytes: 3946, brotli: 900, gzip: 1086 }
-editorial-map.js: { bytes: 2269, brotli: 815, gzip: 900 }
-events-year-month-entry.css: { bytes: 1589, brotli: 453, gzip: 549 }
-events.js: { bytes: 29 }
-explorer-component.js: { bytes: 23348, brotli: 7758, gzip: 8876 }
-format-date.js: { bytes: 429, brotli: 235, gzip: 267 }
-home.css: { bytes: 6265, brotli: 1239, gzip: 1454 }
-home.js: { bytes: 7465, brotli: 3263, gzip: 3623 }
-kb.css: { bytes: 12524, brotli: 1953, gzip: 2241 }
-lifecycle.js: { bytes: 631, brotli: 296, gzip: 350 }
-load-detail.js: { bytes: 499, brotli: 265, gzip: 314 }
-locale.js: { bytes: 52 }
-map-gestures.js: { bytes: 686, brotli: 303, gzip: 355 }
-map-slug.css: { bytes: 8785, brotli: 1600, gzip: 1857 }
-map-slug.js: { bytes: 77, brotli: 69 }
-map.css: { bytes: 17819, brotli: 3353, gzip: 3820 }
-meetings-slug.css: { bytes: 7000, brotli: 1209, gzip: 1396 }
-news-archive.css: { bytes: 1872, brotli: 439, gzip: 524 }
-news-tags-tag.css: { bytes: 304, brotli: 115, gzip: 150 }
-news-tags.css: { bytes: 655, brotli: 206, gzip: 240 }
-news-year-month-entry.css: { bytes: 5690, brotli: 1151, gzip: 1365 }
-news-year-month.css: { bytes: 1109, brotli: 296, gzip: 362 }
-news-year.css: { bytes: 1785, brotli: 438, gzip: 520 }
-news.css: { bytes: 453, brotli: 149, gzip: 192 }
-opening-hours.js: { bytes: 925, brotli: 485, gzip: 541 }
-page.js: { bytes: 47 }
-parcel-label.js: { bytes: 206, brotli: 159, gzip: 182 }
-parcel-layer.js: { bytes: 5107, brotli: 2085, gzip: 2390 }
-parcel-set-outline.js: { bytes: 42136, brotli: 13591, gzip: 14975 }
-people-slug.css: { bytes: 3841, brotli: 749, gzip: 883 }
-place-availability.js: { bytes: 2316, brotli: 939, gzip: 1098 }
-place-marker-badge.css: { bytes: 1348, brotli: 390, gzip: 490 }
-place-marker-state.js: { bytes: 438, brotli: 241, gzip: 285 }
-prefetch.js: { bytes: 2491, brotli: 964, gzip: 1128 }
-preload-helper.js: { bytes: 1863, brotli: 806, gzip: 941 }
-profile.css: { bytes: 2155, brotli: 549, gzip: 657 }
-reviews-id.css: { bytes: 1459, brotli: 346, gzip: 417 }
-reviews-rules.css: { bytes: 457, brotli: 150, gzip: 187 }
-reviews.css: { bytes: 2177, brotli: 538, gzip: 643 }
-runtime.js: { bytes: 2446, brotli: 1109, gzip: 1304 }
-sarafan-category-slug.css: { bytes: 3369, brotli: 747, gzip: 918 }
-sarafan-category.css: { bytes: 663, brotli: 213, gzip: 251 }
-sarafan.css: { bytes: 1433, brotli: 386, gzip: 451 }
-schema.js: { bytes: 426, brotli: 268, gzip: 299 }
-scheme.css: { bytes: 139, brotli: 91, gzip: 132 }
-search-lazy.js: { bytes: 19193, brotli: 6786, gzip: 7664 }
-status-calendar-year-month.css: { bytes: 1204, brotli: 337, gzip: 412 }
-status-calendar-year-month.js: { bytes: 380, brotli: 219, gzip: 290 }
-status-calendar-year.css: { bytes: 5423, brotli: 1038, gzip: 1263 }
-status-calendar-year.js: { bytes: 2828, brotli: 969, gzip: 1118 }
-status-history.css: { bytes: 724, brotli: 201, gzip: 250 }
-status-incidents-year-month-entry.css: { bytes: 513, brotli: 176, gzip: 212 }
-status-service.css: { bytes: 1685, brotli: 345, gzip: 418 }
-status.css: { bytes: 6116, brotli: 1027, gzip: 1193 }
-stories-id.css: { bytes: 654, brotli: 217, gzip: 269 }
-stories.css: { bytes: 909, brotli: 276, gzip: 339 }
-svelte-client.js: { bytes: 1006, brotli: 470, gzip: 550 }
-svelte-reactivity.js: { bytes: 2094, brotli: 865, gzip: 950 }
-svelte.js: { bytes: 61465, brotli: 21120, gzip: 23297 }
-timeline.dom.js: { bytes: 3876, brotli: 1458, gzip: 1695 }
-ukogo-group-kind-offer.css: { bytes: 1607, brotli: 443, gzip: 531 }
-ukogo-owners-owner.css: { bytes: 120, brotli: 104 }
-ukogo.css: { bytes: 392, brotli: 156, gzip: 196 }
-vendor-zod.js: { bytes: 19098, brotli: 5682, gzip: 6199 }
-ymaps3-clusterer.js: { bytes: 5147, brotli: 1780, gzip: 2015 }
+815-compare-rating.css:
+  bytes: { raw: 7899, brotli: 1167, gzip: 1343 }
+815-compare-rating.js:
+  bytes: { raw: 575, brotli: 276, gzip: 350 }
+815-compare-settlements-slug.css:
+  bytes: { raw: 14296, brotli: 2296, gzip: 2667 }
+815-compare.css:
+  bytes: { raw: 15491, brotli: 2672, gzip: 3044 }
+815-compare.js:
+  bytes: { raw: 2110, brotli: 1008, gzip: 1164 }
+815-regulation-assets.css:
+  bytes: { raw: 3402, brotli: 632, gzip: 760 }
+815-regulation-bullshit.css:
+  bytes: { raw: 3885, brotli: 899, gzip: 1085 }
+815-regulation-bullshit.js:
+  bytes: { raw: 942, brotli: 411, gzip: 500 }
+815-regulation.css:
+  bytes: { raw: 2098, brotli: 512, gzip: 628 }
+815-tldr.css:
+  bytes: { raw: 897, brotli: 281, gzip: 336 }
+AccountControls.js:
+  bytes: { raw: 8267, brotli: 2729, gzip: 3166 }
+BaseLayout.css:
+  bytes: { raw: 68666, brotli: 10979, gzip: 12341 }
+BaseLayout.js:
+  bytes: { raw: 11550, brotli: 3677, gzip: 4227 }
+Breadcrumbs.css:
+  bytes: { raw: 2418, brotli: 534, gzip: 628 }
+CatalogPillLink.css:
+  bytes: { raw: 917, brotli: 334, gzip: 441 }
+ClientRouter.js:
+  bytes: { raw: 14646, brotli: 4479, gzip: 5008 }
+CommonSpacesTable.js:
+  bytes: { raw: 1325, brotli: 664, gzip: 783 }
+ComparisonTable.js:
+  bytes: { raw: 2998, brotli: 1201, gzip: 1427 }
+ContactListItem.css:
+  bytes: { raw: 700, brotli: 244, gzip: 289 }
+ContactMethods.css:
+  bytes: { raw: 1657, brotli: 421, gzip: 518 }
+Details.css:
+  bytes: { raw: 4852, brotli: 1347, gzip: 1578 }
+Details.js:
+  bytes: { raw: 13188, brotli: 4844, gzip: 5650 }
+Dialog.js:
+  bytes: { raw: 53 }
+DifferencesToggle.css:
+  bytes: { raw: 244, brotli: 131, gzip: 171 }
+DifferencesToggle.js:
+  bytes: { raw: 844, brotli: 500, gzip: 566 }
+EditorialMapScript.js:
+  bytes: { raw: 3339, brotli: 1283, gzip: 1484 }
+EventList.css:
+  bytes: { raw: 555, brotli: 197, gzip: 256 }
+EventMonthPage.css:
+  bytes: { raw: 3620, brotli: 711, gzip: 866 }
+EventWidget.css:
+  bytes: { raw: 4379, brotli: 977, gzip: 1171 }
+HeadingAction.css:
+  bytes: { raw: 802, brotli: 237, gzip: 307 }
+HomeServiceSummary.js:
+  bytes: { raw: 2058, brotli: 802, gzip: 968 }
+InfrastructureTable.js:
+  bytes: { raw: 2536, brotli: 960, gzip: 1147 }
+InventoryKindList.css:
+  bytes: { raw: 461, brotli: 170, gzip: 229 }
+InventoryOffer.css:
+  bytes: { raw: 3815, brotli: 713, gzip: 831 }
+InventoryPage.css:
+  bytes: { raw: 376, brotli: 151, gzip: 184 }
+LinkWithIcon.css:
+  bytes: { raw: 488, brotli: 200, gzip: 244 }
+MapPreview.css:
+  bytes: { raw: 1200, brotli: 350, gzip: 457 }
+MapPreview.js:
+  bytes: { raw: 5009, brotli: 1771, gzip: 2035 }
+NewsArchiveSummary.css:
+  bytes: { raw: 261, brotli: 115, gzip: 159 }
+NewsList.css:
+  bytes: { raw: 2077, brotli: 559, gzip: 679 }
+NewsMeta.css:
+  bytes: { raw: 1033, brotli: 291, gzip: 368 }
+NewsTagList.css:
+  bytes: { raw: 1513, brotli: 431, gzip: 530 }
+NotFoundView.css:
+  bytes: { raw: 1647, brotli: 619, gzip: 720 }
+PageHeading.css:
+  bytes: { raw: 903, brotli: 290, gzip: 371 }
+PlaceMap.js:
+  bytes: { raw: 39179, brotli: 12884, gzip: 14462 }
+PlaceOpeningHours.js:
+  bytes: { raw: 78, brotli: 72 }
+RelatedLinksList.css:
+  bytes: { raw: 874, brotli: 345, gzip: 414 }
+ReviewMeta.css:
+  bytes: { raw: 863, brotli: 267, gzip: 324 }
+Search.js:
+  bytes: { raw: 452, brotli: 273, gzip: 330 }
+ServiceTable.js:
+  bytes: { raw: 923, brotli: 474, gzip: 560 }
+ShelkovoArea.css:
+  bytes: { raw: 217, brotli: 126, gzip: 159 }
+StatusCalendarDayMarker.css:
+  bytes: { raw: 519, brotli: 186, gzip: 249 }
+StatusIncidentMeta.css:
+  bytes: { raw: 422, brotli: 196, gzip: 231 }
+StatusIncidentRow.css:
+  bytes: { raw: 1748, brotli: 381, gzip: 450 }
+StatusServiceState.js:
+  bytes: { raw: 739, brotli: 385, gzip: 455 }
+StatusServiceTimeline.js:
+  bytes: { raw: 4876, brotli: 1993, gzip: 2256 }
+StatusTimelineLegend.css:
+  bytes: { raw: 4878, brotli: 1075, gzip: 1296 }
+StickyTableScript.js:
+  bytes: { raw: 1016, brotli: 424, gzip: 499 }
+StoryStatus.css:
+  bytes: { raw: 97, brotli: 81 }
+TelegramWidgetScript.js:
+  bytes: { raw: 660, brotli: 354, gzip: 410 }
+account-api.js:
+  bytes: { raw: 2562, brotli: 1126, gzip: 1254 }
+async.js:
+  bytes: { raw: 127, brotli: 112 }
+auth-callback.css:
+  bytes: { raw: 383, brotli: 192, gzip: 235 }
+auth-callback.js:
+  bytes: { raw: 1193, brotli: 583, gzip: 700 }
+buy.css:
+  bytes: { raw: 21518, brotli: 3956, gzip: 4441 }
+buy.js:
+  bytes: { raw: 55208, brotli: 17278, gzip: 19960 }
+currency.js:
+  bytes: { raw: 580, brotli: 336, gzip: 375 }
+dialog.js:
+  bytes: { raw: 879, brotli: 397, gzip: 488 }
+editorial-map.css:
+  bytes: { raw: 3946, brotli: 900, gzip: 1086 }
+editorial-map.js:
+  bytes: { raw: 2269, brotli: 815, gzip: 900 }
+events-year-month-entry.css:
+  bytes: { raw: 1589, brotli: 453, gzip: 549 }
+events.js:
+  bytes: { raw: 29 }
+explorer-component.js:
+  bytes: { raw: 23348, brotli: 7758, gzip: 8876 }
+format-date.js:
+  bytes: { raw: 429, brotli: 235, gzip: 267 }
+home.css:
+  bytes: { raw: 6265, brotli: 1239, gzip: 1454 }
+home.js:
+  bytes: { raw: 7465, brotli: 3263, gzip: 3623 }
+kb.css:
+  bytes: { raw: 12524, brotli: 1953, gzip: 2241 }
+lifecycle.js:
+  bytes: { raw: 631, brotli: 296, gzip: 350 }
+load-detail.js:
+  bytes: { raw: 499, brotli: 265, gzip: 314 }
+locale.js:
+  bytes: { raw: 52 }
+map-gestures.js:
+  bytes: { raw: 686, brotli: 303, gzip: 355 }
+map-slug.css:
+  bytes: { raw: 8785, brotli: 1600, gzip: 1857 }
+map-slug.js:
+  bytes: { raw: 77, brotli: 69 }
+map.css:
+  bytes: { raw: 17819, brotli: 3353, gzip: 3820 }
+meetings-slug.css:
+  bytes: { raw: 7000, brotli: 1209, gzip: 1396 }
+news-archive.css:
+  bytes: { raw: 1872, brotli: 439, gzip: 524 }
+news-tags-tag.css:
+  bytes: { raw: 304, brotli: 115, gzip: 150 }
+news-tags.css:
+  bytes: { raw: 655, brotli: 206, gzip: 240 }
+news-year-month-entry.css:
+  bytes: { raw: 5690, brotli: 1151, gzip: 1365 }
+news-year-month.css:
+  bytes: { raw: 1109, brotli: 296, gzip: 362 }
+news-year.css:
+  bytes: { raw: 1785, brotli: 438, gzip: 520 }
+news.css:
+  bytes: { raw: 453, brotli: 149, gzip: 192 }
+opening-hours.js:
+  bytes: { raw: 925, brotli: 485, gzip: 541 }
+page.js:
+  bytes: { raw: 47 }
+parcel-label.js:
+  bytes: { raw: 206, brotli: 159, gzip: 182 }
+parcel-layer.js:
+  bytes: { raw: 5107, brotli: 2085, gzip: 2390 }
+parcel-set-outline.js:
+  bytes: { raw: 42136, brotli: 13591, gzip: 14975 }
+people-slug.css:
+  bytes: { raw: 3841, brotli: 749, gzip: 883 }
+place-availability.js:
+  bytes: { raw: 2316, brotli: 939, gzip: 1098 }
+place-marker-badge.css:
+  bytes: { raw: 1348, brotli: 390, gzip: 490 }
+place-marker-state.js:
+  bytes: { raw: 438, brotli: 241, gzip: 285 }
+prefetch.js:
+  bytes: { raw: 2491, brotli: 964, gzip: 1128 }
+preload-helper.js:
+  bytes: { raw: 1863, brotli: 806, gzip: 941 }
+profile.css:
+  bytes: { raw: 3180, brotli: 747, gzip: 870 }
+responses.js:
+  bytes: { raw: 457, brotli: 294, gzip: 308 }
+reviews-id.css:
+  bytes: { raw: 1459, brotli: 346, gzip: 417 }
+reviews-rules.css:
+  bytes: { raw: 457, brotli: 150, gzip: 187 }
+reviews.css:
+  bytes: { raw: 2177, brotli: 538, gzip: 643 }
+runtime.js:
+  bytes: { raw: 2446, brotli: 1109, gzip: 1304 }
+sarafan-category-slug.css:
+  bytes: { raw: 3369, brotli: 747, gzip: 918 }
+sarafan-category.css:
+  bytes: { raw: 663, brotli: 213, gzip: 251 }
+sarafan.css:
+  bytes: { raw: 1433, brotli: 386, gzip: 451 }
+schema.js:
+  bytes: { raw: 426, brotli: 268, gzip: 299 }
+scheme.css:
+  bytes: { raw: 139, brotli: 91, gzip: 132 }
+search-lazy.js:
+  bytes: { raw: 19193, brotli: 6786, gzip: 7664 }
+session.js:
+  bytes: { raw: 393, brotli: 225, gzip: 267 }
+status-calendar-year-month.css:
+  bytes: { raw: 1204, brotli: 337, gzip: 412 }
+status-calendar-year-month.js:
+  bytes: { raw: 380, brotli: 219, gzip: 290 }
+status-calendar-year.css:
+  bytes: { raw: 5423, brotli: 1038, gzip: 1263 }
+status-calendar-year.js:
+  bytes: { raw: 2828, brotli: 969, gzip: 1118 }
+status-history.css:
+  bytes: { raw: 724, brotli: 201, gzip: 250 }
+status-incidents-year-month-entry.css:
+  bytes: { raw: 513, brotli: 176, gzip: 212 }
+status-service.css:
+  bytes: { raw: 1685, brotli: 345, gzip: 418 }
+status.css:
+  bytes: { raw: 6116, brotli: 1027, gzip: 1193 }
+stories-id.css:
+  bytes: { raw: 654, brotli: 217, gzip: 269 }
+stories.css:
+  bytes: { raw: 909, brotli: 276, gzip: 339 }
+svelte-client.js:
+  bytes: { raw: 1006, brotli: 470, gzip: 550 }
+svelte-reactivity.js:
+  bytes: { raw: 2094, brotli: 865, gzip: 950 }
+svelte.js:
+  bytes: { raw: 61465, brotli: 21120, gzip: 23297 }
+timeline.dom.js:
+  bytes: { raw: 3876, brotli: 1458, gzip: 1695 }
+ukogo-group-kind-offer.css:
+  bytes: { raw: 1607, brotli: 443, gzip: 531 }
+ukogo-owners-owner.css:
+  bytes: { raw: 120, brotli: 104 }
+ukogo.css:
+  bytes: { raw: 392, brotli: 156, gzip: 196 }
+vendor-zod.js:
+  bytes: { raw: 21301, brotli: 6172, gzip: 6757 }
+ymaps3-clusterer.js:
+  bytes: { raw: 5147, brotli: 1780, gzip: 2015 }

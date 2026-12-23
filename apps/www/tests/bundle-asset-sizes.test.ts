@@ -35,10 +35,14 @@ test('reports only compressed variants that exist, keeping the original size', a
   }
 
   expect(formatAssetReport(reports)).toMatchInlineSnapshot(`
-    "file-0.css: { bytes: 110 }
-    file-1.css: { bytes: 110, brotli: 76 }
-    file-2.css: { bytes: 110, gzip: 90 }
-    file-3.css: { bytes: 110, brotli: 76, gzip: 90 }
+    "file-0.css:
+      bytes: { raw: 110 }
+    file-1.css:
+      bytes: { raw: 110, brotli: 76 }
+    file-2.css:
+      bytes: { raw: 110, gzip: 90 }
+    file-3.css:
+      bytes: { raw: 110, brotli: 76, gzip: 90 }
     "
   `);
 });

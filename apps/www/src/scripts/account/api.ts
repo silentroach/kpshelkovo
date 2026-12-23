@@ -1,12 +1,13 @@
 import {
   csrfSchema,
+  grantSchema,
   loginSchema,
   profileSchema,
   sessionSchema
 } from '@shelkovo/api-contracts/responses';
 
 import { cachedIdentity, remember } from './cache';
-import { Changed, Expired, marker } from './session';
+import { Changed, deletionKey, Expired, forget, marker } from './session';
 import type { Account } from './types';
 
 export { cachedIdentity };
@@ -17,10 +18,24 @@ export function checkSession(expected?: string) {
   }
 }
 
-async function request(path: string, signal: AbortSignal, method = 'GET', token?: string) {
+async function request(
+  path: string,
+  signal: AbortSignal,
+  method = 'GET',
+  token?: string,
+  grant?: string
+) {
+  const headers: Record<string, string> = {};
+  if (token) {
+    headers['X-CSRF-Token'] = token;
+  }
+  if (grant) {
+    headers['Content-Type'] = 'application/json';
+  }
   const response = await fetch(`/api/v1/${path}`, {
     method,
-    headers: token ? { 'X-CSRF-Token': token } : undefined,
+    headers,
+    body: grant ? JSON.stringify({ grant }) : undefined,
     referrerPolicy: 'origin',
     redirect: 'error',
     signal: AbortSignal.any([signal, AbortSignal.timeout(15000)])
@@ -31,7 +46,7 @@ async function request(path: string, signal: AbortSignal, method = 'GET', token?
   if (response.status === 403) {
     throw new Changed();
   }
-  if (!response.ok) {
+  if (!response.ok && !(grant && response.status === 400)) {
     throw new Error();
   }
   return response;
@@ -55,10 +70,14 @@ export async function readAccount(
   const data = details ?? sessionSchema.parse(body);
   signal.throwIfAborted();
   checkSession(expected);
+  if (data.pending) {
+    forget();
+    return { name: '', pending: true, csrfToken: details?.csrfToken };
+  }
   const account = {
     name: [data.firstName, data.lastName].filter(Boolean).join(' '),
     avatarId: data.avatarId,
-    email: details?.email,
+    email: details && !details.pending ? details.email : undefined,
     csrfToken: details?.csrfToken
   };
   if (expected) {
@@ -67,9 +86,47 @@ export async function readAccount(
   return account;
 }
 
-export async function login(signal: AbortSignal) {
+export function takeGrant(): string | undefined {
+  try {
+    const value = sessionStorage.getItem(deletionKey);
+    sessionStorage.removeItem(deletionKey);
+    if (value && location.hash === '#security') {
+      return grantSchema.safeParse(value).data ?? 'retry';
+    }
+  } catch {
+    // Без разрешения форму подтверждения не открываем.
+  }
+}
+
+export async function changeDeletion(
+  signal: AbortSignal,
+  token: string,
+  action: 'cancel' | 'confirm',
+  grant?: string
+) {
+  if (action === 'confirm' && !grant) {
+    throw new Changed();
+  }
+  const response = await request(
+    'deletion',
+    signal,
+    action === 'cancel' ? 'DELETE' : 'POST',
+    token,
+    grant
+  );
+  if (response.status === 400) {
+    return 'retry';
+  }
+  if (response.status !== 204) {
+    throw new Error();
+  }
+  return 'done';
+}
+
+export async function login(signal: AbortSignal, verifyToken?: string) {
   const returnTo = location.pathname + location.search + location.hash;
-  const response = await request(`auth/login?${new URLSearchParams({ returnTo })}`, signal, 'POST');
+  const path = verifyToken ? 'deletion/verify' : `auth/login?${new URLSearchParams({ returnTo })}`;
+  const response = await request(path, signal, 'POST', verifyToken);
   const { authorizationUrl } = loginSchema.parse(await response.json());
   const target = new URL(authorizationUrl);
   if (

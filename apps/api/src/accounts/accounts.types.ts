@@ -8,6 +8,7 @@ export interface ProfileFields {
 export interface Account extends ProfileFields {
   readonly id: string;
   readonly version: number;
+  readonly deletionRequestedAt?: Date;
 }
 
 export interface YandexProfile extends ProfileFields {
@@ -21,5 +22,8 @@ export interface AccountClient {
 
 export type AccountRow = Pick<
   typeof import('./accounts.schema.ts').accounts.$inferSelect,
-  keyof Account
->;
+  Exclude<keyof Account, 'deletionRequestedAt'>
+> & {
+  // tx.execute отдаёт timestamptz строкой, select применяет декодер Drizzle.
+  readonly deletionRequestedAt: Date | string | null;
+};

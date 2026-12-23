@@ -1,15 +1,33 @@
 import { registerAs } from '@nestjs/config';
+import type { PoolConfig } from 'pg';
 import { z } from 'zod';
 
-import { secret } from '../secret.ts';
+import { password, secret } from '../secret.ts';
 import type { StorageMode } from '../storage.types.ts';
 
 export const httpConfig = registerAs('http', () => ({ host: process.env.API_HOST ?? '127.0.0.1' }));
 
-export const storageConfig = (mode: StorageMode) =>
-  registerAs('storage', () => ({
-    API_PG_PASSWORD: mode === 'local' ? process.env.API_PG_PASSWORD : secret('api-pg'),
-    API_VALKEY_PASSWORD: mode === 'local' ? process.env.API_VALKEY_PASSWORD : secret('api-valkey')
+export const apiDatabaseConfig = (mode: StorageMode, env: NodeJS.ProcessEnv): PoolConfig => {
+  const local = mode === 'local';
+  const credential = password.safeParse(local ? env.API_PG_PASSWORD : secret('api-pg'));
+  if (!credential.success) {
+    throw new Error('Проверьте пароль PostgreSQL');
+  }
+  return {
+    host: local ? '127.0.0.1' : '/run/postgresql',
+    port: local ? 15432 : 5432,
+    database: 'kps',
+    user: 'api',
+    password: credential.data,
+    max: 2,
+    connectionTimeoutMillis: 1000,
+    query_timeout: 1000
+  };
+};
+
+export const valkeyConfig = (mode: StorageMode, env: NodeJS.ProcessEnv) =>
+  registerAs('valkey', () => ({
+    API_VALKEY_PASSWORD: mode === 'local' ? env.API_VALKEY_PASSWORD : secret('api-valkey')
   }));
 
 const schema = z.object({

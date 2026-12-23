@@ -162,7 +162,7 @@ jobs:
           pnpm --filter @shelkovo/api deploy --legacy --prod --ignore-scripts "$RUNNER_TEMP/api"
           docker build -f apps/api/Dockerfile -t "$IMAGE:$GITHUB_SHA" "$RUNNER_TEMP/api"
 
-      - name: Check API image and migrations
+      - name: Check web API, cleanup worker and migrations
         run: bash ops/api/check-image.sh "$IMAGE:$GITHUB_SHA"
 
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4

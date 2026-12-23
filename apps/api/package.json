@@ -23,6 +23,7 @@
     "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^12.0.0",
     "@nestjs/platform-fastify": "^12.0.0",
+    "@nestjs/schedule": "^12.0.4",
     "@shelkovo/api-contracts": "workspace:*",
     "cookie": "2.0.2",
     "drizzle-orm": "^0.45.4",

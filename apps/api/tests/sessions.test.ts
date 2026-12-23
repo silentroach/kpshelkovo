@@ -43,6 +43,12 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')('сессии в лока�
 
   afterAll(() => redis?.disconnect());
 
+  test('одно разрешение можно использовать ровно один раз', async () => {
+    const grant = await sessions.grant('binding');
+    const consume = () => sessions.consumeGrant('binding', grant);
+    expect((await Promise.all([consume(), consume()])).sort()).toEqual([false, true]);
+  });
+
   test('два входа выдают независимые секреты и отдельные ключи', async ({ onTestFinished }) => {
     const first = await sessions.issue('a', 0);
     onTestFinished(async () => {

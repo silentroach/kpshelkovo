@@ -174,6 +174,57 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')('аккаунты в ло�
     expect(rows[2].userAgent).toBeNull();
   });
 
+  test('отмена меняет версию, повторный запрос получает новые сутки', async () => {
+    const profile = { yandexId: nextId() };
+    const { account } = await login(profile);
+    const { id } = account;
+    expect(await store.verifyDeletion(account, client, profile.yandexId)).toBe(true);
+    const request = () => store.changeDeletion(account, client, 'request');
+    expect(await request()).toBe(2);
+    expect(await request()).toBeUndefined();
+    const [requested] = await db
+      .update(accounts)
+      .set({ deletionRequestedAt: sql`now() - interval '26 hours'` })
+      .where(eq(accounts.id, id))
+      .returning({ at: accounts.deletionRequestedAt });
+    const pending = (await login({ ...profile, firstName: 'Другое имя' })).account;
+    expect(pending.firstName).toBe('Другое имя');
+    expect(pending.deletionRequestedAt).toEqual(requested.at);
+    const cancel = () => store.changeDeletion(pending, client, 'cancel');
+    expect((await Promise.all([cancel(), cancel()])).sort()).toEqual([3, undefined]);
+    const restored = (await login(profile)).account;
+    expect(restored.deletionRequestedAt).toBeUndefined();
+    expect(await store.changeDeletion(restored, client, 'request')).toBe(4);
+    expect(await cancel()).toBeUndefined();
+    expect((await events(id)).map((row) => row.kind).filter((kind) => kind.startsWith('deletion')))
+      .toMatchInlineSnapshot(`
+      [
+        "deletion_verified",
+        "deletion_requested",
+        "deletion_requested",
+        "deletion_cancelled",
+      ]
+    `);
+    const other = (await login({ yandexId: nextId() })).account;
+    const rollback = new Error('rollback');
+    await expect(
+      db.transaction(async (tx) => {
+        await tx.execute(sql`select * from app.cleanup()`);
+        const history = (key: string) =>
+          tx.select().from(securityEvents).where(eq(securityEvents.accountId, key));
+        expect(await history(id)).not.toHaveLength(0);
+        await tx
+          .update(accounts)
+          .set({ deletionRequestedAt: sql`now() - interval '24 hours'` })
+          .where(eq(accounts.id, id));
+        await tx.execute(sql`select * from app.cleanup()`);
+        expect(await history(id)).toHaveLength(0);
+        expect(await history(other.id)).toHaveLength(2);
+        throw rollback;
+      })
+    ).rejects.toBe(rollback);
+  });
+
   test('каждое событие истекает через 90 суток независимо от новых входов', async () => {
     const yandexId = nextId();
     const { account } = await login({ yandexId });
@@ -191,7 +242,7 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')('аккаунты в ло�
           .update(securityEvents)
           .set({ occurredAt: sql`now() - interval '2159 hours'` })
           .where(eq(securityEvents.id, firstLogin.id));
-        await new AccountsRepository(tx).deleteExpiredEvents();
+        await tx.execute(sql`select * from app.cleanup()`);
         const rows = await tx
           .select()
           .from(securityEvents)

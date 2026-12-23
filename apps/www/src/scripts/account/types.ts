@@ -4,6 +4,7 @@ export interface Identity {
 }
 
 export interface Account extends Identity {
+  readonly pending?: boolean;
   readonly email?: string;
   readonly csrfToken?: string;
 }
@@ -16,4 +17,5 @@ export interface AccountState {
   expected?: string;
   account?: Account;
   notice?: string;
+  grant?: string;
 }

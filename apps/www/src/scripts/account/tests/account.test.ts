@@ -3,7 +3,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { remember } from '../cache';
-import { cacheKey, expire, marker } from '../session';
+import { cacheKey, deletionKey, expire, marker } from '../session';
 import { renderIdentity } from '../view';
 
 const request = vi.fn<typeof fetch>();
@@ -106,6 +106,108 @@ it('при отмене подтверждения не отправляет к�
   await vi.waitFor(() => expect(document.querySelector('#account-notice[open]')).toBeTruthy());
   expect(document.querySelector('[data-logout-all]:disabled')).toBeNull();
   expect(request).toHaveBeenCalledTimes(2);
+});
+
+it('пока удаление можно отменить, скрывает профиль на прямой ссылке и при возврате', async () => {
+  remember('marker01', { name: 'Иван' });
+  request.mockResolvedValueOnce(Response.json({ pending: true, csrfToken: 'token' }));
+  history.replaceState(null, '', '/profile/#security');
+  await openPage(`<main id="account-page">
+    <div data-signed><section data-panel="security"></section></div>
+    <section data-pending hidden><button data-deletion="cancel"></button></section>
+  </main>`);
+  expect(sessionStorage.getItem(cacheKey)).toBeNull();
+  history.replaceState(null, '', '/profile/');
+  window.dispatchEvent(new PopStateEvent('popstate'));
+  expect(document.querySelector('[data-signed][hidden]')).toBeTruthy();
+  expect(document.querySelector('[data-pending]:not([hidden])')).toBeTruthy();
+  request.mockResolvedValueOnce(new Response(null, { status: 503 }));
+  click('[data-deletion="cancel"]');
+  await vi.waitFor(() => expect(document.querySelector('#account-notice[open]')).toBeTruthy());
+  expect(request).toHaveBeenCalledTimes(2);
+  expect(request).toHaveBeenLastCalledWith(
+    '/api/v1/deletion',
+    expect.objectContaining({ method: 'DELETE' })
+  );
+});
+
+it('перед переходом в Яндекс предлагает оставить аккаунт и ждёт согласия', async () => {
+  request.mockResolvedValueOnce(Response.json({ csrfToken: 'token' }));
+  await openPage(`<main id="account-page"><button data-start-deletion></button></main>
+    <dialog id="account-deletion-start"><div class="content"><form method="dialog">
+      <button type="submit"></button><button type="button" data-deletion="verify"></button>
+    </form></div></dialog>`);
+  click('[data-start-deletion]');
+  expect(document.activeElement).toBe(document.querySelector('button[type="submit"]'));
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it('после подтверждения открывает ограниченный сеанс, после отмены — профиль без диалога', async () => {
+  const grant = 'x'.repeat(43);
+  history.replaceState(null, '', '/profile/#security');
+  sessionStorage.setItem(deletionKey, grant);
+  request.mockResolvedValueOnce(Response.json({ csrfToken: 'token' }));
+  await openPage(`<main id="account-page"><div data-unsigned hidden></div>
+    <div data-signed><section data-panel="profile"></section></div>
+    <section data-pending hidden><button data-deletion="cancel"></button></section></main>
+    <dialog id="account-deletion"><button data-deletion="confirm"></button></dialog>`);
+  expect(document.querySelector('#account-deletion[open]')).toBeTruthy();
+  expect(sessionStorage.getItem(deletionKey)).toBeNull();
+  expect(request).toHaveBeenCalledTimes(1);
+  request
+    .mockImplementationOnce(async () => {
+      document.cookie = '__Host-sm=marker02; Secure; Path=/';
+      return new Response(null, { status: 204 });
+    })
+    .mockResolvedValueOnce(Response.json({ pending: true, csrfToken: 'limited' }));
+  click('[data-deletion="confirm"]');
+  await vi.waitFor(() =>
+    expect(document.querySelector('[data-pending]:not([hidden])')).toBeTruthy()
+  );
+  expect(document.querySelector('[data-unsigned][hidden]')).toBeTruthy();
+  expect(request).toHaveBeenNthCalledWith(
+    2,
+    '/api/v1/deletion',
+    expect.objectContaining({ method: 'POST', body: JSON.stringify({ grant }) })
+  );
+  expect(sessionStorage.getItem(cacheKey)).toBeNull();
+  request
+    .mockImplementationOnce(async () => {
+      document.cookie = '__Host-sm=marker03; Secure; Path=/';
+      return new Response(null, { status: 204 });
+    })
+    .mockResolvedValueOnce(Response.json({ csrfToken: 'restored' }));
+  click('[data-deletion="cancel"]');
+  await vi.waitFor(() =>
+    expect(
+      document.querySelector('[data-signed]:not([hidden]) [data-panel="profile"]:not([hidden])')
+    ).toBeTruthy()
+  );
+  expect(location.hash).toBe('');
+  expect(document.querySelector('[data-pending]:not([hidden]),dialog[open]')).toBeNull();
+  expect(request).toHaveBeenNthCalledWith(
+    4,
+    '/api/v1/deletion',
+    expect.objectContaining({ method: 'DELETE', headers: { 'X-CSRF-Token': 'limited' } })
+  );
+});
+
+it('при устаревшем подтверждении оставляет проверку доступной и не повторяет отправку', async () => {
+  history.replaceState(null, '', '/profile/#security');
+  sessionStorage.setItem(deletionKey, 'x'.repeat(43));
+  request
+    .mockResolvedValueOnce(Response.json({ csrfToken: 'token' }))
+    .mockResolvedValueOnce(new Response(null, { status: 400 }));
+  await openPage(`<main id="account-page"><div data-signed hidden><button data-start-deletion></button></div></main>
+    <dialog id="account-deletion"><button data-deletion="confirm"></button></dialog>`);
+  click('[data-deletion="confirm"]');
+  await vi.waitFor(() => expect(document.querySelector('#account-notice[open]')).toBeTruthy());
+  const verify = document.querySelector<HTMLButtonElement>(
+    '[data-signed]:not([hidden]) [data-start-deletion]'
+  );
+  expect(verify?.disabled).toBe(false);
+  expect(request).toHaveBeenCalledTimes(2);
+  expect(marker()).toBe('marker01');
 });
 
 it('выходит на публичной странице без перехода и не запрашивает сессию после выхода', async () => {

@@ -40,8 +40,21 @@ mkdir -p docker
   {
     echo "POSTGRES_PASSWORD=$(openssl rand -hex 32)"
     echo "MIGRATOR_PASSWORD=$(openssl rand -hex 32)"
+    echo "WORKER_PASSWORD=$(openssl rand -hex 32)"
   } > docker/.env
 )
+```
+
+Для существующего тома без роли `worker` один раз выполните в `apps/api`:
+
+```sh
+grep -q '^WORKER_PASSWORD=' docker/.env || echo "WORKER_PASSWORD=$(openssl rand -hex 32)" >> docker/.env
+pnpm storage up -d --wait
+pnpm storage exec -T postgres psql -X -v ON_ERROR_STOP=1 -U postgres -d kps <<'SQL'
+\getenv password WORKER_PASSWORD
+create role worker login password :'password';
+grant connect on database kps to worker;
+SQL
 ```
 
 Оба файла игнорируются Git. Приложение читает только корневой `.env`. Пользователи с доступом
@@ -107,6 +120,11 @@ curl -i http://127.0.0.1:3000/api/health/ready
   и CSRF-токен. Храните токен в памяти страницы. При `403` старую форму повторно не отправляйте.
 - `DELETE session` завершает текущую сессию, `DELETE session?all=true` — все, включая текущую.
   Ответ `401` означает отсутствие действующей сессии, `503` — временную ошибку хранилища.
+- `POST deletion/verify` начинает повторную проверку Яндекс ID. После возврата и явного
+  подтверждения `POST deletion` принимает одноразовое разрешение `grant` в JSON.
+  Ответ `204` заменяет сеанс ограниченным: доступны статус, выход и `DELETE deletion`
+  для отмены. При отмене `204` снова заменяет сеанс. После каждой замены запросите
+  `GET profile` для получения актуального состояния и нового CSRF-токена.
 
 ## Проверка образа
 
