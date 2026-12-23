@@ -97,9 +97,9 @@
       "sourceType": "github"
     },
     "mex": {
-      "commit": "4427784c20162ec911b97d97718e7b5b5c90bfe2",
-      "computedHash": "1d44502844375ab36687dbbd201776a5b864e4cb7cb25332ad0b8d8e8a278554",
-      "ref": "4427784c20162ec911b97d97718e7b5b5c90bfe2",
+      "commit": "c96be096043d679f089f2e6d8ab0ba9f35476682",
+      "computedHash": "714267b98dd5cbe3aba0fa3a6eea6487b4de7f29c7faaf3cecb172e0b9331301",
+      "ref": "c96be096043d679f089f2e6d8ab0ba9f35476682",
       "skillPath": "standalone/mex/SKILL.md",
       "source": "evilmartians/martian-explainer",
       "sourceType": "github"
