@@ -165,7 +165,7 @@ test('search input focus highlights the dialog without an underline', async () =
   await page.close();
 });
 
-test('#154 search result highlighting', async () => {
+test.each(['тариф', 'калькулятор тарифа'])('#154 search result highlighting: %s', async (query) => {
   const page = await browser.newPage({
     viewport: { width: 1280, height: 800 }
   });
@@ -173,19 +173,24 @@ test('#154 search result highlighting', async () => {
   await page.goto(baseURL, { waitUntil: 'domcontentloaded' });
   await page.locator('[data-search-trigger]').first().click();
   const searchDialog = page.locator('dialog[data-search-state]');
-  await searchDialog
-    .getByRole('searchbox', { name: 'Что найти на сайте' })
-    .fill('калькулятор тарифа');
+  await searchDialog.getByRole('searchbox', { name: 'Что найти на сайте' }).fill(query);
   await expectPage(searchDialog).toHaveAttribute('data-search-state', 'results');
 
   const result = searchDialog.locator('[data-search-result][href^="/815/regulation/"]').first();
+  const links = searchDialog.locator('[data-search-result]');
+  while ((await result.count()) === 0) {
+    const count = await links.count();
+    await links.last().scrollIntoViewIfNeeded();
+    await expectPage(links.nth(count)).toBeAttached();
+  }
+
   const href = await result.getAttribute('href');
   if (!href) {
     throw new Error('Expected regulation search result URL');
   }
   const target = new URL(href, baseURL);
 
-  expect(target.searchParams.getAll(SEARCH_HIGHLIGHT_PARAM)).toEqual(['калькулятор', 'тарифа']);
+  expect(target.searchParams.getAll(SEARCH_HIGHLIGHT_PARAM)).toEqual(query.split(' '));
   expect(target.hash).not.toBe('');
 
   await result.click();
