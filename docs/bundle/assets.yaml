@@ -1,7 +1,7 @@
 - file: static/AccountControls.astro_astro_type_script_index_0_lang.XXXXXXXX.js
-  bytes: 6396
-  brotli: 2321
-  gzip: 2667
+  bytes: 6403
+  brotli: 2328
+  gzip: 2675
 - file: static/BaseLayout.XXXXXXXX.css
   bytes: 68558
   brotli: 10970
@@ -44,8 +44,8 @@
   gzip: 1578
 - file: static/Details.XXXXXXXX.js
   bytes: 13233
-  brotli: 4867
-  gzip: 5675
+  brotli: 4864
+  gzip: 5674
 - file: static/Dialog.astro_astro_type_script_index_0_lang.XXXXXXXX.js
   bytes: 53
 - file: static/DifferencesToggle.XXXXXXXX.css
@@ -206,14 +206,10 @@
   bytes: 1589
   brotli: 453
   gzip: 549
-- file: static/api-2.XXXXXXXX.js
-  bytes: 51134
-  brotli: 12960
-  gzip: 14487
 - file: static/api.XXXXXXXX.js
-  bytes: 38520
-  brotli: 11039
-  gzip: 12346
+  bytes: 2149
+  brotli: 987
+  gzip: 1110
 - file: static/async.XXXXXXXX.js
   bytes: 133
   brotli: 113
@@ -407,9 +403,9 @@
   bytes: 120
   brotli: 104
 - file: static/index.astro_astro_type_script_index_0_lang-2.XXXXXXXX.js
-  bytes: 55004
-  brotli: 17207
-  gzip: 19863
+  bytes: 55222
+  brotli: 17260
+  gzip: 19967
 - file: static/index.astro_astro_type_script_index_0_lang-3.XXXXXXXX.js
   bytes: 7465
   brotli: 3263
@@ -427,9 +423,9 @@
   brotli: 411
   gzip: 500
 - file: static/index.astro_astro_type_script_index_0_lang-7.XXXXXXXX.js
-  bytes: 1999
-  brotli: 873
-  gzip: 1015
+  bytes: 1003
+  brotli: 492
+  gzip: 601
 - file: static/index.astro_astro_type_script_index_0_lang-8.XXXXXXXX.js
   bytes: 77
   brotli: 69
@@ -517,3 +513,7 @@
   bytes: 3913
   brotli: 1489
   gzip: 1717
+- file: static/vendor-zod.XXXXXXXX.js
+  bytes: 19098
+  brotli: 5682
+  gzip: 6199

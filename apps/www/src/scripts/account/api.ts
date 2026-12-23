@@ -70,18 +70,30 @@ export async function readAccount(
 export async function login(signal: AbortSignal) {
   const returnTo = location.pathname + location.search + location.hash;
   const response = await request(`auth/login?${new URLSearchParams({ returnTo })}`, signal, 'POST');
-  return loginSchema.parse(await response.json()).authorizationUrl;
+  const { authorizationUrl } = loginSchema.parse(await response.json());
+  const target = new URL(authorizationUrl);
+  if (
+    target.origin !== 'https://oauth.yandex.ru' ||
+    target.pathname !== '/authorize' ||
+    target.username ||
+    target.password
+  ) {
+    throw new Error('Invalid authorization URL');
+  }
+  return target.href;
 }
 
 export async function logout(all: boolean, signal: AbortSignal, expected?: string, token?: string) {
   checkSession(expected);
-  if (!token) {
+  let source: unknown = { csrfToken: token };
+  if (!all && token === undefined) {
     const response = await request('session/csrf', signal);
-    token = csrfSchema.parse(await response.json()).csrfToken;
+    source = await response.json();
   }
+  const { csrfToken } = csrfSchema.parse(source);
   signal.throwIfAborted();
   checkSession(expected);
-  const result = await request(all ? 'session?all=true' : 'session', signal, 'DELETE', token);
+  const result = await request(all ? 'session?all=true' : 'session', signal, 'DELETE', csrfToken);
   if (result.status !== 204) {
     throw new Error();
   }

@@ -99,6 +99,19 @@ export default defineConfig({
       // Keep processed scripts external so CSP does not need broad inline JS.
       assetsInlineLimit: 0
     },
+    environments: {
+      client: {
+        build: {
+          rolldownOptions: {
+            output: {
+              codeSplitting: {
+                groups: [{ name: 'vendor-zod', test: /\/node_modules\/zod\// }]
+              }
+            }
+          }
+        }
+      }
+    },
     server: {
       strictPort: true
     },

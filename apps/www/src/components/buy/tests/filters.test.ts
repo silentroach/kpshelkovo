@@ -139,6 +139,19 @@ it.each(['priceFrom', 'priceTo', 'areaFrom', 'areaTo', 'unitTo'] as const)(
   }
 );
 
+it('reports invalid fields before reversed ranges and keeps valid bounds in links', () => {
+  const filters = read('priceFrom=2&priceTo=0&areaFrom=10,5&areaTo=10');
+  filters.unitTo = '1e3';
+  filters.priceFrom = '2,0';
+  expect(selectRows([], filters).error).toMatch(/целых рублях/);
+  filters.priceFrom = '2';
+  expect(selectRows([], filters).error).toMatch(/цену сотки/);
+  expect(writeFilters(filters).toString()).toBe('priceFrom=2&priceTo=0&areaFrom=10%2C5&areaTo=10');
+  filters.unitTo = ' ';
+  expect(selectRows([], filters).error).toMatch(/Минимальная цена/);
+  expect(partCounts([row(1, 2)], filters).all).toBe(0);
+});
+
 it('includes both ruble limits and reports a one-ruble overrun', () => {
   const filters = defaultFilters();
   filters.priceFrom = '7 000 000';

@@ -1,4 +1,5 @@
 import { createNumberFormatterRu } from '@shelkovo/format';
+import * as z from 'zod/mini';
 
 import { parseNumberField } from '@/components/number-field';
 import {
@@ -58,30 +59,39 @@ const bounds = ['priceFrom', 'priceTo', 'areaFrom', 'areaTo', 'unitTo'] as const
 export const isPrice = (key: Bound) => key === 'priceFrom' || key === 'priceTo';
 export const formatRubles = createNumberFormatterRu({ useGrouping: 'always' });
 
+const price = z.optional(z.number('Укажите цену участка в целых рублях, не меньше нуля.'));
+const area = z.optional(z.number('Укажите площадь участка числом в сотках.'));
+const ordered = (from?: number, to?: number) =>
+  from === undefined || to === undefined || from <= to;
+const boundsSchema = z
+  .strictObject({
+    priceFrom: price,
+    priceTo: price,
+    areaFrom: area,
+    areaTo: area,
+    unitTo: z.optional(z.number('Проверьте цену сотки в разделе «Ещё фильтры».'))
+  })
+  .check(
+    z.refine(
+      ({ priceFrom, priceTo }) => ordered(priceFrom, priceTo),
+      'Минимальная цена не может быть выше максимальной.'
+    ),
+    z.refine(
+      ({ areaFrom, areaTo }) => ordered(areaFrom, areaTo),
+      'Минимальная площадь не может быть больше максимальной.'
+    )
+  );
+
 const parseBounds = (filters: Filters) => {
-  const values: Partial<Record<Bound, number>> = {};
+  const values: Partial<Record<Bound, number | string>> = {};
   for (const key of bounds) {
     const field = parseNumberField(filters[key], isPrice(key));
-    if (field.kind === 'invalid') {
-      if (key === 'unitTo') {
-        return 'Проверьте цену сотки в разделе «Ещё фильтры».';
-      }
-      return isPrice(key)
-        ? 'Укажите цену участка в целых рублях, не меньше нуля.'
-        : 'Укажите площадь участка числом в сотках.';
-    }
-    if (field.kind === 'value') {
-      values[key] = field.value;
+    if (field.kind !== 'empty') {
+      values[key] = field.kind === 'value' ? field.value : filters[key];
     }
   }
-  const { priceFrom, priceTo, areaFrom, areaTo } = values;
-  if (priceFrom !== undefined && priceTo !== undefined && priceFrom > priceTo) {
-    return 'Минимальная цена не может быть выше максимальной.';
-  }
-  if (areaFrom !== undefined && areaTo !== undefined && areaFrom > areaTo) {
-    return 'Минимальная площадь не может быть больше максимальной.';
-  }
-  return values;
+  const result = boundsSchema.safeParse(values);
+  return result.success ? result.data : result.error.issues[0]!.message;
 };
 
 export const availableFeatures = (rows: readonly BuySummary[]) =>

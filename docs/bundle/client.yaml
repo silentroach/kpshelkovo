@@ -204,48 +204,11 @@ static/TelegramWidgetScript.astro_astro_type_script_index_0_lang.XXXXXXXX.js:
     rendered: 1099
 static/api.XXXXXXXX.js:
   apps/www/src/scripts/account/api.ts:
-    rendered: 1970
+    rendered: 2223
   apps/www/src/scripts/account/cache.ts:
-    rendered: 668
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/errors.js:
-    rendered: 1525
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/parse.js:
-    rendered: 799
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/schemas.js:
-    rendered: 23743
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/json-schema-processors.js:
-    rendered: 13332
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/memoizer.js:
-    rendered: 6409
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/registries.js:
-    rendered: 1215
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/to-json-schema.js:
-    rendered: 15576
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/en.js:
-    rendered: 3881
-  packages/api-contracts/src/index.ts:
-    rendered: 761
-static/api-2.XXXXXXXX.js:
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/api.js:
-    rendered: 10247
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/checks.js:
-    rendered: 8903
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/core.js:
-    rendered: 3019
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/doc.js:
-    rendered: 978
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/errors.js:
-    rendered: 3425
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/parse.js:
-    rendered: 5426
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js:
-    rendered: 3818
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:
-    rendered: 40997
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js:
-    rendered: 15470
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/versions.js:
-    rendered: 126
+    rendered: 667
+  packages/api-contracts/src/responses.ts:
+    rendered: 480
 static/async.XXXXXXXX.js:
   node_modules/.pnpm/svelte@5.61.1/node_modules/svelte/src/internal/disclose-version.js:
     rendered: 203
@@ -566,7 +529,7 @@ static/index.astro_astro_type_script_index_0_lang-2.XXXXXXXX.js:
   apps/www/src/components/buy/Filters.svelte?svelte&type=style&lang.css:
     rendered: 0
   apps/www/src/components/buy/filters.ts:
-    rendered: 8553
+    rendered: 8787
   apps/www/src/components/buy/format.ts:
     rendered: 950
   apps/www/src/components/buy/hydrate.ts:
@@ -645,9 +608,9 @@ static/index.astro_astro_type_script_index_0_lang-7.XXXXXXXX.js:
   apps/www/src/pages/auth/callback/index.astro?astro&type=script&index=0&lang.ts:
     rendered: 0
   apps/www/src/scripts/auth-callback.ts:
-    rendered: 1357
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/mini/schemas.js:
-    rendered: 1877
+    rendered: 1345
+  packages/api-contracts/src/callback.ts:
+    rendered: 138
 static/index.astro_astro_type_script_index_0_lang-8.XXXXXXXX.js:
   apps/www/src/pages/map/[slug]/index.astro?astro&type=script&index=0&lang.ts:
     rendered: 124
@@ -737,3 +700,24 @@ static/schema.XXXXXXXX.js:
 static/timeline.dom.XXXXXXXX.js:
   apps/www/src/lib/status/timeline.dom.ts:
     rendered: 5825
+static/vendor-zod.XXXXXXXX.js:
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/api.js:
+    rendered: 1120
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/checks.js:
+    rendered: 1575
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/core.js:
+    rendered: 2844
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/errors.js:
+    rendered: 1429
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/parse.js:
+    rendered: 2412
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js:
+    rendered: 173
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:
+    rendered: 14679
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js:
+    rendered: 9232
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/versions.js:
+    rendered: 126
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/mini/schemas.js:
+    rendered: 3362

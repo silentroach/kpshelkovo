@@ -1,11 +1,11 @@
-import { z } from 'zod';
+import * as z from 'zod/mini';
 
 import { cacheKey } from './session';
 import type { Identity } from './types';
 
 const entry = z.strictObject({
   name: z.string(),
-  avatarId: z.string().optional(),
+  avatarId: z.optional(z.string()),
   marker: z.string(),
   received: z.number()
 });

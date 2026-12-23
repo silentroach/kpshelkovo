@@ -29,12 +29,25 @@ afterEach(() => {
 it('не продлевает срок кеша и читает шапку заново ровно через 15 минут', async () => {
   vi.useFakeTimers();
   remember(current, { name: 'Иван' });
+  expect(cachedIdentity(current)).toEqual({ name: 'Иван', avatarId: undefined });
   vi.advanceTimersByTime(899999);
   expect((await readAccount(false, signal, current)).name).toBe('Иван');
   expect(request).not.toHaveBeenCalled();
   vi.advanceTimersByTime(1);
   request.mockResolvedValue(Response.json({ firstName: 'Пётр' }));
   expect((await readAccount(false, signal, current)).name).toBe('Пётр');
+});
+
+it.each([
+  '{',
+  JSON.stringify({ marker: current, received: 1001, name: 'Иван' }),
+  JSON.stringify({ marker: current, received: '1000', name: 'Иван' }),
+  JSON.stringify({ marker: current, received: 1000, name: 'Иван', avatarId: 42 }),
+  JSON.stringify({ marker: current, received: 1000, name: 'Иван', email: 'mail@example.org' })
+])('игнорирует недопустимую запись кеша %s', (value) => {
+  vi.useFakeTimers({ now: 1000 });
+  sessionStorage.setItem(cacheKey, value);
+  expect(cachedIdentity(current)).toBeUndefined();
 });
 
 it('профиль всегда свежий, а в кеше нет почты и токена', async () => {
@@ -86,14 +99,44 @@ it('отличает истёкший сеанс от сбоя связи', asyn
 
 it('передаёт адрес возврата вместе с параметрами и разделом', async () => {
   history.replaceState(null, '', '/profile/?next=1#security');
-  request.mockResolvedValue(
-    Response.json({ authorizationUrl: 'https://oauth.yandex.ru/authorize' })
-  );
-  await login(signal);
+  const authorizationUrl = 'https://oauth.yandex.ru/authorize?state=test';
+  request.mockResolvedValue(Response.json({ authorizationUrl }));
+  await expect(login(signal)).resolves.toBe(authorizationUrl);
   expect(request).toHaveBeenCalledWith(
     '/api/v1/auth/login?returnTo=%2Fprofile%2F%3Fnext%3D1%23security',
-    expect.objectContaining({ method: 'POST' })
+    expect.objectContaining({ method: 'POST', redirect: 'error' })
   );
+});
+
+it.each(
+  [
+    'http://oauth.yandex.ru/authorize',
+    'https://oauth.yandex.ru.example.org/authorize',
+    'https://oauth.yandex.ru:444/authorize',
+    'https://oauth.yandex.ru/other',
+    'https://user@oauth.yandex.ru/authorize',
+    'https://:password@oauth.yandex.ru/authorize',
+    ['https://oauth.yandex.ru/authorize']
+  ].map((authorizationUrl) => ({ authorizationUrl }))
+)('отклоняет адрес входа $authorizationUrl', async (body) => {
+  request.mockResolvedValue(Response.json(body));
+  await expect(login(signal)).rejects.toThrow();
+});
+
+it.each([{}, { csrfToken: '' }, { csrfToken: 42 }])(
+  'отклоняет профиль и ответ session/csrf без токена: %j',
+  async (body) => {
+    request.mockImplementation(async () => Response.json(body));
+    await expect(readAccount(true, signal, current)).rejects.toThrow();
+    await expect(logout(false, signal, current)).rejects.toThrow();
+    expect(request.mock.calls.map(([, options]) => options?.method)).toEqual(['GET', 'GET']);
+  }
+);
+
+it.each([undefined, ''])('не подменяет токен профиля при выходе везде: %s', async (token) => {
+  request.mockResolvedValue(Response.json({ csrfToken: 'another' }));
+  await expect(logout(true, signal, current, token)).rejects.toThrow();
+  expect(request).not.toHaveBeenCalled();
 });
 
 it('отменяет выход, если аккаунт сменился при получении токена', async () => {
