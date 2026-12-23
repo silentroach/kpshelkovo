@@ -1,0 +1,26 @@
+{
+	admin off
+	auto_https disable_redirects
+	skip_install_trust
+	log {
+		exclude http.log.error
+	}
+}
+
+kpshelkovo.test {
+	tls internal
+
+	route {
+		@external not remote_ip 127.0.0.1 ::1
+		abort @external
+		respond /api/health/* 404
+		reverse_proxy /api/* 127.0.0.1:3000
+
+		# Параметры OAuth читает только браузер. Не передаём их dev-серверу.
+		rewrite /auth/callback/ /auth/callback/?
+		header /auth/callback/ Referrer-Policy no-referrer
+		reverse_proxy 127.0.0.1:4321 {
+			header_up -Referer
+		}
+	}
+}

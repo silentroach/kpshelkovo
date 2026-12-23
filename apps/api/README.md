@@ -16,7 +16,11 @@ Docker, серверные секреты и хранилища для этог�
 ## Локальный запуск с PostgreSQL и Valkey
 
 После сборки выше остановите обычный API. Для этого режима нужны Docker с Compose и OpenSSL.
-Из корня перейдите в `apps/api`. Один раз создайте два файла с разными случайными паролями:
+Если у вас уже есть `apps/api/.env`, перенесите `API_PG_PASSWORD` и `API_VALKEY_PASSWORD`
+в корневой `.env`, сохранив остальные строки. Оставьте `apps/api/docker/.env` на месте.
+Для существующих томов нужны прежние пароли. После переноса пропустите генерацию и перейдите в `apps/api`.
+
+Для новой установки один раз выполните из корня:
 
 ```sh
 cd apps/api
@@ -24,10 +28,15 @@ mkdir -p docker
 (
   set -eC
   umask 077
+  if grep -qE '^API_(PG|VALKEY)_PASSWORD=' ../../.env 2>/dev/null || test -e docker/.env; then
+    echo 'Сначала проверьте существующие пароли'
+    exit 1
+  fi
   {
+    echo
     echo "API_PG_PASSWORD=$(openssl rand -hex 32)"
     echo "API_VALKEY_PASSWORD=$(openssl rand -hex 32)"
-  } > .env
+  } >> ../../.env
   {
     echo "POSTGRES_PASSWORD=$(openssl rand -hex 32)"
     echo "MIGRATOR_PASSWORD=$(openssl rand -hex 32)"
@@ -35,9 +44,9 @@ mkdir -p docker
 )
 ```
 
-Оба файла игнорируются Git. Приложение читает только `.env`. Пользователи с доступом
+Оба файла игнорируются Git. Приложение читает только корневой `.env`. Пользователи с доступом
 к Docker видят пароли в окружении контейнеров. Не публикуйте вывод `docker inspect`
-и `docker compose config`. Используйте только вымышленные данные.
+и `docker compose config`. Для автотестов используйте только вымышленные данные.
 
 ```sh
 pnpm storage up -d --wait
@@ -76,11 +85,12 @@ curl -i http://127.0.0.1:3000/api/health/ready
 портах и имитируют ответы Яндекса. Они пишут тестовые данные в локальные хранилища.
 Без переменной `RUN_STORAGE_TESTS` Docker для тестов не нужен.
 
-Для запуска модуля с `pnpm start:local` в локальном `.env` нужны `API_YANDEX_ENABLED=true`,
+Для запуска модуля с `pnpm start:local` в корневом `.env` нужны `API_YANDEX_ENABLED=true`,
 `API_SITE_ORIGIN` (HTTPS origin без пути и завершающего слеша), `API_YANDEX_CLIENT_ID`
 и `API_YANDEX_CLIENT_SECRET`. Сам API слушает HTTP на loopback, поэтому браузеру для
 защищённых cookie нужен локальный HTTPS-вход. [Параметры Яндекс ID](/apps/api/yandex.md).
-До решения о запуске не подключайте реальные аккаунты. На VPS перед включением нужно отдельно
+До решения о запуске вход вручную проверяет только владелец со своим аккаунтом в
+[локальном окружении](/docs/development.md#локальный-вход-через-яндекс-id). На VPS перед включением нужно отдельно
 настроить секреты, маршрутизацию, исключить параметры callback из журналов и выдать Valkey
 права `~as:* ~aa:* +ping +get +set +del +getdel +pexpireat` (локальный `+pttl` нужен тестам).
 

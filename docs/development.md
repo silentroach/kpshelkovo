@@ -57,6 +57,97 @@ pnpm agents:setup
 
 Запускай команду из корня checkout. Она проверяет состав и хеши внешних скиллов. OpenCode читает скиллы из общего каталога `.agents/skills/`. Он доступен и другим агентам с поддержкой этого каталога. Для штатной интеграции Codex требуется отдельно подключить этот инструмент.
 
+## Локальный вход через Яндекс ID
+
+Из корня запускайте `pnpm dev:full`. Открывайте [локальный сайт](https://kpshelkovo.test).
+Для правки обычных страниц достаточно `pnpm dev` и `http://localhost:4321`.
+
+### Первая настройка на macOS
+
+1. Установите зависимости проекта и Caddy 2. Запустите Docker с Compose. На машине с Colima
+   достаточно `colima start`. Убедитесь, что имя `kpshelkovo.test` указывает на `127.0.0.1`.
+   Если имя ещё не настроено, добавьте в `/etc/hosts` строку `127.0.0.1 kpshelkovo.test`.
+2. Подготовьте [пароли хранилищ](/apps/api/README.md#локальный-запуск-с-postgresql-и-valkey).
+   Существующие пароли приложения перенесите в корневой `.env`. Пароли администратора
+   и мигратора оставьте в `apps/api/docker/.env`.
+3. Создайте [отдельное приложение Яндекс ID](/apps/api/yandex.md) для разработки.
+   Единственный Redirect URI: `https://kpshelkovo.test/auth/callback/`. В корневом `.env`
+   заполните настройки ниже. Секрет храните локально, без префикса `PUBLIC_`.
+
+```dotenv
+API_YANDEX_ENABLED=true
+API_SITE_ORIGIN=https://kpshelkovo.test
+API_YANDEX_CLIENT_ID=
+API_YANDEX_CLIENT_SECRET=
+```
+
+4. Из корня выполните `caddy validate --config dev/Caddyfile`. Caddy создаст локальный
+   центр сертификации. Если вы готовы доверять его сертификатам для SSL в своей учётной
+   записи macOS, выполните один раз:
+
+```sh
+security add-trusted-cert -r trustRoot -p ssl -k "$HOME/Library/Keychains/login.keychain-db" \
+  "$HOME/Library/Application Support/Caddy/pki/authorities/local/root.crt"
+```
+
+При нестандартном каталоге данных проверьте путь через `caddy environ | grep '^caddy.AppDataDir='`.
+Для проверки HTTPS используйте `/usr/bin/curl https://kpshelkovo.test/api/v1/ping`.
+У Node и curl из Nix может быть отдельное хранилище доверенных сертификатов.
+Если в Chrome появляется `DNS_PROBE_FINISHED_NXDOMAIN`, хотя macOS находит домен,
+проверьте `ls -l /etc/hosts`. В macOS песочница Chromium может помешать чтению
+символьной ссылки в `/nix/store`. Для nix-darwin используйте обычный файл
+`/private/etc/hosts` с сохранением остальных записей. После замены перезапустите Chrome.
+
+### Запуск и остановка
+
+Перед запуском освободите порты 443, 3000 и 4321. `pnpm dev:full` ждёт готовности
+PostgreSQL и Valkey, применяет миграции, собирает контракты и запускает API, Astro и Caddy.
+Дождитесь запуска NestJS и Astro. При правках `apps/api/src` команда заново компилирует
+и запускает API. Изменения сайта подхватывает Astro. После правок `.env` перезапустите команду.
+
+Caddy слушает 443 на всех интерфейсах без `sudo`, отклоняет внешние запросы и проксирует
+локальные. Проверки готовности доступны напрямую: `http://127.0.0.1:3000/api/health/ready`.
+Ctrl+C останавливает процессы разработки. Контейнеры продолжают работать. Чтобы остановить
+их отдельно, выполните `pnpm --filter @shelkovo/api storage stop`. Для повторного запуска
+выполните `pnpm dev:full`. Ошибка компиляции API или миграции останавливает
+всю команду. После исправления запустите её снова.
+
+### Проверка до появления кабинета
+
+Реальный вход проверяет только владелец со своим Яндекс ID. Данные профиля останутся
+в локальной БД. Не привлекайте жителей. Не сохраняйте сетевые трассировки, токены,
+адрес возврата с параметрами и снимки с личными данными.
+
+На главной странице `https://kpshelkovo.test` в отдельном профиле браузера без сессии
+выполните в консоли:
+
+```js
+fetch('/api/v1/auth/login?returnTo=/', { method: 'POST' }).then(async (login) => {
+  if (login.ok) location.assign((await login.json()).authorizationUrl);
+  else console.error(login.status);
+});
+```
+
+Подтвердите вход в Яндексе. Первый вход открывает `/profile/`, где до следующего этапа
+ожидается 404. Вернитесь на главную локального сайта. Выполните в консоли:
+
+```js
+fetch('/api/v1/profile').then(async (profile) => {
+  console.info(profile.status);
+  if (profile.ok) {
+    const { csrfToken } = await profile.json();
+    const logout = await fetch('/api/v1/session', {
+      method: 'DELETE',
+      headers: { 'X-CSRF-Token': csrfToken }
+    });
+    console.info(logout.status, (await fetch('/api/v1/profile')).status);
+  }
+});
+```
+
+Ожидаемые статусы: `200`, `204`, `401`. Повторите вход с тем же Яндекс ID:
+теперь браузер должен открыть главную. Повторите проверку профиля и выхода.
+
 ## Проверки
 
 ### Проверка настоящих карт

@@ -1,6 +1,5 @@
 import { randomUUIDv7 } from 'node:crypto';
 import { once } from 'node:events';
-import { loadEnvFile } from 'node:process';
 
 import {
   callbackResponseSchema,
@@ -16,6 +15,7 @@ import { SessionsService } from '../src/sessions/sessions.service.ts';
 import { createStorageApp } from '../src/storage-app.ts';
 import { createStorage } from '../src/storage.ts';
 import { YandexError, YandexService } from '../src/yandex/yandex.service.ts';
+import { storageEnv } from './storage-env.ts';
 
 const origin = 'https://site.example';
 const env = {
@@ -26,7 +26,7 @@ const env = {
 };
 const base = '/api/v1/';
 const replica = async () => {
-  const storage = createStorage(process.env);
+  const storage = createStorage(storageEnv());
   await once(storage.valkey, 'ready', { signal: AbortSignal.timeout(2000) });
   const app = await createStorageApp(storage, env);
   const sessions = app.get(SessionsService);
@@ -67,7 +67,6 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')(
     let a: Awaited<ReturnType<typeof replica>>;
     let b: typeof a;
     beforeAll(async () => {
-      loadEnvFile(new URL('../.env', import.meta.url));
       a = await replica();
       b = await replica();
       for (const { yandex } of [a, b]) {
