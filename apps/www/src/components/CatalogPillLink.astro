@@ -1,0 +1,36 @@
+---
+interface Props {
+  readonly targetId: string;
+  readonly emoji: string;
+  readonly label: string;
+}
+
+const { targetId, emoji, label } = Astro.props;
+---
+
+<a href={`#${targetId}`}>
+  <span aria-hidden="true">{emoji}</span> {label}
+</a>
+
+<style>
+  a {
+    padding: 0.375rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.5rem;
+  }
+
+  a:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  a:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+</style>
