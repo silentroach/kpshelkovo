@@ -51,6 +51,12 @@ const { descriptionId } = Astro.props;
     overflow-wrap: anywhere;
   }
 
+  @media (width <= 22rem) {
+    [data-intro] {
+      font-size: 0.9375rem;
+    }
+  }
+
   ul {
     list-style: disc;
     padding-inline-start: 1.4em;
