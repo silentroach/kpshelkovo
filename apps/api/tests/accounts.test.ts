@@ -16,6 +16,7 @@ import type { Account, YandexProfile } from '../src/accounts/accounts.types.ts';
 import { normalizeUserAgent } from '../src/accounts/user-agent.ts';
 import { auditClient } from '../src/api/auth-access.ts';
 import { createApp } from '../src/app.ts';
+import { storageEnv } from './storage-env.ts';
 
 describe('normalizeUserAgent', () => {
   test.each([undefined, '', ' \t\r\n\u0000 '])('пропускает пустое значение %j', (value) => {
@@ -63,7 +64,7 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')('аккаунты в ло�
   let store: AccountsService;
 
   beforeAll(() => {
-    const local = parseEnv(readFileSync('.env', 'utf8'));
+    const local = storageEnv();
     const docker = parseEnv(readFileSync('docker/.env', 'utf8'));
     api = new Pool({ ...connection, user: 'api', password: local.API_PG_PASSWORD });
     owner = new Pool({ ...connection, user: 'migrator', password: docker.MIGRATOR_PASSWORD });

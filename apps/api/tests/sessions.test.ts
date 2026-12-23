@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto';
-import { loadEnvFile } from 'node:process';
 
 import { Redis } from 'ioredis';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
@@ -7,6 +6,7 @@ import { z } from 'zod';
 
 import { SessionsRepository } from '../src/sessions/sessions.repository.ts';
 import { SessionsService } from '../src/sessions/sessions.service.ts';
+import { storageEnv } from './storage-env.ts';
 
 const day = 86400;
 const keyFor = (sid: string) => `as:${createHash('sha256').update(sid).digest('hex')}`;
@@ -27,12 +27,11 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')('сессии в лока�
   let sessions: SessionsService;
 
   beforeAll(async () => {
-    loadEnvFile(new URL('../.env', import.meta.url));
     redis = new Redis({
       host: '127.0.0.1',
       port: 16379,
       username: 'api',
-      password: process.env.API_VALKEY_PASSWORD,
+      password: storageEnv().API_VALKEY_PASSWORD,
       disableClientInfo: true,
       enableReadyCheck: false,
       lazyConnect: true,

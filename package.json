@@ -6,6 +6,7 @@
   "scripts": {
     "clean": "rm -rf dist apps/www/dist apps/www/.astro node_modules/.astro",
     "dev": "turbo run dev",
+    "dev:full": "node scripts/dev-full.mjs",
     "start": "pnpm dev",
     "build": "turbo run build",
     "bundle:analyze": "pnpm --filter @shelkovo/www bundle:analyze",
