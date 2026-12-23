@@ -1,5 +1,7 @@
 ---
+import AccountTrigger from '@/components/account/AccountTrigger.astro';
 import SearchTrigger from '@/components/search/SearchTrigger.astro';
+import { accountEnabled } from '@/config/account';
 import type { StatusServiceState } from '@/lib/status/schema';
 
 type SiteNavVariant = 'header' | 'mobile';
@@ -316,6 +318,7 @@ const isDirectoryCurrent = Boolean(
       />
     </a>
     <SearchTrigger variant="header" />
+    {accountEnabled && <AccountTrigger />}
   </nav>
 )}
 
@@ -329,6 +332,11 @@ const isDirectoryCurrent = Boolean(
     font-size: 0.875rem;
     font-weight: 600;
     line-height: 1.25rem;
+  }
+
+  .site-nav-header > :global([data-account-trigger]) {
+    /* Отступ от края кнопки до видимого круга профиля. */
+    margin-inline-start: -0.125rem;
   }
 
   .site-nav-link {

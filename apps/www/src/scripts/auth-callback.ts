@@ -1,4 +1,4 @@
-import * as z from 'zod/mini';
+import { callbackResponseSchema } from '@shelkovo/api-contracts';
 
 const completeSignIn = async (): Promise<void> => {
   const params = new URLSearchParams(location.search);
@@ -28,7 +28,7 @@ const completeSignIn = async (): Promise<void> => {
     throw new Error('Sign-in failed');
   }
 
-  const { redirectUrl } = z.parse(z.object({ redirectUrl: z.string() }), await response.json());
+  const { redirectUrl } = callbackResponseSchema.parse(await response.json());
   const target = new URL(redirectUrl);
   if (
     target.origin !== location.origin ||

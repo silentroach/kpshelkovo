@@ -1,0 +1,103 @@
+---
+import loginButton from '@/assets/vendor/yandex/login-with-yandex.svg?url';
+
+interface Props {
+  readonly descriptionId?: string;
+}
+
+const { descriptionId } = Astro.props;
+---
+
+<div class="account-login">
+  <div id={descriptionId}>
+    <div data-intro>
+      <p>
+        При первом входе мы создадим ваш профиль на сайте. Вы увидите, какие
+        данные мы запрашиваем у Яндекса:
+      </p>
+      <ul>
+        <li>аватарку</li>
+        <li>имя и фамилию</li>
+        <li>
+          электронную почту <span class="ui-muted">(по желанию)</span>
+        </li>
+      </ul>
+      <p>
+        Если вы не против, поделитесь адресом, чтобы мы могли с вами связаться.
+      </p>
+    </div>
+    <p data-expired hidden>
+      Чтобы открыть личный кабинет, войдите ещё раз.
+    </p>
+  </div>
+  <p data-login-error hidden role="alert"></p>
+  <button
+    type="button"
+    class="ui-btn"
+    data-login
+    aria-describedby={descriptionId}
+  >
+    <img src={loginButton} width="260" height="56" alt="Войти с Яндекс ID" />
+  </button>
+  <a class="site-text-link" href="/kb/privacy/">
+    как мы обрабатываем ваши данные
+  </a>
+</div>
+
+<style>
+  .account-login {
+    max-width: 25.625rem;
+    overflow-wrap: anywhere;
+  }
+
+  @media (width <= 22rem) {
+    [data-intro] {
+      font-size: 0.9375rem;
+    }
+  }
+
+  ul {
+    list-style: disc;
+    padding-inline-start: 1.4em;
+    margin-block: 0.75rem;
+  }
+
+  li::marker {
+    color: var(--color-primary);
+  }
+
+  li + li {
+    margin-top: 0.1875rem;
+  }
+
+  [data-login-error] {
+    margin-top: 1rem;
+    color: var(--color-danger-text);
+  }
+
+  [data-login] {
+    width: 100%;
+    min-height: 2.75rem;
+    margin-block: 1.375rem 0.875rem;
+    padding: 0;
+    border: 0;
+    background: black;
+    color: white;
+    overflow: hidden;
+  }
+
+  [data-login] img {
+    width: 100%;
+    height: auto;
+    max-height: 3.5rem;
+    object-fit: contain;
+  }
+
+  a {
+    display: block;
+    width: fit-content;
+    margin-inline: auto;
+    text-align: center;
+    font-size: 0.875rem;
+  }
+</style>

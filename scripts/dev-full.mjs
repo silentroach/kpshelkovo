@@ -6,6 +6,9 @@ import { parseEnv } from 'node:util';
 import { z } from 'zod';
 
 const api = 'apps/api';
+const wwwEnv = Object.fromEntries(
+  Object.entries(process.env).filter(([key]) => !key.startsWith('API_'))
+);
 const children = new Set();
 let stopping = false;
 let watcher;
@@ -22,7 +25,8 @@ process.on('SIGINT', stop);
 process.on('SIGTERM', stop);
 
 function launch(cwd, command, ...args) {
-  const child = spawn(command, args, { cwd, stdio: 'inherit' });
+  const env = cwd === 'apps/www' ? wwwEnv : process.env;
+  const child = spawn(command, args, { cwd, env, stdio: 'inherit' });
   children.add(child);
   child.once('close', () => children.delete(child));
   return child;
@@ -65,7 +69,8 @@ async function start() {
     API_YANDEX_CLIENT_SECRET: z.string().trim().min(1)
   });
   const env = parseEnv(readFileSync('.env', 'utf8'));
-  if (!config.safeParse({ ...env, ...process.env }).success) {
+  const settings = config.safeParse({ ...env, ...process.env });
+  if (!settings.success) {
     throw new Error('Проверьте настройки Яндекс ID в корневом .env и переменных окружения');
   }
   await run('.', 'caddy', 'validate', '--config', 'dev/Caddyfile');
@@ -77,7 +82,8 @@ async function start() {
   }
   console.log('Локальный сайт: https://kpshelkovo.test');
   // Astro может отсоединиться от родителя при запуске из агентской сессии.
-  process.env.ASTRO_DEV_BACKGROUND = '0';
+  wwwEnv.ASTRO_DEV_BACKGROUND = '0';
+  wwwEnv.API_YANDEX_ENABLED = settings.data.API_YANDEX_ENABLED;
   await Promise.race([
     serveApi(),
     run(

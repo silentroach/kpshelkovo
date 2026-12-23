@@ -1,6 +1,9 @@
 ---
+import AccountControls from '@/components/account/AccountControls.astro';
+import AccountTrigger from '@/components/account/AccountTrigger.astro';
 import SearchTrigger from '@/components/search/SearchTrigger.astro';
 import SiteNav from '@/components/site/SiteNav.astro';
+import { accountEnabled } from '@/config/account';
 import {
   getHomeStatusAriaLabel,
   getHomeStatusState,
@@ -70,6 +73,7 @@ const statusWindows = getHomeStatusWindows(status.incidents, buildNow);
         <span aria-hidden="true" class="site-header-status-dot"></span>
       </a>
       <SearchTrigger variant="mobile" />
+      {accountEnabled && <AccountTrigger />}
       <details class="site-header-menu">
         <summary class="site-header-menu-button" aria-label="Меню">
           <span class="site-header-menu-label">Меню</span>
@@ -95,6 +99,7 @@ const statusWindows = getHomeStatusWindows(status.incidents, buildNow);
     set:html={JSON.stringify(statusWindows)}
   />
 </header>
+{accountEnabled && <AccountControls />}
 
 <style>
   .site-header {
@@ -497,6 +502,10 @@ const statusWindows = getHomeStatusWindows(status.incidents, buildNow);
   }
 
   @media (max-width: 22rem) {
+    .site-header-mobile-actions:has(:global([data-account-trigger])) {
+      gap: 0;
+    }
+
     .site-header-inner {
       gap: 0.375rem;
       padding-inline: 0.75rem;

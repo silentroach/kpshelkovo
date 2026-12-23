@@ -104,6 +104,7 @@ jobs:
 
       - name: Build
         env:
+          API_YANDEX_ENABLED: ${{ vars.API_YANDEX_ENABLED }}
           PUBLIC_YANDEX_MAPS_API_KEY: ${{ secrets.YANDEX_MAPS_API_KEY }}
         run: pnpm build
 

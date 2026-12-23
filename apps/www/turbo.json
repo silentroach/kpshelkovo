@@ -2,9 +2,11 @@
   "extends": ["//"],
   "tasks": {
     "build": {
+      "env": ["$TURBO_EXTENDS$", "API_YANDEX_ENABLED"],
       "cache": false
     },
     "dev": {
+      "env": ["API_YANDEX_ENABLED"],
       "cache": false,
       "persistent": true
     },

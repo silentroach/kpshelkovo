@@ -4,9 +4,9 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { expect, onTestFinished, test } from 'vitest';
-import { stringify } from 'yaml';
 
 import { readBundleAssetSizes } from '../scripts/bundle-asset-sizes';
+import { formatAssetReport } from '../scripts/bundle-reports';
 
 const temporaryAsset = async (): Promise<URL> => {
   const directory = await mkdtemp(join(tmpdir(), 'bundle-asset-sizes-'));
@@ -28,18 +28,17 @@ test('reports only compressed variants that exist, keeping the original size', a
         }
       })
     );
-    reports.push(await readBundleAssetSizes(url));
+    reports.push([
+      `static/file-${reports.length}.A_b-1234.css`,
+      await readBundleAssetSizes(url)
+    ] as const);
   }
 
-  expect(stringify(reports)).toMatchInlineSnapshot(`
-    "- bytes: 110
-    - bytes: 110
-      brotli: 76
-    - bytes: 110
-      gzip: 90
-    - bytes: 110
-      brotli: 76
-      gzip: 90
+  expect(formatAssetReport(reports)).toMatchInlineSnapshot(`
+    "file-0.css: { bytes: 110 }
+    file-1.css: { bytes: 110, brotli: 76 }
+    file-2.css: { bytes: 110, gzip: 90 }
+    file-3.css: { bytes: 110, brotli: 76, gzip: 90 }
     "
   `);
 });

@@ -1,0 +1,113 @@
+---
+import Dialog from '@/components/Dialog.astro';
+import AccountLogin from './AccountLogin.astro';
+---
+
+<div id="account-menu" popover="auto">
+  <p data-name></p>
+  <a href="/profile/">Мой профиль</a>
+  <button type="button" data-logout>
+    Выйти
+  </button>
+</div>
+
+<Dialog id="account-login" title="Личный кабинет">
+  <AccountLogin descriptionId="account-login-description" />
+</Dialog>
+
+<Dialog id="account-confirm" title="Выйти из личного кабинета?">
+  <p>Вы выйдете на всех устройствах, включая это.</p>
+  <form method="dialog" class="account-actions">
+    <button type="submit" class="ui-btn ui-btn-outline ui-btn-md">
+      Отмена
+    </button>
+    <button type="button" class="ui-btn ui-btn-solid ui-btn-md" data-logout-all>
+      Выйти везде
+    </button>
+  </form>
+</Dialog>
+
+<Dialog id="account-notice" title="Личный кабинет">
+  <p data-message></p>
+</Dialog>
+
+<script>
+  import '@/scripts/account/index';
+</script>
+
+<style>
+  #account-menu {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    width: max-content;
+    min-width: min(12rem, 92vw);
+    max-width: min(24rem, 92vw);
+    max-height: calc(100dvh - 5rem);
+    overflow: auto;
+    overflow-wrap: anywhere;
+    border: 1px solid var(--surface-glass-border);
+    border-radius: var(--radius-2xl);
+    padding: 0.375rem;
+    background: var(--surface-glass-nav);
+    box-shadow: var(--surface-glass-highlight), var(--shadow-2);
+    -webkit-backdrop-filter: var(--surface-glass-filter);
+    backdrop-filter: var(--surface-glass-filter);
+    color: var(--color-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+  }
+
+  [data-name]:not(:empty) {
+    margin-bottom: 0.25rem;
+    padding: 0.5rem 0.75rem;
+    font-weight: 400;
+    color: var(--color-text-muted);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  #account-menu :is(a, button) {
+    display: block;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-lg);
+    text-align: start;
+  }
+
+  #account-menu :is(a, button):is(:hover, :focus-visible) {
+    background: color-mix(in oklab, var(--color-primary-soft) 82%, transparent);
+  }
+
+  #account-menu :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+  }
+
+  [data-logout]:disabled {
+    opacity: 0.55;
+  }
+
+  @media (width < 56rem) {
+    /* Оставляем место для кнопки «Меню» справа от аватара. */
+    #account-menu {
+      min-width: min(12rem, 60vw);
+      max-width: min(24rem, 60vw);
+    }
+  }
+
+  :global(#account-login),
+  :global(#account-confirm),
+  :global(#account-notice) {
+    inline-size: 27rem;
+    max-inline-size: calc(100vw - 2rem);
+  }
+
+  .account-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.625rem;
+    margin-top: 1.5rem;
+  }
+</style>

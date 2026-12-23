@@ -8,6 +8,13 @@ import {
 } from './sitemap';
 
 describe('shouldIncludeSitemapPage', () => {
+  it.each(['/profile/', '/profile', '/profile/index.html', '/profile/?a=1#security'])(
+    'excludes the account page at %s',
+    (path) => {
+      expect(shouldIncludeSitemapPage(`https://kpshelkovo.online${path}`)).toBe(false);
+    }
+  );
+
   it('includes the regulation calculator', () => {
     expect(shouldIncludeSitemapPage('https://kpshelkovo.online/815/regulation/bullshit/')).toBe(
       true
