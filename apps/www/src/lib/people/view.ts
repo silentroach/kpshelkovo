@@ -8,11 +8,14 @@ import {
 } from '@shelkovo/markdown';
 
 import { parseTelegramCompanionFragment } from '@/lib/markdown/telegram-embeds-companion';
+import {
+  BACKLINK_KIND_LABELS,
+  BACKLINK_SECTION_LABELS,
+  formatBacklinkDate
+} from '@/lib/mentions/backlink-format';
 
-import { formatNewsDate, NEWS_PROSE } from '../news/view';
-import { formatReviewDate } from '../reviews/view';
+import { NEWS_PROSE } from '../news/view';
 import { absoluteUrl } from '../site';
-import { formatStatusDate } from '../status/view';
 import { PERSON_MENTION_SECTIONS } from './schema';
 import type {
   PersonBacklinks,
@@ -27,27 +30,6 @@ import type {
 const CONTACT_LABELS: Record<PersonContactType, string> = {
   phone: 'Телефон',
   telegram: 'Telegram'
-};
-
-const BACKLINK_SECTION_LABELS: Record<PersonMentionSection, string> = {
-  news: 'Новости',
-  events: 'События',
-  status: 'Статус',
-  reviews: 'Отзывы',
-  places: 'Карта',
-  people: 'Люди',
-  contacts: 'Сарафан'
-};
-
-const BACKLINK_KIND_LABELS: Record<PersonBacklinkKind, string> = {
-  article: 'Новость',
-  event: 'Мероприятие',
-  incident: 'Инцидент',
-  maintenance: 'Плановые работы',
-  review: 'Отзыв',
-  place: 'Место',
-  person: 'Профиль',
-  contact: 'Контакт'
 };
 
 export const PEOPLE_PROSE = NEWS_PROSE;
@@ -73,24 +55,13 @@ const contactLine = (contact: PersonContact): MarkdownListItem =>
     ])
   ]);
 
-const backlinkDate = (backlink: PersonMentionRef): string | undefined => {
-  if (!backlink.mentionedAt) {
-    return undefined;
-  }
-
-  if (backlink.section === 'status') {
-    return formatStatusDate(backlink.mentionedAt);
-  }
-
-  if (backlink.section === 'reviews') {
-    return formatReviewDate({ publishedIso: backlink.mentionedAt });
-  }
-
-  return formatNewsDate(backlink.mentionedAt);
-};
+export const formatPersonBacklinkDate: (backlink: PersonMentionRef) => string | undefined =
+  formatBacklinkDate;
 
 const backlinkLine = (backlink: PersonMentionRef): MarkdownListItem => {
-  const meta = [formatPersonBacklinkKind(backlink.kind), backlinkDate(backlink)].filter(Boolean);
+  const meta = [formatPersonBacklinkKind(backlink.kind), formatPersonBacklinkDate(backlink)].filter(
+    Boolean
+  );
   const details = meta.length > 0 ? ` — ${meta.join('; ')}` : '';
   const titleLine: MarkdownPhrasingNode[] = [
     md.link(absoluteUrl(backlink.markdownUrl), backlink.title),
@@ -156,9 +127,6 @@ export const personBacklinkGroups = (
     label: formatPersonBacklinkSection(section),
     items: backlinks[section]
   })).filter((group) => group.items.length > 0);
-
-export const formatPersonBacklinkDate = (backlink: PersonMentionRef): string | undefined =>
-  backlinkDate(backlink);
 
 export const describePersonProfile = (
   profile: Pick<PersonProfile, 'body' | 'company' | 'name' | 'position'>
