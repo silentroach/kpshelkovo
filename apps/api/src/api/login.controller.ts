@@ -17,15 +17,19 @@ import type { z } from 'zod';
 
 import { AuthService } from '../auth/auth.service.ts';
 import { attemptSeconds } from '../sessions/sessions.service.ts';
-import { auditClient, AuthErrors, LoginGuard } from './auth-access.ts';
+import { auditClient } from './auth-access.ts';
 import { readCookies, setBinding, setSession } from './auth-cookies.ts';
+import { AuthErrors } from './auth-errors.filter.ts';
 import { confirmation, loginQuery, ZodPipe } from './inputs.ts';
+import { LoginGuard } from './login.guard.ts';
 
+/** Обслуживает вход с сайта через Яндекс ID и возврат после повторной проверки личности. */
 @Controller({ path: 'auth', version: '1' })
 @UseFilters(AuthErrors)
 export class LoginController {
   public constructor(@Inject(AuthService) private readonly auth: AuthService) {}
 
+  /** Создаёт попытку входа по кнопке «Войти с Яндекс ID» в шапке или личном кабинете. */
   @Post('login')
   @UseGuards(LoginGuard)
   @HttpCode(200)
@@ -39,6 +43,7 @@ export class LoginController {
     return { authorizationUrl };
   }
 
+  /** Страница возврата из Яндекса передаёт результат входа или проверки перед удалением аккаунта. */
   @Post('callback')
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')

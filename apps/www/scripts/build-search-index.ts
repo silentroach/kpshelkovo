@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 
 import * as pagefind from 'pagefind';
 
+import { parcelNumber } from '../src/lib/parcels/designation.ts';
 import { ParcelMapPublicSchema } from '../src/lib/parcels/map-public-schema.ts';
 import { PARCEL_PARTS } from '../src/lib/parcels/schema.ts';
 
@@ -55,10 +56,9 @@ try {
     const aliases = parcel.aliases ?? [];
     const record = await index.addCustomRecord({
       url: `/map/?p=${parcel.code}`,
-      content: [parcel.code, ...aliases]
-        .flatMap((code) => [code, code.slice(code.indexOf('-') + 1)])
-        .join(' '),
+      content: [parcel.code, ...aliases].flatMap((code) => [code, parcelNumber(code)]).join(' '),
       language: 'ru',
+      filters: { section: ['parcels'] },
       meta: {
         title: parcel.code,
         sectionId: 'parcels',

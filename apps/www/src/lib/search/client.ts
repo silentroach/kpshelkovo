@@ -1,3 +1,4 @@
+import { parcelMatchContext, parcelNumber } from '@/lib/parcels/designation';
 import { PARCEL_CODE } from '@/lib/parcels/schema';
 
 import type {
@@ -7,9 +8,10 @@ import type {
   PagefindOptions,
   PagefindResultReference,
   PagefindRuntime,
+  PagefindSearchClient,
   PagefindSearchResponse
 } from './client.internal.types';
-import type { SearchClient, SearchResponse, SearchResult, SearchSubResult } from './client.types';
+import type { SearchResponse, SearchResult, SearchSubResult } from './client.types';
 import { SEARCH_QUERY_MAX_LENGTH, SEARCH_RESULT_DEFAULT_LIMIT } from './client.types';
 import { normalizeSearchHighlightQuery, SEARCH_HIGHLIGHT_PARAM } from './highlight';
 import { SearchResultLoadError } from './result-load-error';
@@ -19,12 +21,6 @@ const excerptCutMarker = '<!--pagefind-excerpt-cut-->';
 const canonicalUrlBase = 'https://kpshelkovo.online';
 const prefixFallbackMaxLength = 3;
 const parcelDesignation = /^(?:(?:SHR|SHF|SHP|SHV)-[A-Z]+[0-9]*|[A-Z]+[0-9]+)$/;
-const partNames: Readonly<Record<string, string>> = {
-  shr: 'Шелково Ривер',
-  shf: 'Шелково Форест',
-  shp: 'Шелково Парк',
-  shv: 'Шелково Вилладж'
-};
 const pagefindOptions = {
   excerptEllipsis: excerptCutMarker,
   highlightParam: SEARCH_HIGHLIGHT_PARAM,
@@ -181,26 +177,47 @@ const normalizeResult = (
   };
 };
 
-const normalizeParcelResult = (value: unknown, query: string): SearchResult | undefined => {
+const normalizeParcelResult = (
+  value: unknown,
+  query: string,
+  suggestion = false
+): SearchResult | undefined => {
   const rawResult = asRecord(value);
   const meta = asRecord(rawResult?.meta);
   const title = cleanText(meta?.title);
   const part = cleanText(meta?.part);
-  if (!title || !PARCEL_CODE.test(title) || !part || !partNames[part]) {
+  if (!title || !PARCEL_CODE.test(title) || !part) {
     return;
   }
   if ((cleanText(rawResult?.raw_url) ?? cleanText(rawResult?.url)) !== `/map/?p=${title}`) {
     return;
   }
 
-  const alias = asStringList(cleanText(meta?.aliases)?.split(',')).find(
-    (code) => code === query || code.slice(code.indexOf('-') + 1) === query
-  );
+  const aliases = asStringList(cleanText(meta?.aliases)?.split(','));
+  // Pagefind может сократить неизвестный запрос до знакомого слова (V9999 → V9).
+  // В автодополнении оставляем только продолжения номера, кода или алиаса.
+  if (
+    suggestion &&
+    ![title, ...aliases].some((code) => {
+      const number = parcelNumber(code);
+      return (
+        code.startsWith(query) ||
+        number.startsWith(query) ||
+        number.replace(/^[A-Z]+/, '').startsWith(query)
+      );
+    })
+  ) {
+    return;
+  }
+  const matchContext = parcelMatchContext(part, aliases, query);
+  if (!matchContext) {
+    return;
+  }
   return {
     url: `/map/?p=${title}`,
     title,
     section: { id: 'parcels', label: 'Участки' },
-    matchContext: alias ? `${partNames[part]} · также ${alias}` : partNames[part],
+    matchContext,
     subResults: []
   };
 };
@@ -405,7 +422,7 @@ const defaultDependencies: PagefindClientDependencies = {
 
 export const createPagefindSearchClient = (
   dependencies: PagefindClientDependencies = defaultDependencies
-): SearchClient => {
+): PagefindSearchClient => {
   let pagefindPromise: Promise<PagefindRuntime> | undefined;
   let latestRequestId = 0;
   let cachedQuery: string | undefined;
@@ -581,7 +598,40 @@ export const createPagefindSearchClient = (
     };
   };
 
-  return { init, preload, search };
+  const searchParcelSuggestions = async (
+    rawQuery: string,
+    limit: number
+  ): Promise<readonly SearchResult[]> => {
+    const query = normalizeQuery(rawQuery);
+    if (tokenLength(query) < 2 || !Number.isFinite(limit) || limit < 1) {
+      return [];
+    }
+    if (!dependencies.available) {
+      throw new Error('Pagefind is unavailable');
+    }
+
+    // Independent inputs share the runtime, but not the dialog's request ID or query cache.
+    const pagefind = await loadPagefind();
+    const options = { filters: { section: 'parcels' } };
+    const code = query.toUpperCase();
+    // У длинной позиции с алиасами вес может оказаться выше (SHV-A38 перед A3).
+    // Поднимаем точные совпадения до загрузки фрагментов, сохраняя их порядок.
+    const [{ results }, exact] = await Promise.all([
+      pagefind.search(query, options),
+      parcelDesignation.test(code) && /\d$/.test(code)
+        ? pagefind.search(`"${query}"`, options)
+        : undefined
+    ]);
+    const ids = new Set(exact?.results.map(({ id }) => id));
+    const ordered = ids.size
+      ? [...results.filter(({ id }) => ids.has(id)), ...results.filter(({ id }) => !ids.has(id))]
+      : results;
+    const loaded = await Promise.all(ordered.slice(0, limit).map(loadResultData));
+    return loaded.flatMap((data) => normalizeParcelResult(data, code, true) ?? []);
+  };
+
+  return { init, preload, search, searchParcelSuggestions };
 };
 
 export const pagefindSearchClient = createPagefindSearchClient();
+export const searchParcelSuggestions = pagefindSearchClient.searchParcelSuggestions;

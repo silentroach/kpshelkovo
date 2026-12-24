@@ -18,24 +18,25 @@ export function checkSession(expected?: string) {
   }
 }
 
-async function request(
+export async function request(
   path: string,
   signal: AbortSignal,
   method = 'GET',
   token?: string,
-  grant?: string
+  body?: object,
+  allowedError?: number
 ) {
   const headers: Record<string, string> = {};
   if (token) {
     headers['X-CSRF-Token'] = token;
   }
-  if (grant) {
+  if (body) {
     headers['Content-Type'] = 'application/json';
   }
   const response = await fetch(`/api/v1/${path}`, {
     method,
     headers,
-    body: grant ? JSON.stringify({ grant }) : undefined,
+    body: body ? JSON.stringify(body) : undefined,
     referrerPolicy: 'origin',
     redirect: 'error',
     signal: AbortSignal.any([signal, AbortSignal.timeout(15000)])
@@ -46,7 +47,7 @@ async function request(
   if (response.status === 403) {
     throw new Changed();
   }
-  if (!response.ok && !(grant && response.status === 400)) {
+  if (!response.ok && response.status !== allowedError) {
     throw new Error();
   }
   return response;
@@ -112,7 +113,8 @@ export async function changeDeletion(
     signal,
     action === 'cancel' ? 'DELETE' : 'POST',
     token,
-    grant
+    grant ? { grant } : undefined,
+    grant ? 400 : undefined
   );
   if (response.status === 400) {
     return 'retry';

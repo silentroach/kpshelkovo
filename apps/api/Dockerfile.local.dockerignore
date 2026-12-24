@@ -6,8 +6,12 @@
 !packages/api-contracts/package.json
 !packages/api-contracts/tsconfig.json
 !packages/api-contracts/src/**/*.ts
+!packages/parcels/package.json
+!packages/parcels/src/**/*.ts
+!data/parcels/**/*.md
 !apps/api/package.json
 !apps/api/tsconfig.json
 !apps/api/src/**/*.ts
+!apps/api/scripts/*.ts
 !apps/api/drizzle/*.sql
 !apps/api/drizzle/meta/_journal.json

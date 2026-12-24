@@ -48,3 +48,4 @@
 - [ADR-042: Общая рамка карты как feature-owned CSS](042-feature-owned-map-frame-css.md) - принят, 2026-09-28; уточняет ADR-034.
 - [ADR-043: Авторские группы и сокращения автоматического оглавления](/docs/decisions/043-author-controlled-markdown-toc.md) - принят, 2026-10-16; причины универсальных аннотаций без второго названия и привязки к маршруту.
 - [ADR-044: Статический сайт и API на одном домене](/docs/decisions/044-site-api-boundary.md) — принят, 2026-12-21.
+- [ADR-045: Справочник участков для заявок в API](/docs/decisions/045-ownership-parcel-registry.md) — принят, 2026-12-24.

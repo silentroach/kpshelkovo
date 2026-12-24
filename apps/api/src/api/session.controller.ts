@@ -24,10 +24,13 @@ import type { z } from 'zod';
 import { AuthService } from '../auth/auth.service.ts';
 import type { Access } from '../auth/auth.types.ts';
 import { attemptSeconds } from '../sessions/sessions.service.ts';
-import { AccessGuard, auditClient, AuthErrors, Current } from './auth-access.ts';
+import { AccessGuard, Current } from './access.guard.ts';
+import { auditClient } from './auth-access.ts';
 import { readCookies, setBinding, setSession } from './auth-cookies.ts';
+import { AuthErrors } from './auth-errors.filter.ts';
 import { deletionForm, logoutQuery, ZodPipe } from './inputs.ts';
 
+/** Отдаёт данные профиля для шапки и кабинета, управляет сеансами и удалением аккаунта. */
 @Controller({ version: '1' })
 @UseGuards(AccessGuard)
 @UseFilters(AuthErrors)
@@ -39,6 +42,7 @@ export class SessionController {
     setSession(reply, access.sid, seconds, readCookies(reply.request).marker);
   }
 
+  /** На публичной странице шапка загружает данные меню, если есть маркер сеанса, но нет кеша. */
   @Get('session')
   public async session(
     @Current() access: Access,
@@ -52,6 +56,7 @@ export class SessionController {
     return { firstName, lastName, avatarId };
   }
 
+  /** Кабинет запрашивает профиль при открытии, после подтверждения или отмены удаления. */
   @Get('profile')
   public async profile(
     @Current() access: Access,
@@ -65,11 +70,13 @@ export class SessionController {
     return { firstName, lastName, avatarId, email, csrfToken: access.csrfToken };
   }
 
+  /** Меню в шапке запрашивает токен перед выходом, если его ещё нет на странице. */
   @Get('session/csrf')
   public csrf(@Current() access: Access): z.infer<typeof csrfResponseSchema> {
     return { csrfToken: access.csrfToken };
   }
 
+  /** Запускает повторную проверку Яндекс ID из диалога удаления в разделе «Безопасность». */
   @Post('deletion/verify')
   @HttpCode(200)
   public async verify(
@@ -81,6 +88,7 @@ export class SessionController {
     return { authorizationUrl };
   }
 
+  /** Отмечает аккаунт на удаление по кнопке «Подтвердить удаление» в кабинете. */
   @Post('deletion')
   @HttpCode(204)
   public async requestDeletion(
@@ -93,6 +101,7 @@ export class SessionController {
     setSession(reply, issued.sid, issued.maxAge);
   }
 
+  /** Восстанавливает доступ по кнопке «Отменить удаление» в кабинете. */
   @Delete('deletion')
   @HttpCode(204)
   public async cancel(
@@ -104,6 +113,7 @@ export class SessionController {
     setSession(reply, issued.sid, issued.maxAge);
   }
 
+  /** Завершает текущий сеанс по команде из меню или кабинета, все сеансы — из «Безопасности». */
   @Delete('session')
   @HttpCode(204)
   public async logout(

@@ -47,10 +47,22 @@ done
 [[ $(sql "select has_function_privilege('worker','app.cleanup()','EXECUTE')
     and not has_function_privilege('api','app.cleanup()','EXECUTE')
     and not has_table_privilege('api','app.accounts','DELETE,TRUNCATE')") == t ]]
-for relation in app.accounts app.security_events; do
+for relation in app.accounts app.security_events app.settlements app.ownership_requests; do
     [[ $(sql "select has_any_column_privilege('worker','$relation','SELECT,INSERT,UPDATE,REFERENCES')
-        or has_table_privilege('worker','$relation','DELETE,TRUNCATE,TRIGGER')") == f ]]
+        or has_table_privilege('worker','$relation','DELETE,TRUNCATE,TRIGGER,MAINTAIN')") == f ]]
 done
+for relation in app.settlements app.ownership_requests; do
+    [[ $(sql "select has_table_privilege('api','$relation','SELECT')
+        and not has_any_column_privilege('api','$relation','REFERENCES')
+        and not has_table_privilege('api','$relation','DELETE,TRUNCATE,TRIGGER,MAINTAIN')") == t ]]
+done
+[[ $(sql "select not has_any_column_privilege('api','app.settlements','INSERT,UPDATE')
+    and bool_and(
+        has_column_privilege('api',attrelid,attnum,'INSERT') =
+            (attname in ('number','account_id','settlement_id','code','cadastral_number'))
+        and has_column_privilege('api',attrelid,attnum,'UPDATE') = (attname='closed_at'))
+    from pg_attribute
+    where attrelid='app.ownership_requests'::regclass and attnum>0 and not attisdropped") == t ]]
 "${run[@]}" -d --name "$project" -p 127.0.0.1::3000 \
     -v "${project}_valkey-socket:/run/valkey:ro" \
     -v "$dir/api-pg:/run/secrets/api-pg:ro" -v "$dir/api-valkey:/run/secrets/api-valkey:ro" \

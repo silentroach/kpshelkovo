@@ -1,4 +1,4 @@
-import type { SearchResult } from './client.types';
+import type { SearchClient, SearchResult } from './client.types';
 
 export interface PagefindOptions {
   readonly excerptEllipsis: string;
@@ -35,7 +35,17 @@ export interface PagefindRuntime {
   readonly init: () => Promise<void>;
   readonly options: (options: PagefindOptions) => Promise<void>;
   readonly preload: (query: string) => Promise<void>;
-  readonly search: (query: string) => Promise<PagefindSearchResponse>;
+  readonly search: (
+    query: string,
+    options?: { readonly filters: Readonly<Record<string, string>> }
+  ) => Promise<PagefindSearchResponse>;
+}
+
+export interface PagefindSearchClient extends SearchClient {
+  readonly searchParcelSuggestions: (
+    query: string,
+    limit: number
+  ) => Promise<readonly SearchResult[]>;
 }
 
 export interface PagefindClientDependencies {

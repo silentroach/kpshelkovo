@@ -3,6 +3,7 @@ import { copyFile, mkdtemp, readFile, readdir, rm, mkdir, writeFile } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { readSavedParcels } from '@shelkovo/parcels/read';
 import { describe, expect, it } from 'vitest';
 
 import { mapGenplanSnapshot } from '../genplan-mapper';
@@ -12,7 +13,7 @@ import { reconcileParcels } from '../reconcile';
 import { resolveParcels } from '../resolve';
 import { GenplanSnapshotSchema, RawNspdFeatureSchema } from '../source-schemas';
 import type { ConfirmedMatches, MappedGenplanSnapshot, NspdSnapshot } from '../source-types';
-import { readSavedParcels, writeAtomic, writeParcelUpdate } from '../update-files';
+import { writeAtomic, writeParcelUpdate } from '../update-files';
 import { formatParcelUpdate } from '../update-report';
 import type { SavedParcel } from '../update-types';
 
@@ -816,6 +817,17 @@ describe('parcel matching and updating', () => {
     expect(
       GenplanSnapshotSchema.parse({ ...snapshot, plots: snapshot.plots.toReversed() }).plots
     ).toEqual(GenplanSnapshotSchema.parse(snapshot).plots);
+  });
+
+  it('does not treat a missing records directory as an empty price history', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'parcel-missing-'));
+    try {
+      await expect(readSavedParcels(join(directory, 'missing'))).rejects.toMatchObject({
+        code: 'ENOENT'
+      });
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
   });
 
   it('writes files atomically, preserves Markdown text, and repeats without file changes', async () => {

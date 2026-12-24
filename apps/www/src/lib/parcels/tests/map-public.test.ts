@@ -394,6 +394,13 @@ describe('parcel public payloads', () => {
     `);
   });
 
+  it.each([parcel, compound])('keeps cadastral numbers out of public map files (%#)', (input) => {
+    const files = splitParcelMapPayload(buildParcelMapPayload([input]));
+    for (const part of input.cadastralParts) {
+      expect(JSON.stringify(files)).not.toContain(part.cadastralNumber);
+    }
+  });
+
   it.each([parcel, compound])(
     'shifts all rings and the label together without changing the source (%#)',
     (input) => {

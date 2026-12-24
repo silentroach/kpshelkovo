@@ -14,6 +14,12 @@
       "development": "./src/index.ts",
       "default": "./dist/index.js"
     },
+    "./ownership": {
+      "types": "./src/ownership.ts",
+      "browser": "./src/ownership.ts",
+      "development": "./src/ownership.ts",
+      "default": "./dist/ownership.js"
+    },
     "./responses": {
       "types": "./src/responses.ts",
       "browser": "./src/responses.ts",

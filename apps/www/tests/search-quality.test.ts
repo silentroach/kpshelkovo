@@ -450,7 +450,7 @@ export const search = async () => { throw new Error('Unexpected search failure')
   }
 );
 
-test('status, #224 events, #372 KB and news archive indexing policy in the production corpus', async () => {
+test('parcel filter, status, #224 events, #372 KB and news archive indexing policy in the production corpus', async () => {
   const page = await browser.newPage({
     viewport: { width: 1280, height: 800 }
   });
@@ -464,6 +464,13 @@ test('status, #224 events, #372 KB and news archive indexing policy in the produ
         await pagefind.init();
         const search = await pagefind.search(null);
         const results = await Promise.all(search.results.map((result) => result.data()));
+        const parcels = await pagefind.search(null, { filters: { section: 'parcels' } });
+        const parcelIds = new Set(parcels.results.map((result) => result.id));
+        document.documentElement.dataset.pagefindParcelFilter = String(
+          parcelIds.size > 0 && results.every((result, index) =>
+            parcelIds.has(search.results[index].id) === result.url.startsWith('/map/?p=')
+          )
+        );
         document.documentElement.dataset.pagefindUrls = JSON.stringify(
           results.filter((result) => !result.url.startsWith('/map/?p=')).map((result) => new URL(result.url, window.location.origin).pathname),
         );
@@ -471,6 +478,7 @@ test('status, #224 events, #372 KB and news archive indexing policy in the produ
     });
     const root = page.locator('html');
     await expectPage(root).toHaveAttribute('data-pagefind-urls', /^\[/u);
+    await expectPage(root).toHaveAttribute('data-pagefind-parcel-filter', 'true');
     const urls = z
       .array(z.string())
       .parse(JSON.parse((await root.getAttribute('data-pagefind-urls')) ?? '[]'));

@@ -45,13 +45,16 @@ async function run(cwd, command, ...args) {
 async function serveApi() {
   let changed = true;
   let server;
-  watcher = watch(`${api}/src`, { recursive: true }, () => {
+  watcher = watch(`${api}/src`, { recursive: true }, (_, filename) => {
+    if (filename === 'generated' || filename?.startsWith('generated/')) {
+      return;
+    }
     changed = true;
     server?.kill('SIGTERM');
   });
   while (changed && !stopping) {
     changed = false;
-    await run(api, 'node_modules/.bin/tsc');
+    await run(api, 'pnpm', 'build');
     if (changed || stopping) {
       continue;
     }
