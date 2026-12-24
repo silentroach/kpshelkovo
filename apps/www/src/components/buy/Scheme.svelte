@@ -143,4 +143,24 @@
     border: 1px solid #85989f;
     background: repeating-linear-gradient(-45deg, #9aabaa 0 1px, #e1e6e5 1px 4px);
   }
+  @media (width < 720px) {
+    .scheme {
+      font-size: 0.9375rem;
+      color: var(--color-text);
+    }
+    svg {
+      max-height: 13.75rem;
+      margin-bottom: 0.25rem;
+      background: var(--color-surface-muted);
+      border-radius: var(--radius-lg);
+    }
+    dl {
+      gap: 0;
+    }
+    dt,
+    dd {
+      padding-block: 0.625rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+  }
 </style>

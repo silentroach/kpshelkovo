@@ -38,6 +38,69 @@ afterEach(() => {
   localStorage.clear();
 });
 
+function phoneCatalog(query = '') {
+  history.replaceState(null, '', `/buy/${query}`);
+  vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: true }));
+  return render(Catalog, { props: { rows } });
+}
+
+it('keeps the filter draft private until confirmation and discards it on Back', async () => {
+  const view = phoneCatalog('?q=A&sort=-area');
+  const edit = await view.findByRole('button', { name: 'Фильтры' });
+  await fireEvent.click(edit);
+  await fireEvent.input(view.getByRole('textbox', { name: /Цена до/ }), {
+    target: { value: '3000000' }
+  });
+  expect(view.getByRole('button', { name: /Показать 0/ })).toBeTruthy();
+  expect(location.search).toBe('?q=A&sort=-area');
+  history.back();
+  await waitFor(() => expect(view.queryByRole('dialog')).toBeNull());
+  await fireEvent.click(edit);
+  const price = view.getByRole('textbox', { name: /Цена до/ });
+  expect(price.getAttribute('aria-invalid')).not.toBe('true');
+  expect(view.getByRole('button', { name: /Показать 3/ })).toBeTruthy();
+  await fireEvent.input(price, { target: { value: '3000000' } });
+  await fireEvent.click(view.getByRole('button', { name: /Показать 0/ }));
+  await waitFor(() => expect(location.search).toContain('priceTo=3000000'));
+  expect(view.queryByRole('button', { name: /Участок A1/ })).toBeNull();
+});
+
+it('returns focus to the same offer and keeps independent selections from both screens', async () => {
+  vi.stubGlobal('fetch', async () => new Response('', { status: 404 }));
+  const view = phoneCatalog('?p=SHR-A2');
+  const row = await view.findByRole('button', { name: 'Участок A2, Ривер' });
+  const star = view.getByRole('button', { name: 'В избранное: SHR-A2' });
+  await fireEvent.click(star);
+  expect(view.queryByRole('dialog')).toBeNull();
+  await fireEvent.click(row);
+  const dialog = view.getByRole('dialog');
+  const compare = dialog.querySelector('button[aria-label^="К сравнению"]');
+  if (!compare) {
+    throw new Error('Missing comparison toggle');
+  }
+  expect(compare.getAttribute('aria-pressed')).toBe('false');
+  await fireEvent.click(compare);
+  await fireEvent.click(view.getByRole('button', { name: /Назад к списку/ }));
+  await waitFor(() => expect(document.activeElement).toBe(row));
+  expect(star.getAttribute('aria-pressed')).toBe('true');
+  expect(view.getByRole('button', { name: /К сравнению/, pressed: true })).toBeTruthy();
+  expect(location.search).toBe('?p=SHR-A2');
+});
+
+it('returns from mobile comparison by browser history and the back button', async () => {
+  localStorage.setItem('buy.compared', 'SHR-A1,SHR-A2');
+  const view = phoneCatalog('?sort=-area');
+  const open = await view.findByRole('button', { name: 'Сравнить' });
+  await fireEvent.click(open);
+  expect(view.getByRole('dialog')).toBeTruthy();
+  history.back();
+  await waitFor(() => expect(view.queryByRole('dialog')).toBeNull());
+  history.forward();
+  await fireEvent.click(await view.findByRole('button', { name: 'Назад к списку' }));
+  await waitFor(() => expect(document.activeElement).toBe(open));
+  expect(location.search).toBe('?sort=-area');
+});
+
 it('formats a pasted price before filtering and sharing the budget', async () => {
   const view = render(Catalog, { props: { rows } });
   const input = await view.findByRole('textbox', { name: /Цена до/ });
@@ -144,8 +207,7 @@ it('keeps favorites in the tab after a failed write', async () => {
   expect(write).toHaveBeenCalledTimes(1);
 });
 
-it('restores the expanded row and selection at each level of similar offers', async () => {
-  history.replaceState(null, '', '/buy/?q=A1&sort=-area');
+function mockDetails() {
   vi.stubGlobal('fetch', async (url: string) =>
     Response.json({
       code: url.split('/').at(-1)?.split('.')[0],
@@ -155,6 +217,25 @@ it('restores the expanded row and selection at each level of similar offers', as
       history: []
     })
   );
+}
+
+it('returns from a shared similar list to a mobile detail screen, then to its row', async () => {
+  mockDetails();
+  const view = phoneCatalog('?similar=SHR-A1');
+  await fireEvent.click(await view.findByRole('button', { name: /Назад/ }));
+  expect(await view.findByRole('dialog', { name: /A1/ })).toBeTruthy();
+  await fireEvent.click(await view.findByRole('button', { name: /Посмотреть/ }));
+  expect(location.search).toBe('?similar=SHR-A1');
+  history.back();
+  await view.findByRole('dialog', { name: /A1/ });
+  history.back();
+  await waitFor(() => expect(document.activeElement?.id).toBe('offer-SHR-A1'));
+  expect(location.search).toBe('');
+});
+
+it('restores the expanded row and selection at each level of similar offers', async () => {
+  history.replaceState(null, '', '/buy/?q=A1&sort=-area');
+  mockDetails();
   const view = render(Catalog, { props: { rows } });
   for (const id of ['A1', 'A2']) {
     await fireEvent.click(await view.findByRole('button', { name: `Участок ${id}, Ривер` }));

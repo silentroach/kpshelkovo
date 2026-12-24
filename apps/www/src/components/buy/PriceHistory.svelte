@@ -33,6 +33,9 @@
   <div class="graph">
     <div class="axis">
       <span>{money(chart.max)}</span>
+      {#if chart.max !== chart.min && chart.points.length === 3 && chart.points[1]?.y === 50}
+        <span class="middle">{money(chart.points[1].price)}</span>
+      {/if}
       {#if chart.max !== chart.min}
         <span>{money(chart.min)}</span>
       {/if}
@@ -76,6 +79,7 @@
       </div>
       <div class="dates">
         <span>{date(history[0]!.on)}</span>
+        {#if history.length === 3}<span class="middle">{date(history[1]!.on)}</span>{/if}
         <span>{date(history.at(-1)!.on)}</span>
       </div>
     </div>
@@ -166,5 +170,21 @@
   }
   button:focus-visible {
     outline-offset: -3px;
+  }
+  .middle {
+    display: none;
+  }
+  @media (width < 720px) {
+    .summary {
+      display: grid;
+    }
+    strong {
+      font-size: 1.125rem;
+    }
+    @container details (width >= 22rem) {
+      .middle {
+        display: inline;
+      }
+    }
   }
 </style>

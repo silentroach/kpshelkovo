@@ -196,6 +196,7 @@ const hasTelegramEmbed = pageContent?.includes('<div class="telegram-embed"');
     {docs.map((item) => (
       <script type="application/ld+json" set:html={item} />
     ))}
+    <script src="../scripts/local-history.ts"></script>
     <ClientRouter />
     <script src="../scripts/site-runtime.ts"></script>
   </head>

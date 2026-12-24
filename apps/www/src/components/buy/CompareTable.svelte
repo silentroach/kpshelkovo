@@ -74,7 +74,7 @@
   <table class={['ui-table', { pair: rows.length === 2 }]}>
     <thead>
       <tr class="ui-table-head">
-        <th scope="col">Участок</th>
+        <th scope="col"><span>Участок</span></th>
         {#each rows as row (row.parcel.code)}
           <th scope="col">
             <button
@@ -84,8 +84,10 @@
               aria-label={`Убрать ${numberLabel(row)}, ${partName(row.parcel.part)} из сравнения`}
               onclick={() => remove(row.parcel.code)}
             >
-              {numberLabel(row)}
-              {partName(row.parcel.part)} <span aria-hidden="true">×</span>
+              <span>{numberLabel(row)} {partName(row.parcel.part)}</span>
+              <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.6" />
+              </svg>
             </button>
           </th>
         {/each}
@@ -198,8 +200,8 @@
     text-transform: inherit;
     color: inherit;
   }
-  button span {
-    font-size: 1.125rem;
+  button svg {
+    flex: none;
   }
   .shape {
     inline-size: min(6rem, 28vw);
@@ -209,31 +211,56 @@
     color: var(--color-text-muted);
     font-size: 0.875rem;
   }
-  @media (width < 40rem) {
-    .pair,
-    .pair :is(thead, tbody) {
-      display: block;
+  @media (width < 720px) {
+    .scroll {
+      border-inline: 0;
+      border-radius: 0;
     }
-    .pair tr {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .pair {
+      table-layout: fixed;
+    }
+    .pair thead th:first-child span {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+    thead th:first-child {
+      padding-inline-start: 0.75rem;
     }
     .pair :is(th, td) {
       min-inline-size: 0;
-      padding: 0.375rem 0.125rem;
     }
-    .pair th:first-child {
-      grid-column: 1 / -1;
-      width: auto;
-      text-align: center;
-      position: static;
+    thead th {
+      padding-inline: 0;
+      font-size: 0.875rem;
+      letter-spacing: normal;
+      text-transform: none;
+      color: var(--color-primary);
     }
-    .pair td {
-      border: none;
+    button {
+      align-items: center;
+      gap: 0.25rem;
+      padding-inline: 0.25rem;
     }
-    .pair tbody th {
+    tbody th {
+      padding: 0.625rem 0.25rem 0.625rem 0.75rem;
       color: var(--color-text-muted);
-      padding-block-end: 0;
+      font-size: 0.8125rem;
+      line-height: 1.25;
+      hyphens: auto;
+    }
+    tbody td {
+      padding: 0.625rem 0.25rem;
+    }
+    tr:has(.extra) > * {
+      vertical-align: top;
+    }
+    .extra {
+      font-size: 0.8125rem;
+      line-height: 1.25;
+      margin-top: 0.125rem;
+    }
+    .shape {
+      max-width: 100%;
     }
   }
 </style>

@@ -24,7 +24,43 @@
   import type { Bound, FilterProps } from './filters.types';
   import { featureName, partName } from './format';
 
-  let { rows, features, filters = $bindable(), count, narrowed, onreset }: FilterProps = $props();
+  let {
+    rows,
+    features,
+    filters = $bindable(),
+    count,
+    narrowed,
+    onreset,
+    phone,
+    draft,
+    onlyFavorites = $bindable(false),
+    onedit
+  }: FilterProps = $props();
+  let searching = $state(false);
+  let search: HTMLInputElement;
+  let edit = $state<HTMLButtonElement>();
+  export function focusEdit() {
+    edit?.focus({ preventScroll: true });
+  }
+  const shortSort = $derived(
+    {
+      price: 'Цена',
+      unit: 'За сотку',
+      median: 'К медиане',
+      change: 'Изменение',
+      area: 'Площадь',
+      code: 'Номер',
+      feature: 'Признаки',
+      checkpoint: 'До КПП',
+      neighbors: 'Соседи'
+    }[filters.sort.replace(/^-/, '')]
+  );
+  const ranges = [
+    ['priceFrom', 'От', '₽'],
+    ['priceTo', 'До', '₽'],
+    ['areaFrom', 'От', 'сот.'],
+    ['areaTo', 'До', 'сот.']
+  ] as const;
   const id = $props.id();
   const checks = [
     ['deal', 'Сотка дешевле медианы'],
@@ -33,7 +69,7 @@
   let more = $state(false);
   let trigger = $state<HTMLButtonElement>();
   let expand = $state<HTMLButtonElement>();
-  let summary: HTMLHeadingElement;
+  let summary = $state<HTMLHeadingElement>();
   let counts = $derived(partCounts(rows, filters));
   const unitPrice = $derived(parseNumberField(filters.unitTo));
   const hiddenUnitError = $derived(!more && unitPrice.kind === 'invalid');
@@ -117,14 +153,17 @@
     const next = button.nextElementSibling ?? button.previousElementSibling;
     remove();
     await tick();
-    (next instanceof HTMLButtonElement ? next : (fallback ?? summary)).focus();
+    (next instanceof HTMLButtonElement ? next : (fallback ?? edit ?? summary))?.focus();
   }
 </script>
 
 {#snippet field(key: Bound, prefix: string, label: string)}
   {@const range = key !== 'unitTo'}
   {@const price = isPrice(key)}
-  <ui-number-field class:bound={range} {@attach (node) => syncNumberField(node, filters[key])}>
+  <ui-number-field
+    class={{ bound: range }}
+    {@attach (node: HTMLElement) => syncNumberField(node, filters[key])}
+  >
     <label>
       {#if !range}
         <span>Сотка, <span class="unit">тыс. ₽</span></span>
@@ -171,128 +210,250 @@
   </button>
 {/snippet}
 
-<section aria-label="Фильтры">
-  <div class="bar">
-    <div class="parts" role="group" aria-label="Части Шелково">
-      <button
-        type="button"
-        aria-pressed={!filters.parts.length}
-        onclick={() => (filters.parts = [])}
-      >
-        Все <span>{counts.all}</span>
-      </button>
-      {#each PARCEL_PARTS as part (part)}
-        {@const selected = filters.parts.includes(part)}
-        <button
-          type="button"
-          aria-pressed={selected}
-          onclick={() =>
-            (filters.parts = selected
-              ? filters.parts.filter((p) => p !== part)
-              : [...filters.parts, part])}
-        >
-          <svg width="28" height="14" aria-hidden="true"><use href={`#buy-${part}`} /></svg>
-          {partName(part)} <span>{counts[part]}</span>
-        </button>
+{#snippet searchField()}
+  <label class="ui-input-icon">
+    <SearchIcon />
+    <input
+      class="ui-input"
+      type="search"
+      autocomplete="off"
+      placeholder="Номер участка"
+      aria-label="Номер участка, код или кадастровый номер"
+      bind:this={search}
+      bind:value={filters.q}
+    />
+  </label>
+{/snippet}
+
+{#snippet sorting()}
+  <div class="ui-select-wrap">
+    {#if phone}
+      <span aria-hidden="true">
+        {shortSort}{#if shortSort === 'Цена'}<span class="long">{' участка'}</span>{/if}
+        {filters.sort.startsWith('-') ? '↓' : '↑'}
+      </span>
+    {/if}
+    <select class="ui-select" aria-label="Сортировка" bind:value={filters.sort}>
+      {#each sortGroups as group (group.label)}
+        <optgroup label={group.label}>
+          {#each group.options as [value, label, descending] (value)}
+            {#if descending}
+              <option {value}>{label}</option>
+              <option value="-{value}">{descending}</option>
+            {:else}
+              <option {value} aria-label="{label}, по возрастанию">{label} ↑</option>
+              <option value="-{value}" aria-label="{label}, по убыванию">{label} ↓</option>
+            {/if}
+          {/each}
+        </optgroup>
       {/each}
-    </div>
-    <label class="ui-input-icon">
-      <SearchIcon />
-      <input
-        class="ui-input"
-        type="search"
-        autocomplete="off"
-        placeholder="Номер участка"
-        aria-label="Номер участка, код или кадастровый номер"
-        bind:value={filters.q}
-      />
-    </label>
+    </select>
   </div>
-  <div class="grid">
-    <div class="number-range price" role="group" aria-labelledby="{id}-price-label">
-      <span id="{id}-price-label">Цена, ₽</span>
-      <div class="bounds">
-        {@render field('priceFrom', 'от', 'Цена от, в рублях')}
-        {@render field('priceTo', 'до', 'Цена до, в рублях')}
-      </div>
-    </div>
-    <div class="number-range" role="group" aria-labelledby="{id}-area-label">
-      <span id="{id}-area-label">Площадь, <span class="unit">сот.</span></span>
-      <div class="bounds">
-        {@render field('areaFrom', 'от', 'Площадь от, в сотках')}
-        {@render field('areaTo', 'до', 'Площадь до, в сотках')}
-      </div>
-    </div>
-    <ui-multi-select id="{id}-locations">
-      <div class="ui-select-wrap">
-        <button
-          type="button"
-          class="ui-select"
-          bind:this={trigger}
-          aria-expanded="false"
-          aria-controls="{id}-locations-panel"
-          {@attach (node) =>
-            syncMultiSelectLabel(node, locationLabel, filters.features.map(featureName))}
-        >
-          {locationLabel}
-        </button>
-      </div>
-      <fieldset
-        class="ui-floating-surface"
-        id="{id}-locations-panel"
-        hidden
-        onchange={(event) => {
-          // При сбросе ui-multi-select отправляет одно событие от всей группы.
-          if (event.target === event.currentTarget) filters.features = [];
+{/snippet}
+
+<section aria-label="Фильтры" class={{ draft }}>
+  {#if phone && !draft}
+    <div class="toolbar">
+      <button
+        class="ui-btn ui-btn-outline"
+        bind:this={edit}
+        onclick={onedit}
+        aria-haspopup="dialog"
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M1 4h3m4 0h7M1 12h7m4 0h3" /><circle cx="6" cy="4" r="2" /><circle
+            cx="10"
+            cy="12"
+            r="2"
+          />
+        </svg>
+        Фильтры
+      </button>
+      {@render sorting()}
+      <button
+        class="ui-btn ui-btn-outline"
+        aria-label="Поиск по номеру"
+        aria-expanded={searching || !!filters.q}
+        onclick={async () => {
+          searching = !searching || !!filters.q;
+          await tick();
+          if (searching) {
+            search.focus();
+          }
         }}
       >
-        <legend class="ui-visually-hidden">{locationLabel}</legend>
-        {#each features as feature (feature)}
-          <label class="ui-checkbox">
-            <input type="checkbox" value={feature} bind:group={filters.features} />
-            <span>{featureName(feature)}</span>
-          </label>
-        {/each}
-        <div class="actions">
-          <button type="button" class="ui-btn ui-btn-sm ui-btn-ghost" data-clear>Сбросить</button>
-          <button type="button" class="ui-btn ui-btn-sm ui-btn-solid" data-done>Готово</button>
-        </div>
-      </fieldset>
-    </ui-multi-select>
-    <button
-      class="ui-btn ui-btn-outline ui-btn-sm more"
-      type="button"
-      bind:this={expand}
-      aria-controls="{id}-extra"
-      aria-describedby={hiddenUnitError ? `${id}-unit-error` : undefined}
-      aria-expanded={more}
-      onclick={() => (more = !more)}
-    >
-      <svg
-        aria-hidden="true"
-        width="16"
-        height="16"
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.4"
+        <SearchIcon />
+      </button>
+      <button
+        class="ui-btn ui-btn-outline"
+        aria-label="Только избранное"
+        aria-pressed={onlyFavorites}
+        onclick={() => (onlyFavorites = !onlyFavorites)}
       >
-        <path d="M1 4h3m4 0h7M1 12h7m4 0h3" /><circle cx="6" cy="4" r="2" /><circle
-          cx="10"
-          cy="12"
-          r="2"
-        />
-      </svg>
-      Ещё фильтры {#if extras.length}<span>{extras.length}</span>{/if}
-    </button>
-  </div>
-  {#if hiddenUnitError}
-    <p class="ui-field-error" id="{id}-unit-error">
-      Цена сотки: введите число не меньше нуля, например 399,9.
-    </p>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m12 2 3.1 6.4 7 1-5.1 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-5 7-1Z" />
+        </svg>
+      </button>
+    </div>
+    {#if searching || filters.q}{@render searchField()}{/if}
+  {:else}
+    {#if draft}<strong>Часть Шелково</strong>{/if}
+    <div class="bar">
+      <div class="parts" role="group" aria-label="Части Шелково">
+        <button
+          type="button"
+          aria-pressed={!filters.parts.length}
+          onclick={() => (filters.parts = [])}
+        >
+          Все <span>{counts.all}</span>
+        </button>
+        {#each PARCEL_PARTS as part (part)}
+          {@const selected = filters.parts.includes(part)}
+          <button
+            type="button"
+            aria-pressed={selected}
+            onclick={() =>
+              (filters.parts = selected
+                ? filters.parts.filter((p) => p !== part)
+                : [...filters.parts, part])}
+          >
+            <svg width="28" height="14" aria-hidden="true"><use href={`#buy-${part}`} /></svg>
+            {partName(part)} <span>{counts[part]}</span>
+          </button>
+        {/each}
+      </div>
+      {#if !draft}{@render searchField()}{/if}
+    </div>
+    <div class="grid">
+      <div class="number-range price" role="group" aria-labelledby="{id}-price-label">
+        <span id="{id}-price-label">{draft ? 'Цена участка' : 'Цена'}, ₽</span>
+        <div class="bounds">
+          {@render field('priceFrom', 'от', 'Цена от, в рублях')}
+          {@render field('priceTo', 'до', 'Цена до, в рублях')}
+        </div>
+      </div>
+      <div class="number-range" role="group" aria-labelledby="{id}-area-label">
+        <span id="{id}-area-label">Площадь, <span class="unit">сот.</span></span>
+        <div class="bounds">
+          {@render field('areaFrom', 'от', 'Площадь от, в сотках')}
+          {@render field('areaTo', 'до', 'Площадь до, в сотках')}
+        </div>
+      </div>
+      {#if draft}
+        <div class="folds">
+          <details>
+            <summary>Расположение</summary>
+            {#each features as feature (feature)}
+              <label class="ui-checkbox">
+                <input type="checkbox" value={feature} bind:group={filters.features} />
+                {featureName(feature)}
+              </label>
+            {/each}
+          </details>
+          <details>
+            <summary>Цена за сотку</summary>
+            {@render field('unitTo', 'до', 'Цена сотки до, в тысячах рублей')}
+          </details>
+          <details>
+            <summary>Дом и вторичная продажа</summary>
+            {@render typeField()}
+            {@render check('resale', checks[1][1])}
+          </details>
+          <details>
+            <summary>Цена ниже медианы</summary>
+            {@render check('deal', checks[0][1])}
+          </details>
+        </div>
+      {:else}
+        <ui-multi-select id="{id}-locations">
+          <div class="ui-select-wrap">
+            <button
+              type="button"
+              class="ui-select"
+              bind:this={trigger}
+              aria-expanded="false"
+              aria-controls="{id}-locations-panel"
+              {@attach (node) =>
+                syncMultiSelectLabel(node, locationLabel, filters.features.map(featureName))}
+            >
+              {locationLabel}
+            </button>
+          </div>
+          <fieldset
+            class="ui-floating-surface"
+            id="{id}-locations-panel"
+            hidden
+            onchange={(event) => {
+              // При сбросе ui-multi-select отправляет одно событие от всей группы.
+              if (event.target === event.currentTarget) filters.features = [];
+            }}
+          >
+            <legend class="ui-visually-hidden">{locationLabel}</legend>
+            {#each features as feature (feature)}
+              <label class="ui-checkbox">
+                <input type="checkbox" value={feature} bind:group={filters.features} />
+                <span>{featureName(feature)}</span>
+              </label>
+            {/each}
+            <div class="actions">
+              <button type="button" class="ui-btn ui-btn-sm ui-btn-ghost" data-clear>
+                Сбросить
+              </button>
+              <button type="button" class="ui-btn ui-btn-sm ui-btn-solid" data-done>Готово</button>
+            </div>
+          </fieldset>
+        </ui-multi-select>
+        <button
+          class="ui-btn ui-btn-outline ui-btn-sm more"
+          type="button"
+          bind:this={expand}
+          aria-controls="{id}-extra"
+          aria-describedby={hiddenUnitError ? `${id}-unit-error` : undefined}
+          aria-expanded={more}
+          onclick={() => (more = !more)}
+        >
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.4"
+          >
+            <path d="M1 4h3m4 0h7M1 12h7m4 0h3" /><circle cx="6" cy="4" r="2" /><circle
+              cx="10"
+              cy="12"
+              r="2"
+            />
+          </svg>
+          Ещё фильтры {#if extras.length}<span>{extras.length}</span>{/if}
+        </button>
+      {/if}
+    </div>
+    {#if hiddenUnitError && !draft}
+      <p class="ui-field-error" id="{id}-unit-error">
+        Цена сотки: введите число не меньше нуля, например 399,9.
+      </p>
+    {/if}
+    {#if !draft}
+      <div id="{id}-extra" class="grid extra" hidden={!more}>
+        {@render field('unitTo', 'до', 'Цена сотки до, в тысячах рублей')}
+        {@render typeField()}
+        <div class="checks">
+          {#each checks as [key, label] (key)}
+            {@render check(key, label)}
+          {/each}
+        </div>
+      </div>
+    {/if}
   {/if}
-  <div id="{id}-extra" class="grid extra" hidden={!more}>
-    {@render field('unitTo', 'до', 'Цена сотки до, в тысячах рублей')}
+  {#snippet check(key: 'resale' | 'deal', label: string)}
+    <label class="ui-checkbox">
+      <input type="checkbox" bind:checked={filters[key]} />{label}
+    </label>
+  {/snippet}
+  {#snippet typeField()}
     <div class="ui-select-wrap">
       <select
         class="ui-select ui-select-filter"
@@ -304,16 +465,23 @@
         {/each}
       </select>
     </div>
-    <div class="checks">
-      {#each checks as [key, label] (key)}
-        <label class="ui-checkbox">
-          <input type="checkbox" bind:checked={filters[key]} />{label}
-        </label>
-      {/each}
-    </div>
-  </div>
-  {#if filters.p || filters.features.length || (!more && extras.length)}
+  {/snippet}
+  {#if filters.p || filters.features.length || ((!more || phone) && extras.length) || (phone && !draft && (narrowed || hasConditions(filters)))}
     <div class="chips" role="group" aria-label="Выбранные фильтры">
+      {#if phone && !draft}
+        {#each filters.parts as part (part)}
+          {@render chip(
+            part,
+            partName(part),
+            () => (filters.parts = filters.parts.filter((p) => p !== part))
+          )}
+        {/each}
+        {#each ranges as [key, prefix, unit] (key)}
+          {#if filters[key]}
+            {@render chip(key, `${prefix} ${filters[key]} ${unit}`, () => (filters[key] = ''))}
+          {/if}
+        {/each}
+      {/if}
       {#if filters.p}
         {@render chip(filters.p, `Участок ${filters.p}`, () => (filters.p = ''))}
       {/if}
@@ -327,55 +495,52 @@
           trigger
         )}
       {/each}
-      {#if !more}
+      {#if !more || phone}
         {#each extras as item (item.key)}
           {@render chip(item.key, item.label, item.remove, expand)}
         {/each}
       {/if}
-    </div>
-  {/if}
-  <div
-    class={[
-      'results',
-      { wide: filters.sort.endsWith('change') || filters.sort.endsWith('checkpoint') }
-    ]}
-  >
-    <div class="result-count">
-      <h2 tabindex="-1" bind:this={summary} aria-live="polite">
-        {quantity(count, ['участок', 'участка', 'участков'])}
-      </h2>
-      {#if narrowed || hasConditions(filters)}
+      {#if phone && !draft}
         <button
-          type="button"
           class="ui-btn ui-btn-sm ui-btn-ghost"
-          onclick={async () => {
+          onclick={() => {
             onreset();
-            await tick();
-            summary.focus();
+            edit?.focus();
           }}
         >
           Сбросить всё
         </button>
       {/if}
     </div>
-    <div class="ui-select-wrap">
-      <select class="ui-select" aria-label="Сортировка" bind:value={filters.sort}>
-        {#each sortGroups as group (group.label)}
-          <optgroup label={group.label}>
-            {#each group.options as [value, label, descending] (value)}
-              {#if descending}
-                <option {value}>{label}</option>
-                <option value="-{value}">{descending}</option>
-              {:else}
-                <option {value} aria-label="{label}, по возрастанию">{label} ↑</option>
-                <option value="-{value}" aria-label="{label}, по убыванию">{label} ↓</option>
-              {/if}
-            {/each}
-          </optgroup>
-        {/each}
-      </select>
+  {/if}
+  {#if !phone}
+    <div
+      class={[
+        'results',
+        { wide: filters.sort.endsWith('change') || filters.sort.endsWith('checkpoint') }
+      ]}
+    >
+      <div class="result-count">
+        <h2 tabindex="-1" bind:this={summary} aria-live="polite">
+          {quantity(count, ['участок', 'участка', 'участков'])}
+        </h2>
+        {#if narrowed || hasConditions(filters)}
+          <button
+            type="button"
+            class="ui-btn ui-btn-sm ui-btn-ghost"
+            onclick={async () => {
+              onreset();
+              await tick();
+              summary?.focus();
+            }}
+          >
+            Сбросить всё
+          </button>
+        {/if}
+      </div>
+      {@render sorting()}
     </div>
-  </div>
+  {/if}
 </section>
 
 <style>
@@ -538,6 +703,27 @@
       inline-size: 100%;
     }
   }
+  @media (width >= 720px) {
+    @container (36rem < width < 56rem) {
+      .bar > :last-child {
+        flex: 1 0 10rem;
+      }
+      .parts {
+        flex: 4 1 auto;
+        gap: 0.25rem;
+      }
+      .parts button {
+        flex: auto;
+        justify-content: center;
+        padding-inline: 0.375rem;
+        gap: 0.25rem;
+        font-size: 0.875rem;
+      }
+      .parts svg {
+        width: 1.25rem;
+      }
+    }
+  }
   @container (max-width: 23rem) {
     .results.wide {
       grid-template-columns: minmax(0, 1fr);
@@ -570,6 +756,148 @@
     }
     .ui-select-wrap::after {
       inset-inline-end: 0.625rem;
+    }
+  }
+  .toolbar {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr) repeat(2, 2.75rem);
+    gap: 0.375rem;
+  }
+  .toolbar button,
+  .toolbar .ui-select-wrap {
+    padding-inline: 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    color: var(--color-primary);
+    font-size: 1rem;
+    gap: 0.375rem;
+  }
+  .toolbar .ui-select-wrap {
+    position: relative;
+    display: grid;
+    place-items: center;
+    white-space: nowrap;
+    padding: 0;
+  }
+  .toolbar .ui-select-wrap::after {
+    display: none;
+  }
+  .toolbar select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+  }
+  .toolbar .ui-select-wrap:has(:focus-visible) {
+    outline: 2px solid currentColor;
+  }
+  .toolbar button :global(svg) {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .toolbar svg {
+    width: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+  .toolbar [aria-pressed='true'] svg {
+    fill: currentColor;
+  }
+  .draft {
+    gap: 0.25rem;
+    font-size: 1rem;
+  }
+  .draft .parts {
+    display: flex;
+    justify-content: space-between;
+    gap: 0;
+    flex-basis: 100%;
+  }
+  .draft .parts button {
+    display: block;
+    padding-inline: 0.375rem;
+    border: 0;
+    font-size: 1rem;
+    background: transparent;
+  }
+  .draft .parts [aria-pressed='true'] {
+    background: var(--color-primary-soft);
+  }
+  .draft .parts :is(svg, span) {
+    display: none;
+  }
+  .draft .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin-top: 0.375rem;
+  }
+  .draft .number-range {
+    display: grid;
+    font-size: 1rem;
+  }
+  .draft .number-range > span {
+    font-weight: 600;
+  }
+  .draft input {
+    font-size: 1rem;
+  }
+  details {
+    border-bottom: 1px solid var(--color-border);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.75rem;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border: solid currentColor;
+    border-width: 0 1px 1px 0;
+    transform: rotate(45deg);
+    margin-right: 0.375rem;
+  }
+  details[open] summary::after {
+    transform: rotate(225deg);
+  }
+  @media (width < 720px) {
+    section:not(.draft) {
+      margin-bottom: 0.75rem;
+      gap: 0.5rem;
+    }
+  }
+  @container (width < 22rem) {
+    .long {
+      display: none;
+    }
+    .toolbar button,
+    .toolbar .ui-select-wrap {
+      font-size: 0.875rem;
+    }
+    .toolbar button {
+      padding-inline: 0.25rem;
+    }
+  }
+  @container (width < 18rem) {
+    .toolbar {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @container (18rem <= width < 19rem) {
+    .toolbar {
+      gap: 0.25rem;
+    }
+    .toolbar button:first-child {
+      gap: 0.25rem;
+      padding-inline: 0.1875rem;
     }
   }
 </style>

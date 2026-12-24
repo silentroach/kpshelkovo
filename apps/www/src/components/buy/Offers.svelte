@@ -1,11 +1,13 @@
 <script lang="ts">
   import { count, formatNumberUnitRu } from '@shelkovo/format';
 
+  import DetailLoader from './DetailLoader.svelte';
   import { sortMetric } from './filters';
   import type { Sort } from './filters.types';
   import { featureName, money, numberLabel, partName } from './format';
+  import SelectionButtons from './SelectionButtons.svelte';
   import Silhouette from './Silhouette.svelte';
-  import type { BuyRow, BuySummary } from './types';
+  import type { BuySummary } from './types';
 
   let {
     rows,
@@ -16,6 +18,7 @@
     compared,
     onfavorite,
     oncompare,
+    onopen,
     onsimilar
   }: {
     readonly rows: readonly BuySummary[];
@@ -26,6 +29,7 @@
     readonly compared: readonly string[];
     readonly onfavorite: (code: string) => void;
     readonly oncompare: (code: string) => void;
+    readonly onopen?: (row: BuySummary) => void;
     readonly onsimilar: (row: BuySummary) => void;
   } = $props();
 
@@ -37,22 +41,6 @@
     neighbors: 'Соседи'
   };
   const signed = (amount: number) => `${amount > 0 ? '+' : ''}${money(amount)}`;
-  const details = new WeakMap<BuySummary, Promise<BuyRow>>();
-  function load(row: BuySummary) {
-    const cached = details.get(row);
-    if (cached) {
-      return cached;
-    }
-    const request = import('./load-detail')
-      .then(({ loadDetail }) => loadDetail(row))
-      .catch((error) => {
-        details.delete(row);
-        throw error;
-      });
-    details.set(row, request);
-    return request;
-  }
-  let retry = $state(0);
 </script>
 
 {#snippet indicator(row: BuySummary)}
@@ -122,8 +110,9 @@
                 id={`offer-${code}`}
                 class="toggle"
                 aria-label={`Участок ${label}, ${partName(parcel.part)}`}
-                aria-expanded={open}
-                onclick={() => (expanded = open ? undefined : code)}
+                aria-expanded={onopen ? undefined : open}
+                aria-haspopup={onopen ? 'dialog' : undefined}
+                onclick={() => (onopen ? onopen(row) : (expanded = open ? undefined : code))}
               >
                 {label}
               </button>
@@ -138,7 +127,12 @@
             </span>
           </div>
         </th>
-        <td class="features">
+        <td
+          class={[
+            'features',
+            { separated: row.unitPrice !== undefined && !!parcel.features.length }
+          ]}
+        >
           {parcel.features.map(featureName).join(' · ')}
           {#if offer.house}
             <strong>
@@ -150,9 +144,11 @@
           {/if}
         </td>
         <td class="size">
-          {parcel.areaM2
-            ? formatNumberUnitRu(parcel.areaM2 / 100, 'сот.', { maximumFractionDigits: 2 })
-            : '—'}
+          {#if parcel.areaM2}
+            {formatNumberUnitRu(parcel.areaM2 / 100, 'сот.', { maximumFractionDigits: 2 })}
+          {:else}
+            <span class="missing">Площадь не указана</span><span class="dash">—</span>
+          {/if}
         </td>
         <td class="price">
           {#if offer.source === 'developer' && offer.status === 'reserved'}
@@ -170,12 +166,16 @@
               </svg>
             </span>
           {/if}
-          {money(offer.price)}
+          {#if offer.price !== undefined}
+            {money(offer.price)}
+          {:else}
+            <span class="missing">Цена не указана</span><span class="dash">—</span>
+          {/if}
           {#if offer.source === 'private'}
             <a class="ui-link" href={offer.url}>Частное объявление</a>
           {/if}
         </td>
-        <td class="unit">
+        <td class={['unit', { unavailable: row.unitPrice === undefined }]}>
           {money(row.unitPrice)}{#if row.unitPrice !== undefined}<span>/сот.</span>{/if}
         </td>
         {#if metric}
@@ -184,26 +184,7 @@
         <td class="actions">
           {#if ready}
             <div>
-              <button
-                aria-pressed={favorites.includes(code)}
-                aria-label={`В избранное: ${code}`}
-                title="Избранное"
-                onclick={() => onfavorite(code)}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="m12 2 3.1 6.4 7 1-5.1 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-5 7-1Z" />
-                </svg>
-              </button>
-              <button
-                aria-pressed={compared.includes(code)}
-                aria-label={`К сравнению: ${code}`}
-                title="Сравнить"
-                onclick={() => oncompare(code)}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M3 9h6v12H3zM15 3h6v18h-6z" />
-                </svg>
-              </button>
+              <SelectionButtons {code} {favorites} {compared} {onfavorite} {oncompare} />
               <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="m6 9 6 6 6-6" />
               </svg>
@@ -216,18 +197,7 @@
       {#if open}
         <tr class="details">
           <td colspan={metric ? 7 : 6}>
-            {#key retry}
-              {#await Promise.all([load(row), import('./Details.svelte')])}
-                <p role="status">Загружаем подробности…</p>
-              {:then [detail, component]}
-                {@const Details = component.default}
-                <Details row={detail} onsimilar={() => onsimilar(row)} />
-              {:catch}
-                <p role="alert">Не удалось загрузить подробности.</p>
-                <button class="ui-btn ui-btn-sm" onclick={() => retry++}>Повторить</button>
-                <a class="ui-link" href={`/map/?p=${code}`}>На карте</a>
-              {/await}
-            {/key}
+            <DetailLoader {row} {onsimilar} />
           </td>
         </tr>
       {/if}
@@ -317,11 +287,9 @@
   .shape {
     width: 3rem;
   }
-  .toggle,
-  .actions button {
+  .toggle {
     cursor: pointer;
   }
-  .actions button,
   .toggle,
   .number {
     color: var(--color-primary);
@@ -339,7 +307,6 @@
     position: absolute;
     inset: 0;
   }
-  .actions button,
   .summary a,
   .price [role='img'] {
     position: relative;
@@ -359,26 +326,12 @@
   .open .chevron {
     transform: rotate(180deg);
   }
-  .actions button {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 2.5rem;
-    height: var(--buy-control-height);
-    border-radius: var(--radius-lg);
-  }
   .actions svg {
     width: 1.15rem;
     stroke: currentColor;
     stroke-width: 1.8;
     stroke-linejoin: round;
     fill: none;
-  }
-  .actions button:hover {
-    background: var(--color-primary-soft-2);
-  }
-  .actions [aria-pressed='true'] svg {
-    fill: currentColor;
   }
   small,
   .features strong,
@@ -467,46 +420,137 @@
       margin-left: 0.4rem;
     }
   }
-  @container (width < 36rem) {
-    .summary {
-      grid-template-columns: minmax(0, 1fr) auto;
-      grid-template-areas: 'name actions' 'size price' 'features unit';
-      gap: 0.1875rem 0.25rem;
-      padding: 0.375rem 0.625rem 0.5rem;
-    }
-    .metric {
-      grid-area: auto / 1 / auto / -1;
-      text-align: left;
-    }
-    .size {
-      font-weight: 600;
-    }
-    .identity {
-      gap: 0.3rem;
-    }
-    .shape {
-      width: 2.25rem;
-    }
-    .summary .features,
-    .unit {
-      font-size: 0.8125rem;
-    }
-    .features {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 0.25rem 0.625rem;
+  .missing {
+    display: none;
+  }
+  @media (width >= 720px) {
+    @container (width < 62rem) {
+      .summary {
+        grid-template-columns: minmax(0, 1fr) auto auto auto;
+        grid-template-areas: 'name size price actions' 'features features unit actions';
+        column-gap: 1.25rem;
+        row-gap: 0;
+        padding-block: 0.5rem;
+      }
+      .shape {
+        width: 2.75rem;
+      }
+      .features {
+        padding-left: 3.15rem;
+      }
+      .summary:has(.metric) {
+        grid-template-areas: 'name size price actions' 'features features unit actions' 'metric metric metric actions';
+      }
     }
   }
-  @container (width < 21rem) {
+  @media (width < 720px) {
+    .missing {
+      display: inline;
+    }
+    .dash,
+    .unavailable,
+    .size:has(.missing)::before {
+      display: none;
+    }
+    table {
+      margin-inline: -1rem;
+      width: calc(100% + 2rem);
+      border-inline: 0;
+      border-radius: 0;
+    }
+    .summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-content: center;
+      align-items: baseline;
+      text-align: left;
+      gap: 0.125rem 0.25rem;
+      min-height: 6rem;
+      padding: 0.5rem 3.875rem 0.5rem 5.375rem;
+      overflow-wrap: anywhere;
+      scroll-margin-bottom: 5rem;
+    }
+    .summary:has(.actions :global([aria-pressed='true'])) {
+      background: var(--color-primary-soft-2);
+    }
+    .summary th,
+    .metric {
+      flex-basis: 100%;
+    }
+    .area svg,
+    .chevron {
+      display: none;
+    }
+    .area,
+    .toggle,
+    .number {
+      font-size: 0.9375rem;
+    }
+    .toggle,
+    .number {
+      flex-basis: auto;
+    }
+    .shape,
+    .actions {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+    }
     .shape {
-      width: 1.5rem;
+      left: 1rem;
+      width: 3.5rem;
     }
-    .actions button {
-      width: 2.25rem;
+    .price {
+      font-size: 1.25rem;
     }
-    .area svg {
-      width: 1.25rem;
+    .size {
+      order: 1;
+      font-size: 1rem;
+    }
+    .size::before,
+    .separated::before {
+      content: '· ';
+    }
+    .unit,
+    .summary .features {
+      color: var(--color-text-muted);
+      font-size: 0.875rem;
+    }
+    .summary::after {
+      content: '';
+      flex-basis: 100%;
+      order: 2;
+      margin-block: -0.0625rem;
+    }
+    .unit {
+      order: 3;
+    }
+    .features {
+      order: 4;
+      flex: 1 1 6rem;
+    }
+    .metric {
+      order: 5;
+    }
+    .actions {
+      right: 1rem;
+      width: 2.75rem;
+      overflow-wrap: normal;
+    }
+    .actions div {
+      flex-direction: column;
+      gap: 0;
+    }
+  }
+  @media (width < 370px) {
+    .summary {
+      padding-left: 4rem;
+    }
+    .shape {
+      width: 2.5rem;
+    }
+    .price {
+      font-size: 1.125rem;
     }
   }
 </style>
