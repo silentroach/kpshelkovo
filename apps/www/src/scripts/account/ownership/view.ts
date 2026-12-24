@@ -27,7 +27,11 @@ export function renderOwnership(
     root.append(notice);
   }
   if (data.requests.length) {
-    root.append(requestList(data.requests, close, signal));
+    const requests = requestList(data.requests, close, signal);
+    root.append(requests);
+    if (feedback && !notice) {
+      requests.scrollIntoView({ block: 'nearest' });
+    }
   }
   notice?.focus();
 }

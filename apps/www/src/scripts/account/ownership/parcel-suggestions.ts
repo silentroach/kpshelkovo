@@ -1,3 +1,4 @@
+import { parcelPartName } from '@/lib/parcels/designation';
 import type { SearchResult } from '@/lib/search/client.types';
 
 import { element } from './dom';
@@ -43,7 +44,7 @@ export function parcelSuggestions(
 
   function open() {
     dismissed = false;
-    if (list.hidden && list.childElementCount && document.activeElement === field) {
+    if (!list.inert && list.hidden && list.childElementCount && document.activeElement === field) {
       list.hidden = false;
       list.scrollTop = 0;
       // Под полем с полным кодом уже могут быть флажки или повтор проверки.
@@ -79,7 +80,11 @@ export function parcelSuggestions(
         event.preventDefault();
       }
       close();
-    } else if (list.childElementCount && (key === 'ArrowDown' || key === 'ArrowUp')) {
+    } else if (
+      !list.inert &&
+      list.childElementCount &&
+      (key === 'ArrowDown' || key === 'ArrowUp')
+    ) {
       event.preventDefault();
       open();
       const last = list.childElementCount - 1;
@@ -93,28 +98,45 @@ export function parcelSuggestions(
 
   return {
     list,
+    pending() {
+      // До ответа сохраняем список на экране, но не даём выбрать старый код.
+      highlight(-1);
+      dismissed = false;
+      list.inert = true;
+    },
     reset() {
       close();
+      list.inert = false;
       dismissed = false;
       matches = [];
       list.replaceChildren();
     },
     update(results: readonly SearchResult[], full: boolean) {
       fullCode = full;
+      const newQuery = list.inert;
+      list.inert = false;
       if (
+        !newQuery &&
         results.length === matches.length &&
         results.every((result, i) => result === matches[i])
       ) {
         return;
       }
-      const reopen = !dismissed;
       const highlighted = matches[active]?.title;
-      close();
+      highlight(-1);
       matches = results;
       list.replaceChildren();
-      for (const { title: code, matchContext } of matches) {
+      if (!matches.length) {
+        list.hidden = true;
+        field.setAttribute('aria-expanded', 'false');
+        return;
+      }
+      if (newQuery) {
+        list.scrollTop = 0;
+      }
+      for (const { title: code } of matches) {
         const option = element('div');
-        const caption = matchContext?.replace(/^Шелково /u, '').replace(' · ', '\n');
+        const caption = parcelPartName(code).replace(/^Шелково /u, '');
         option.append(element('strong', 'ui-num', code), element('span', '', caption));
         option.id = `${list.id}-${code}`;
         option.setAttribute('role', 'option');
@@ -122,7 +144,7 @@ export function parcelSuggestions(
         option.addEventListener('click', () => choose(code));
         list.append(option);
       }
-      if (reopen) {
+      if (!dismissed) {
         open();
         if (highlighted && !list.hidden) {
           highlight(matches.findIndex(({ title }) => title === highlighted));

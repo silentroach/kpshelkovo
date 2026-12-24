@@ -1,5 +1,5 @@
 import { maxOwnershipItems, type OwnershipList } from '@shelkovo/api-contracts/ownership';
-import { compareRuText, count } from '@shelkovo/format';
+import { compareRuText } from '@shelkovo/format';
 
 import { button, element, statusText } from './dom';
 import { parcelRows } from './parcel';
@@ -14,19 +14,21 @@ function settlementRow(
   const wrapper = element('span', 'ui-select-wrap');
   const field = element('select', 'ui-select');
   field.id = `ownership-settlement-${index}`;
-  field.setAttribute('aria-label', 'Посёлок');
+  const label = element('label', 'ui-section-label', 'Посёлок');
+  label.htmlFor = field.id;
   const placeholder = element('option', '', 'Не выбран');
   placeholder.value = '';
   field.append(placeholder);
   const options = settlements.map(({ id, name }) => {
     const status = statuses.get(id);
-    const option = element('option', '', status ? `${name} · ${status}` : name);
+    const caption = name === 'Ривер (Парк и Вуд)' ? 'Ривер' : name;
+    const option = element('option', '', status ? `${caption} · ${status}` : caption);
     option.disabled = !!status;
     field.append(option);
     return { id, option };
   });
   wrapper.append(field);
-  row.append(wrapper);
+  row.append(label, wrapper);
   return {
     element: row,
     field,
@@ -87,8 +89,6 @@ function selectionForm<T extends Selection | string>(
       : '';
     add.disabled = rows.length >= maxRows || size >= maxOwnershipItems;
     send.disabled = !size || exceeded || rows.some(({ field }) => !field.validity.valid);
-    send.textContent =
-      size > 1 ? `Отправить ${count(size, ['заявку', 'заявки', 'заявок'])}` : 'Отправить заявку';
   }
 
   function appendRow() {
@@ -173,16 +173,13 @@ export function ownershipForms(
 
   const header = element('div', 'ownership-header');
   const title = element('h3', 'ui-card-title');
-  title.tabIndex = -1;
   const link = element('a', 'ui-link');
   link.href = '#parcels';
-  const hint = element('p', 'ui-muted', 'На каждый посёлок достаточно одной заявки.');
   function show(other: boolean) {
     parcels.hidden = other;
     settlements.hidden = !other;
     title.textContent = other ? 'Другие посёлки' : 'Шелково';
     link.textContent = other ? 'Я из Шелково' : 'Я из другого посёлка';
-    hint.hidden = !other || !sorted.length;
   }
   show(showSettlements);
   link.addEventListener(
@@ -190,12 +187,11 @@ export function ownershipForms(
     (event) => {
       event.preventDefault();
       show(!parcels.hidden);
-      title.focus();
     },
     { signal }
   );
   header.append(title, link);
   const section = element('section', 'ownership-forms');
-  section.append(header, hint, parcels, settlements);
+  section.append(header, parcels, settlements);
   return section;
 }

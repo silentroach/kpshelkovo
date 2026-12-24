@@ -135,6 +135,22 @@ it('со второго символа запрашивает до восьми 
   expect(send().disabled).toBe(true);
 });
 
+it('обновляет открытые подсказки без пропадания списка и выбора старого кода', async () => {
+  render();
+  search.mockResolvedValueOnce(v1).mockResolvedValueOnce([suggestion('SHR-V19')]);
+  await enter('V1');
+  const field = inputs()[0];
+  field.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+  field.value = 'V19';
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+  expect(suggestions()).toHaveLength(2);
+  field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+  expect(field.value).toBe('V19');
+  await vi.runAllTimersAsync();
+  expect(suggestions()).toHaveLength(1);
+  expect(suggestions()[0].textContent).toContain('SHR-V19');
+});
+
 it('по клику выбирает полный код и сбрасывает отметки при смене номера', async () => {
   const { submit } = render();
   search.mockResolvedValue(v1);
@@ -323,7 +339,7 @@ it('после ошибки проверки позволяет повторит
   expect(submit).toHaveBeenCalledExactlyOnceWith({ parcels: [{ code: 'SHR-V1', version }] });
 });
 
-it('поясняет совпадение по алиасу и исключает полностью занятую позицию из подсказок', async () => {
+it('по алиасу показывает только основной код и часть Шелково, исключая занятые позиции', async () => {
   render({
     exhaustedCodes: ['SHR-V19'],
     requests: [{ status: 'pending', number: 'K7M4XT', target: { code: 'SHR-V19' } }]
@@ -334,7 +350,7 @@ it('поясняет совпадение по алиасу и исключае�
   ]);
   await enter('V19');
   expect(suggestions()).toHaveLength(1);
-  expect(suggestions()[0].textContent).toMatch(/SHF-V1\s*Форест\s+также SHF-V19/u);
+  expect(suggestions()[0].textContent).toMatch(/^SHF-V1\s*Форест$/u);
   suggestions()[0].click();
   await vi.runAllTimersAsync();
   expect(inputs()[0].value).toBe('SHF-V1');
@@ -377,7 +393,8 @@ it('по алиасу находит основной код и отправля
   const { root, submit, lookup } = render();
   await enter('shr-l44');
   expect(lookup).toHaveBeenCalledWith('SHR-L44', expect.any(AbortSignal));
-  expect(activeForm().textContent).toContain('SHR-L43');
+  expect(inputs()[0].value).toBe('shr-l44');
+  expect(activeForm().querySelector('[role=status]')?.textContent).toBe('');
   expect(root.innerHTML).not.toContain(version);
   expect(checks()).toHaveLength(0);
   click('Добавить');
@@ -525,8 +542,9 @@ it('сохраняет ввод при смене формы и не даёт в
   const link = root.querySelector('a')!;
   search.mockResolvedValue([suggestion('SHR-L43')]);
   await enter('L43');
+  link.focus();
   link.click();
-  expect(document.activeElement).toBe(root.querySelector('h3'));
+  expect(document.activeElement).toBe(link);
   expect(inputs()).toHaveLength(0);
   const first = activeForm().querySelector('select')!;
   expect(Array.from(first.options, (option) => option.text).slice(1)).toEqual([
@@ -560,7 +578,7 @@ it('связывает удаление с полем посёлка и пере
   first.selectedIndex = 1;
   first.dispatchEvent(new Event('change', { bubbles: true }));
   expect(second.options[1].disabled).toBe(true);
-  expect(first.getAttribute('aria-label')).toBeTruthy();
+  expect(first.labels?.[0].textContent).toBeTruthy();
   removeRow(first);
   expect(document.activeElement).toBe(second);
   expect(second.options[1].disabled).toBe(false);
@@ -597,7 +615,7 @@ it('считает лимит по отмеченным участкам, вкл
   expect(submit.mock.calls[0][0].parcels).toHaveLength(maxOwnershipItems);
 });
 
-it('связывает каждый результат с прежним названием, даже если посёлок уже исчез', () => {
+it('отдельно сообщает только о недоступном посёлке, сохраняя его прежнее название', () => {
   const { root } = render(
     {
       settlements: [],
@@ -614,8 +632,9 @@ it('связывает каждый результат с прежним наз�
   const notice = root.querySelector('[role=status][tabindex]')!;
   expect(document.activeElement).toBe(notice);
   const items = notice.querySelectorAll('li');
-  expect(items[0].textContent).toMatch(/Южный.*K7M-4XT/u);
-  expect(items[1].textContent).toMatch(/Северный.*нельзя/u);
+  expect(items).toHaveLength(1);
+  expect(items[0].textContent).toMatch(/Северный.*нельзя/u);
+  expect(root.querySelector('li:has(ui-copy-button)')?.textContent).toMatch(/Южный.*K7M-4XT/u);
   expect(root.innerHTML).not.toContain(north);
 });
 
@@ -655,10 +674,10 @@ it('показывает выбранный номер рядом с сущес�
       results: { results: [{ outcome: 'existing', number: 'K7M4XT' }, { outcome: 'unavailable' }] }
     }
   );
-  const items = root.querySelectorAll('li');
-  expect(items[0].textContent).toContain(`SHF-V1, ${free}`);
-  expect(items[0].textContent).toContain('K7M-4XT');
-  expect(items[1].textContent).toMatch(/SHR-L43.*заново/u);
+  const request = root.querySelector('li:has(ui-copy-button)')!;
+  expect(request.textContent).toContain(`SHF-V1, ${free}`);
+  expect(request.textContent).toContain('K7M-4XT');
+  expect(root.querySelector('[role=status][tabindex]')?.textContent).toMatch(/SHR-L43.*заново/u);
 });
 
 it('не предлагает заново выбрать участок после закрытия приёма в Шелково', () => {
@@ -676,7 +695,7 @@ it('не предлагает заново выбрать участок пос�
 });
 
 it('при повторной отправке из старой вкладки сообщает об отказе по свежему списку', () => {
-  render(
+  const { root } = render(
     {
       requests: [
         {
@@ -693,11 +712,12 @@ it('при повторной отправке из старой вкладки 
       results: { results: [{ outcome: 'existing', number: 'K7M4XT' }] }
     }
   );
-  expect(document.activeElement?.textContent).toMatch(/K7M-4XT.*отклонена/u);
+  expect(root.querySelector('[role=status][tabindex]')).toBeNull();
+  expect(root.querySelector('li')?.textContent).toMatch(/отклонена.*K7M-4XT/iu);
 });
 
 it.each(['created', 'existing'] as const)(
-  'скрывает номер после подтверждения, даже в результате отправки (%s)',
+  'после отправки показывает подтверждение один раз и без номера (%s)',
   (outcome) => {
     const { root } = render(
       { requests: [{ status: 'confirmed', number: 'Z8T5TX', target: { code: 'SHR-V1' } }] },
@@ -709,7 +729,8 @@ it.each(['created', 'existing'] as const)(
     );
     expect(root.innerHTML).not.toMatch(/Z8T-?5TX/u);
     expect(root.querySelector('ui-copy-button')).toBeNull();
-    expect(document.activeElement?.textContent).toMatch(/SHR-V1.*подтверждена/u);
+    expect(root.querySelectorAll('li')).toHaveLength(1);
+    expect(root.querySelector('li')?.textContent).toMatch(/SHR-V1.*подтверждено/iu);
   }
 );
 

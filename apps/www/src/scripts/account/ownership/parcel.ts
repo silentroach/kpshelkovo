@@ -1,7 +1,6 @@
 import { ownershipParcelQuerySchema } from '@shelkovo/api-contracts/ownership';
 import { formatNumberUnitRu } from '@shelkovo/format';
 
-import { parcelPartName } from '@/lib/parcels/designation';
 import { searchParcelSuggestions } from '@/lib/search/client';
 import type { SearchResult } from '@/lib/search/client.types';
 
@@ -131,7 +130,6 @@ function parcelRow(
       dispose();
       options.reset();
       results = [];
-      message.textContent = parcelPartName(code);
     } else {
       search(true);
     }
@@ -144,7 +142,7 @@ function parcelRow(
   let input: AbortController | undefined;
   let timer: number | undefined;
   let choice: ReturnType<typeof chooseParts> | undefined;
-  let results: readonly SearchResult[] = [];
+  let results: readonly SearchResult[] | undefined = [];
   let currentCode: string | undefined;
   let full = false;
   let requested = 0;
@@ -185,8 +183,7 @@ function parcelRow(
     }
     currentCode = parcel.code;
     choice = chooseParts(parcel, statuses, details);
-    const name = parcelPartName(parcel.code);
-    report(field.value === parcel.code ? name : `${parcel.code}, ${name}`);
+    report('');
   }
 
   async function suggest(query: string, pending: AbortSignal, limit = suggestionLimit) {
@@ -203,8 +200,13 @@ function parcelRow(
         report(notFound, true);
       }
     } catch {
-      if (!pending.aborted && !full && !results.length) {
-        report('Подсказки недоступны. Введите полный код, например SHF-V1.');
+      if (!pending.aborted && !results) {
+        results = [];
+        if (full) {
+          refresh();
+        } else {
+          report('Подсказки недоступны. Введите полный код, например SHF-V1.');
+        }
       }
     }
   }
@@ -216,13 +218,19 @@ function parcelRow(
 
   function search(chosen = false) {
     dispose();
-    options.reset();
     details.replaceChildren();
     choice = undefined;
     currentCode = undefined;
-    results = [];
     const query = field.value.trim().toUpperCase();
-    if (/[А-ЯЁ]/u.test(query)) {
+    const cyrillic = /[А-ЯЁ]/u.test(query);
+    if (chosen || cyrillic || query.length < 2) {
+      results = [];
+      options.reset();
+    } else {
+      results = undefined;
+      options.pending();
+    }
+    if (cyrillic) {
       report('Введите буквы латиницей, например V1.', true);
       return;
     }
@@ -258,6 +266,9 @@ function parcelRow(
     selected: () => choice?.selected() ?? [],
     sync(choices) {
       choice?.sync?.(choices);
+      if (!results) {
+        return;
+      }
       const selected = choice?.selected()[0];
       const selectedHere =
         selected &&

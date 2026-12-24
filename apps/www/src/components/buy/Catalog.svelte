@@ -240,7 +240,7 @@
   }
 </script>
 
-<div class="catalog">
+<div class="catalog ui-compact">
   <div class="ui-page-header title">
     <div class="intro">
       <h1 class="ui-page-title" tabindex="-1" bind:this={heading}>
@@ -538,19 +538,9 @@
     color: var(--color-danger-text);
   }
   .catalog {
-    --buy-control-height: 2rem;
     container-type: inline-size;
     padding-inline: var(--page-content-inset);
     padding-bottom: 2rem;
-  }
-  @media (any-pointer: coarse) {
-    .catalog {
-      --buy-control-height: 2.75rem;
-    }
-  }
-  .catalog :global(:is(.ui-btn, .ui-input, .ui-select, .ui-checkbox, .ui-pill)) {
-    min-block-size: var(--buy-control-height);
-    padding-block: 0.25rem;
   }
   .title {
     padding-inline: 0;
@@ -641,7 +631,6 @@
   }
   @media (width < 720px) {
     .catalog {
-      --buy-control-height: 2.75rem;
       padding-inline: 0;
     }
     .title {

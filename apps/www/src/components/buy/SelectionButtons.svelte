@@ -48,7 +48,7 @@
     flex: none;
     place-items: center;
     width: 2.5rem;
-    height: var(--buy-control-height);
+    height: var(--ui-control-height);
     border-radius: var(--radius-lg);
     color: var(--color-primary);
     cursor: pointer;

@@ -131,7 +131,7 @@ auth-callback.js:
 buy.js:
   apps/www/src/components/CopyButton.svelte: 1426
   apps/www/src/components/CopyButton.svelte?svelte&type=style&lang.css: 0
-  apps/www/src/components/buy/Catalog.svelte: 21561
+  apps/www/src/components/buy/Catalog.svelte: 21572
   apps/www/src/components/buy/Catalog.svelte?svelte&type=style&lang.css: 0
   apps/www/src/components/buy/Compare.svelte: 12200
   apps/www/src/components/buy/Compare.svelte?svelte&type=style&lang.css: 0
@@ -227,13 +227,13 @@ opening-hours.js:
   apps/www/src/lib/places/opening-hours.ts: 1766
 ownership.js:
   apps/www/src/scripts/account/ownership/dom.ts: 585
-  apps/www/src/scripts/account/ownership/forms.ts: 5635
+  apps/www/src/scripts/account/ownership/forms.ts: 5400
   apps/www/src/scripts/account/ownership/index.ts: 3053
-  apps/www/src/scripts/account/ownership/parcel-suggestions.ts: 3476
-  apps/www/src/scripts/account/ownership/parcel.ts: 7364
-  apps/www/src/scripts/account/ownership/requests.ts: 7970
-  apps/www/src/scripts/account/ownership/view.css?inline: 8659
-  apps/www/src/scripts/account/ownership/view.ts: 537
+  apps/www/src/scripts/account/ownership/parcel-suggestions.ts: 3783
+  apps/www/src/scripts/account/ownership/parcel.ts: 7418
+  apps/www/src/scripts/account/ownership/requests.ts: 7576
+  apps/www/src/scripts/account/ownership/view.css?inline: 8872
+  apps/www/src/scripts/account/ownership/view.ts: 647
   packages/api-contracts/src/ownership.ts: 1970
 page.js:
   astro:scripts/page.js: 33
@@ -253,6 +253,8 @@ place-availability.js:
   apps/www/src/components/places/place-availability.ts: 4097
 place-marker-state.js:
   apps/www/src/lib/places/place-marker-state.ts: 780
+plural.js:
+  packages/format/src/plural.ts: 410
 prefetch.js:
   node_modules/.pnpm/astro@7.5.1_@types+node@26.5.0_esbuild@0.28.2_tsx@4.23.16_yaml@2.9.1/node_modules/astro/dist/prefetch/index.js: 5016
   virtual:astro:adapter-config/client: 72
@@ -265,7 +267,6 @@ runtime.js:
   apps/www/src/lib/yandex-maps/open-maps-control.ts: 349
   apps/www/src/lib/yandex-maps/runtime.ts: 3669
 schema.js:
-  packages/format/src/plural.ts: 410
   packages/parcels/src/schema.ts: 363
 search-lazy.js:
   apps/www/src/components/search/SearchDialog.svelte: 22488

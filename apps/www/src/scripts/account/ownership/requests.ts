@@ -36,6 +36,12 @@ export function submissionNotice(
       );
   const list = element('ul');
   results.results.forEach((result, index) => {
+    if (
+      result.outcome !== 'unavailable' &&
+      requests.some(({ number }) => number === result.number)
+    ) {
+      return;
+    }
     const item = element('li');
     item.append(element('strong', 'ui-num', `${names[index]}: `));
     if (result.outcome === 'unavailable') {
@@ -49,23 +55,14 @@ export function submissionNotice(
         item.append('на этот посёлок больше нельзя подать заявку.');
       }
     } else {
-      const current = requests.find(({ number }) => number === result.number);
-      if (!current) {
-        item.append('заявки уже нет в списке.');
-      } else if (current.status === 'confirmed') {
-        item.append('привязка подтверждена.');
-      } else {
-        const number = requestNumber(current.number);
-        const status =
-          current.status === 'pending' && result.outcome === 'created'
-            ? 'отправлена'
-            : statusText[current.status].toLowerCase();
-        item.append(`№ ${number} · ${status}.`);
-      }
+      item.append('заявки уже нет в списке.');
     }
     list.append(item);
   });
-  notice.append(element('h3', 'ui-section-label', 'Последняя отправка'), list);
+  if (!list.childElementCount) {
+    return;
+  }
+  notice.append(list);
   return notice;
 }
 
@@ -170,7 +167,7 @@ function requestItem(
   const actions = element('div', 'ownership-actions');
   if (request.status !== 'confirmed') {
     const number = requestNumber(request.number);
-    actions.append(element('span', 'ui-num', `№ ${number}`), copyNumber(number));
+    actions.append(element('code', 'ownership-number', number), copyNumber(number));
   }
   switch (request.status) {
     case 'pending': {

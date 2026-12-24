@@ -192,7 +192,7 @@
     width: min(13rem, 32vw);
   }
   button {
-    min-block-size: var(--buy-control-height);
+    min-block-size: var(--ui-control-height);
     max-inline-size: 100%;
     white-space: normal;
     font: inherit;
