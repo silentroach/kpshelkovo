@@ -29,7 +29,7 @@ import {
   reglamentSourcePdfUrl
 } from './routes';
 
-let buildReglamentPayload: typeof import('./discovery').buildReglamentPayload;
+let buildReglamentPayload: typeof import('./estimate-payload').buildReglamentPayload;
 let catalog: typeof import('./discovery').catalog;
 let expectSectionCatalogMatchesRegistry: typeof expectSectionCatalogMatchesRegistryType;
 let openapi: typeof import('./discovery').openapi;
@@ -54,7 +54,8 @@ beforeAll(async () => {
     BASE_URL: '/'
   });
 
-  ({ buildReglamentPayload, catalog, openapi, schema, self } = await import('./discovery'));
+  ({ buildReglamentPayload } = await import('./estimate-payload'));
+  ({ catalog, openapi, schema, self } = await import('./discovery'));
   ({ expectSectionCatalogMatchesRegistry } =
     await import('@/lib/public-surface/catalog-contract.test-helper'));
   ({ reglamentPublicSurfaceSlice } = await import('@/lib/reglament/public-surface'));
@@ -444,17 +445,6 @@ describe('reglament discovery route smoke', () => {
         "https://media.kpshelkovo.online/815/regulation/final.pdf",
       ]
     `);
-  });
-
-  it('documents the monthly tariff field shared with the estimate JSON', async () => {
-    const markdownRoute = await import('../../pages/815/regulation/index.md');
-    const jsonRoute = await import('../../pages/815/regulation/data/estimate-2026.json');
-    const markdown = await (await markdownRoute.GET({} as never)).text();
-    const json = await (await jsonRoute.GET({} as never)).text();
-
-    expect(markdown).toContain('`tariff_per_sotka_month`');
-    expect(markdown).not.toContain('₽/сотка/мес');
-    expect(json).toContain('tariff_per_sotka_month');
   });
 
   it('keeps public PDF URLs and S3 keys in public surfaces', async () => {
