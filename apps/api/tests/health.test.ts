@@ -1,19 +1,41 @@
+import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
+import { Test } from '@nestjs/testing';
 import { okResponseSchema, unavailableResponseSchema } from '@shelkovo/api-contracts';
-import { drizzle } from 'drizzle-orm/node-postgres';
 import { Redis } from 'ioredis';
+import { Pool } from 'pg';
 import { expect, test, vi } from 'vitest';
 
-import { createApp } from '../src/app.ts';
-import { createStorageApp } from '../src/storage-app.ts';
+import { ApiModule } from '../src/api/api.module.ts';
+import { configureApp, createApp } from '../src/app.ts';
 
 const get = (url: string, path: string) => fetch(`${url}/api/${path}`, { redirect: 'error' });
 
-const healthStorage = () => ({
-  check: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
-  close: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
-  db: drizzle.mock(),
-  valkey: new Redis({ lazyConnect: true })
-});
+const healthApp = async (env?: NodeJS.ProcessEnv) => {
+  const pool = { query: vi.fn(async () => ({})), end: vi.fn() };
+  const valkey = {
+    connect: vi.fn(async () => {}),
+    ping: vi.fn(async () => 'PONG'),
+    disconnect: vi.fn()
+  };
+  const module = await Test.createTestingModule({
+    imports: [
+      ApiModule.register('local', {
+        API_PG_PASSWORD: 'a'.repeat(64),
+        API_VALKEY_PASSWORD: 'b'.repeat(64),
+        ...env
+      })
+    ]
+  })
+    .overrideProvider(Pool)
+    .useValue(pool)
+    .overrideProvider(Redis)
+    .useValue(valkey)
+    .compile();
+  const app = configureApp(
+    module.createNestApplication<NestFastifyApplication>(new FastifyAdapter())
+  );
+  return { app, pool, valkey };
+};
 
 const expectOk = async (response: Response) => {
   expect(response.status).toBe(200);
@@ -21,11 +43,20 @@ const expectOk = async (response: Response) => {
   okResponseSchema.parse(await response.json());
 };
 
+test('при ошибке конфигурации PostgreSQL подключение к Valkey не начинается', async () => {
+  using connect = vi.spyOn(Redis.prototype, 'connect').mockResolvedValue(undefined);
+  await expect(
+    Test.createTestingModule({
+      imports: [ApiModule.register('local', { API_VALKEY_PASSWORD: 'b'.repeat(64) })]
+    }).compile()
+  ).rejects.toThrow('Проверьте пароль PostgreSQL');
+  expect(connect).not.toHaveBeenCalled();
+});
+
 test('при включённом входе неполные настройки и ошибочный origin останавливают запуск', async () => {
-  const storage = healthStorage();
   for (const origin of [undefined, 'invalid-private-origin', 'http://site.example']) {
     await expect(
-      createStorageApp(storage, {
+      healthApp({
         API_YANDEX_ENABLED: 'true',
         API_YANDEX_CLIENT_ID: 'local',
         API_YANDEX_CLIENT_SECRET: 'private',
@@ -47,9 +78,7 @@ test('при обычном запуске служебные маршруты �
 });
 
 test('только ready зависит от хранилищ и замечает их восстановление', async () => {
-  const storage = healthStorage();
-  const { check, close } = storage;
-  const app = await createStorageApp(storage);
+  const { app, pool, valkey } = await healthApp();
   try {
     await app.listen(0, '127.0.0.1');
     const url = await app.getUrl();
@@ -70,7 +99,7 @@ test('только ready зависит от хранилищ и замечае�
 
     await expectOk(await get(url, 'health/live'));
     await expectOk(await get(url, 'health/ready'));
-    check.mockRejectedValue(new Error('storage-secret'));
+    pool.query.mockRejectedValueOnce(new Error('storage-secret'));
     const failed = await get(url, 'health/ready');
     expect(failed.status).toBe(503);
     expect(failed.headers.get('cache-control')).toBe('no-store');
@@ -81,15 +110,19 @@ test('только ready зависит от хранилищ и замечае�
 
     await expectOk(await get(url, 'health/live'));
     await expectOk(await get(url, 'v1/ping'));
-    check.mockImplementationOnce(() => Promise.withResolvers<void>().promise);
+    valkey.ping.mockRejectedValueOnce(new Error('valkey unavailable'));
+    expect((await get(url, 'health/ready')).status).toBe(503);
+    valkey.ping.mockImplementationOnce(() => Promise.withResolvers<string>().promise);
     const timeout = await get(url, 'health/ready');
     expect(timeout.status).toBe(503);
-    check.mockResolvedValue(undefined);
     await expectOk(await get(url, 'health/ready'));
-    expect(check).toHaveBeenCalledTimes(4);
-    expect(close).not.toHaveBeenCalled();
+    expect(pool.query).toHaveBeenCalledTimes(5);
+    expect(valkey.ping).toHaveBeenCalledTimes(5);
+    expect(pool.end).not.toHaveBeenCalled();
+    expect(valkey.disconnect).not.toHaveBeenCalled();
   } finally {
     await app.close();
   }
-  expect(close).toHaveBeenCalledOnce();
+  expect(pool.end).toHaveBeenCalledOnce();
+  expect(valkey.disconnect).toHaveBeenCalledOnce();
 });

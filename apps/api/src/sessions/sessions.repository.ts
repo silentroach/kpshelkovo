@@ -1,10 +1,9 @@
 import { createHash } from 'node:crypto';
 
 import { Inject, Injectable } from '@nestjs/common';
-import type { Redis } from 'ioredis';
+import { Redis } from 'ioredis';
 import type { z } from 'zod';
 
-import { valkeyToken } from '../storage/storage.module.ts';
 import { attempt, session } from './sessions.schemas.ts';
 
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -16,7 +15,7 @@ const grantKey = (binding: string, grant: string) => `aa:delete:${digest(binding
 
 @Injectable()
 export class SessionsRepository {
-  public constructor(@Inject(valkeyToken) private readonly valkey: Redis) {}
+  public constructor(@Inject(Redis) private readonly valkey: Redis) {}
 
   public async load(sid: string) {
     const raw = await this.valkey.get(sessionKey(sid));

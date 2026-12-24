@@ -1,8 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, eq, isNull, isNotNull, sql } from 'drizzle-orm';
+import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 
-import type { Database, DatabaseTransaction } from '../storage.types.ts';
-import { databaseToken } from '../storage/storage.module.ts';
+import type { DatabaseTransaction } from '../storage.types.ts';
 import { accounts, securityEvents } from './accounts.schema.ts';
 import type { Account, AccountClient, AccountRow, YandexProfile } from './accounts.types.ts';
 
@@ -21,7 +21,7 @@ const current = (id: string, version: number) =>
 
 @Injectable()
 export class AccountsRepository {
-  public constructor(@Inject(databaseToken) private readonly db: Database) {}
+  public constructor(@Inject(NodePgDatabase) private readonly db: NodePgDatabase) {}
 
   public transaction<T>(run: (tx: DatabaseTransaction) => Promise<T>) {
     return this.db.transaction(run);

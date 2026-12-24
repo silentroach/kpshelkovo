@@ -1,24 +1,26 @@
 import 'reflect-metadata';
-import { Module, VersioningType, type DynamicModule } from '@nestjs/common';
+import { VersioningType } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 
 import { ApiModule } from './api/api.module.ts';
 import { httpConfig } from './config/config.ts';
+import type { StorageMode } from './storage.types.ts';
 
-@Module({})
-class AppModule {}
-
-export const bootstrap = async (storage?: DynamicModule, env?: NodeJS.ProcessEnv) => {
-  const app = await NestFactory.create<NestFastifyApplication>(
-    { module: AppModule, imports: [ApiModule.register(storage, env)] },
-    new FastifyAdapter(),
-    { abortOnError: false }
-  );
+export const configureApp = (app: NestFastifyApplication) => {
   app.setGlobalPrefix('api');
   app.enableVersioning({ type: VersioningType.URI });
   return app;
 };
+
+export const bootstrap = async (mode?: StorageMode, env?: NodeJS.ProcessEnv) =>
+  configureApp(
+    await NestFactory.create<NestFastifyApplication>(
+      ApiModule.register(mode, env),
+      new FastifyAdapter(),
+      { abortOnError: false }
+    )
+  );
 
 export const createApp = () => bootstrap();
 

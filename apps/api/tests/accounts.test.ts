@@ -2,6 +2,8 @@ import { randomUUIDv7 } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 
+import { ConfigModule } from '@nestjs/config';
+import { Test, type TestingModule } from '@nestjs/testing';
 import { eq, inArray, sql } from 'drizzle-orm';
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { FastifyInstance } from 'fastify';
@@ -9,13 +11,14 @@ import { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
 
-import { AccountsRepository } from '../src/accounts/accounts.repository.ts';
+import { AccountsModule } from '../src/accounts/accounts.module.ts';
 import { accounts, securityEvents } from '../src/accounts/accounts.schema.ts';
 import { AccountsService } from '../src/accounts/accounts.service.ts';
 import type { Account, YandexProfile } from '../src/accounts/accounts.types.ts';
 import { normalizeUserAgent } from '../src/accounts/user-agent.ts';
 import { auditClient } from '../src/api/auth-access.ts';
 import { createApp } from '../src/app.ts';
+import { apiDatabaseConfig } from '../src/config/config.ts';
 import { storageEnv } from './storage-env.ts';
 
 describe('normalizeUserAgent', () => {
@@ -57,29 +60,48 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')('аккаунты в ло�
     ids.push(id);
     return id;
   };
-  const connection = { host: '127.0.0.1', port: 15432, database: 'kps' };
-  let api: Pool;
+  let module: TestingModule;
   let owner: Pool;
   let db: NodePgDatabase;
   let store: AccountsService;
 
-  beforeAll(() => {
-    const local = storageEnv();
+  beforeAll(async () => {
+    const { API_PG_PASSWORD } = storageEnv();
     const docker = parseEnv(readFileSync('docker/.env', 'utf8'));
-    api = new Pool({ ...connection, user: 'api', password: local.API_PG_PASSWORD });
-    owner = new Pool({ ...connection, user: 'migrator', password: docker.MIGRATOR_PASSWORD });
+    module = await Test.createTestingModule({
+      imports: [
+        ConfigModule.forRoot({
+          isGlobal: true,
+          ignoreEnvFile: true,
+          skipProcessEnv: true,
+          load: [apiDatabaseConfig('local', { API_PG_PASSWORD })]
+        }),
+        AccountsModule
+      ]
+    }).compile();
+    await module.init();
+    store = module.get(AccountsService);
+    owner = new Pool({
+      host: '127.0.0.1',
+      port: 15432,
+      database: 'kps',
+      user: 'migrator',
+      password: docker.MIGRATOR_PASSWORD
+    });
     db = drizzle(owner);
-    store = new AccountsService(new AccountsRepository(drizzle(api)));
   });
 
   afterAll(async () => {
     try {
+      if (!ids.length) {
+        return;
+      }
       const ours = inArray(accounts.yandexId, ids);
       const accountIds = db.select({ id: accounts.id }).from(accounts).where(ours);
       await db.delete(securityEvents).where(inArray(securityEvents.accountId, accountIds));
       await db.delete(accounts).where(ours);
     } finally {
-      await Promise.all([api.end(), owner.end()]);
+      await Promise.all([module?.close(), owner?.end()]);
     }
   });
 

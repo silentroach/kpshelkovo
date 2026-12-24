@@ -9,12 +9,12 @@ import {
   sessionResponseSchema
 } from '@shelkovo/api-contracts';
 import { parseSetCookie } from 'cookie';
-import type { Redis } from 'ioredis';
+import { Redis } from 'ioredis';
+import { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 
 import { bootstrap } from '../src/app.ts';
 import { SessionsService } from '../src/sessions/sessions.service.ts';
-import { StorageModule, valkeyToken } from '../src/storage/storage.module.ts';
 import { YandexError, YandexService } from '../src/yandex/yandex.service.ts';
 import { storageEnv } from './storage-env.ts';
 
@@ -27,15 +27,24 @@ const env = {
 };
 const base = '/api/v1/';
 const replica = async () => {
-  const app = await bootstrap(StorageModule.register('local', storageEnv()), env);
-  const valkey = app.get<Redis>(valkeyToken);
-  if (valkey.status !== 'ready') {
-    await once(valkey, 'ready', { signal: AbortSignal.timeout(2000) });
+  const app = await bootstrap('local', { ...storageEnv(), ...env });
+  try {
+    await app.init();
+    const valkey = app.get(Redis);
+    if (valkey.status !== 'ready') {
+      await once(valkey, 'ready', { signal: AbortSignal.timeout(2000) });
+    }
+    await app.listen(0, '127.0.0.1');
+    return client(app, await app.getUrl());
+  } catch (error) {
+    await app.close();
+    throw error;
   }
+};
+const client = (app: Awaited<ReturnType<typeof bootstrap>>, url: string) => {
   const sessions = app.get(SessionsService);
   const yandex = app.get(YandexService);
-  await app.listen(0, '127.0.0.1');
-  const url = await app.getUrl();
+  const ready = () => fetch(`${url}/api/health/ready`);
   const request = (path: string, cookie = '', method = 'GET', csrf = '', source = origin) =>
     fetch(url + base + path, {
       method,
@@ -59,7 +68,7 @@ const replica = async () => {
       headers: { cookie, origin, 'x-csrf-token': csrf, 'content-type': 'application/json' },
       body: JSON.stringify({ grant })
     });
-  return { sessions, yandex, request, callback, confirm, close: () => app.close() };
+  return { app, sessions, yandex, request, callback, confirm, ready, close: () => app.close() };
 };
 
 const cookies = (response: Response) =>
@@ -132,6 +141,28 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')(
         cookie: `${jar(response)}; ${cookie}`
       };
     };
+
+    test('у каждой реплики один пул PostgreSQL и один клиент Valkey', async () => {
+      for (const { app, ready } of [a, b]) {
+        expect(app.get(Pool, { each: true })).toHaveLength(1);
+        expect(app.get(Redis, { each: true })).toHaveLength(1);
+        expect((await ready()).status).toBe(200);
+      }
+    });
+
+    test('после закрытия одной реплики другая по-прежнему читает профиль', async () => {
+      const cookie = jar(await login(randomUUIDv7()));
+      const other = await replica();
+      try {
+        expect((await other.request('profile', cookie)).status).toBe(200);
+      } finally {
+        await other.close();
+      }
+      expect((await a.ready()).status).toBe(200);
+      const profile = await a.request('profile', cookie);
+      expect(profile.status).toBe(200);
+      expect(await profile.json()).toMatchObject({ firstName: 'Мира' });
+    });
 
     test('проверка не меняет сеанс и не регистрирует другой ID', async () => {
       const cookie = jar(await login(randomUUIDv7()));

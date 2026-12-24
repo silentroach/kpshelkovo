@@ -1,8 +1,9 @@
+import { registerAs } from '@nestjs/config';
 import type { PoolConfig } from 'pg';
 
 import { secret } from '../secret.ts';
 
-export const workerDatabaseConfig = (): PoolConfig => ({
+export const workerDatabaseConfig = registerAs('database', (): PoolConfig => ({
   host: '/run/postgresql',
   database: 'kps',
   user: 'worker',
@@ -10,4 +11,4 @@ export const workerDatabaseConfig = (): PoolConfig => ({
   max: 1,
   connectionTimeoutMillis: 5000,
   statement_timeout: 30000
-});
+}));
