@@ -1,13 +1,15 @@
 import { Controller, Get, Header, HttpException, HttpStatus, Inject } from '@nestjs/common';
 import type { okResponseSchema, unavailableResponseSchema } from '@shelkovo/api-contracts';
+import { Redis } from 'ioredis';
+import { Pool } from 'pg';
 import type { z } from 'zod';
-
-import type { StorageCheck } from '../storage.types.ts';
-import { storageCheckToken } from '../storage/storage.module.ts';
 
 @Controller('health')
 export class HealthController {
-  public constructor(@Inject(storageCheckToken) private readonly checkStorage: StorageCheck) {}
+  public constructor(
+    @Inject(Pool) private readonly pool: Pool,
+    @Inject(Redis) private readonly valkey: Redis
+  ) {}
 
   @Get('live')
   @Header('Cache-Control', 'no-store')
@@ -23,7 +25,10 @@ export class HealthController {
       timer = setTimeout(() => reject(new Error('Таймаут проверки')), 2000);
     });
     try {
-      await Promise.race([this.checkStorage(), deadline]);
+      await Promise.race([
+        Promise.all([this.pool.query('SELECT 1'), this.valkey.ping()]),
+        deadline
+      ]);
     } catch {
       const body: z.infer<typeof unavailableResponseSchema> = { status: 'unavailable' };
       throw new HttpException(body, HttpStatus.SERVICE_UNAVAILABLE);

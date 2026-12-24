@@ -1,10 +1,6 @@
-import {
-  Global,
-  Inject,
-  Module,
-  type DynamicModule,
-  type OnApplicationShutdown
-} from '@nestjs/common';
+import { Inject, Module, type OnApplicationShutdown } from '@nestjs/common';
+import { getConfigToken } from '@nestjs/config';
+import { drizzle, NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { Pool, type PoolConfig } from 'pg';
 
 const createPool = (config: PoolConfig): Pool => {
@@ -13,18 +9,15 @@ const createPool = (config: PoolConfig): Pool => {
   return pool;
 };
 
-@Global()
-@Module({})
+@Module({
+  providers: [
+    { provide: Pool, inject: [getConfigToken('database')], useFactory: createPool },
+    { provide: NodePgDatabase, inject: [Pool], useFactory: (pool: Pool) => drizzle(pool) }
+  ],
+  exports: [Pool, NodePgDatabase]
+})
 export class DatabaseModule implements OnApplicationShutdown {
   public constructor(@Inject(Pool) private readonly pool: Pool) {}
-
-  public static forRoot(config: PoolConfig): DynamicModule {
-    return {
-      module: DatabaseModule,
-      providers: [{ provide: Pool, useFactory: (): Pool => createPool(config) }],
-      exports: [Pool]
-    };
-  }
 
   public onApplicationShutdown(): Promise<void> {
     return this.pool.end();

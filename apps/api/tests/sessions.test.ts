@@ -1,9 +1,13 @@
 import { createHash } from 'node:crypto';
 
+import { ConfigModule } from '@nestjs/config';
+import { Test, type TestingModule } from '@nestjs/testing';
 import { Redis } from 'ioredis';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
 
+import { valkeyConfig } from '../src/config/config.ts';
+import { SessionsModule } from '../src/sessions/sessions.module.ts';
 import { SessionsRepository } from '../src/sessions/sessions.repository.ts';
 import { SessionsService } from '../src/sessions/sessions.service.ts';
 import { storageEnv } from './storage-env.ts';
@@ -23,25 +27,30 @@ test('ошибка Valkey не подменяется отсутствием с�
 });
 
 describe.runIf(process.env.RUN_STORAGE_TESTS === '1')('сессии в локальном Valkey', () => {
+  let module: TestingModule;
   let redis: Redis;
   let sessions: SessionsService;
 
   beforeAll(async () => {
-    redis = new Redis({
-      host: '127.0.0.1',
-      port: 16379,
-      username: 'api',
-      password: storageEnv().API_VALKEY_PASSWORD,
-      disableClientInfo: true,
-      enableReadyCheck: false,
-      lazyConnect: true,
-      retryStrategy: () => null
-    });
-    await redis.connect();
-    sessions = new SessionsService(new SessionsRepository(redis));
+    const { API_VALKEY_PASSWORD } = storageEnv();
+    module = await Test.createTestingModule({
+      imports: [
+        ConfigModule.forRoot({
+          isGlobal: true,
+          ignoreEnvFile: true,
+          skipProcessEnv: true,
+          load: [valkeyConfig('local', { API_VALKEY_PASSWORD })]
+        }),
+        SessionsModule
+      ]
+    }).compile();
+    await module.init();
+    redis = module.get(Redis);
+    sessions = module.get(SessionsService);
+    await vi.waitFor(() => expect(redis.status).toBe('ready'), { timeout: 2000 });
   });
 
-  afterAll(() => redis?.disconnect());
+  afterAll(() => module?.close());
 
   test('одно разрешение можно использовать ровно один раз', async () => {
     const grant = await sessions.grant('binding');
