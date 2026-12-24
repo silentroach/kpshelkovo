@@ -18,7 +18,7 @@ sources:
 **Расписание автобуса № 48 в Яндекс Картах:**
 
 - [Из Семёновского до станции Михнево](https://yandex.ru/maps/119890/semenovskoe/stops/stop__9687814/)
-- [От станции Михнево до Семёновского](https://yandex.ru/maps/21628/mihnevo/stops/stop__9688702/)
+- [Обратно от станции Михнево до Семёновского](https://yandex.ru/maps/21628/mihnevo/stops/stop__9688702/)
 
 ```map
 {
