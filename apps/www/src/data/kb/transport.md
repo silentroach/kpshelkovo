@@ -8,7 +8,7 @@ sources:
   - url: https://yandex.ru/maps/21628/mihnevo/stops/stop__9688702/
     description: Обратные рейсы автобуса № 48 до остановки «Семёновское-2».
   - url: https://yandex.ru/maps/org/diksi/1253274971/
-    description: Адрес и координаты магазина «Дикси».
+    description: Адрес магазина «Дикси».
 ---
 
 ## Автобус 48 до станции Михнево
@@ -28,11 +28,6 @@ sources:
       "type": "Feature",
       "properties": { "iconCaption": "К станции Михнево", "marker-color": "#217ea3" },
       "geometry": { "type": "Point", "coordinates": [37.76442018, 55.0567083] }
-    },
-    {
-      "type": "Feature",
-      "properties": { "iconCaption": "Дикси", "marker-color": "#d45328" },
-      "geometry": { "type": "Point", "coordinates": [37.763486, 55.056481] }
     }
   ]
 }
