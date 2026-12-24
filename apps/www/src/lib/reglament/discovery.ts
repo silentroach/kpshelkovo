@@ -1,5 +1,4 @@
 import { estimateDetails2026 } from '@/data/reglament/estimate-details-2026';
-import { formatApiCatalogLink } from '@/lib/api-catalog-response';
 
 import { buildPublicEstimateDetails2026Json } from './detail-json';
 import {
@@ -7,8 +6,8 @@ import {
   ESTIMATE_DETAILS_2026_PUBLIC_SCHEMA_NAME,
   publicEstimateDetailDatasetSchema
 } from './detail-public-schema';
+import { abs, OAS } from './discovery-links';
 import {
-  reglamentApiCatalogPath,
   reglamentEstimateDetailsChecksMarkdownPath,
   reglamentEstimateDetails2026DataPath,
   reglamentEstimateDetails2026OpenApiPath,
@@ -37,10 +36,9 @@ import {
   reglamentServicesMarkdownPath,
   reglamentSourcePdfUrl
 } from './routes';
-import type { Estimate, EstimateRow, EstimateSourcePdf, EstimateSourceRef } from './schema';
 import { ESTIMATE_ROW_KINDS, ESTIMATE_SOURCE_PDFS } from './schema';
 
-export const OAS = 'application/vnd.oai.openapi+json';
+export { detailLinks, links, OAS, self } from './discovery-links';
 
 const ESTIMATE_PAYLOAD_SCHEMA = 'Estimate2026Payload';
 const ESTIMATE_DETAILS_2026_SOURCE_IDS: readonly string[] = Object.keys(
@@ -49,58 +47,8 @@ const ESTIMATE_DETAILS_2026_SOURCE_IDS: readonly string[] = Object.keys(
   ).sources
 );
 
-export const REGLAMENT_CAVEATS = [
-  'Мы перенесли данные из таблиц PDF вручную. В source_refs указаны страницы документов и примечания к строкам.',
-  'В разбивке расходов пропуск не означает нулевую сумму. Нули указаны явно.'
-] as const;
-
 const estimateDescription =
   'Сводная смета на 2026 год: объёмы работ, расходы, коэффициенты, тариф за сотку в месяц и ссылки на документы.';
-
-export interface ReglamentDiscoverySourceRef extends EstimateSourceRef {
-  readonly pdf_key: string;
-  readonly pdf_url: string;
-}
-
-export interface ReglamentDiscoveryRow {
-  readonly id: string;
-  readonly title: string;
-  readonly kind: EstimateRow['kind'];
-  readonly description?: string;
-  readonly baseline: Omit<EstimateRow['baseline'], 'sourceBreakdown' | 'breakdown'> & {
-    readonly breakdown: EstimateRow['baseline']['sourceBreakdown'];
-  };
-  readonly source_refs: readonly ReglamentDiscoverySourceRef[];
-  readonly children?: readonly ReglamentDiscoveryRow[];
-}
-
-export interface ReglamentDiscoverySection {
-  readonly id: string;
-  readonly title: string;
-  readonly official: Estimate['sections'][number]['baseline'];
-  readonly source_refs: readonly ReglamentDiscoverySourceRef[];
-  readonly rows: readonly ReglamentDiscoveryRow[];
-}
-
-export interface ReglamentDiscoveryPayload {
-  readonly id: string;
-  readonly year: number;
-  readonly title: string;
-  readonly tariff_area_sotki: number;
-  readonly coefficients: Estimate['coefficients'];
-  readonly official: Estimate['baseline'];
-  readonly source_refs: readonly ReglamentDiscoverySourceRef[];
-  readonly sources: readonly {
-    readonly pdf: EstimateSourcePdf;
-    readonly pdf_key: string;
-    readonly pdf_url: string;
-  }[];
-  readonly caveats: readonly string[];
-  readonly sections: readonly ReglamentDiscoverySection[];
-}
-
-const abs = (root: string, path: string): string =>
-  new URL(path.replace(/^\//, ''), `${root}/`).toString();
 
 const server = (root: string): string => root.replace(/\/$/, '');
 
@@ -161,57 +109,6 @@ function rewriteSchemaRefs(value: unknown, schemaRef: string): unknown {
     })
   );
 }
-
-export const estimateSourcePdfKey = (pdf: EstimateSourcePdf): string => `815/regulation/${pdf}.pdf`;
-
-const sourceRef = (ref: EstimateSourceRef): ReglamentDiscoverySourceRef => ({
-  ...ref,
-  pdf_key: estimateSourcePdfKey(ref.pdf),
-  pdf_url: reglamentSourcePdfUrl(ref.pdf)
-});
-
-const sources = (): ReglamentDiscoveryPayload['sources'] =>
-  ESTIMATE_SOURCE_PDFS.map((pdf) => ({
-    pdf,
-    pdf_key: estimateSourcePdfKey(pdf),
-    pdf_url: reglamentSourcePdfUrl(pdf)
-  }));
-
-const rowPayload = (row: EstimateRow): ReglamentDiscoveryRow => ({
-  id: row.id,
-  title: row.title,
-  kind: row.kind,
-  description: row.description,
-  baseline: {
-    base: row.baseline.base,
-    frequency: row.baseline.frequency,
-    price: row.baseline.price,
-    annual_gross: row.baseline.annual_gross,
-    tariff_per_sotka_month: row.baseline.tariff_per_sotka_month,
-    breakdown: row.baseline.sourceBreakdown
-  },
-  source_refs: row.source_refs.map(sourceRef),
-  children: row.children?.map(rowPayload)
-});
-
-export const buildReglamentPayload = (estimate: Estimate): ReglamentDiscoveryPayload => ({
-  id: estimate.id,
-  year: estimate.year,
-  title: estimate.title,
-  tariff_area_sotki: estimate.tariff_area_sotki,
-  coefficients: estimate.coefficients,
-  official: estimate.baseline,
-  source_refs: estimate.source_refs.map(sourceRef),
-  sources: sources(),
-  caveats: REGLAMENT_CAVEATS,
-  sections: estimate.sections.map((section) => ({
-    id: section.id,
-    title: section.title,
-    official: section.baseline,
-    source_refs: section.source_refs.map(sourceRef),
-    rows: section.rows.map(rowPayload)
-  }))
-});
 
 export function schema(root: string): Record<string, unknown> {
   const sourceRefSchema = { $ref: '#/$defs/sourceRef' };
@@ -601,23 +498,3 @@ export function catalog(root: string): Record<string, unknown> {
     ]
   };
 }
-
-const discoveryLinks = (root: string, schemaPath: string, openApiPath: string): string =>
-  [
-    `<${abs(root, schemaPath)}>; rel="service-desc"; type="application/schema+json"`,
-    `<${abs(root, openApiPath)}>; rel="service-desc"; type="${OAS}"`,
-    formatApiCatalogLink(abs(root, reglamentApiCatalogPath()))
-  ].join(', ');
-
-export const links = (root: string): string =>
-  discoveryLinks(root, reglamentEstimate2026SchemaPath(), reglamentEstimate2026OpenApiPath());
-
-export const detailLinks = (root: string): string =>
-  discoveryLinks(
-    root,
-    reglamentEstimateDetails2026SchemaPath(),
-    reglamentEstimateDetails2026OpenApiPath()
-  );
-
-export const self = (root: string): string =>
-  formatApiCatalogLink(abs(root, reglamentApiCatalogPath()));
