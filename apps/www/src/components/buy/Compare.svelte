@@ -24,10 +24,18 @@
 
   let {
     rows,
+    screen,
+    phone,
+    onopen,
+    onclose,
     favorites = $bindable(),
     compared = $bindable()
   }: {
     readonly rows: readonly BuySummary[];
+    readonly screen?: HTMLDialogElement;
+    readonly phone: boolean;
+    readonly onopen: () => void;
+    readonly onclose: () => void;
     favorites: string[];
     compared: string[];
   } = $props();
@@ -83,7 +91,7 @@
     favorites = result.favorites;
     if (!result.saved) {
       favoritesInMemory = true;
-      showToast(notice, 'Избранное доступно только в этой вкладке');
+      showToast(screen ?? notice, 'Избранное доступно только в этой вкладке');
     }
   }
 
@@ -98,7 +106,10 @@
       dialog.close();
     }
     if (!saveSelection('compared', compared)) {
-      showToast(dialog.open ? dialog : notice, 'Сравнение доступно только в этой вкладке');
+      showToast(
+        dialog.open ? dialog : (screen ?? notice),
+        'Сравнение доступно только в этой вкладке'
+      );
     }
   }
 
@@ -108,7 +119,10 @@
     }
     const next = toggleCode(compared, code);
     if (next.length > compareLimit) {
-      showToast(notice, 'Можно сравнить до шести участков. Уберите один, чтобы добавить другой.');
+      showToast(
+        screen ?? notice,
+        'Можно сравнить до шести участков. Уберите один, чтобы добавить другой.'
+      );
       return;
     }
     if (document.activeElement instanceof HTMLButtonElement) {
@@ -125,8 +139,20 @@
       );
       return;
     }
+    if (phone) {
+      onopen();
+    }
     visible = true;
     openDialog(dialog, event);
+  }
+
+  export function restoreDialog(show: boolean) {
+    if (show && compared.length >= 2) {
+      visible = true;
+      openDialog(dialog);
+    } else if (dialog.open) {
+      dialog.close();
+    }
   }
 
   function close() {
@@ -134,11 +160,13 @@
       return;
     }
     visible = false;
+    onclose();
     differences = false;
     warning = '';
     link = '';
     if (document.activeElement === document.body || dialog.contains(document.activeElement)) {
-      tray?.querySelector<HTMLButtonElement>('[aria-controls="buy-compare"]')?.focus();
+      const action = tray?.querySelector<HTMLButtonElement>('[aria-controls="buy-compare"]');
+      (action ?? tray)?.focus({ preventScroll: true });
     }
   }
 
@@ -179,7 +207,13 @@
 <span data-toast role="status" aria-atomic="true" bind:this={notice}></span>
 {#if selected.length}
   <div style:height={`${trayHeight}px`} aria-hidden="true"></div>
-  <section bind:this={tray} bind:offsetHeight={trayHeight} aria-label="Участки для сравнения">
+  <section
+    bind:this={tray}
+    bind:offsetHeight={trayHeight}
+    tabindex="-1"
+    aria-label="Участки для сравнения"
+  >
+    <span class="total" aria-live="polite">Выбрано: {selected.length} из {compareLimit}</span>
     <div class="chips">
       {#each selected as row (row.parcel.code)}
         {@const label = numberLabel(row)}
@@ -237,8 +271,25 @@
   <header>
     <h2 class="ui-card-title" id="buy-compare-title">Сравнение участков</h2>
     <form method="dialog">
-      <button class="ui-btn ui-btn-ghost" type="submit" aria-label="Закрыть">
-        <span aria-hidden="true">×</span>
+      <button
+        class="ui-btn ui-btn-ghost"
+        type="submit"
+        aria-label={phone ? 'Назад к списку' : 'Закрыть'}
+      >
+        {#if phone}
+          <svg
+            width="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <path d="m16 4-8 8 8 8" />
+          </svg>
+        {:else}
+          <span aria-hidden="true">×</span>
+        {/if}
       </button>
     </form>
   </header>
@@ -251,11 +302,11 @@
         <div class="tools">
           <button
             type="button"
-            class="ui-btn ui-btn-sm ui-btn-outline"
+            class={phone ? 'ui-link' : 'ui-btn ui-btn-sm ui-btn-outline'}
             data-share
             onclick={() => showLink(true)}
           >
-            Получить ссылку
+            {phone ? 'Ссылка на сравнение' : 'Получить ссылку'}
           </button>
           <DifferencesToggle bind:pressed={differences} />
         </div>
@@ -326,8 +377,80 @@
     flex-wrap: wrap;
     gap: 0.75rem;
   }
+  .tools .ui-link {
+    min-block-size: var(--buy-control-height);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
   .share p {
     flex-basis: 100%;
     overflow-wrap: anywhere;
+  }
+  .total {
+    display: none;
+  }
+  @media (width < 720px) {
+    section {
+      justify-content: space-between;
+      padding-inline: 1rem 0.5rem;
+      line-height: 1.25rem;
+    }
+    section > .ui-btn-solid {
+      --buy-control-height: 2.25rem;
+      position: relative;
+      line-height: inherit;
+    }
+    section > .ui-btn-solid::after {
+      content: '';
+      position: absolute;
+      inset: calc(-0.25rem - 1px) 0;
+    }
+    dialog.ui-dialog.wide {
+      inline-size: 100%;
+      block-size: 100dvh;
+      max-inline-size: none;
+      max-block-size: none;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      background: var(--color-bg);
+    }
+    dialog > header {
+      display: grid;
+      grid-template-columns: 2.75rem 1fr 2.75rem;
+      gap: 0;
+      padding: 0.375rem 0.5rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+    header form {
+      order: -1;
+      color: var(--color-primary);
+    }
+    header h2 {
+      text-align: center;
+      font: 600 1.125rem/1.25 var(--font-body);
+    }
+    dialog > .content {
+      flex: 1;
+      padding-inline: 0;
+      padding-bottom: calc(var(--inset) + env(safe-area-inset-bottom));
+    }
+    .tools,
+    .share,
+    .comparison > p {
+      padding-inline: var(--inset);
+    }
+    .comparison {
+      flex: 1;
+    }
+    .chips,
+    section > .ui-btn-ghost {
+      display: none;
+    }
+    .total {
+      display: inline;
+      color: var(--color-text-muted);
+    }
   }
 </style>

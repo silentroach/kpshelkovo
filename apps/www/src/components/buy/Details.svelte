@@ -237,4 +237,40 @@
       padding: var(--gap) 0 0;
     }
   }
+  @media (width < 720px) {
+    .details {
+      background: transparent;
+      padding: 0.625rem 1rem 1rem;
+      font-size: 0.9375rem;
+    }
+    .columns,
+    .prices {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .columns,
+    dl {
+      gap: 0;
+    }
+    .facts {
+      border: 0;
+      padding: 0;
+    }
+    .facts > a {
+      display: none;
+    }
+    dl > div {
+      padding-block: 0.625rem;
+      border-bottom: 1px solid var(--color-border);
+      align-items: center;
+    }
+    .numbers {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    }
+    .numbers dd {
+      text-align: right;
+    }
+    .prices {
+      border: 0;
+    }
+  }
 </style>

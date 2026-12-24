@@ -69,7 +69,7 @@ const boundsSchema = z
     priceTo: price,
     areaFrom: area,
     areaTo: area,
-    unitTo: z.optional(z.number('Проверьте цену сотки в разделе «Ещё фильтры».'))
+    unitTo: z.optional(z.number('Проверьте цену сотки. Введите число не меньше нуля.'))
   })
   .check(
     z.refine(

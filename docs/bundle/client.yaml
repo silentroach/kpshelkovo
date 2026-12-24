@@ -9,13 +9,15 @@ AccountControls.js:
   apps/www/src/components/account/AccountControls.astro?astro&type=script&index=0&lang.ts: 0
   apps/www/src/scripts/account/index.ts: 9572
   apps/www/src/scripts/account/view.ts: 2501
-BaseLayout.js:
-  apps/www/src/layouts/BaseLayout.astro?astro&type=script&index=0&lang.ts: 0
+BaseLayout-script-1.js:
+  apps/www/src/layouts/BaseLayout.astro?astro&type=script&index=1&lang.ts: 0
   apps/www/src/lib/home/status.ts: 1580
   apps/www/src/lib/search/highlight.ts: 1419
   apps/www/src/scripts/active-visit.ts: 3239
   apps/www/src/scripts/search-dialog-loader.ts: 176
   apps/www/src/scripts/site-runtime.ts: 16231
+BaseLayout.js:
+  apps/www/src/layouts/BaseLayout.astro?astro&type=script&index=0&lang.ts: 0
 ClientRouter.js:
   astro:transitions/client: 0
   node_modules/.pnpm/@astrojs+runtime@0.1.4/node_modules/@astrojs/runtime/dist/internal/server/render/server-islands-shared.js: 203
@@ -33,9 +35,9 @@ ComparisonTable.js:
 Details.js:
   apps/www/src/components/buy/Details.svelte: 7472
   apps/www/src/components/buy/Details.svelte?svelte&type=style&lang.css: 0
-  apps/www/src/components/buy/PriceHistory.svelte: 6056
+  apps/www/src/components/buy/PriceHistory.svelte: 6944
   apps/www/src/components/buy/PriceHistory.svelte?svelte&type=style&lang.css: 0
-  apps/www/src/components/buy/Scheme.svelte: 6820
+  apps/www/src/components/buy/Scheme.svelte: 6866
   apps/www/src/components/buy/Scheme.svelte?svelte&type=style&lang.css: 0
   apps/www/src/components/buy/price-chart.ts: 495
   apps/www/src/components/tooltip.css: 0
@@ -128,24 +130,30 @@ auth-callback.js:
   apps/www/src/scripts/auth-callback.ts: 1428
   packages/api-contracts/src/callback.ts: 200
 buy.js:
-  apps/www/src/components/CopyButton.svelte: 1424
+  apps/www/src/components/CopyButton.svelte: 1426
   apps/www/src/components/CopyButton.svelte?svelte&type=style&lang.css: 0
-  apps/www/src/components/buy/Catalog.svelte: 10164
+  apps/www/src/components/buy/Catalog.svelte: 21561
   apps/www/src/components/buy/Catalog.svelte?svelte&type=style&lang.css: 0
-  apps/www/src/components/buy/Compare.svelte: 10512
+  apps/www/src/components/buy/Compare.svelte: 12200
   apps/www/src/components/buy/Compare.svelte?svelte&type=style&lang.css: 0
-  apps/www/src/components/buy/CompareTable.svelte: 8890
+  apps/www/src/components/buy/CompareTable.svelte: 9083
   apps/www/src/components/buy/CompareTable.svelte?svelte&type=style&lang.css: 0
-  apps/www/src/components/buy/Filters.svelte: 20900
+  apps/www/src/components/buy/DetailLoader.svelte: 2894
+  apps/www/src/components/buy/Filters.svelte: 32125
   apps/www/src/components/buy/Filters.svelte?svelte&type=style&lang.css: 0
+  apps/www/src/components/buy/MapAction.svelte: 786
+  apps/www/src/components/buy/MapAction.svelte?svelte&type=style&lang.css: 0
   apps/www/src/components/buy/Median.svelte: 4110
   apps/www/src/components/buy/Median.svelte?svelte&type=style&lang.css: 0
-  apps/www/src/components/buy/Offers.svelte: 16652
+  apps/www/src/components/buy/Offers.svelte: 15067
   apps/www/src/components/buy/Offers.svelte?svelte&type=style&lang.css: 0
+  apps/www/src/components/buy/SelectionButtons.svelte: 1710
+  apps/www/src/components/buy/SelectionButtons.svelte?svelte&type=style&lang.css: 0
   apps/www/src/components/buy/Silhouette.svelte: 901
   apps/www/src/components/buy/Silhouette.svelte?svelte&type=style&lang.css: 0
+  apps/www/src/components/buy/catalog-history.ts: 1693
   apps/www/src/components/buy/decode-snapshot.ts: 1388
-  apps/www/src/components/buy/filters.ts: 8787
+  apps/www/src/components/buy/filters.ts: 8797
   apps/www/src/components/buy/format.ts: 950
   apps/www/src/components/buy/hydrate.ts: 1314
   apps/www/src/components/buy/scheme.ts: 5434
@@ -200,6 +208,8 @@ lifecycle.js:
   apps/www/src/lib/status/lifecycle.ts: 1307
 load-detail.js:
   apps/www/src/components/buy/load-detail.ts: 775
+local-history.js:
+  apps/www/src/scripts/local-history.ts: 281
 locale.js:
   packages/format/src/locale.ts: 95
 map-gestures.js:
@@ -359,7 +369,7 @@ svelte.js:
   node_modules/.pnpm/svelte@5.61.1/node_modules/svelte/src/internal/client/warnings.js: 774
   node_modules/.pnpm/svelte@5.61.1/node_modules/svelte/src/internal/flags/index.js: 182
   node_modules/.pnpm/svelte@5.61.1/node_modules/svelte/src/internal/shared/attributes.js: 3252
-  node_modules/.pnpm/svelte@5.61.1/node_modules/svelte/src/internal/shared/clone.js: 0
+  node_modules/.pnpm/svelte@5.61.1/node_modules/svelte/src/internal/shared/clone.js: 1557
   node_modules/.pnpm/svelte@5.61.1/node_modules/svelte/src/internal/shared/dev.js: 1002
   node_modules/.pnpm/svelte@5.61.1/node_modules/svelte/src/internal/shared/errors.js: 216
   node_modules/.pnpm/svelte@5.61.1/node_modules/svelte/src/internal/shared/utils.js: 1305
@@ -372,16 +382,16 @@ svelte.js:
 timeline.dom.js:
   apps/www/src/lib/status/timeline.dom.ts: 5825
 vendor-zod.js:
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/api.js: 1300
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/api.js: 1434
   node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/checks.js: 2008
   node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/core.js: 2844
   node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/errors.js: 1429
   node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/parse.js: 2412
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js: 173
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js: 17420
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js: 9314
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js: 210
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js: 18606
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js: 9623
   node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/versions.js: 126
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/mini/schemas.js: 3991
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/mini/schemas.js: 4832
 ymaps3-clusterer.js:
   node_modules/.pnpm/@yandex+ymaps3-clusterer@0.0.13/node_modules/@yandex/ymaps3-clusterer/dist/esm/YMapClusterer/YMapClusterer.js: 3635
   node_modules/.pnpm/@yandex+ymaps3-clusterer@0.0.13/node_modules/@yandex/ymaps3-clusterer/dist/esm/YMapClusterer/helpers/throttle.js: 620

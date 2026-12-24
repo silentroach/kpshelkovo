@@ -19,6 +19,10 @@ export type Filters = Record<Bound, string> & {
 };
 
 export interface FilterProps {
+  readonly phone?: boolean;
+  readonly draft?: boolean;
+  onlyFavorites?: boolean;
+  readonly onedit?: () => void;
   readonly features: readonly ParcelFeature[];
   readonly rows: readonly BuySummary[];
   filters: Filters;

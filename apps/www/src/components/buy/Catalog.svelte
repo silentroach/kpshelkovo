@@ -1,23 +1,36 @@
 <script lang="ts">
-  import { count } from '@shelkovo/format';
+  import { count, formatNumberUnitRu } from '@shelkovo/format';
   import { onMount, tick } from 'svelte';
 
+  import { catalogHistory, type CatalogEntry } from './catalog-history';
   import Compare from './Compare.svelte';
+  import DetailLoader from './DetailLoader.svelte';
   import {
     availableFeatures,
     defaultFilters,
+    hasConditions,
     readFilters,
     selectRows,
     writeFilters
   } from './filters';
   import Filters from './Filters.svelte';
-  import { money, numberLabel, partName } from './format';
+  import { featureName, money, numberLabel, partName } from './format';
+  import MapAction from './MapAction.svelte';
   import Median from './Median.svelte';
   import Offers from './Offers.svelte';
+  import { replaceComparison } from './selection';
+  import SelectionButtons from './SelectionButtons.svelte';
   import type { BuySummary } from './types';
 
   let { rows }: { readonly rows: readonly BuySummary[] } = $props();
   let ready = $state(false);
+  let phone = $state(false);
+  let navigation: ReturnType<typeof catalogHistory>;
+  let detail = $state.raw<BuySummary>();
+  let draft = $state<typeof filters>();
+  let apply = false;
+  let screen = $state<HTMLDialogElement>();
+  let detailScroll = 0;
   let filters = $state(defaultFilters());
   let favorites = $state<string[]>([]);
   let compared = $state<string[]>([]);
@@ -27,6 +40,7 @@
   let comparison = $state<ReturnType<typeof Compare>>();
   let heading: HTMLElement;
   let back = $state<HTMLButtonElement>();
+  let controls = $state<ReturnType<typeof Filters>>();
 
   const previous: {
     filters: typeof filters;
@@ -75,14 +89,89 @@
     );
   });
   const result = $derived(selectRows(pool, filters));
+  const preview = $derived(draft && selectRows(pool, draft));
 
   onMount(() => {
+    const media = window.matchMedia('(width < 720px)');
+    navigation = catalogHistory(revisit);
+    const resize = () => {
+      phone = media.matches;
+      if (!phone && (draft || detail)) {
+        history.back();
+      }
+      if (phone) {
+        expanded = undefined;
+      }
+    };
+    resize();
+    media.addEventListener('change', resize);
     const params = new URLSearchParams(location.search);
     filters = readFilters(params, features);
     const code = params.get('similar');
     origin = rows.find((row) => row.comparison && row.parcel.code === code);
     ready = true;
+    return () => {
+      media.removeEventListener('change', resize);
+      navigation.destroy();
+    };
   });
+
+  function openDetail(row: BuySummary) {
+    navigation.open(onlyFavorites, { code: row.parcel.code, index: result.rows.indexOf(row) });
+    detailScroll = 0;
+    detail = row;
+  }
+
+  function edit() {
+    navigation.open(onlyFavorites, 'filters');
+    draft = $state.snapshot(filters);
+  }
+
+  function closeScreen() {
+    history.back();
+  }
+
+  async function revisit(target: CatalogEntry) {
+    comparison?.restoreDialog(target.screen === 'compare');
+    const fromDetail = detail;
+    const fromFilters = !!draft;
+    const params = new URLSearchParams(location.search);
+    filters = apply && draft ? draft : readFilters(params, features);
+    apply = false;
+    onlyFavorites = target.onlyFavorites;
+    origin = rows.find((row) => row.comparison && row.parcel.code === params.get('similar'));
+    replaceComparison(compared);
+    detailScroll = target.scroll ?? 0;
+    detail =
+      phone && target.screen === 'detail'
+        ? rows.find((row) => row.parcel.code === target.code)
+        : undefined;
+    draft = phone && target.screen === 'filters' ? $state.snapshot(filters) : undefined;
+    expanded = !phone && target.screen === 'detail' ? target.code : undefined;
+    await tick();
+    if (detail || draft) {
+      return;
+    }
+    if (fromFilters) {
+      controls?.focusEdit();
+    } else if (target.code && (fromDetail || expanded)) {
+      const fallback = result.rows[Math.min(target.index ?? 0, result.rows.length - 1)];
+      const button =
+        document.getElementById(`offer-${target.code}`) ??
+        document.getElementById(`offer-${fallback?.parcel.code}`) ??
+        document.getElementById('buy-empty');
+      button?.focus({ preventScroll: true });
+      if (button && target.top !== undefined) {
+        window.scrollBy({
+          top: button.getBoundingClientRect().top - target.top,
+          behavior: 'instant'
+        });
+      }
+    } else if (!target.code && target.nested && fromDetail) {
+      back?.focus();
+      back?.scrollIntoView({ block: 'center' });
+    }
+  }
 
   $effect(() => {
     if (!ready) {
@@ -112,36 +201,55 @@
   }
 
   async function similar(row: BuySummary) {
-    previous.push({ filters, onlyFavorites, origin, expanded: row.parcel.code });
+    if (detail) {
+      navigation.similar(screen?.scrollTop ?? 0);
+      detail = undefined;
+    } else {
+      previous.push({ filters, onlyFavorites, origin, expanded: row.parcel.code });
+    }
     origin = row;
     expanded = undefined;
     filters = defaultFilters();
     onlyFavorites = false;
     await tick();
     back?.focus();
-    back?.scrollIntoView({ block: 'center' });
+    back?.scrollIntoView({ block: 'center', behavior: phone ? 'instant' : 'auto' });
   }
 
   async function restore() {
+    if (navigation.current()?.nested && !previous.length) {
+      history.back();
+      return;
+    }
     const last = previous.pop();
     filters = last?.filters ?? defaultFilters();
-    expanded = last?.expanded ?? origin?.parcel.code;
+    const code = last?.expanded ?? origin?.parcel.code;
+    expanded = phone ? undefined : code;
     origin = last?.origin;
     onlyFavorites = last?.onlyFavorites ?? false;
     await tick();
-    const target = document.getElementById(`offer-${expanded}`) ?? heading;
+    const target = document.getElementById(`offer-${code}`) ?? heading;
     target.focus();
-    target.scrollIntoView({ block: 'center' });
+    target.scrollIntoView({ block: 'center', behavior: phone ? 'instant' : 'auto' });
+    if (phone) {
+      const row = result.rows.find((item) => item.parcel.code === code);
+      if (row) {
+        openDetail(row);
+      }
+    }
   }
 </script>
 
 <div class="catalog">
   <div class="ui-page-header title">
     <div class="intro">
-      <h1 class="ui-page-title" tabindex="-1" bind:this={heading}>Участки в продаже в Шелково</h1>
+      <h1 class="ui-page-title" tabindex="-1" bind:this={heading}>
+        Участки в продаже<span>{' в Шелково'}</span>
+      </h1>
+      <MapAction />
       <p>{summary} <a class="ui-link" href="/map/?l=parcels">Участки на карте</a></p>
     </div>
-    {#if ready}
+    {#if ready && !phone}
       <button
         class="ui-btn ui-btn-md ui-btn-outline"
         aria-pressed={onlyFavorites}
@@ -167,6 +275,10 @@
       </div>
     {/if}
     <Filters
+      bind:this={controls}
+      {phone}
+      onedit={edit}
+      bind:onlyFavorites
       rows={pool}
       {features}
       bind:filters
@@ -183,13 +295,14 @@
       {favorites}
       {compared}
       bind:expanded
+      onopen={phone ? openDetail : undefined}
       onfavorite={(code) => comparison?.toggleFavorite(code)}
       oncompare={(code) => comparison?.toggleCompare(code)}
       onsimilar={similar}
     />
   {:else}
     <div class="empty">
-      <h2 class="ui-card-title">
+      <h2 class="ui-card-title" tabindex="-1" id="buy-empty">
         {onlyFavorites && !favorites.length
           ? 'В избранном пока нет участков'
           : (result.error ?? 'Подходящих участков нет')}
@@ -221,11 +334,209 @@
     </div>
   {/if}
   {#if ready}
-    <Compare {rows} bind:this={comparison} bind:favorites bind:compared />
+    <Compare
+      {rows}
+      {screen}
+      {phone}
+      onopen={() => navigation.open(onlyFavorites, 'compare')}
+      onclose={() => {
+        if (navigation.current()?.screen === 'compare') {
+          closeScreen();
+        }
+      }}
+      bind:this={comparison}
+      bind:favorites
+      bind:compared
+    />
+  {/if}
+  {#if draft || detail}
+    <dialog
+      class="screen"
+      bind:this={screen}
+      aria-labelledby="buy-screen-title"
+      {@attach (node) => {
+        node.showModal();
+        return () => node.close();
+      }}
+      oncancel={(event) => {
+        event.preventDefault();
+        closeScreen();
+      }}
+    >
+      <header>
+        <button class="back" aria-label="Назад к списку" onclick={closeScreen}>
+          <svg
+            viewBox="0 0 24 24"
+            width="22"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <path d="m16 4-8 8 8 8" />
+          </svg>
+        </button>
+        <h2 id="buy-screen-title">
+          {detail ? `${numberLabel(detail)} · ${partName(detail.parcel.part)}` : 'Фильтры'}
+        </h2>
+        {#if detail}
+          <div class="switches">
+            <SelectionButtons
+              header
+              code={detail.parcel.code}
+              {favorites}
+              {compared}
+              onfavorite={(code) => comparison?.toggleFavorite(code)}
+              oncompare={(code) => comparison?.toggleCompare(code)}
+            />
+          </div>
+        {/if}
+      </header>
+      <span data-toast role="status" aria-atomic="true"></span>
+      {#if draft && preview}
+        <div class="editor">
+          <Filters
+            phone
+            draft
+            rows={pool}
+            {features}
+            bind:filters={draft}
+            count={preview.rows.length}
+            onreset={reset}
+          />
+          {#if preview.error}
+            <p role="alert">{preview.error}</p>
+          {/if}
+          <button
+            class="ui-btn ui-btn-solid"
+            disabled={!!preview.error}
+            onclick={() => {
+              apply = true;
+              closeScreen();
+            }}
+          >
+            Показать {count(preview.rows.length, ['участок', 'участка', 'участков'])}
+          </button>
+          {#if hasConditions(draft)}
+            <button
+              class="ui-btn ui-btn-ghost"
+              onclick={() => (draft = { ...defaultFilters(), sort: filters.sort })}
+            >
+              Сбросить всё
+            </button>
+          {/if}
+        </div>
+      {:else if detail}
+        {@const { parcel, offer, unitPrice } = detail}
+        <div class="overview">
+          <div class="cost">
+            <strong>
+              {offer.price === undefined ? 'Цена не указана' : money(offer.price)}
+            </strong><MapAction code={parcel.code} />
+          </div>
+          {parcel.areaM2
+            ? formatNumberUnitRu(parcel.areaM2 / 100, 'сот.', { maximumFractionDigits: 2 })
+            : 'Площадь не указана'}
+          {#if unitPrice !== undefined}
+            · {money(unitPrice)}/сот.{/if}
+          {#if parcel.features.length}<p>{parcel.features.map(featureName).join(' · ')}</p>{/if}
+          {#if offer.house}
+            <p>Дом{offer.house.areaM2 ? ` ${formatNumberUnitRu(offer.house.areaM2, 'м²')}` : ''}</p>
+          {/if}
+          {#if offer.source === 'developer' && offer.secondarySale}
+            <p>Вторичная продажа</p>
+          {/if}
+        </div>
+        <DetailLoader
+          row={detail}
+          onsimilar={similar}
+          onloaded={() => {
+            if (screen) {
+              screen.scrollTop = detailScroll;
+            }
+          }}
+        />
+      {/if}
+    </dialog>
   {/if}
 </div>
 
 <style>
+  :global(html:has(dialog.screen[open])) {
+    overflow: hidden;
+  }
+  .screen {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block-start: 4rem;
+    margin: 0;
+    padding: 0 0 env(safe-area-inset-bottom);
+    border: none;
+    color: var(--color-text);
+    background: var(--color-bg);
+  }
+  .screen header {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, auto) 1fr;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: inherit;
+    padding: 0.375rem 0.5rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .screen h2 {
+    text-align: center;
+    font: 600 1.125rem/1.25 var(--font-body);
+    overflow-wrap: anywhere;
+    max-width: calc(100vw - 12rem);
+  }
+  .switches,
+  .cost {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .switches {
+    justify-self: end;
+  }
+  .back {
+    width: 2.75rem;
+    height: 2.75rem;
+    display: grid;
+    place-items: center;
+    color: var(--color-primary);
+    cursor: pointer;
+  }
+  .overview {
+    padding: 0.625rem 1rem 0;
+  }
+  .cost {
+    font-size: 1.625rem;
+  }
+  .overview p {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+    margin-top: 0.25rem;
+  }
+  .editor {
+    display: grid;
+    padding: 1.25rem;
+    gap: 0.875rem;
+  }
+  .editor button {
+    font-size: 1rem;
+  }
+  .editor [role='alert'] {
+    color: var(--color-danger-text);
+  }
   .catalog {
     --buy-control-height: 2rem;
     container-type: inline-size;
@@ -272,7 +583,7 @@
     stroke-width: 1.75;
     stroke-linejoin: round;
   }
-  .title span {
+  .title button span {
     min-width: 1.25rem;
     padding: 0.125rem 0.25rem;
     border-radius: var(--radius-sm);
@@ -308,6 +619,45 @@
     .title button {
       padding-inline: 0.375rem;
       gap: 0.25rem;
+    }
+  }
+  @media (720px <= width < 1024px) {
+    .title {
+      align-items: flex-start;
+      flex-wrap: nowrap;
+      padding-bottom: 0.875rem;
+    }
+    .intro {
+      width: auto;
+      min-width: 0;
+      text-wrap: balance;
+    }
+    .title button {
+      flex-shrink: 0;
+    }
+    h1 {
+      font-size: clamp(1.75rem, 4.3vw, 2.125rem);
+    }
+  }
+  @media (width < 720px) {
+    .catalog {
+      --buy-control-height: 2.75rem;
+      padding-inline: 0;
+    }
+    .title {
+      padding-block: 0.625rem;
+    }
+    .intro {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    h1 {
+      font-size: clamp(1.375rem, 7.65vw, 1.875rem);
+    }
+    h1 span,
+    .intro p {
+      display: none;
     }
   }
 </style>
