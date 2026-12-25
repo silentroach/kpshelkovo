@@ -218,4 +218,18 @@ DEPLOY_HOST=kpshelkovo.online bash ops/api/deploy.sh "$digest" restore
 
 ### Освободить место
 
-Вне поставки проверьте `api podman system df` и `api podman images --digests --no-trunc`. Сохраните образы `good` и `previous`, а также оба запущенных образа. Сверьте их ID через `api podman image inspect --format '{{.Id}}' "ghcr.io/silentroach/kpshelkovo/api@$digest"`. Более старые ненужные образы удаляйте по одному через `api podman rmi "$id"` без `--force`. Общая очистка неиспользуемых образов может удалить резервную версию.
+После подтверждения выпуска [серверный скрипт](/ops/api/release) под блокировкой поставки удаляет старые локальные образы API без тега. Он сохраняет `good`, `previous` и образы всех контейнеров, включая остановленные. Для включения очистки обновите `/usr/local/lib/kps-api/release` командой `install` из раздела установки. Поставка образа сама скрипт не обновляет.
+
+Если скрипт не может проверить обе версии или Podman сообщает об ошибке, в журнале `deploy-api` появится `Warning: API image cleanup incomplete`. Выпуск останется успешным. При первой поставке ещё нет `previous`, поэтому скрипт пропустит очистку с тем же предупреждением.
+
+Если места не хватает уже при загрузке образа, проверьте свободные байты и inode (записи для файлов и каталогов):
+
+```bash
+df -h /home/kps-api
+df -i /home/kps-api
+api podman system df
+api podman images --digests --no-trunc
+api podman ps -a --no-trunc --format '{{.ImageID}}'
+```
+
+Для ручной очистки остановите запуск новых поставок и дождитесь завершения текущей. Сверьте ID для `good` и `previous` через `api podman image inspect --format '{{.Id}}' "ghcr.io/silentroach/kpshelkovo/api@$digest"`. Если версию установить не удалось, прервите очистку. Исключите оба ID и все ID из `podman ps -a`. Для каждого оставшегося старого образа API без тега подставьте его digest в `api podman rmi --no-prune "ghcr.io/silentroach/kpshelkovo/api@$digest"`. Не применяйте `--force` и общую очистку неиспользуемых образов: можно потерять резервную версию.

@@ -24,13 +24,46 @@ flock -n 9 || { echo "Another release is active" >&2; exit 1; }
 read_record() {
     local record
     [[ -r $1 ]] || { echo "Cannot read release record: $1" >&2; return 1; }
-    record=$(<"$1")
+    record=$(<"$1") || return 1
     if [[ ! $record =~ ^(sha256:[a-f0-9]{64})(\ storage|\ worker)?$ ]]; then
         echo "Invalid release record: $1" >&2
         return 1
     fi
     digest=${BASH_REMATCH[1]}
     mode=${record#"$digest"}
+}
+
+prune_images() {
+    local record digest mode id containers images name tag ref
+    local -A keep=()
+    local -a obsolete=()
+
+    # A repeated release leaves the rollback digest only in the previous record.
+    for record in good previous; do
+        read_record "$state/$record" || return 1
+        id=$(podman image inspect --format '{{.Id}}' "$repo@$digest") || return 1
+        valid_digest "sha256:${id#sha256:}" || return 1
+        keep[$digest]=1
+        keep[${id#sha256:}]=1
+    done
+
+    containers=$(podman ps -a --no-trunc --format '{{.ImageID}}') || return 1
+    while read -r id; do
+        valid_digest "sha256:${id#sha256:}" || return 1
+        keep[${id#sha256:}]=1
+    done <<< "$containers"
+
+    images=$(podman images --no-trunc --format '{{.Repository}} {{.Tag}} {{.ID}} {{.Digest}}') || return 1
+    while read -r name tag id ref; do
+        [[ $name == "$repo" && $tag == '<none>' ]] || continue
+        valid_digest "$ref" && valid_digest "sha256:${id#sha256:}" || return 1
+        [[ -z ${keep[$ref]:-} && -z ${keep[${id#sha256:}]:-} ]] || continue
+        obsolete+=("$repo@$ref")
+    done <<< "$images"
+
+    if ((${#obsolete[@]})); then
+        podman rmi --no-prune "${obsolete[@]}" >&2 || return 1
+    fi
 }
 
 previous=
@@ -153,4 +186,5 @@ fi
 printf '%s%s\n' "$candidate" "$candidate_mode" > "$state/good.new"
 mv "$state/good.new" "$state/good"
 trap - EXIT
+prune_images || echo "Warning: API image cleanup incomplete; check release records and Podman storage" >&2
 echo "CONFIRMED $candidate"
