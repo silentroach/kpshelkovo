@@ -4,6 +4,7 @@ import { Redis } from 'ioredis';
 import { Pool } from 'pg';
 import type { z } from 'zod';
 
+/** Служебные проверки процесса API и хранилищ для запуска и обновления реплик. */
 @Controller('health')
 export class HealthController {
   public constructor(
@@ -11,12 +12,14 @@ export class HealthController {
     @Inject(Redis) private readonly valkey: Redis
   ) {}
 
+  /** Podman периодически проверяет из контейнера, отвечает ли процесс API. */
   @Get('live')
   @Header('Cache-Control', 'no-store')
   public live(): z.infer<typeof okResponseSchema> {
     return { status: 'ok' };
   }
 
+  /** При запуске реплики скрипт выпуска проверяет её связь с PostgreSQL и Valkey. */
   @Get('ready')
   @Header('Cache-Control', 'no-store')
   public async ready(): Promise<z.infer<typeof okResponseSchema>> {

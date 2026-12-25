@@ -34,6 +34,12 @@ const validResult = (index: number) => ({
   }
 });
 
+const parcel = (code: string, part: string, aliases = '') => ({
+  url: `/map/?p=${code}&h=`,
+  raw_url: `/map/?p=${code}`,
+  meta: { title: code, part, aliases, sectionId: 'parcels' }
+});
+
 const dataCallCount = (loaders: ReturnType<typeof trackedResponseWith>['data']): number =>
   loaders.reduce((total, loader) => total + loader.mock.calls.length, 0);
 
@@ -248,6 +254,7 @@ describe('Pagefind search client', () => {
     `);
     await client.init?.();
     await client.preload?.('тариф');
+    await expect(client.searchParcelSuggestions('V1', 8)).rejects.toThrow();
     expect(loadPagefind).not.toHaveBeenCalled();
   });
 
@@ -1295,11 +1302,6 @@ describe('Pagefind search client', () => {
   });
 
   it('ranks distinct parts with pages in one batch, paginates, and explains only matched aliases', async () => {
-    const parcel = (code: string, part: string, aliases = '') => ({
-      url: `/map/?p=${code}&h=`,
-      raw_url: `/map/?p=${code}`,
-      meta: { title: code, part, aliases, sectionId: 'parcels' }
-    });
     const results = trackedResponseWith(
       validResult(1),
       parcel('SHV-A10', 'shv'),
@@ -1443,5 +1445,95 @@ describe('Pagefind search client', () => {
       })
     );
     await expect(pending).resolves.toBeUndefined();
+  });
+
+  it('filters suggestions in Pagefind and keeps longer matches for a full code within the limit', async () => {
+    const tracked = trackedResponseWith(
+      parcel('SHF-V1', 'shf', 'SHF-V19'),
+      parcel('SHF-V10', 'shf'),
+      parcel('SHF-V11', 'shf')
+    );
+    const { runtime, search } = runtimeWith(tracked.response);
+    const loadPagefind = vi.fn(async () => runtime);
+    const client = createPagefindSearchClient({ available: true, loadPagefind });
+
+    await expect(client.searchParcelSuggestions(' V ', 2)).resolves.toEqual([]);
+    await expect(client.searchParcelSuggestions('V1', 0)).resolves.toEqual([]);
+    expect(loadPagefind).not.toHaveBeenCalled();
+
+    const results = await client.searchParcelSuggestions(' shf-v1 ', 2);
+    expect(search).toHaveBeenCalledWith('shf-v1', { filters: { section: 'parcels' } });
+    expect(search).toHaveBeenCalledWith('"shf-v1"', { filters: { section: 'parcels' } });
+    expect(results.map(({ title }) => title)).toEqual(['SHF-V1', 'SHF-V10']);
+    expect(dataCallCount(tracked.data)).toBe(2);
+  });
+
+  it('ranks exact parcel numbers before longer matches without loading extra fragments', async () => {
+    const tracked = trackedResponseWith(
+      parcel('SHV-A38', 'shv'),
+      parcel('SHP-A3', 'shp'),
+      parcel('SHV-A3', 'shv')
+    );
+    const { runtime, search } = runtimeWith(tracked.response);
+    search.mockImplementation(async (query) =>
+      query === '"A3"' ? { results: tracked.response.results.slice(1).reverse() } : tracked.response
+    );
+    const client = createPagefindSearchClient({
+      available: true,
+      loadPagefind: async () => runtime
+    });
+    const matches = await client.searchParcelSuggestions('A3', 2);
+    expect(matches.map(({ title }) => title)).toEqual(['SHP-A3', 'SHV-A3']);
+    expect(tracked.data[0]).not.toHaveBeenCalled();
+  });
+
+  it('shares the engine while keeping simultaneous suggestions and the dialog cache independent', async () => {
+    const tracked = trackedResponseWith(parcel('SHF-V1', 'shf', 'SHF-V19'));
+    const { runtime, init, search } = runtimeWith(tracked.response);
+    const client = createPagefindSearchClient({
+      available: true,
+      loadPagefind: async () => runtime
+    });
+
+    const [dialog, primary, alias] = await Promise.all([
+      client.search('V1'),
+      client.searchParcelSuggestions('V1', 8),
+      client.searchParcelSuggestions('v19', 8)
+    ]);
+    expect(dialog).toMatchObject({ state: 'ready', results: [{ title: 'SHF-V1' }] });
+    expect(primary).toMatchObject([{ title: 'SHF-V1', matchContext: 'Шелково Форест' }]);
+    expect(alias).toMatchObject([
+      { title: 'SHF-V1', matchContext: 'Шелково Форест · также SHF-V19' }
+    ]);
+    expect(search).toHaveBeenCalledWith('V1');
+    await client.search('V1');
+    expect(dataCallCount(tracked.data)).toBe(3);
+    expect(init).toHaveBeenCalledOnce();
+  });
+
+  it('reports suggestion failures separately from a successful empty result', async () => {
+    const { runtime, search } = runtimeWith(responseWith());
+    const client = createPagefindSearchClient({
+      available: true,
+      loadPagefind: async () => runtime
+    });
+    const failure = new Error('Index unavailable');
+    search.mockRejectedValueOnce(failure);
+
+    await expect(client.searchParcelSuggestions('V1', 8)).rejects.toBe(failure);
+    await expect(client.searchParcelSuggestions('V1', 8)).resolves.toEqual([]);
+  });
+
+  it('does not suggest a shorter designation for an unknown number, including a full code', async () => {
+    const { runtime } = runtimeWith(responseWith(parcel('SHR-V9', 'shr', 'SHR-V91')));
+    const client = createPagefindSearchClient({
+      available: true,
+      loadPagefind: async () => runtime
+    });
+    await expect(client.searchParcelSuggestions('V9999', 8)).resolves.toEqual([]);
+    await expect(client.searchParcelSuggestions('SHR-V9999', 8)).resolves.toEqual([]);
+    await expect(client.searchParcelSuggestions('91', 8)).resolves.toMatchObject([
+      { title: 'SHR-V9' }
+    ]);
   });
 });

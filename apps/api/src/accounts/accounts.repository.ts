@@ -72,11 +72,21 @@ export class AccountsRepository {
     return row ? toAccount(row) : undefined;
   }
 
-  public async lockCurrent(tx: DatabaseTransaction, id: string, version: number) {
+  public async lockCurrent(
+    tx: DatabaseTransaction,
+    id: string,
+    version: number,
+    scope: 'all' | 'active' = 'all'
+  ) {
     const [row] = await tx
       .select({ id: accounts.id })
       .from(accounts)
-      .where(current(id, version))
+      .where(
+        and(
+          current(id, version),
+          scope === 'active' ? isNull(accounts.deletionRequestedAt) : undefined
+        )
+      )
       .for('update');
     return Boolean(row);
   }

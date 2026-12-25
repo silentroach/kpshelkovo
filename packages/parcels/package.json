@@ -1,0 +1,25 @@
+{
+  "name": "@shelkovo/parcels",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./schema": "./src/schema.ts",
+    "./polygon": "./src/raw-polygon-schema.ts",
+    "./raw": "./src/raw-schema.ts",
+    "./source": "./src/source.ts",
+    "./read": "./src/read.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.5.0",
+    "typescript": "^7.0.2"
+  }
+}

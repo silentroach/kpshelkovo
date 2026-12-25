@@ -301,6 +301,9 @@ importers:
       '@nestjs/testing':
         specifier: ^12.7.3
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(reflect-metadata@0.2.2)(rxjs@7.8.2))
+      '@shelkovo/parcels':
+        specifier: workspace:*
+        version: link:../../packages/parcels
       '@types/node':
         specifier: ^26.5.0
         version: 26.5.0
@@ -362,6 +365,9 @@ importers:
       '@shelkovo/markdown':
         specifier: workspace:*
         version: link:../../packages/markdown
+      '@shelkovo/parcels':
+        specifier: workspace:*
+        version: link:../../packages/parcels
       '@shelkovo/seo':
         specifier: workspace:*
         version: link:../../packages/seo
@@ -567,6 +573,22 @@ importers:
       '@testing-library/dom':
         specifier: ^10.4.2
         version: 10.4.2
+
+  packages/parcels:
+    dependencies:
+      yaml:
+        specifier: ^2.9.1
+        version: 2.9.1
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/node':
+        specifier: ^26.5.0
+        version: 26.5.0
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
 
   packages/seo: {}
 

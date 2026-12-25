@@ -378,7 +378,7 @@
     gap: 0.75rem;
   }
   .tools .ui-link {
-    min-block-size: var(--buy-control-height);
+    min-block-size: var(--ui-control-height);
     cursor: pointer;
     text-decoration: underline;
     text-underline-offset: 0.2em;
@@ -397,7 +397,7 @@
       line-height: 1.25rem;
     }
     section > .ui-btn-solid {
-      --buy-control-height: 2.25rem;
+      --ui-control-height: 2.25rem;
       position: relative;
       line-height: inherit;
     }

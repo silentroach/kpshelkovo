@@ -13,6 +13,9 @@ function render(
   data?: Account
 ) {
   context.account = data;
+  if (context.profile) {
+    syncOwnership(context);
+  }
   const notice = state === 'offline' ? unavailable : '';
   context.notice = notice;
   renderIdentity(data, data?.email);
@@ -63,6 +66,60 @@ function handleError(state: AccountState, error: unknown, onFailure: () => void)
     return;
   }
   onFailure();
+}
+
+function syncOwnership(state: AccountState) {
+  const token = state.account?.csrfToken;
+  if (state.signal.aborted || !token || state.account?.pending || location.hash !== '#parcels') {
+    state.ownership?.abort();
+    state.ownership = undefined;
+    return;
+  }
+  if (state.ownership) {
+    return;
+  }
+  const root = document.querySelector<HTMLElement>('[data-ownership]');
+  const status = document.querySelector<HTMLElement>('[data-ownership-status]');
+  const retry = document.querySelector<HTMLButtonElement>('[data-ownership-retry]');
+  if (!root || !status || !retry) {
+    return;
+  }
+  state.ownership = new AbortController();
+  const { signal } = state.ownership;
+  // Копирование и открытие диалога работают без запроса к API.
+  const guard = (event: Event) => {
+    if (marker() !== state.expected) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      stale(state);
+    }
+  };
+  root.addEventListener('click', guard, { capture: true, signal });
+  root.addEventListener('copy', guard, { capture: true, signal });
+  const fail = (error: unknown) => {
+    if (!signal.aborted) {
+      handleError(state, error, () => {
+        status.textContent = 'Не удалось загрузить заявки.';
+        retry.hidden = false;
+      });
+    }
+  };
+  const load = async () => {
+    retry.hidden = true;
+    status.textContent = 'Загружаем заявки…';
+    const { mountOwnership } = await import('./ownership');
+    if (!signal.aborted) {
+      mountOwnership(root, status, signal, token, state.expected, fail);
+    }
+  };
+  signal.addEventListener('abort', () => {
+    root.replaceChildren();
+    root.inert = false;
+    status.textContent = '';
+    retry.hidden = true;
+  });
+  retry.addEventListener('click', () => void load().catch(fail), { signal });
+  void load().catch(fail);
 }
 
 let loadedApi: typeof import('./api') | undefined;
@@ -318,10 +375,14 @@ function bindActions(state: AccountState) {
       },
       { signal }
     );
-    selectSection();
+    const navigate = () => {
+      selectSection();
+      syncOwnership(state);
+    };
+    navigate();
     // При переходе к якорю ClientRouter отправляет popstate без hashchange.
-    window.addEventListener('popstate', selectSection, { signal });
-    window.addEventListener('hashchange', selectSection, { signal });
+    window.addEventListener('popstate', navigate, { signal });
+    window.addEventListener('hashchange', navigate, { signal });
   }
 }
 
@@ -336,17 +397,15 @@ function mount(menu: HTMLElement) {
   };
   bindMenu(state);
   bindActions(state);
-  document.addEventListener(
-    'visibilitychange',
-    () => {
-      if (!document.hidden && marker() !== state.expected) {
-        forget();
-        stop();
-        start();
-      }
-    },
-    { signal: state.signal }
-  );
+  const recheck = () => {
+    if (!document.hidden && marker() !== state.expected) {
+      forget();
+      stop();
+      start();
+    }
+  };
+  document.addEventListener('visibilitychange', recheck, { signal: state.signal });
+  window.addEventListener('focus', recheck, { signal: state.signal });
   if (!state.expected) {
     forget();
   }

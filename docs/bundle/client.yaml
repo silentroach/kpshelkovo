@@ -7,12 +7,11 @@
   apps/www/src/pages/815/regulation/bullshit/index.astro?astro&type=script&index=0&lang.ts: 1529
 AccountControls.js:
   apps/www/src/components/account/AccountControls.astro?astro&type=script&index=0&lang.ts: 0
-  apps/www/src/scripts/account/index.ts: 9572
+  apps/www/src/scripts/account/index.ts: 11522
   apps/www/src/scripts/account/view.ts: 2501
 BaseLayout-script-1.js:
   apps/www/src/layouts/BaseLayout.astro?astro&type=script&index=1&lang.ts: 0
   apps/www/src/lib/home/status.ts: 1580
-  apps/www/src/lib/search/highlight.ts: 1419
   apps/www/src/scripts/active-visit.ts: 3239
   apps/www/src/scripts/search-dialog-loader.ts: 176
   apps/www/src/scripts/site-runtime.ts: 16231
@@ -119,7 +118,7 @@ TelegramWidgetScript.js:
   apps/www/src/components/site/TelegramWidgetScript.astro?astro&type=script&index=0&lang.ts: 0
   apps/www/src/scripts/telegram-embeds.ts: 1099
 account-api.js:
-  apps/www/src/scripts/account/api.ts: 3194
+  apps/www/src/scripts/account/api.ts: 3240
   apps/www/src/scripts/account/cache.ts: 667
 async.js:
   node_modules/.pnpm/svelte@5.61.1/node_modules/svelte/src/internal/disclose-version.js: 203
@@ -132,7 +131,7 @@ auth-callback.js:
 buy.js:
   apps/www/src/components/CopyButton.svelte: 1426
   apps/www/src/components/CopyButton.svelte?svelte&type=style&lang.css: 0
-  apps/www/src/components/buy/Catalog.svelte: 21561
+  apps/www/src/components/buy/Catalog.svelte: 21572
   apps/www/src/components/buy/Catalog.svelte?svelte&type=style&lang.css: 0
   apps/www/src/components/buy/Compare.svelte: 12200
   apps/www/src/components/buy/Compare.svelte?svelte&type=style&lang.css: 0
@@ -158,7 +157,6 @@ buy.js:
   apps/www/src/components/buy/hydrate.ts: 1314
   apps/www/src/components/buy/scheme.ts: 5434
   apps/www/src/components/buy/selection.ts: 1948
-  apps/www/src/components/copy-button.ts: 1134
   apps/www/src/components/dialog.css: 0
   apps/www/src/components/field-error.ts: 302
   apps/www/src/components/multi-select-element.ts: 2926
@@ -168,12 +166,17 @@ buy.js:
   apps/www/src/components/number-field.ts: 409
   apps/www/src/components/number-range.css: 0
   apps/www/src/components/removable-chip.css: 0
-  apps/www/src/components/toast.ts: 608
   apps/www/src/lib/areas.ts: 199
   apps/www/src/pages/buy/index.astro?astro&type=script&index=0&lang.ts: 0
+client.js:
+  apps/www/src/lib/parcels/designation.ts: 591
+  apps/www/src/lib/search/client.ts: 13904
+  apps/www/src/lib/search/result-load-error.ts: 208
+copy-button.js:
+  apps/www/src/components/copy-button.ts: 1187
+  apps/www/src/components/toast.ts: 608
 currency.js:
   packages/format/src/currency.ts: 282
-  packages/format/src/number.ts: 857
 dialog.js:
   apps/www/src/components/dialog.ts: 1345
 editorial-map.js:
@@ -198,6 +201,8 @@ explorer-component.js:
   packages/geo/src/distance.ts: 169
 format-date.js:
   packages/format/src/format-date.ts: 715
+highlight.js:
+  apps/www/src/lib/search/highlight.ts: 1419
 home.js:
   apps/www/src/lib/home/hero-scenes.ts: 2798
   apps/www/src/lib/home/hero.ts: 1210
@@ -216,8 +221,20 @@ map-gestures.js:
   apps/www/src/components/maps/map-gestures.ts: 1329
 map-slug.js:
   apps/www/src/pages/map/[slug]/index.astro?astro&type=script&index=0&lang.ts: 124
+number.js:
+  packages/format/src/number.ts: 857
 opening-hours.js:
   apps/www/src/lib/places/opening-hours.ts: 1766
+ownership.js:
+  apps/www/src/scripts/account/ownership/dom.ts: 585
+  apps/www/src/scripts/account/ownership/forms.ts: 5166
+  apps/www/src/scripts/account/ownership/index.ts: 2940
+  apps/www/src/scripts/account/ownership/parcel-suggestions.ts: 3783
+  apps/www/src/scripts/account/ownership/parcel.ts: 7466
+  apps/www/src/scripts/account/ownership/requests.ts: 7221
+  apps/www/src/scripts/account/ownership/view.css?inline: 8970
+  apps/www/src/scripts/account/ownership/view.ts: 629
+  packages/api-contracts/src/ownership.ts: 1924
 page.js:
   astro:scripts/page.js: 33
 parcel-label.js:
@@ -236,6 +253,8 @@ place-availability.js:
   apps/www/src/components/places/place-availability.ts: 4097
 place-marker-state.js:
   apps/www/src/lib/places/place-marker-state.ts: 780
+plural.js:
+  packages/format/src/plural.ts: 410
 prefetch.js:
   node_modules/.pnpm/astro@7.5.1_@types+node@26.5.0_esbuild@0.28.2_tsx@4.23.16_yaml@2.9.1/node_modules/astro/dist/prefetch/index.js: 5016
   virtual:astro:adapter-config/client: 72
@@ -248,15 +267,12 @@ runtime.js:
   apps/www/src/lib/yandex-maps/open-maps-control.ts: 349
   apps/www/src/lib/yandex-maps/runtime.ts: 3669
 schema.js:
-  apps/www/src/lib/parcels/schema.ts: 352
-  packages/format/src/plural.ts: 410
+  packages/parcels/src/schema.ts: 363
 search-lazy.js:
   apps/www/src/components/search/SearchDialog.svelte: 22488
   apps/www/src/components/search/SearchDialog.svelte?svelte&type=style&lang.css: 0
   apps/www/src/components/search/lazy.ts: 550
   apps/www/src/components/search/search-dialog.events.ts: 100
-  apps/www/src/lib/search/client.ts: 12891
-  apps/www/src/lib/search/result-load-error.ts: 208
   apps/www/src/lib/search/session.svelte.ts: 3021
 session.js:
   apps/www/src/scripts/account/session.ts: 498
@@ -382,16 +398,17 @@ svelte.js:
 timeline.dom.js:
   apps/www/src/lib/status/timeline.dom.ts: 5825
 vendor-zod.js:
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/api.js: 1434
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/checks.js: 2008
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/api.js: 2320
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/checks.js: 3267
   node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/core.js: 2844
   node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/errors.js: 1429
   node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/parse.js: 2412
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js: 210
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js: 18606
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js: 9623
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js: 1501
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js: 21149
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js: 9894
   node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/versions.js: 126
-  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/mini/schemas.js: 4832
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/mini/iso.js: 341
+  node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/mini/schemas.js: 5358
 ymaps3-clusterer.js:
   node_modules/.pnpm/@yandex+ymaps3-clusterer@0.0.13/node_modules/@yandex/ymaps3-clusterer/dist/esm/YMapClusterer/YMapClusterer.js: 3635
   node_modules/.pnpm/@yandex+ymaps3-clusterer@0.0.13/node_modules/@yandex/ymaps3-clusterer/dist/esm/YMapClusterer/helpers/throttle.js: 620

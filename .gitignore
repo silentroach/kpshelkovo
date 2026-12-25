@@ -2,6 +2,7 @@ node_modules/
 dist/
 .astro/
 apps/*/dist/
+apps/api/src/generated/
 apps/*/.astro/
 .turbo/
 .lighthouseci/

@@ -1,6 +1,7 @@
 import { Module, type DynamicModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 
+import { AccountsModule } from '../accounts/accounts.module.ts';
 import { AuthModule } from '../auth/auth.module.ts';
 import {
   apiDatabaseConfig,
@@ -9,9 +10,12 @@ import {
   valkeyConfig
 } from '../config/config.ts';
 import { HealthModule } from '../health/health.module.ts';
+import { OwnershipService } from '../ownership/ownership.service.ts';
 import type { StorageMode } from '../storage.types.ts';
-import { AccessGuard, LoginGuard } from './auth-access.ts';
+import { AccessGuard } from './access.guard.ts';
 import { LoginController } from './login.controller.ts';
+import { LoginGuard } from './login.guard.ts';
+import { OwnershipController } from './ownership.controller.ts';
 import { PingController } from './ping.controller.ts';
 import { SessionController } from './session.controller.ts';
 
@@ -34,9 +38,9 @@ export class ApiModule {
     }
     return {
       module: ApiModule,
-      imports: [config, HealthModule, AuthModule],
-      controllers: [LoginController, SessionController],
-      providers: [AccessGuard, LoginGuard]
+      imports: [config, HealthModule, AuthModule, AccountsModule],
+      controllers: [LoginController, SessionController, OwnershipController],
+      providers: [AccessGuard, LoginGuard, OwnershipService]
     };
   }
 }

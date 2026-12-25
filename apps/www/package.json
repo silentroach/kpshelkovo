@@ -65,6 +65,7 @@
     "@shelkovo/geo": "workspace:*",
     "@shelkovo/ical": "workspace:*",
     "@shelkovo/markdown": "workspace:*",
+    "@shelkovo/parcels": "workspace:*",
     "@shelkovo/seo": "workspace:*",
     "@shelkovo/typography": "workspace:*",
     "@shelkovo/ui": "workspace:*",

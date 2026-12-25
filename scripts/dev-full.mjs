@@ -45,13 +45,16 @@ async function run(cwd, command, ...args) {
 async function serveApi() {
   let changed = true;
   let server;
-  watcher = watch(`${api}/src`, { recursive: true }, () => {
+  watcher = watch(`${api}/src`, { recursive: true }, (_, filename) => {
+    if (filename === 'generated' || filename?.startsWith('generated/')) {
+      return;
+    }
     changed = true;
     server?.kill('SIGTERM');
   });
   while (changed && !stopping) {
     changed = false;
-    await run(api, 'node_modules/.bin/tsc');
+    await run(api, 'pnpm', 'build');
     if (changed || stopping) {
       continue;
     }
@@ -77,13 +80,14 @@ async function start() {
   await run(api, 'pnpm', 'storage', 'up', '-d', '--wait');
   await run(api, 'pnpm', 'db:migrate');
   await run('packages/api-contracts', 'pnpm', 'build');
+  wwwEnv.API_YANDEX_ENABLED = settings.data.API_YANDEX_ENABLED;
+  await run('apps/www', 'pnpm', 'search:prepare');
   if (stopping) {
     return;
   }
   console.log('Локальный сайт: https://kpshelkovo.test');
   // Astro может отсоединиться от родителя при запуске из агентской сессии.
   wwwEnv.ASTRO_DEV_BACKGROUND = '0';
-  wwwEnv.API_YANDEX_ENABLED = settings.data.API_YANDEX_ENABLED;
   await Promise.race([
     serveApi(),
     run(

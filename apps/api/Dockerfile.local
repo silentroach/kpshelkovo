@@ -5,6 +5,7 @@ WORKDIR /workspace
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json apps/api/
 COPY packages/api-contracts/package.json packages/api-contracts/
+COPY packages/parcels/package.json packages/parcels/
 
 RUN npm install -g "pnpm@$(node -p 'require("./package.json").packageManager.split("@")[1]')" \
     && pnpm --filter @shelkovo/api... install --frozen-lockfile --ignore-scripts
@@ -12,6 +13,9 @@ RUN npm install -g "pnpm@$(node -p 'require("./package.json").packageManager.spl
 COPY tsconfig.base.json ./
 COPY packages/api-contracts/tsconfig.json packages/api-contracts/
 COPY packages/api-contracts/src packages/api-contracts/src
+COPY packages/parcels/src packages/parcels/src
+COPY data/parcels data/parcels
+COPY apps/api/scripts apps/api/scripts
 COPY apps/api/tsconfig.json apps/api/
 COPY apps/api/src apps/api/src
 COPY apps/api/drizzle apps/api/drizzle

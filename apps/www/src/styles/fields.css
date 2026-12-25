@@ -1,4 +1,19 @@
 @layer primitives {
+  .ui-compact {
+    --ui-control-height: 2rem;
+  }
+
+  @media (any-pointer: coarse), (width < 720px) {
+    .ui-compact {
+      --ui-control-height: 2.75rem;
+    }
+  }
+
+  .ui-compact :is(.ui-btn, .ui-input, .ui-select, .ui-checkbox, .ui-pill) {
+    min-block-size: var(--ui-control-height);
+    padding-block: 0.25rem;
+  }
+
   .ui-input,
   .ui-select,
   .ui-checkbox {

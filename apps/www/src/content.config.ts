@@ -109,7 +109,7 @@ const places = defineCollection({
 const parcels = defineCollection({
   loader: glob({
     pattern: '**/*.md',
-    base: './src/data/parcels',
+    base: '../../data/parcels',
     generateId: ({ entry }) => parcelSourceId(entry)
   }),
   schema: RawParcelSchema

@@ -7,13 +7,15 @@ class CopyButton extends HTMLElement {
     const button = this.querySelector('button');
     const manual = this.querySelector('label');
     const input = this.querySelector('input');
-    if (!button || !manual || !input) {
+    if (!button) {
       return;
     }
 
     button.hidden = false;
-    manual.hidden = true;
-    input.onfocus = () => input.select();
+    if (manual && input) {
+      manual.hidden = true;
+      input.onfocus = () => input.select();
+    }
     button.onclick = async () => {
       const attempt = ++latestAttempt;
       clearToast();
@@ -29,15 +31,19 @@ class CopyButton extends HTMLElement {
         if (!isCurrent()) {
           return;
         }
-        input.value = value;
-        manual.hidden = false;
+        if (manual && input) {
+          input.value = value;
+          manual.hidden = false;
+        }
         showToast(this, 'Не удалось скопировать. Скопируйте текст вручную.');
         return;
       }
       if (!isCurrent()) {
         return;
       }
-      manual.hidden = true;
+      if (manual) {
+        manual.hidden = true;
+      }
       showToast(this, button.dataset.success ?? 'Скопировано');
     };
   }

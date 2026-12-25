@@ -7,6 +7,6 @@ import { AccountsService } from './accounts.service.ts';
 @Module({
   imports: [DatabaseModule],
   providers: [AccountsRepository, AccountsService],
-  exports: [AccountsService]
+  exports: [AccountsService, AccountsRepository]
 })
 export class AccountsModule {}

@@ -3,6 +3,8 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
+import { readSavedParcels } from '@shelkovo/parcels/read';
+
 import { mapGenplanSnapshot } from '../../src/lib/parcels/genplan-mapper.ts';
 import { parseGenplanPage } from '../../src/lib/parcels/genplan-page.ts';
 import { resolveParcelListings } from '../../src/lib/parcels/listings.ts';
@@ -14,15 +16,11 @@ import {
   readNspdSnapshot,
   readParcelMatches
 } from '../../src/lib/parcels/sources.ts';
-import {
-  writeAtomic,
-  writeParcelUpdate,
-  readSavedParcels
-} from '../../src/lib/parcels/update-files.ts';
+import { writeAtomic, writeParcelUpdate } from '../../src/lib/parcels/update-files.ts';
 import { formatParcelUpdate } from '../../src/lib/parcels/update-report.ts';
 
 const sourceDir = fileURLToPath(new URL('../../src/data/parcel-sources/', import.meta.url));
-const recordsDir = fileURLToPath(new URL('../../src/data/parcels/', import.meta.url));
+const recordsDir = resolve(import.meta.dirname, '../../../../data/parcels');
 const pages = {
   shr: 'https://genplan.zmotech.ru/shelkovo-river/',
   shf: 'https://genplan.zmotech.ru/shelkovo-forest/',
@@ -46,13 +44,17 @@ const acquireGenplans = async (): Promise<GenplanSnapshots> =>
     )
   );
 
-const acceptedText = async (file: string): Promise<string | undefined> =>
-  readFile(file, 'utf8').catch((error: NodeJS.ErrnoException) => {
+const writeIfChanged = async (file: string, text: string): Promise<void> => {
+  const previous = await readFile(file, 'utf8').catch((error: NodeJS.ErrnoException) => {
     if (error.code === 'ENOENT') {
-      return undefined;
+      return;
     }
     throw error;
   });
+  if (previous !== text) {
+    await writeAtomic(file, text);
+  }
+};
 
 const main = async (): Promise<void> => {
   const { positionals, values } = parseArgs({
@@ -135,16 +137,12 @@ const main = async (): Promise<void> => {
     for (const part of PARCEL_PARTS) {
       const file = `${sourceDir}/genplans/${part}.json`;
       const text = `${JSON.stringify(genplans.get(part), undefined, 2)}\n`;
-      if ((await acceptedText(file)) !== text) {
-        await writeAtomic(file, text);
-      }
+      await writeIfChanged(file, text);
     }
   } else {
     for (const file of ['nspd.json', 'nspd.ndjson']) {
       const text = await readFile(`${input}/${file}`, 'utf8');
-      if ((await acceptedText(`${sourceDir}/${file}`)) !== text) {
-        await writeAtomic(`${sourceDir}/${file}`, text);
-      }
+      await writeIfChanged(`${sourceDir}/${file}`, text);
     }
   }
   await writeParcelUpdate(recordsDir, update);

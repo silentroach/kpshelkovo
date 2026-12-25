@@ -14,6 +14,7 @@ export interface AccountState {
   readonly triggers: NodeListOf<HTMLButtonElement>;
   readonly profile: boolean;
   readonly signal: AbortSignal;
+  ownership?: AbortController;
   expected?: string;
   account?: Account;
   notice?: string;

@@ -1,6 +1,6 @@
 {
   "$schema": "https://v2-9-12.turborepo.dev/schema.json",
-  "globalDependencies": ["package.json"],
+  "globalDependencies": ["package.json", "data/parcels/**/*.md"],
   "tasks": {
     "transit": {
       "dependsOn": ["^transit"],

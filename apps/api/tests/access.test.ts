@@ -1,148 +1,29 @@
 import { randomUUIDv7 } from 'node:crypto';
-import { once } from 'node:events';
 
 import {
   callbackResponseSchema,
-  csrfResponseSchema,
-  loginResponseSchema,
   profileResponseSchema,
   sessionResponseSchema
 } from '@shelkovo/api-contracts';
-import { parseSetCookie } from 'cookie';
+import { ownershipListSchema } from '@shelkovo/api-contracts/ownership';
 import { Redis } from 'ioredis';
 import { Pool } from 'pg';
-import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
-import { bootstrap } from '../src/app.ts';
-import { SessionsService } from '../src/sessions/sessions.service.ts';
-import { YandexError, YandexService } from '../src/yandex/yandex.service.ts';
-import { storageEnv } from './storage-env.ts';
-
-const origin = 'https://site.example';
-const env = {
-  API_YANDEX_ENABLED: 'true',
-  API_YANDEX_CLIENT_ID: 'local',
-  API_YANDEX_CLIENT_SECRET: 'unused',
-  API_SITE_ORIGIN: origin
-};
-const base = '/api/v1/';
-const replica = async () => {
-  const app = await bootstrap('local', { ...storageEnv(), ...env });
-  try {
-    await app.init();
-    const valkey = app.get(Redis);
-    if (valkey.status !== 'ready') {
-      await once(valkey, 'ready', { signal: AbortSignal.timeout(2000) });
-    }
-    await app.listen(0, '127.0.0.1');
-    return client(app, await app.getUrl());
-  } catch (error) {
-    await app.close();
-    throw error;
-  }
-};
-const client = (app: Awaited<ReturnType<typeof bootstrap>>, url: string) => {
-  const sessions = app.get(SessionsService);
-  const yandex = app.get(YandexService);
-  const ready = () => fetch(`${url}/api/health/ready`);
-  const request = (path: string, cookie = '', method = 'GET', csrf = '', source = origin) =>
-    fetch(url + base + path, {
-      method,
-      redirect: 'manual',
-      headers: { cookie, origin: source, 'x-csrf-token': csrf }
-    });
-  const callback = (
-    { state, cookie }: { readonly state: string; readonly cookie: string },
-    result: { readonly code: string } | { readonly error: string } = { code: 'test' },
-    source = origin
-  ) =>
-    fetch(`${url}${base}auth/callback`, {
-      method: 'POST',
-      redirect: 'manual',
-      headers: { cookie, 'content-type': 'application/json', ...(source && { origin: source }) },
-      body: JSON.stringify({ state, ...result })
-    });
-  const confirm = (cookie: string, csrf: string, grant: string) =>
-    fetch(`${url}${base}deletion`, {
-      method: 'POST',
-      headers: { cookie, origin, 'x-csrf-token': csrf, 'content-type': 'application/json' },
-      body: JSON.stringify({ grant })
-    });
-  return { app, sessions, yandex, request, callback, confirm, ready, close: () => app.close() };
-};
-
-const cookies = (response: Response) =>
-  response.headers.getSetCookie().map((line) => parseSetCookie(line));
-const jar = (response: Response) =>
-  cookies(response)
-    .filter((c) => c.maxAge)
-    .map((c) => `${c.name}=${c.value}`)
-    .join('; ');
+import { cookies, jar, origin, replica, useAccess } from './access-http.ts';
 
 describe.runIf(process.env.RUN_STORAGE_TESTS === '1')(
   'два экземпляра API с общими хранилищами',
   () => {
-    let a: Awaited<ReturnType<typeof replica>>;
-    let b: typeof a;
-    beforeAll(async () => {
-      a = await replica();
-      b = await replica();
-      for (const { yandex } of [a, b]) {
-        vi.spyOn(yandex, 'exchange').mockRejectedValue(new YandexError());
-      }
-    });
-    afterAll(async () => {
-      await Promise.all([a?.close(), b?.close()]);
-    });
-
-    const begin = async (path = '/', cookie = '', csrf = '') => {
-      const response = await a.request(
-        `auth/login?returnTo=${encodeURIComponent(path)}`,
-        cookie,
-        'POST',
-        csrf
-      );
-      expect(response.status).toBe(200);
-      const { authorizationUrl } = loginResponseSchema.parse(await response.json());
-      const state = new URL(authorizationUrl).searchParams.get('state');
-      if (!state) {
-        throw new Error('В URL авторизации нет state');
-      }
-      return {
-        state,
-        cookie: [jar(response), cookie].filter(Boolean).join('; ')
-      };
-    };
-    const login = async (id: string, path = '/', cookie = '', csrf = '') => {
-      const attempt = await begin(path, cookie, csrf);
-      vi.mocked(b.yandex.exchange).mockResolvedValueOnce({
-        yandexId: id,
-        firstName: 'Мира',
-        email: 'test@example.org',
-        avatarId: '123'
-      });
-      return b.callback(attempt);
-    };
+    const api = useAccess();
+    const { begin, login, token, verify } = api;
     const redirectUrl = async (response: Response) => {
       expect(response.status).toBe(200);
       return callbackResponseSchema.parse(await response.json()).redirectUrl;
     };
-    const token = async (cookie: string) => {
-      const response = await a.request('session/csrf', cookie);
-      return csrfResponseSchema.parse(await response.json()).csrfToken;
-    };
-
-    const verify = async (cookie: string) => {
-      const response = await a.request('deletion/verify', cookie, 'POST', await token(cookie));
-      expect(response.status).toBe(200);
-      const { authorizationUrl } = loginResponseSchema.parse(await response.json());
-      return {
-        state: new URL(authorizationUrl).searchParams.get('state') ?? '',
-        cookie: `${jar(response)}; ${cookie}`
-      };
-    };
 
     test('у каждой реплики один пул PostgreSQL и один клиент Valkey', async () => {
+      const { a, b } = api;
       for (const { app, ready } of [a, b]) {
         expect(app.get(Pool, { each: true })).toHaveLength(1);
         expect(app.get(Redis, { each: true })).toHaveLength(1);
@@ -151,6 +32,7 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')(
     });
 
     test('после закрытия одной реплики другая по-прежнему читает профиль', async () => {
+      const { a } = api;
       const cookie = jar(await login(randomUUIDv7()));
       const other = await replica();
       try {
@@ -164,7 +46,17 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')(
       expect(await profile.json()).toMatchObject({ firstName: 'Мира' });
     });
 
+    test('сразу после регистрации доступны профиль и пустой список заявок', async () => {
+      const { a, b } = api;
+      const cookie = jar(await login(randomUUIDv7()));
+      expect((await a.request('profile', cookie)).status).toBe(200);
+      const response = await b.request('ownership', cookie);
+      expect(response.status).toBe(200);
+      expect(ownershipListSchema.parse(await response.json()).requests).toEqual([]);
+    });
+
     test('проверка не меняет сеанс и не регистрирует другой ID', async () => {
+      const { b } = api;
       const cookie = jar(await login(randomUUIDv7()));
       const csrf = await token(cookie);
       const other = randomUUIDv7();
@@ -190,6 +82,7 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')(
     });
 
     test('удаление отзывает оба сеанса, отмена заменяет ограниченные сеансы', async () => {
+      const { a, b } = api;
       const id = randomUUIDv7();
       const cookie = jar(await login(id));
       const second = jar(await login(id));
@@ -243,6 +136,7 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')(
     });
 
     test('при сбоях выдачи сеанса после запроса и отмены статус можно проверить новым входом', async () => {
+      const { a, b } = api;
       const id = randomUUIDv7();
       const cookie = jar(await login(id));
       const attempt = await verify(cookie);
@@ -269,6 +163,7 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')(
     });
 
     test('при входе Origin и CSRF проверяются до параметров запроса', async () => {
+      const { a } = api;
       const path = 'auth/login?unknown=1';
       expect((await a.request(path, '', 'POST', '', 'https://other.example')).status).toBe(403);
       expect((await a.request(path, '', 'POST')).status).toBe(400);
@@ -277,6 +172,7 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')(
     });
 
     test('попытка привязана к браузеру, одноразовая, после отмены можно войти заново', async () => {
+      const { a, b } = api;
       expect((await a.request('auth/login', '', 'POST', '', 'https://other.example')).status).toBe(
         403
       );
@@ -289,6 +185,7 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')(
     });
 
     test('неоднозначный callback отклоняется до обмена кода', async () => {
+      const { b } = api;
       const attempt = await begin();
       const response = await b.callback(attempt, {
         code: 'sensitive-code',
@@ -301,6 +198,7 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')(
     });
 
     test('GET, HEAD и POST без точного Origin не расходуют попытку входа', async () => {
+      const { b } = api;
       const attempt = await begin();
       const path = `auth/callback?state=${encodeURIComponent(attempt.state)}&code=test`;
       for (const method of ['GET', 'HEAD']) {
@@ -315,6 +213,7 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')(
     });
 
     test('первая регистрация, повторный вход и раздельные ответы для меню и профиля', async () => {
+      const { a, b } = api;
       const id = randomUUIDv7();
       const first = await login(id, '/news/');
       expect(await redirectUrl(first)).toBe(`${origin}/profile/`);
@@ -346,6 +245,7 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')(
     });
 
     test('смена аккаунта отзывает прежний ключ, старая форма и чужой Origin отклоняются', async () => {
+      const { a, b } = api;
       const old = jar(await login(randomUUIDv7()));
       const csrf = await token(old);
       expect((await a.request('auth/login', old, 'POST')).status).toBe(403);
@@ -363,6 +263,7 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')(
     });
 
     test('выход на одном и всех устройствах виден обеим репликам', async () => {
+      const { a, b } = api;
       const id = randomUUIDv7();
       const one = jar(await login(id));
       const two = jar(await login(id));
@@ -382,6 +283,7 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')(
     });
 
     test('отказ записи не выдаёт cookie, ошибка чтения не очищает их', async () => {
+      const { a, b } = api;
       const existing = jar(await login(randomUUIDv7()));
       using _issue = vi.spyOn(b.sessions, 'issue').mockRejectedValue(new Error('storage-private'));
       using _read = vi.spyOn(b.sessions, 'read').mockRejectedValue(new Error('storage-private'));
@@ -394,6 +296,7 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')(
     });
 
     test('ошибка после удаления ключа не возвращает доступ', async () => {
+      const { a, b } = api;
       const cookie = jar(await login(randomUUIDv7()));
       const revoke = b.sessions.revoke.bind(b.sessions);
       using _revoke = vi.spyOn(b.sessions, 'revoke').mockImplementation(async (sid) => {

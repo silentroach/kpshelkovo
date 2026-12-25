@@ -90,7 +90,7 @@ const title = 'Личный кабинет';
           </a>
           <a href="/profile/#parcels" data-section="parcels">
             <FoldedMapIcon />
-            Мои участки
+            Участки
           </a>
           <a href="/profile/#security" data-section="security">
             <svg
@@ -121,8 +121,17 @@ const title = 'Личный кабинет';
           </div>
         </section>
         <section data-panel="parcels" hidden>
-          <h2 class="ui-prose-title">Мои участки</h2>
-          <p>Здесь можно будет привязать к профилю свои участки.</p>
+          <h2 class="ui-prose-title">Привязка участков</h2>
+          <p data-ownership-status class="ui-muted" role="status"></p>
+          <button
+            type="button"
+            class="ui-btn ui-btn-outline ui-btn-md"
+            data-ownership-retry
+            hidden
+          >
+            Обновить список
+          </button>
+          <div data-ownership></div>
         </section>
         <section data-panel="security" hidden>
           <h2 class="ui-prose-title">Безопасность</h2>

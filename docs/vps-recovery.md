@@ -133,7 +133,11 @@ done
 
 В [ops/storage](/ops/storage/) храним только отличия от пакетных настроек Ubuntu. Применяйте их вручную. Перед изменением сохраните копии затронутых файлов на VPS в каталоге, доступном только root. Для отката верните копии, уберите добавленные фрагменты и перезапустите затронутые службы. При изменении настроек systemd сначала выполните `systemctl daemon-reload`.
 
-В каталоге кластера PostgreSQL (`/etc/postgresql/18/main` для PostgreSQL 18) скопируйте [postgresql.conf](/ops/storage/postgresql.conf) в `conf.d/kps.conf`. Проверьте, что основной файл подключает `conf.d`. В начало штатного `pg_hba.conf` вставьте [правило API](/ops/storage/pg_hba.conf) перед общим правилом `peer`. Сохраните вход администратора через `peer`. Перезапустите кластер. На новой машине выполните:
+В каталоге кластера PostgreSQL (`/etc/postgresql/18/main` для PostgreSQL 18) скопируйте [postgresql.conf](/ops/storage/postgresql.conf) в `conf.d/kps.conf`. Проверьте, что основной файл подключает `conf.d`. В начало штатного `pg_hba.conf` вставьте [правило API](/ops/storage/pg_hba.conf) перед общим правилом `peer`. Сохраните вход администратора через `peer`. Перезапустите кластер.
+
+Перед открытием приёма заявок, в том числе на уже работающем сервере, проверьте через `SHOW` настройки PostgreSQL: `log_destination = stderr`, `log_error_verbosity = terse`, `log_statement = none`, `log_parameter_max_length_on_error = 0`. В обычном текстовом журнале `terse` сохраняет сообщение об ошибке, но убирает `DETAIL` с данными отклонённой строки. Это касается всего выделенного кластера. Для `csvlog` и `jsonlog` такой защиты недостаточно. [Проверку с ошибкой записи](/apps/api/accounts.md#заявки-на-изолированной-базе) проводите только на одноразовой базе.
+
+На новой машине выполните:
 
 ```bash
 sudo -u postgres createdb kps

@@ -1,3 +1,5 @@
+import type { SavedParcel } from '@shelkovo/parcels/read';
+
 import type { RawParcel } from './raw-schema.ts';
 import type { RawNspdFeature, ParcelMatches } from './source-schemas.ts';
 import type { MappedGenplanPlot, MappedGenplanSnapshot } from './source-types.ts';
@@ -18,17 +20,8 @@ export interface ParcelResolution {
   readonly conflicts: readonly string[];
 }
 
-export interface SavedParcel {
-  readonly path: string;
-  readonly data: RawParcel;
-  readonly body: string;
-}
-
-export interface ParcelChange {
-  readonly path: string;
-  readonly data: RawParcel;
-  readonly body: string;
-}
+export type { SavedParcel };
+export type ParcelChange = SavedParcel;
 
 export interface ParcelUpdate {
   readonly records: readonly ParcelChange[];
