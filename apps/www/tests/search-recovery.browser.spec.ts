@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const searchChunk = /\/static\/lazy\.[^/]+\.js(?:\?.*)?$/u;
+const searchChunk = /\/static\/search-lazy\.[^/]+\.js(?:\?.*)?$/u;
 
 test('recovers a failed lazy import only after a browser reload', async ({ page }) => {
   let blocked = true;

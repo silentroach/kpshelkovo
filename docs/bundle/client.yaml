@@ -14,7 +14,8 @@ BaseLayout-script-1.js:
   apps/www/src/lib/home/status.ts: 1580
   apps/www/src/scripts/active-visit.ts: 3239
   apps/www/src/scripts/search-dialog-loader.ts: 176
-  apps/www/src/scripts/site-runtime.ts: 16322
+  apps/www/src/scripts/search-dialog-start.ts: 5414
+  apps/www/src/scripts/site-runtime.ts: 10946
 BaseLayout.js:
   apps/www/src/layouts/BaseLayout.astro?astro&type=script&index=0&lang.ts: 0
 ClientRouter.js:
@@ -267,7 +268,7 @@ responses.js:
 runtime.js:
   apps/www/src/lib/yandex-maps/create-map.ts: 463
   apps/www/src/lib/yandex-maps/open-maps-control.ts: 349
-  apps/www/src/lib/yandex-maps/runtime.ts: 3669
+  apps/www/src/lib/yandex-maps/runtime.ts: 2389
 schema.js:
   packages/parcels/src/schema.ts: 363
 search-lazy.js:
