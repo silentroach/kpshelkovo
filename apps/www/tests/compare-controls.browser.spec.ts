@@ -192,41 +192,38 @@ for (const { name, viewport } of breadcrumbViewports) {
 test('keeps parent breadcrumbs on middle screens and aligns the full desktop hierarchy', async ({
   page
 }) => {
+  const breadcrumbs = page.getByRole('navigation', { name: 'Хлебные крошки' });
+  const expectParents = async (paths: readonly string[]) => {
+    const items = breadcrumbs.getByRole('listitem');
+    await expect(items).toHaveCount(paths.length);
+    for (const [index, path] of paths.entries()) {
+      const link = items.nth(index).getByRole('link');
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute('href', path);
+    }
+  };
+
   for (const { name, viewport } of breadcrumbViewports) {
     await test.step(name, async () => {
       await page.setViewportSize(viewport);
       await page.goto('/815/compare/', { waitUntil: 'domcontentloaded' });
 
-      const indexBreadcrumbs = page.getByRole('navigation', {
-        name: 'Хлебные крошки',
-        includeHidden: true
-      });
+      await expect(breadcrumbs).toBeVisible();
       if (name === 'middle') {
-        await expect(indexBreadcrumbs).toHaveCount(1);
-        await expect(indexBreadcrumbs).toBeHidden();
-      } else {
-        await expect(indexBreadcrumbs).toBeVisible();
+        await expectParents(['/815/tldr/']);
       }
-      const indexTop = await indexBreadcrumbs.evaluate(
-        (element) => element.getBoundingClientRect().top
-      );
+      const indexTop = await breadcrumbs.evaluate((element) => element.getBoundingClientRect().top);
 
       await page.goto('/815/compare/settlements/shelkovo/', {
         waitUntil: 'domcontentloaded'
       });
 
-      const settlementBreadcrumbs = page.getByRole('navigation', {
-        name: 'Хлебные крошки'
-      });
-      await expect(settlementBreadcrumbs).toBeVisible();
+      await expect(breadcrumbs).toBeVisible();
       if (name === 'middle') {
-        const parentLink = settlementBreadcrumbs.getByRole('link');
-        await expect(parentLink).toHaveCount(1);
-        await expect(parentLink).toBeVisible();
-        await expect(parentLink).toHaveAttribute('href', '/815/compare/');
+        await expectParents(['/815/tldr/', '/815/compare/']);
         return;
       }
-      const settlementTop = await settlementBreadcrumbs.evaluate(
+      const settlementTop = await breadcrumbs.evaluate(
         (element) => element.getBoundingClientRect().top
       );
 
