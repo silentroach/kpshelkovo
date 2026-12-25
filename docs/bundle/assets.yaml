@@ -19,9 +19,9 @@
 815-tldr.css:
   bytes: { raw: 897, brotli: 281, gzip: 336 }
 AccountControls.js:
-  bytes: { raw: 9788, brotli: 3205, gzip: 3692 }
+  bytes: { raw: 9696, brotli: 3206, gzip: 3709 }
 BaseLayout-script-1.js:
-  bytes: { raw: 11007, brotli: 3450, gzip: 3982 }
+  bytes: { raw: 11036, brotli: 3486, gzip: 4012 }
 BaseLayout.css:
   bytes: { raw: 68666, brotli: 10979, gzip: 12341 }
 BaseLayout.js:
@@ -31,7 +31,7 @@ Breadcrumbs.css:
 CatalogPillLink.css:
   bytes: { raw: 917, brotli: 334, gzip: 441 }
 ClientRouter.js:
-  bytes: { raw: 14646, brotli: 4479, gzip: 5008 }
+  bytes: { raw: 1645, brotli: 680, gzip: 811 }
 CommonSpacesTable.js:
   bytes: { raw: 1325, brotli: 643, gzip: 784 }
 ComparisonTable.js:
@@ -121,7 +121,11 @@ StoryStatus.css:
 TelegramWidgetScript.js:
   bytes: { raw: 660, brotli: 354, gzip: 410 }
 account-api.js:
-  bytes: { raw: 2596, brotli: 1139, gzip: 1277 }
+  bytes: { raw: 2567, brotli: 1132, gzip: 1261 }
+astro-adapter-config.js:
+  bytes: { raw: 24 }
+astro-transitions.js:
+  bytes: { raw: 13120, brotli: 4064, gzip: 4551 }
 async.js:
   bytes: { raw: 127, brotli: 112 }
 auth-callback.css:
@@ -197,7 +201,7 @@ number.js:
 opening-hours.js:
   bytes: { raw: 925, brotli: 485, gzip: 541 }
 ownership.js:
-  bytes: { raw: 26648, brotli: 8211, gzip: 9233 }
+  bytes: { raw: 26600, brotli: 8187, gzip: 9222 }
 page.js:
   bytes: { raw: 47 }
 parcel-label.js:
@@ -217,11 +221,11 @@ place-marker-state.js:
 plural.js:
   bytes: { raw: 169, brotli: 154, gzip: 159 }
 prefetch.js:
-  bytes: { raw: 2491, brotli: 964, gzip: 1128 }
+  bytes: { raw: 2534, brotli: 993, gzip: 1162 }
 preload-helper.js:
   bytes: { raw: 1863, brotli: 806, gzip: 941 }
 profile.css:
-  bytes: { raw: 3180, brotli: 747, gzip: 870 }
+  bytes: { raw: 3778, brotli: 854, gzip: 991 }
 responses.js:
   bytes: { raw: 452, brotli: 283, gzip: 306 }
 reviews-id.css:

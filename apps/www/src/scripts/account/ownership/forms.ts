@@ -171,7 +171,7 @@ export function ownershipForms(
   const header = element('div', 'ownership-header');
   const title = element('h3', 'ui-card-title');
   const link = element('a', 'ui-link');
-  link.href = '#parcels';
+  link.href = '/profile/parcels/';
   function show(other: boolean) {
     parcels.hidden = other;
     settlements.hidden = !other;

@@ -19,23 +19,6 @@ export function showDialog(id: string, event?: MouseEvent, message?: string) {
     ?.focus({ preventScroll: true });
 }
 
-export function selectSection() {
-  const section =
-    location.hash === '#security' || location.hash === '#parcels'
-      ? location.hash.slice(1)
-      : 'profile';
-  document.querySelectorAll<HTMLElement>('#account-page [data-panel]').forEach((panel) => {
-    panel.hidden = panel.dataset.panel !== section;
-  });
-  document.querySelectorAll<HTMLElement>('#account-page [data-section]').forEach((link) => {
-    if (link.dataset.section === section) {
-      link.setAttribute('aria-current', 'page');
-    } else {
-      link.removeAttribute('aria-current');
-    }
-  });
-}
-
 export function show(selector: string, visible: boolean, root: ParentNode = document) {
   root.querySelectorAll<HTMLElement>(selector).forEach((element) => {
     element.toggleAttribute('hidden', !visible);

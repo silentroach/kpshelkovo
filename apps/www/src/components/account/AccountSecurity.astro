@@ -1,0 +1,119 @@
+---
+import Dialog from '@/components/Dialog.astro';
+---
+
+<section data-panel="security">
+  <h2 class="ui-visually-hidden">Безопасность</h2>
+  <h3 class="ui-card-title">Завершение сеансов</h3>
+  <p>Если вы забыли выйти на чужом устройстве, завершите все сеансы.</p>
+  <button
+    type="button"
+    class="ui-btn ui-btn-outline ui-btn-md"
+    data-confirm
+    aria-haspopup="dialog"
+    aria-controls="account-confirm"
+  >
+    Завершить все сеансы
+  </button>
+  <div class="deletion">
+    <h3 class="ui-card-title">Удаление аккаунта</h3>
+    <p>Мы удалим ваш профиль и все, что с ним связано, с сайта.</p>
+    <button
+      type="button"
+      class="ui-btn ui-btn-solid ui-btn-danger ui-btn-md"
+      data-start-deletion
+      aria-haspopup="dialog"
+      aria-controls="account-deletion-start"
+    >
+      Удалить
+    </button>
+  </div>
+</section>
+
+{[false, true].map((verified) => (
+  <Dialog
+    id={verified ? 'account-deletion' : 'account-deletion-start'}
+    title={
+      verified
+        ? 'Подтвердить удаление аккаунта?'
+        : 'Вы уверены, что хотите удалить аккаунт?'
+    }
+  >
+    {verified ? (
+      <>
+        <p>
+          Мы завершим все прежние сеансы. В этом браузере вы сможете отменить
+          удаление или выйти.
+        </p>
+        <p>
+          Мы удалим аккаунт не раньше чем через сутки. Восстановить его после
+          удаления нельзя.
+        </p>
+      </>
+    ) : (
+      <>
+        <p>
+          Для безопасности мы попросим вас ещё раз войти с тем же Яндекс ID. Так
+          мы убедимся, что аккаунт удаляете именно вы.
+        </p>
+        <p>
+          После подтверждения мы завершим все прежние сеансы и отметим аккаунт
+          на удаление. У вас будут сутки, чтобы отменить удаление в личном
+          кабинете.
+        </p>
+      </>
+    )}
+    <form method="dialog" class="actions">
+      <button type="submit" class="ui-btn ui-btn-outline ui-btn-md">
+        Оставить аккаунт
+      </button>
+      <button
+        type="button"
+        class="ui-btn ui-btn-solid ui-btn-danger ui-btn-md"
+        data-deletion={verified ? 'confirm' : 'verify'}
+      >
+        {verified ? 'Подтвердить удаление' : 'Да, уверен'}
+      </button>
+    </form>
+  </Dialog>
+))}
+
+<style>
+  section {
+    padding-block: 0.4375rem 1rem;
+  }
+
+  h3 + p,
+  p + p,
+  section button {
+    margin-top: 1rem;
+  }
+
+  .deletion {
+    margin-top: 2rem;
+    border-top: 1px solid var(--color-border);
+    padding-top: 2rem;
+  }
+
+  :global(dialog[id^='account-deletion']) {
+    inline-size: min(33rem, 100vw - 2rem);
+  }
+
+  :global(dialog[id^='account-deletion'] > header h2) {
+    color: var(--color-danger-text);
+  }
+
+  .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.625rem;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+  }
+
+  @media (width <= 32rem) {
+    .actions button {
+      width: 100%;
+    }
+  }
+</style>

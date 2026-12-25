@@ -8,12 +8,16 @@ import {
 } from './sitemap';
 
 describe('shouldIncludeSitemapPage', () => {
-  it.each(['/profile/', '/profile', '/profile/index.html', '/profile/?a=1#security'])(
-    'excludes the account page at %s',
-    (path) => {
-      expect(shouldIncludeSitemapPage(`https://kpshelkovo.online${path}`)).toBe(false);
-    }
-  );
+  it.each([
+    '/profile/',
+    '/profile',
+    '/profile/index.html',
+    '/profile/security/?a=1#fragment',
+    '/profile/parcels/',
+    '/profile/security/index.html'
+  ])('excludes the account page at %s', (path) => {
+    expect(shouldIncludeSitemapPage(`https://kpshelkovo.online${path}`)).toBe(false);
+  });
 
   it('includes the regulation calculator', () => {
     expect(shouldIncludeSitemapPage('https://kpshelkovo.online/815/regulation/bullshit/')).toBe(

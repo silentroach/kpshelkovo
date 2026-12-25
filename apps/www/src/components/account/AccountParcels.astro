@@ -1,0 +1,24 @@
+<section data-panel="parcels">
+  <h2 class="ui-prose-title">Привязка участков</h2>
+  <p data-ownership-status class="ui-muted" role="status"></p>
+  <button
+    type="button"
+    class="ui-btn ui-btn-outline ui-btn-md"
+    data-ownership-retry
+    hidden
+  >
+    Обновить список
+  </button>
+  <div data-ownership></div>
+</section>
+
+<style>
+  section {
+    padding-block: 0.4375rem 1rem;
+  }
+
+  h2 + p,
+  button {
+    margin-top: 1rem;
+  }
+</style>

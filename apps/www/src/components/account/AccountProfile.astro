@@ -1,0 +1,39 @@
+---
+import AccountAvatar from './AccountAvatar.astro';
+---
+
+<section data-panel="profile" class="identity">
+  <AccountAvatar />
+  <div>
+    <h2 class="ui-group-title" data-name></h2>
+    <p class="ui-muted" data-email-row hidden>
+      <span data-email></span>
+    </p>
+  </div>
+</section>
+
+<style>
+  .identity {
+    --avatar-size: 5.5rem;
+    --initials-size: 1.875rem;
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+  }
+
+  .identity h2 + p {
+    margin-top: 0.25rem;
+  }
+
+  @media (width <= 43.75rem) {
+    .identity {
+      --avatar-size: 4.5rem;
+      --initials-size: 1.5625rem;
+      gap: 0.875rem;
+    }
+
+    .identity h2 {
+      font-size: 1.25rem;
+    }
+  }
+</style>

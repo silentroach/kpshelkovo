@@ -42,6 +42,13 @@ export const clientScriptName = (
     if (source) {
       name = [source[1], source[2]].filter(Boolean).join('-').replaceAll('/', '-');
     }
+  } else if (name === 'client' && chunk.moduleIds.includes('\0astro:transitions/client')) {
+    name = 'astro-transitions';
+  } else if (
+    name === 'client' &&
+    chunk.moduleIds.includes('\0virtual:astro:adapter-config/client')
+  ) {
+    name = 'astro-adapter-config';
   } else if (name === 'esm' || name === 'client') {
     const pkg = id
       .split('/node_modules/')

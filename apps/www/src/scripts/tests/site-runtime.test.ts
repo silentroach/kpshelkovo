@@ -92,6 +92,11 @@ afterEach(() => {
 });
 
 describe('Yandex Metrika', () => {
+  const visit = (path: string): void => {
+    history.replaceState({}, '', path);
+    document.dispatchEvent(new Event('astro:page-load'));
+  };
+
   beforeEach(() => {
     const listeners = vi.spyOn(document, 'addEventListener');
     return () => {
@@ -134,8 +139,8 @@ describe('Yandex Metrika', () => {
   it('counts the initial profile and each return once, preserving public URLs', async () => {
     vi.useFakeTimers();
     const profile = `${location.origin}/profile/`;
-    history.replaceState({}, '', '/profile/?private=1#security');
-    vi.spyOn(document, 'referrer', 'get').mockReturnValue(`${profile}?private=2`);
+    history.replaceState({}, '', '/profile/security/?private=1#fragment');
+    vi.spyOn(document, 'referrer', 'get').mockReturnValue(`${profile}parcels/index.html?private=2`);
     document.documentElement.dataset.siteMetrikaId = '108975391';
     const append = vi.spyOn(document.head, 'append').mockImplementation(() => {});
 
@@ -144,10 +149,11 @@ describe('Yandex Metrika', () => {
     window.dispatchEvent(new Event('load'));
     await vi.advanceTimersByTimeAsync(1_000);
     const news = `${location.origin}/news/?tag=1#section`;
-    for (const path of ['/profile/#parcels', news, '/profile/?private=3', '/profile/#security']) {
-      history.replaceState({}, '', path);
-      document.dispatchEvent(new Event('astro:page-load'));
-    }
+    visit('/profile/parcels?private=2');
+    visit('/profile/?private=3');
+    visit(news);
+    visit('/profile/parcels/?private=4#fragment');
+    visit('/profile/security/index.html?private=5');
 
     expect(append).toHaveBeenCalledOnce();
     const script = append.mock.calls[0]?.[0];
@@ -170,8 +176,7 @@ describe('Yandex Metrika', () => {
     vi.resetModules();
     await import('../site-runtime');
     window.dispatchEvent(new Event('load'));
-    history.replaceState({}, '', '/profile/?private=1#security');
-    document.dispatchEvent(new Event('astro:page-load'));
+    visit('/profile/security/?private=1');
     await vi.advanceTimersByTimeAsync(1_000);
 
     expect(window.ym?.a).toEqual([

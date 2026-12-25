@@ -91,7 +91,7 @@ export function takeGrant(): string | undefined {
   try {
     const value = sessionStorage.getItem(deletionKey);
     sessionStorage.removeItem(deletionKey);
-    if (value && location.hash === '#security') {
+    if (value) {
       return grantSchema.safeParse(value).data ?? 'retry';
     }
   } catch {

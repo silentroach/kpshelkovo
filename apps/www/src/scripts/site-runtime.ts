@@ -104,12 +104,13 @@ const installMetrikaStub = (): YandexMetrika => {
 };
 
 const PROFILE_URL = `${location.origin}/profile/`;
+const PROFILE_PAGES = [PROFILE_URL, `${PROFILE_URL}parcels/`, `${PROFILE_URL}security/`];
 
 const metrikaUrl = (href: string): string => {
   const [path] = href.split(/[?#]/u, 1);
-  return path === PROFILE_URL ||
-    path === `${location.origin}/profile` ||
-    path === `${PROFILE_URL}index.html`
+  return PROFILE_PAGES.some(
+    (page) => path === page || `${path}/` === page || path === `${page}index.html`
+  )
     ? PROFILE_URL
     : href;
 };
