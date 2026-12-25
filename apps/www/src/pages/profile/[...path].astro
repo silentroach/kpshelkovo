@@ -270,15 +270,19 @@ const title = 'Личный кабинет';
     margin-top: 1rem;
   }
 
-  div.danger {
-    margin-top: 2rem;
-  }
-
   .danger {
+    --stripe-width: 3px;
     max-width: 42.5rem;
     background: var(--color-danger-soft);
-    border-inline-start: 3px solid var(--color-danger);
+    border-inline-start: var(--stripe-width) solid var(--color-danger);
     padding: clamp(1rem, 3vw, 1.5rem);
+  }
+
+  div.danger {
+    max-width: none;
+    margin-top: 2rem;
+    margin-inline-start: -1rem;
+    padding-inline-start: calc(1rem - var(--stripe-width));
   }
 
   .danger :is(h2, h3),
