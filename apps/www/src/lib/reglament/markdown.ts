@@ -6,7 +6,8 @@ import {
 } from '@shelkovo/markdown';
 
 import { absoluteUrl } from '../site';
-import { buildReglamentPayload } from './discovery';
+import { buildReglamentPayload } from './estimate-payload';
+import type { ReglamentDiscoveryRow, ReglamentDiscoverySourceRef } from './estimate-payload.types';
 import { formatReglamentAnnualMoney, formatReglamentNumber, formatReglamentTariff } from './format';
 import {
   reglamentApiCatalogUrl,
@@ -40,17 +41,13 @@ const linkedUrlRow = (label: string, url: string): MarkdownListItem => {
   return md.listItem([md.paragraph([md.link(href, label)])]);
 };
 
-const source = (
-  ref: ReturnType<typeof buildReglamentPayload>['source_refs'][number]
-): ReturnType<typeof md.link> => {
+const source = (ref: ReglamentDiscoverySourceRef): ReturnType<typeof md.link> => {
   const fragment = ref.fragment ? `, ${ref.fragment}` : '';
 
   return md.link(absoluteUrl(ref.pdf_url), `${ref.pdf}.pdf, стр. ${ref.page}${fragment}`);
 };
 
-const sourcePhrasing = (
-  refs: readonly ReturnType<typeof buildReglamentPayload>['source_refs'][number][]
-): MarkdownPhrasingNodes =>
+const sourcePhrasing = (refs: readonly ReglamentDiscoverySourceRef[]): MarkdownPhrasingNodes =>
   refs.flatMap((ref, index) => [
     ...(index > 0 ? [md.text('; ')] : []),
     source(ref),
@@ -62,9 +59,7 @@ const measure = (label: string, item?: EstimateDisplayValue): string =>
 
 const percent = (rate: number): string => `${formatReglamentNumber(rate * 100)}%`;
 
-const reglamentRow = (
-  row: ReturnType<typeof buildReglamentPayload>['sections'][number]['rows'][number]
-): MarkdownListItem => {
+const reglamentRow = (row: ReglamentDiscoveryRow): MarkdownListItem => {
   const { base, frequency, price } = row.baseline;
 
   return md.listItem([
