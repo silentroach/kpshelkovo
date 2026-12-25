@@ -139,7 +139,7 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')('Заявки в PostgreSQ
     ]);
   });
 
-  test('при отключении Шелково сохраняет видимые заявки и отмену, закрывает выбор и подачу', async () => {
+  test('флаг активности Шелково не влияет на проверку кода, список и подачу', async () => {
     const account = await register();
     const { results } = await service.submit(account, { parcels: parts });
     await decide(requestNumber(results[0]), 'confirmed');
@@ -150,15 +150,11 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')('Заявки в PostgreSQ
         .update(settlements)
         .set({ isActive: false })
         .where(eq(settlements.id, SettlementId.Shelkovo));
-      expect(await scoped.parcel(account, compound.code)).toEqual({});
-      expect(await scoped.list(account)).toMatchObject({
-        shelkovoEnabled: false,
-        exhaustedCodes: [],
-        requests: before.requests
-      });
+      expect(await scoped.parcel(account, compound.code)).toEqual({ parcel: compound });
+      expect(await scoped.list(account)).toEqual(before);
       expect(await scoped.close(account, requestNumber(results[1]), 'cancel')).toBe(true);
       expect((await scoped.submit(account, { parcels: [second] })).results).toEqual([
-        { outcome: 'unavailable' }
+        { outcome: 'created', number: expect.any(String) }
       ]);
     });
   });

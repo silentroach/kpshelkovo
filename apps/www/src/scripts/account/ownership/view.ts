@@ -33,5 +33,4 @@ export function renderOwnership(
       requests.scrollIntoView({ block: 'nearest' });
     }
   }
-  notice?.focus();
 }

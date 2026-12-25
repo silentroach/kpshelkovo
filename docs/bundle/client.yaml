@@ -173,7 +173,7 @@ client.js:
   apps/www/src/lib/search/client.ts: 13904
   apps/www/src/lib/search/result-load-error.ts: 208
 copy-button.js:
-  apps/www/src/components/copy-button.ts: 1130
+  apps/www/src/components/copy-button.ts: 1187
   apps/www/src/components/toast.ts: 608
 currency.js:
   packages/format/src/currency.ts: 282
@@ -227,14 +227,14 @@ opening-hours.js:
   apps/www/src/lib/places/opening-hours.ts: 1766
 ownership.js:
   apps/www/src/scripts/account/ownership/dom.ts: 585
-  apps/www/src/scripts/account/ownership/forms.ts: 5400
-  apps/www/src/scripts/account/ownership/index.ts: 3053
+  apps/www/src/scripts/account/ownership/forms.ts: 5166
+  apps/www/src/scripts/account/ownership/index.ts: 2940
   apps/www/src/scripts/account/ownership/parcel-suggestions.ts: 3783
-  apps/www/src/scripts/account/ownership/parcel.ts: 7418
-  apps/www/src/scripts/account/ownership/requests.ts: 7576
-  apps/www/src/scripts/account/ownership/view.css?inline: 8872
-  apps/www/src/scripts/account/ownership/view.ts: 647
-  packages/api-contracts/src/ownership.ts: 1970
+  apps/www/src/scripts/account/ownership/parcel.ts: 7466
+  apps/www/src/scripts/account/ownership/requests.ts: 7221
+  apps/www/src/scripts/account/ownership/view.css?inline: 8970
+  apps/www/src/scripts/account/ownership/view.ts: 629
+  packages/api-contracts/src/ownership.ts: 1924
 page.js:
   astro:scripts/page.js: 33
 parcel-label.js:

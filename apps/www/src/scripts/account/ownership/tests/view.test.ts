@@ -38,7 +38,6 @@ const parcels: Readonly<Record<string, Parcel | undefined>> = {
   'SHR-L44': riverL43
 };
 const data: OwnershipList = {
-  shelkovoEnabled: true,
   exhaustedCodes: [],
   settlements: [
     { id: south, name: 'Южный' },
@@ -320,6 +319,7 @@ it('при отказе Pagefind принимает полный код посл
   const { submit } = render();
   search.mockRejectedValue(new Error());
   await enter('L43');
+  expect(activeForm().querySelector('[role=status]')?.textContent).toBe('');
   expect(send().disabled).toBe(true);
   await enter('SHR-L43');
   send().click();
@@ -585,17 +585,6 @@ it('связывает удаление с полем посёлка и пере
   expect(first.isConnected).toBe(false);
 });
 
-it('при закрытом приёме в Шелково оставляет доступ к своим заявкам и другим посёлкам', () => {
-  const { root } = render({
-    shelkovoEnabled: false,
-    requests: [{ status: 'pending', number: 'K7M4XT', target: { code: 'SHR-V1' } }]
-  });
-  expect(root.querySelector('form:not([hidden])')).toBeNull();
-  expect(root.textContent).toContain('K7M-4XT');
-  root.querySelector('a')!.click();
-  expect(activeForm().querySelector('select')).toBeTruthy();
-});
-
 it('считает лимит по отмеченным участкам, включая несколько номеров в одной строке', async () => {
   const parts = Array.from({ length: maxOwnershipItems + 1 }, (_, i) => ({
     cadastralNumber: `50:33:1234567:${i + 1}`
@@ -629,8 +618,8 @@ it('отдельно сообщает только о недоступном п�
       results: { results: [{ outcome: 'created', number: 'K7M4XT' }, { outcome: 'unavailable' }] }
     }
   );
-  const notice = root.querySelector('[role=status][tabindex]')!;
-  expect(document.activeElement).toBe(notice);
+  const notice = root.querySelector(':scope > [role=status]')!;
+  expect(document.activeElement).not.toBe(notice);
   const items = notice.querySelectorAll('li');
   expect(items).toHaveLength(1);
   expect(items[0].textContent).toMatch(/Северный.*нельзя/u);
@@ -646,7 +635,7 @@ it('после уведомления и смены сеанса действи�
     },
     message
   );
-  expect(document.activeElement?.textContent).toBe(message);
+  expect(document.querySelector('.ownership > [role=status]')?.textContent).toBe(message);
   await enter('SHR-V1');
   expect(send().disabled).toBe(false);
   controller.abort();
@@ -677,21 +666,7 @@ it('показывает выбранный номер рядом с сущес�
   const request = root.querySelector('li:has(ui-copy-button)')!;
   expect(request.textContent).toContain(`SHF-V1, ${free}`);
   expect(request.textContent).toContain('K7M-4XT');
-  expect(root.querySelector('[role=status][tabindex]')?.textContent).toMatch(/SHR-L43.*заново/u);
-});
-
-it('не предлагает заново выбрать участок после закрытия приёма в Шелково', () => {
-  const { root } = render(
-    { shelkovoEnabled: false },
-    {
-      input: { parcels: [{ code: 'SHR-L43', version }] },
-      previous: data,
-      results: { results: [{ outcome: 'unavailable' }] }
-    }
-  );
-  const notice = root.querySelector('[role=status][tabindex]')!;
-  expect(notice.textContent).toMatch(/SHR-L43.*закрыт/u);
-  expect(notice.textContent).not.toMatch(/заново/u);
+  expect(root.querySelector(':scope > [role=status]')?.textContent).toMatch(/SHR-L43.*заново/u);
 });
 
 it('при повторной отправке из старой вкладки сообщает об отказе по свежему списку', () => {
@@ -712,7 +687,7 @@ it('при повторной отправке из старой вкладки 
       results: { results: [{ outcome: 'existing', number: 'K7M4XT' }] }
     }
   );
-  expect(root.querySelector('[role=status][tabindex]')).toBeNull();
+  expect(root.querySelector(':scope > [role=status]')).toBeNull();
   expect(root.querySelector('li')?.textContent).toMatch(/отклонена.*K7M-4XT/iu);
 });
 
@@ -813,7 +788,8 @@ it('при смене объекта в диалоге снимает тольк
   const dialog = document.getElementById(settlement.getAttribute('aria-controls')!)!;
   const heading = document.getElementById(dialog.getAttribute('aria-labelledby')!)!;
   const description = document.getElementById(dialog.getAttribute('aria-describedby')!)!;
-  expect(heading.textContent).toContain('Северный');
+  expect(heading.textContent).not.toContain('Северный');
+  expect(description.textContent).toContain('Северный');
   expect(description.textContent).toMatch(/новая заявка/u);
   const cancel = dialog.querySelector<HTMLButtonElement>('.content button[type=submit]')!;
   expect(document.activeElement).toBe(cancel);
@@ -825,8 +801,8 @@ it('при смене объекта в диалоге снимает тольк
 
   parcel.click();
   expect(document.activeElement).toBe(cancel);
-  expect(heading.textContent).toContain('SHF-V1');
-  expect(heading.textContent).toContain(free);
+  expect(description.textContent).toContain('SHF-V1');
+  expect(description.textContent).toContain(free);
   expect(root.innerHTML).not.toMatch(/Z8T-?5TX|K7M-?4XT/u);
   confirm.click();
   expect(root.querySelector('dialog[open]')).toBeNull();
@@ -839,9 +815,7 @@ it('при отказе буфера даёт выделить номер с д�
     requests: [{ status: 'pending', number: 'K7M4XT', target: { code: 'SHR-L43' } }]
   });
   root.querySelector<HTMLButtonElement>('ui-copy-button button')!.click();
-  await vi.waitFor(() => {
-    const field = root.querySelector<HTMLInputElement>('ui-copy-button label:not([hidden]) input')!;
-    expect(field.readOnly).toBe(true);
-    expect(field.value).toBe('K7M-4XT');
-  });
+  await vi.waitFor(() => expect(root.querySelector('[data-toast]')?.textContent).toBeTruthy());
+  expect(root.querySelector('ui-copy-button input')).toBeNull();
+  expect(root.querySelector('code')?.textContent).toBe('K7M-4XT');
 });

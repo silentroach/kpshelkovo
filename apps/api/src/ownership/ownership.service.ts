@@ -16,8 +16,6 @@ import { ParcelRegistry } from './parcel-registry.ts';
 import { SettlementId } from './settlement-id.ts';
 
 const registry = new ParcelRegistry(parcels);
-const acceptsShelkovo = (active: Readonly<OwnershipList['settlements']>) =>
-  active.some(({ id }) => id === SettlementId.Shelkovo);
 
 function resolveTargets(
   { parcels, settlements = [] }: SubmissionChoices,
@@ -26,7 +24,7 @@ function resolveTargets(
   if (parcels) {
     return parcels.map((choice) => {
       const parcel = registry.resolve(choice);
-      if (parcel && active.has(SettlementId.Shelkovo)) {
+      if (parcel) {
         return { settlementId: SettlementId.Shelkovo, parcel };
       }
     });
@@ -59,12 +57,10 @@ export class OwnershipService {
     return this.transaction(account, async (repo) => {
       const active = await repo.activeSettlements();
       const visible = await repo.visible();
-      const shelkovoEnabled = acceptsShelkovo(active);
       return {
-        shelkovoEnabled,
-        exhaustedCodes: shelkovoEnabled
-          ? registry.exhaustedCodes(visible.flatMap((row) => row.cadastralNumber ?? []))
-          : [],
+        exhaustedCodes: registry.exhaustedCodes(
+          visible.flatMap((row) => row.cadastralNumber ?? [])
+        ),
         settlements: active
           .filter(({ id }) => id !== SettlementId.Shelkovo)
           .sort((a, b) => a.name.localeCompare(b.name, 'ru')),
@@ -90,10 +86,7 @@ export class OwnershipService {
   }
 
   public parcel(account: Account, code: string): Promise<OwnershipParcelResult> {
-    return this.transaction(account, async (repo) => {
-      if (!acceptsShelkovo(await repo.activeSettlements())) {
-        return {};
-      }
+    return this.transaction(account, async () => {
       const parcel = registry.lookup(code);
       return parcel ? { parcel } : {};
     });
@@ -101,8 +94,9 @@ export class OwnershipService {
 
   public submit(account: Account, input: OwnershipSubmission): Promise<OwnershipResults> {
     return this.transaction(account, async (repo) => {
-      const active = await repo.activeSettlements();
-      const targets = resolveTargets(input, new Set(active.map(({ id }) => id)));
+      const choices: SubmissionChoices = input;
+      const active = choices.settlements ? await repo.activeSettlements() : [];
+      const targets = resolveTargets(choices, new Set(active.map(({ id }) => id)));
       const visible = await repo.visible();
       const numbers = new Map(
         visible.map((row) => [row.cadastralNumber ?? row.settlementId, row.number])

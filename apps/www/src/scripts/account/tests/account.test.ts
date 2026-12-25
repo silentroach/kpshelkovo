@@ -246,7 +246,6 @@ const profile = () => Response.json({ csrfToken: 'token' });
 const unlink = 'button[aria-haspopup="dialog"]';
 const list = (status = 'pending') =>
   Response.json({
-    shelkovoEnabled: true,
     exhaustedCodes: ['SHF-A1'],
     settlements: [],
     requests: [{ number: 'K7M4XT', status, target: { code: 'SHF-A1' } }]
@@ -395,7 +394,7 @@ it('проверяет только полный код в теле запрос
   await vi.waitFor(() => expect(field.getAttribute('aria-invalid')).toBe('true'));
   expect(request).toHaveBeenCalledTimes(3);
   expect(request).toHaveBeenLastCalledWith(
-    '/api/v1/ownership-requests/parcel',
+    '/api/v1/ownership/parcel',
     expect.objectContaining({
       method: 'POST',
       body: '{"code":"SHR-V19"}',
@@ -415,23 +414,20 @@ it('при ожидании удаления прямая ссылка на уч
   expect(document.querySelector('[data-signed][hidden]')).toBeTruthy();
 });
 
-it.each([503, 200])(
-  'отличает сбой (%i) от закрытого приёма и не закрывает профиль',
+it.each([404, 503, 200])(
+  'после сбоя загрузки (%i) позволяет обновить заявки без повторного входа',
   async (status) => {
     navigate('#parcels');
     request
       .mockResolvedValueOnce(profile())
       .mockResolvedValueOnce(Response.json({ requests: [] }, { status }))
-      .mockResolvedValueOnce(new Response(null, { status: 404 }));
+      .mockResolvedValueOnce(list());
     await openPage(parcelsPage);
     const retry = document.querySelector<HTMLButtonElement>('[data-ownership-retry]')!;
     await vi.waitFor(() => expect(retry.hidden).toBe(false));
     retry.click();
-    await vi.waitFor(() =>
-      expect(document.querySelector('[data-ownership-status]')?.textContent).toMatch(/закрыт/)
-    );
+    await vi.waitFor(() => expect(document.querySelector('[data-ownership] form')).toBeTruthy());
     expect(retry.hidden).toBe(true);
-    expect(document.querySelector('[data-ownership] form')).toBeNull();
     expect(document.querySelector('[data-signed]:not([hidden])')).toBeTruthy();
   }
 );
@@ -450,7 +446,7 @@ it('при конфликте отмены показывает действую
   click(cancel);
   await vi.waitFor(() => expect(document.querySelector(`[data-ownership] ${unlink}`)).toBeTruthy());
   expect(document.querySelector(cancel)).toBeNull();
-  expect(document.activeElement?.textContent).toMatch(/статус/);
+  expect(document.querySelector('[data-ownership] > [role=status]')?.textContent).toMatch(/статус/);
   expect(request).toHaveBeenCalledTimes(4);
 });
 
@@ -467,15 +463,15 @@ it('после потери ответа на отмену перечитыва�
   await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(4));
   expect(request).toHaveBeenNthCalledWith(
     3,
-    '/api/v1/ownership-requests/cancel',
+    '/api/v1/ownership/requests/K7M4XT',
     expect.objectContaining({
-      method: 'POST',
-      body: '{"number":"K7M4XT"}',
-      headers: { 'X-CSRF-Token': 'token', 'Content-Type': 'application/json' }
+      method: 'DELETE',
+      body: undefined,
+      headers: { 'X-CSRF-Token': 'token' }
     })
   );
   expect(request).toHaveBeenLastCalledWith(
-    '/api/v1/ownership-requests',
+    '/api/v1/ownership',
     expect.objectContaining({ method: 'GET' })
   );
   expect(document.querySelector(cancel)).toBeTruthy();

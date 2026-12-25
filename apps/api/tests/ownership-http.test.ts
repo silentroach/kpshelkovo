@@ -25,10 +25,10 @@ import type { ParcelChoice } from '../src/ownership/ownership.types.ts';
 import { jar, origin, useAccess, yandexEnv } from './access-http.ts';
 import { storageEnv } from './storage-env.ts';
 
-const path = 'ownership-requests';
+const path = 'ownership';
 const parcelPath = `${path}/parcel`;
-const cancel = `${path}/cancel`;
-const unlink = `${path}/unlink`;
+const cancel = (number: string) => `${path}/requests/${number}`;
+const unlink = (number: string) => `${path}/bindings/${number}`;
 
 test.each([
   ['без настроек входа', 404, {}],
@@ -47,8 +47,8 @@ test.each([
       ['GET', path],
       ['POST', parcelPath],
       ['POST', path],
-      ['POST', cancel],
-      ['POST', unlink]
+      ['DELETE', cancel('K7M4XT')],
+      ['DELETE', unlink('K7M4XT')]
     ] as const) {
       const response = await app.inject({ method, url: `/api/v1/${route}`, headers: { origin } });
       expect(response.statusCode, `${method} ${route}`).toBe(status);
@@ -139,12 +139,19 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')('заявки через �
     const { a } = api;
     const { cookie, csrf } = await login();
     const other = await login();
-    for (const route of [path, parcelPath, cancel, unlink]) {
+    for (const route of [path, parcelPath]) {
       await checked(a.post(route, cookie, csrf, {}, ''), 403);
       await checked(a.post(route, cookie, csrf, {}, 'https://other.example'), 403);
       await checked(a.post(route, cookie, '', {}), 403);
       await checked(a.post(route, cookie, other.csrf, {}), 403);
       await checked(a.post(route, cookie, csrf, {}), 400);
+    }
+    for (const route of [cancel('K7M-4XT'), unlink('K7M-4XT')]) {
+      await checked(a.request(route, cookie, 'DELETE', csrf, ''), 403);
+      await checked(a.request(route, cookie, 'DELETE', csrf, 'https://other.example'), 403);
+      await checked(a.request(route, cookie, 'DELETE'), 403);
+      await checked(a.request(route, cookie, 'DELETE', other.csrf), 403);
+      await checked(a.request(route, cookie, 'DELETE', csrf), 400);
     }
   });
 
@@ -176,7 +183,6 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')('заявки через �
     expect(await lookup(user, compound.code)).toEqual({ parcel: compound });
     expect(await lookup(user, 'SHF-Z99999999')).toEqual({});
     expect(await list(user.cookie)).toEqual({
-      shelkovoEnabled: true,
       exhaustedCodes: [],
       settlements: expect.any(Array),
       requests: []
@@ -196,10 +202,6 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')('заявки через �
       { settlements: [id, 'invalid'] }
     ]) {
       await checked(a.post(path, cookie, csrf, body), 400);
-    }
-    for (const route of [cancel, unlink]) {
-      await checked(a.post(route, cookie, csrf, { number: 'K7M4XT', accountId: id }), 400);
-      await checked(a.post(route, cookie, csrf, { number: 'K7M-4XT' }), 400);
     }
     expect((await list(cookie)).requests).toEqual([]);
   });
@@ -236,7 +238,7 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')('заявки через �
       requests: [pending(one.number)]
     });
     expect((await list(coowner.cookie)).requests).toEqual([pending(other.number)]);
-    await checked(a.post(cancel, user.cookie, user.csrf, { number: one.number }), 204);
+    await checked(a.request(cancel(one.number), user.cookie, 'DELETE', user.csrf), 204);
     expect(await list(user.cookie)).toMatchObject({ exhaustedCodes: [], requests: [] });
     expect(await lookup(user, single.code)).toEqual({ parcel: single });
   });
@@ -250,20 +252,22 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')('заявки через �
       settlements: [settlements[0].id, settlements[1].id]
     });
     await confirmOwnership(owner.yandexId, link.number);
+    await checked(a.request(cancel(link.number), owner.cookie, 'DELETE', owner.csrf), 409);
+    await checked(a.request(unlink(pending.number), owner.cookie, 'DELETE', owner.csrf), 409);
     const actions = [
       [cancel, pending],
       [unlink, link]
     ] as const;
     for (const [route, { number }] of actions) {
-      await checked(b.post(route, other.cookie, other.csrf, { number }), 409);
-      await checked(a.post(route, owner.cookie, owner.csrf, { number }), 204);
-      await checked(b.post(route, owner.cookie, owner.csrf, { number }), 409);
+      await checked(b.request(route(number), other.cookie, 'DELETE', other.csrf), 409);
+      await checked(a.request(route(number), owner.cookie, 'DELETE', owner.csrf), 204);
+      await checked(b.request(route(number), owner.cookie, 'DELETE', owner.csrf), 409);
     }
     expect((await list(owner.cookie)).requests).toEqual([]);
     // После каскада те же номера заведомо отсутствуют.
     await db.delete(accounts).where(eq(accounts.yandexId, owner.yandexId));
     for (const [route, { number }] of actions) {
-      await checked(b.post(route, other.cookie, other.csrf, { number }), 409);
+      await checked(b.request(route(number), other.cookie, 'DELETE', other.csrf), 409);
     }
   });
 
@@ -307,8 +311,8 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')('заявки через �
     await checked(a.request(path, limited), 403);
     await checked(b.post(parcelPath, limited, token, { code: 'SHF-V1' }), 403);
     await checked(b.post(path, limited, token, body), 403);
-    await checked(a.post(cancel, limited, token, { number: pending.number }), 403);
-    await checked(b.post(unlink, limited, token, { number: link.number }), 403);
+    await checked(a.request(cancel(pending.number), limited, 'DELETE', token), 403);
+    await checked(b.request(unlink(link.number), limited, 'DELETE', token), 403);
     const restored = await a.request('deletion', limited, 'DELETE', token);
     expect(restored.status).toBe(204);
     const { requests } = await list(jar(restored));
@@ -327,7 +331,7 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')('заявки через �
     });
     const [other] = await submit(api.b, coowner, { settlements: [settlements[0].id] });
     await confirmOwnership(user.yandexId, results[1].number);
-    await checked(api.b.post(cancel, user.cookie, user.csrf, { number: results[2].number }), 204);
+    await checked(api.b.request(cancel(results[2].number), user.cookie, 'DELETE', user.csrf), 204);
     const remove = await prepareDeletion(user);
     expect((await remove()).status).toBe(204);
 

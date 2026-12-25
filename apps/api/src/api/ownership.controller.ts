@@ -2,15 +2,17 @@ import {
   Body,
   ConflictException,
   Controller,
+  Delete,
   Get,
   HttpCode,
   Inject,
+  Param,
   Post,
   UseFilters,
   UseGuards
 } from '@nestjs/common';
 import {
-  ownershipCloseSchema,
+  ownershipNumberSchema,
   ownershipParcelQuerySchema,
   ownershipSubmissionSchema,
   type OwnershipSubmission
@@ -24,7 +26,7 @@ import { AuthErrors } from './auth-errors.filter.ts';
 import { ZodPipe } from './inputs.ts';
 
 /** Обрабатывает заявки и действия с привязками из раздела «Участки» личного кабинета. */
-@Controller({ path: 'ownership-requests', version: '1' })
+@Controller({ path: 'ownership', version: '1' })
 @UseGuards(AccessGuard, activeAccount)
 @UseFilters(AuthErrors)
 export class OwnershipController {
@@ -57,23 +59,23 @@ export class OwnershipController {
   }
 
   /** По кнопке «Отменить заявку» в списке отменяет заявку, которая ещё на проверке. */
-  @Post('cancel')
+  @Delete('requests/:number')
   @HttpCode(204)
   public cancel(
     @Current() access: Access,
-    @Body(new ZodPipe(ownershipCloseSchema)) form: z.infer<typeof ownershipCloseSchema>
+    @Param('number', new ZodPipe(ownershipNumberSchema)) number: string
   ) {
-    return this.close(access, form.number, 'cancel');
+    return this.close(access, number, 'cancel');
   }
 
   /** Снимает привязку к участку или посёлку после подтверждения в кабинете. */
-  @Post('unlink')
+  @Delete('bindings/:number')
   @HttpCode(204)
   public unlink(
     @Current() access: Access,
-    @Body(new ZodPipe(ownershipCloseSchema)) form: z.infer<typeof ownershipCloseSchema>
+    @Param('number', new ZodPipe(ownershipNumberSchema)) number: string
   ) {
-    return this.close(access, form.number, 'unlink');
+    return this.close(access, number, 'unlink');
   }
 
   private async close(access: Access, number: string, action: 'cancel' | 'unlink') {

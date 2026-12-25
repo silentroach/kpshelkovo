@@ -21,8 +21,7 @@ function settlementRow(
   field.append(placeholder);
   const options = settlements.map(({ id, name }) => {
     const status = statuses.get(id);
-    const caption = name === 'Ривер (Парк и Вуд)' ? 'Ривер' : name;
-    const option = element('option', '', status ? `${caption} · ${status}` : caption);
+    const option = element('option', '', status ? `${name} · ${status}` : name);
     option.disabled = !!status;
     field.append(option);
     return { id, option };
@@ -151,15 +150,13 @@ export function ownershipForms(
     }
   }
 
-  const parcels = data.shelkovoEnabled
-    ? selectionForm(
-        'Добавить участок',
-        maxOwnershipItems,
-        parcelRows(data.exhaustedCodes, statuses, lookup, signal),
-        (items) => submit({ parcels: items }),
-        signal
-      )
-    : element('p', 'ui-muted', 'Сейчас нельзя подать заявку на участок в Шелково.');
+  const parcels = selectionForm(
+    'Добавить участок',
+    maxOwnershipItems,
+    parcelRows(data.exhaustedCodes, statuses, lookup, signal),
+    (items) => submit({ parcels: items }),
+    signal
+  );
   const sorted = data.settlements.toSorted((a, b) => compareRuText(a.name, b.name));
   const settlements = sorted.length
     ? selectionForm(

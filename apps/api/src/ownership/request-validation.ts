@@ -1,4 +1,4 @@
-import { ownershipCloseSchema } from '@shelkovo/api-contracts/ownership';
+import { ownershipNumberSchema } from '@shelkovo/api-contracts/ownership';
 import { z } from 'zod';
 
 import { SettlementId } from './settlement-id.ts';
@@ -7,7 +7,7 @@ const parcelField = z.string().regex(/^\S+$/).nullable();
 
 export const requestData = z
   .object({
-    number: ownershipCloseSchema.shape.number,
+    number: ownershipNumberSchema,
     settlementId: z.uuidv7().toLowerCase(),
     code: parcelField,
     cadastralNumber: parcelField

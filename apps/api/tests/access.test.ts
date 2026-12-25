@@ -50,7 +50,7 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')(
       const { a, b } = api;
       const cookie = jar(await login(randomUUIDv7()));
       expect((await a.request('profile', cookie)).status).toBe(200);
-      const response = await b.request('ownership-requests', cookie);
+      const response = await b.request('ownership', cookie);
       expect(response.status).toBe(200);
       expect(ownershipListSchema.parse(await response.json()).requests).toEqual([]);
     });

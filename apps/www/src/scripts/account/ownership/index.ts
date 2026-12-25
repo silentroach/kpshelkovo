@@ -1,5 +1,5 @@
 import {
-  ownershipCloseSchema,
+  ownershipNumberSchema,
   ownershipListSchema,
   ownershipParcelResultSchema,
   ownershipResultsSchema,
@@ -11,7 +11,7 @@ import { Changed, Expired, marker } from '../session';
 import { renderOwnership, type OwnershipFeedback } from './view';
 import type { Submission } from './view.types';
 
-const path = 'ownership-requests';
+const path = 'ownership';
 
 export function mountOwnership(
   root: HTMLElement,
@@ -28,12 +28,8 @@ export function mountOwnership(
 
   async function load(feedback?: OwnershipFeedback) {
     check();
-    const response = await request(path, signal, 'GET', undefined, undefined, 404);
+    const response = await request(path, signal);
     check();
-    if (response.status === 404) {
-      status.textContent = 'Приём заявок пока закрыт.';
-      return;
-    }
     if (response.status !== 200) {
       throw new Error();
     }
@@ -82,8 +78,9 @@ export function mountOwnership(
     }
 
     async function close(number: string, action: 'cancel' | 'unlink') {
-      const form = ownershipCloseSchema.parse({ number });
-      const result = await request(`${path}/${action}`, signal, 'POST', token, form, 409);
+      const resource = action === 'cancel' ? 'requests' : 'bindings';
+      const url = `${path}/${resource}/${ownershipNumberSchema.parse(number)}`;
+      const result = await request(url, signal, 'DELETE', token, undefined, 409);
       if (result.status === 409) {
         return 'Заявка изменилась. Проверьте её статус в списке.';
       }

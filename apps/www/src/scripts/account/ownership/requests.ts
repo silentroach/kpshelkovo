@@ -17,12 +17,8 @@ const parcelName = ({
   readonly cadastralNumber?: string;
 }) => (cadastralNumber ? `${code}, ${cadastralNumber}` : code);
 
-export function submissionNotice(
-  feedback: OwnershipFeedback,
-  { requests, shelkovoEnabled }: OwnershipList
-) {
+export function submissionNotice(feedback: OwnershipFeedback, { requests }: OwnershipList) {
   const notice = element('div', 'ownership-notice');
-  notice.tabIndex = -1;
   notice.setAttribute('role', 'status');
   if (typeof feedback === 'string') {
     notice.textContent = feedback;
@@ -46,11 +42,7 @@ export function submissionNotice(
     item.append(element('strong', 'ui-num', `${names[index]}: `));
     if (result.outcome === 'unavailable') {
       if (input.parcels) {
-        item.append(
-          shelkovoEnabled
-            ? 'заявку не приняли. Выберите участок заново.'
-            : 'приём заявок на участки в Шелково закрыт.'
-        );
+        item.append('заявку не приняли. Выберите участок заново.');
       } else {
         item.append('на этот посёлок больше нельзя подать заявку.');
       }
@@ -78,16 +70,11 @@ function copyNumber(number: string) {
   const control = linkButton('Скопировать', `Скопировать номер ${number}`);
   control.value = number;
   control.dataset.success = 'Номер заявки скопирован';
-  const manual = element('label', '', 'Скопируйте номер вручную');
-  const field = element('input', 'ui-input');
-  field.readOnly = true;
-  field.autocomplete = 'off';
-  manual.append(field);
   const toast = element('span');
   toast.dataset.toast = '';
   toast.setAttribute('role', 'status');
   toast.setAttribute('aria-atomic', 'true');
-  copy.append(control, manual, toast);
+  copy.append(control, toast);
   return copy;
 }
 
@@ -95,7 +82,7 @@ function unlinkDialog(signal: AbortSignal) {
   const dialog = element('dialog', 'ui-dialog ownership-unlink');
   dialog.id = 'account-unlink';
   const header = element('header');
-  const heading = element('h2', 'ui-card-title');
+  const heading = element('h2', 'ui-card-title', 'Снять привязку?');
   heading.id = `${dialog.id}-title`;
   dialog.setAttribute('aria-labelledby', heading.id);
   const dismiss = element('form');
@@ -107,11 +94,7 @@ function unlinkDialog(signal: AbortSignal) {
   header.append(heading, dismiss);
 
   const content = element('div', 'content');
-  const explanation = element(
-    'p',
-    '',
-    'Привязка перестанет действовать сразу. Чтобы её восстановить, понадобится новая заявка.'
-  );
+  const explanation = element('p');
   explanation.id = `${dialog.id}-description`;
   dialog.setAttribute('aria-describedby', explanation.id);
   const actions = element('form', 'ownership-actions');
@@ -132,7 +115,7 @@ function unlinkDialog(signal: AbortSignal) {
       if (dialog.open) {
         return;
       }
-      heading.textContent = `Снять привязку к ${name}?`;
+      explanation.textContent = `Привязка к ${name} перестанет действовать сразу. Чтобы её восстановить, понадобится новая заявка.`;
       confirm.onclick = () => {
         if (dialog.open) {
           dialog.close();

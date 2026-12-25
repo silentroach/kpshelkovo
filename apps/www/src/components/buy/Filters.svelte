@@ -604,7 +604,7 @@
   }
   .grid {
     display: grid;
-    grid-template-columns: 1.5fr 1.5fr 1fr var(--right-column);
+    grid-template-columns: minmax(20rem, 1.5fr) 1.5fr 1fr var(--right-column);
     gap: 0.75rem;
     align-items: start;
   }
@@ -645,8 +645,12 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
+  @container (max-width: 41rem) {
+    .number-range {
+      grid-column: 1 / -1;
+    }
+  }
   @container (max-width: 36rem) {
-    .number-range,
     .extra > * {
       grid-column: 1 / -1;
     }

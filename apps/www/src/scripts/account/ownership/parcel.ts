@@ -4,7 +4,7 @@ import { formatNumberUnitRu } from '@shelkovo/format';
 import { searchParcelSuggestions } from '@/lib/search/client';
 import type { SearchResult } from '@/lib/search/client.types';
 
-import { button, element } from './dom';
+import { element } from './dom';
 import { parcelSuggestions } from './parcel-suggestions';
 import type { LookupParcel, Parcel, Row, Selection } from './view.types';
 
@@ -164,13 +164,17 @@ function parcelRow(
       parcel = await lookup(code, pending);
     } catch {
       if (!pending.aborted) {
-        const retry = button('Повторить проверку', 'ghost');
+        const retry = element('button', 'ui-link ownership-retry');
+        retry.type = 'button';
+        const icon = element('span', '', '↻');
+        icon.setAttribute('aria-hidden', 'true');
+        retry.append(icon, element('span', '', 'Повторить'));
         retry.addEventListener('click', () => {
           field.focus();
           search(true);
         });
-        details.append(retry);
         report('Не удалось проверить код участка.', true);
+        message.append(' ', retry);
       }
       return;
     }
@@ -202,11 +206,7 @@ function parcelRow(
     } catch {
       if (!pending.aborted && !results) {
         results = [];
-        if (full) {
-          refresh();
-        } else {
-          report('Подсказки недоступны. Введите полный код, например SHF-V1.');
-        }
+        refresh();
       }
     }
   }

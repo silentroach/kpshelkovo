@@ -20,7 +20,7 @@ export const ownershipSubmissionSchema = z.union([
   z.strictObject({ parcels: batch(selection) }),
   z.strictObject({ settlements: batch(settlementId) })
 ]);
-export const ownershipCloseSchema = z.strictObject({ number });
+export const ownershipNumberSchema = number;
 export const ownershipParcelQuerySchema = z.strictObject({ code });
 
 const position = z.strictObject({ code, aliases: z.array(code) });
@@ -52,7 +52,6 @@ const request = z.union([
 ]);
 
 export const ownershipListSchema = z.strictObject({
-  shelkovoEnabled: z.boolean(),
   exhaustedCodes: z.array(code),
   settlements: z.array(z.strictObject({ id: settlementId, name })),
   requests: z.array(request)

@@ -6,7 +6,7 @@ create table app.settlements (
 );
 
 --> statement-breakpoint
-comment on column app.settlements.is_active is 'Можно ли подавать новые заявки в этом посёлке';
+comment on column app.settlements.is_active is 'Доступность посёлка для новых заявок вне Шелково';
 
 --> statement-breakpoint
 insert into
@@ -38,10 +38,7 @@ values
     '01a2a8a8-6f7d-7575-aa07-b72c08ad7121',
     'Панорама Ривер'
   ),
-  (
-    '01a2a8a8-6f7d-7202-9da1-3a9d4a8e4611',
-    'Ривер (Парк и Вуд)'
-  );
+  ('01a2a8a8-6f7d-7202-9da1-3a9d4a8e4611', 'Ривер');
 
 --> statement-breakpoint
 create type app.ownership_request_status as enum('pending', 'confirmed', 'rejected', 'revoked');
