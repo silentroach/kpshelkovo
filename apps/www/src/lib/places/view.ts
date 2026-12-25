@@ -1,7 +1,9 @@
+import {
+  BACKLINK_KIND_LABELS,
+  BACKLINK_SECTION_LABELS,
+  formatBacklinkDate
+} from '@/lib/mentions/backlink-format';
 import { SITE_MENTION_SECTIONS } from '@/lib/mentions/types';
-import { formatNewsDate } from '@/lib/news/view';
-import { formatReviewDate } from '@/lib/reviews/view';
-import { formatStatusDate } from '@/lib/status/view';
 
 import type { PlaceCategory, PlaceStatus } from './schema';
 import type {
@@ -34,50 +36,13 @@ const PLACE_STATUS_LABELS = {
 
 export const formatPlaceStatus = (status: PlaceStatus): string => PLACE_STATUS_LABELS[status];
 
-const PLACE_BACKLINK_SECTION_LABELS = {
-  news: 'Новости',
-  events: 'События',
-  status: 'Статус',
-  reviews: 'Отзывы',
-  places: 'Карта',
-  people: 'Люди',
-  contacts: 'Сарафан',
-  kb: 'База знаний'
-} as const satisfies Readonly<Record<PlaceMentionSection, string>>;
-
-const PLACE_BACKLINK_KIND_LABELS = {
-  article: 'Новость',
-  event: 'Мероприятие',
-  incident: 'Инцидент',
-  maintenance: 'Плановые работы',
-  review: 'Отзыв',
-  place: 'Место',
-  person: 'Профиль',
-  contact: 'Контакт',
-  guide: 'Статья базы знаний'
-} as const satisfies Readonly<Record<PlaceBacklinkKind, string>>;
-
 export const formatPlaceBacklinkSection = (section: PlaceMentionSection): string =>
-  PLACE_BACKLINK_SECTION_LABELS[section];
+  BACKLINK_SECTION_LABELS[section];
 
 export const formatPlaceBacklinkKind = (kind: PlaceBacklinkKind): string =>
-  PLACE_BACKLINK_KIND_LABELS[kind];
+  BACKLINK_KIND_LABELS[kind];
 
-export const formatPlaceBacklinkDate = (backlink: PlaceMentionRef): string | undefined => {
-  if (!backlink.mentionedAt) {
-    return undefined;
-  }
-
-  if (backlink.section === 'status') {
-    return formatStatusDate(backlink.mentionedAt);
-  }
-
-  if (backlink.section === 'reviews') {
-    return formatReviewDate({ publishedIso: backlink.mentionedAt });
-  }
-
-  return formatNewsDate(backlink.mentionedAt);
-};
+export const formatPlaceBacklinkDate = formatBacklinkDate;
 
 export const placeBacklinkGroups = (
   backlinks: PlaceBacklinks
