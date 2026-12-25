@@ -56,7 +56,7 @@
     "test:visual:winter-header:serve": "node ../../scripts/visual-fixture-launcher.mjs tests/winter-header-visual 4340"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "^0.5.0",
+    "@astrojs/markdown-satteri": "^0.5.1",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
     "@astrojs/svelte": "^9.1.7",
@@ -71,21 +71,21 @@
     "@shelkovo/ui": "workspace:*",
     "@shelkovo/url": "workspace:*",
     "@yandex/ymaps3-clusterer": "^0.0.13",
-    "astro": "^7.5.1",
+    "astro": "^7.5.3",
     "diff": "^9.0.0",
     "parse5": "^8.1.1",
-    "svelte": "^5.61.1",
+    "svelte": "^5.63.0",
     "vcard-creator": "^1.1.0",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.0",
-    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@playwright/test": "^1.66.1",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@testing-library/svelte": "^5.4.2",
     "@types/css-tree": "^3.2.0",
-    "@yandex/ymaps3-types": "^1.0.22604582",
-    "astro-compressor": "^2.0.1",
+    "@yandex/ymaps3-types": "^1.0.22770509",
+    "astro-compressor": "^2.0.2",
     "css-tree": "^3.2.1",
     "happy-dom": "^21.0.4",
     "pagefind": "1.6.0",
@@ -93,9 +93,9 @@
     "remark-parse": "^11.0.0",
     "rollup-plugin-visualizer": "^7.3.0",
     "sharp": "^0.35.6",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "unified": "^11.0.5",
-    "vite": "^8.4.3",
+    "vite": "^8.4.5",
     "vitest": "^5.1.1"
   }
 }
