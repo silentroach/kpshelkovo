@@ -34,6 +34,16 @@ test('keeps local script indices independent of other entries', () => {
   ]);
 });
 
+test.each([
+  ['/project/src/lib/search/client.ts', 'client'],
+  ['\0astro:transitions/client', 'astro-transitions'],
+  ['\0virtual:astro:adapter-config/client', 'astro-adapter-config']
+])('distinguishes shared client chunks containing %s', (moduleId, name) => {
+  expect(clientScriptName({ name: 'client', facadeModuleId: null, moduleIds: [moduleId] })).toBe(
+    `static/${name}.[hash].js`
+  );
+});
+
 test('distinguishes shared index-client entries and ignores pnpm directories', () => {
   const root = '/project/node_modules/.pnpm/svelte@5/node_modules/svelte/src/';
   const entry = (path: string) =>

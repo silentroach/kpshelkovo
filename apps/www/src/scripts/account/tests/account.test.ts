@@ -1,15 +1,18 @@
 // @vitest-environment happy-dom
 
+import { navigate } from 'astro:transitions/client';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { remember } from '../cache';
 import { cacheKey, deletionKey, expire, marker } from '../session';
 import { renderIdentity } from '../view';
 
+vi.mock('astro:transitions/client', () => ({ navigate: vi.fn() }));
+
 const request = vi.fn<typeof fetch>();
 const click = (selector: string) => document.querySelector<HTMLButtonElement>(selector)?.click();
 
-async function openPage(content = '') {
+async function startPage(content: string, signed = true) {
   document.body.innerHTML = `
     <button data-account-trigger></button>
     <div id="account-menu" popover><button data-logout></button></div>
@@ -17,10 +20,20 @@ async function openPage(content = '') {
     ${content}`;
   // В happy-dom нет Popover API. Само меню проверяем в браузере.
   Object.assign(document.getElementById('account-menu')!, { hidePopover: vi.fn() });
-  document.cookie = '__Host-sm=marker01; Secure; Path=/';
+  if (signed) {
+    document.cookie = '__Host-sm=marker01; Secure; Path=/';
+  }
   vi.stubGlobal('fetch', request);
   await import('../index');
   document.dispatchEvent(new Event('astro:page-load'));
+}
+
+async function openPage(content = '') {
+  await startPage(content);
+  await ready();
+}
+
+async function ready() {
   await vi.waitFor(() =>
     expect(document.querySelector<HTMLButtonElement>('[data-account-trigger]')?.disabled).toBe(
       false
@@ -28,11 +41,35 @@ async function openPage(content = '') {
   );
 }
 
+const profilePage = `<main id="account-page">
+  <h1 tabindex="-1"></h1>
+  <nav data-account-nav hidden></nav>
+  <section data-pending hidden><button data-deletion="cancel"></button></section>
+  <div data-signed hidden>
+  <section data-panel="profile"></section></div></main>`;
+const securityPage = `<main id="account-page"><div data-signed hidden>
+  <section data-panel="security"><button data-start-deletion></button></section></div>
+  <section data-pending hidden><button data-deletion="cancel"></button></section></main>
+  <dialog id="account-deletion"><button data-deletion="confirm"></button></dialog>`;
+
+function swap(path: string, content: string) {
+  const newDocument = document.implementation.createHTMLDocument();
+  newDocument.body.innerHTML = content;
+  document.dispatchEvent(Object.assign(new Event('astro:before-swap'), { newDocument }));
+  history.replaceState({}, '', path);
+  document.getElementById('account-deletion')?.remove();
+  document.getElementById('account-page')!.outerHTML = newDocument.body.innerHTML;
+  document.dispatchEvent(new Event('astro:after-swap'));
+  document.dispatchEvent(new Event('astro:page-load'));
+}
+
 afterEach(() => {
   window.dispatchEvent(new Event('pagehide'));
   document.body.replaceChildren();
   expire();
   request.mockReset();
+  vi.mocked(navigate).mockReset();
+  history.replaceState(null, '', '/');
   vi.unstubAllGlobals();
 });
 
@@ -84,18 +121,16 @@ it('после 401 предлагает повторный вход и прек�
 });
 
 it('при отмене подтверждения не отправляет команду, а при сбое сохраняет возможность выйти', async () => {
+  history.replaceState({}, '', '/profile/security/');
   request
     .mockResolvedValueOnce(Response.json({ csrfToken: 'token' }))
     .mockRejectedValueOnce(new TypeError());
   await openPage(`
     <main id="account-page">
       <button data-confirm></button>
-      <section data-panel="profile"></section><section data-panel="security"></section>
+      <section data-panel="security"></section>
     </main>
     <dialog id="account-confirm"><button data-logout-all></button></dialog>`);
-  history.replaceState(null, '', '/profile/#security');
-  window.dispatchEvent(new PopStateEvent('popstate'));
-  expect(document.querySelector('[data-panel="profile"]')?.hasAttribute('hidden')).toBe(true);
   click('[data-confirm]');
   const dialog = document.querySelector<HTMLDialogElement>('#account-confirm');
   expect(dialog?.open).toBe(true);
@@ -110,21 +145,20 @@ it('при отмене подтверждения не отправляет к�
 
 it('пока удаление можно отменить, скрывает профиль на прямой ссылке и при возврате', async () => {
   remember('marker01', { name: 'Иван' });
-  request.mockResolvedValueOnce(Response.json({ pending: true, csrfToken: 'token' }));
-  history.replaceState(null, '', '/profile/#security');
-  await openPage(`<main id="account-page">
-    <div data-signed><section data-panel="security"></section></div>
-    <section data-pending hidden><button data-deletion="cancel"></button></section>
-  </main>`);
+  const pending = () => Response.json({ pending: true, csrfToken: 'token' });
+  request.mockResolvedValueOnce(pending()).mockResolvedValueOnce(pending());
+  history.replaceState({}, '', '/profile/security/');
+  await openPage(securityPage);
   expect(sessionStorage.getItem(cacheKey)).toBeNull();
-  history.replaceState(null, '', '/profile/');
-  window.dispatchEvent(new PopStateEvent('popstate'));
+  window.dispatchEvent(new Event('pagehide'));
+  window.dispatchEvent(new Event('pageshow'));
+  await ready();
   expect(document.querySelector('[data-signed][hidden]')).toBeTruthy();
   expect(document.querySelector('[data-pending]:not([hidden])')).toBeTruthy();
   request.mockResolvedValueOnce(new Response(null, { status: 503 }));
   click('[data-deletion="cancel"]');
   await vi.waitFor(() => expect(document.querySelector('#account-notice[open]')).toBeTruthy());
-  expect(request).toHaveBeenCalledTimes(2);
+  expect(request).toHaveBeenCalledTimes(3);
   expect(request).toHaveBeenLastCalledWith(
     '/api/v1/deletion',
     expect.objectContaining({ method: 'DELETE' })
@@ -142,15 +176,56 @@ it('перед переходом в Яндекс предлагает оста�
   expect(request).toHaveBeenCalledTimes(1);
 });
 
-it('после подтверждения открывает ограниченный сеанс, после отмены — профиль без диалога', async () => {
+it.each(['/profile/', '/profile/parcels/'])(
+  'после отмены удаления на %s открывает профиль',
+  async (path) => {
+    history.replaceState({}, '', path);
+    request
+      .mockResolvedValueOnce(Response.json({ pending: true, csrfToken: 'limited' }))
+      .mockImplementationOnce(async () => {
+        document.cookie = '__Host-sm=marker02; Secure; Path=/';
+        return new Response(null, { status: 204 });
+      })
+      .mockResolvedValueOnce(profile());
+    vi.mocked(navigate).mockImplementationOnce(async (url) => swap(url, profilePage));
+    await openPage(path === '/profile/' ? profilePage : parcelsPage);
+    click('[data-deletion="cancel"]');
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-signed]:not([hidden])')).toBeTruthy()
+    );
+    if (path === '/profile/') {
+      expect(navigate).not.toHaveBeenCalled();
+    } else {
+      expect(document.activeElement).toBe(document.querySelector('#account-page h1'));
+    }
+    expect(request).toHaveBeenCalledTimes(3);
+  }
+);
+
+it('при уходе во время отмены удаления не возвращает пользователя в кабинет', async () => {
+  history.replaceState({}, '', '/profile/security/');
+  const pending = Promise.withResolvers<Response>();
+  request
+    .mockResolvedValueOnce(Response.json({ pending: true, csrfToken: 'limited' }))
+    .mockReturnValueOnce(pending.promise);
+  await openPage(securityPage);
+  click('[data-deletion="cancel"]');
+  await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+  window.dispatchEvent(new Event('pagehide'));
+  expect(request.mock.lastCall?.[1]?.signal?.aborted).toBe(true);
+  document.cookie = '__Host-sm=marker02; Secure; Path=/';
+  pending.resolve(new Response(null, { status: 204 }));
+  const button = document.querySelector<HTMLButtonElement>('[data-deletion="cancel"]')!;
+  await vi.waitFor(() => expect(button.disabled).toBe(false));
+  expect(navigate).not.toHaveBeenCalled();
+});
+
+it('при возврате на страницу безопасности ждёт подтверждения, после отмены открывает профиль', async () => {
   const grant = 'x'.repeat(43);
-  history.replaceState(null, '', '/profile/#security');
+  history.replaceState({}, '', '/profile/security/');
   sessionStorage.setItem(deletionKey, grant);
   request.mockResolvedValueOnce(Response.json({ csrfToken: 'token' }));
-  await openPage(`<main id="account-page"><div data-unsigned hidden></div>
-    <div data-signed><section data-panel="profile"></section></div>
-    <section data-pending hidden><button data-deletion="cancel"></button></section></main>
-    <dialog id="account-deletion"><button data-deletion="confirm"></button></dialog>`);
+  await openPage(securityPage);
   expect(document.querySelector('#account-deletion[open]')).toBeTruthy();
   expect(sessionStorage.getItem(deletionKey)).toBeNull();
   expect(request).toHaveBeenCalledTimes(1);
@@ -164,7 +239,7 @@ it('после подтверждения открывает ограничен�
   await vi.waitFor(() =>
     expect(document.querySelector('[data-pending]:not([hidden])')).toBeTruthy()
   );
-  expect(document.querySelector('[data-unsigned][hidden]')).toBeTruthy();
+  expect(document.querySelector('[data-signed][hidden]')).toBeTruthy();
   expect(request).toHaveBeenNthCalledWith(
     2,
     '/api/v1/deletion',
@@ -177,13 +252,15 @@ it('после подтверждения открывает ограничен�
       return new Response(null, { status: 204 });
     })
     .mockResolvedValueOnce(Response.json({ csrfToken: 'restored' }));
+  vi.mocked(navigate).mockImplementationOnce(async (url) => swap(url, profilePage));
   click('[data-deletion="cancel"]');
   await vi.waitFor(() =>
     expect(
       document.querySelector('[data-signed]:not([hidden]) [data-panel="profile"]:not([hidden])')
     ).toBeTruthy()
   );
-  expect(location.hash).toBe('');
+  expect(navigate).toHaveBeenLastCalledWith('/profile/', { history: 'replace' });
+  expect(document.activeElement).toBe(document.querySelector('#account-page h1'));
   expect(document.querySelector('[data-pending]:not([hidden]),dialog[open]')).toBeNull();
   expect(request).toHaveBeenNthCalledWith(
     4,
@@ -193,13 +270,12 @@ it('после подтверждения открывает ограничен�
 });
 
 it('при устаревшем подтверждении оставляет проверку доступной и не повторяет отправку', async () => {
-  history.replaceState(null, '', '/profile/#security');
+  history.replaceState(null, '', '/profile/security/');
   sessionStorage.setItem(deletionKey, 'x'.repeat(43));
   request
     .mockResolvedValueOnce(Response.json({ csrfToken: 'token' }))
     .mockResolvedValueOnce(new Response(null, { status: 400 }));
-  await openPage(`<main id="account-page"><div data-signed hidden><button data-start-deletion></button></div></main>
-    <dialog id="account-deletion"><button data-deletion="confirm"></button></dialog>`);
+  await openPage(securityPage);
   click('[data-deletion="confirm"]');
   await vi.waitFor(() => expect(document.querySelector('#account-notice[open]')).toBeTruthy());
   const verify = document.querySelector<HTMLButtonElement>(
@@ -235,13 +311,14 @@ it('выходит на публичной странице без перехо�
   expect(request).toHaveBeenCalledTimes(3);
 });
 
-const parcelsPage = `<main id="account-page"><div data-signed>
-  <section data-panel="parcels" hidden>
+const parcelsPage = `<main id="account-page"><div data-unsigned hidden></div><div data-signed hidden>
+  <section data-panel="parcels">
     <p data-ownership-status></p>
     <button data-ownership-retry hidden></button>
     <div data-ownership></div>
   </section>
-</div></main>`;
+</div><nav data-account-nav hidden></nav>
+<section data-pending hidden><button data-deletion="cancel"></button></section></main>`;
 const profile = () => Response.json({ csrfToken: 'token' });
 const unlink = 'button[aria-haspopup="dialog"]';
 const list = (status = 'pending') =>
@@ -250,34 +327,94 @@ const list = (status = 'pending') =>
     settlements: [],
     requests: [{ number: 'K7M4XT', status, target: { code: 'SHF-A1' } }]
   });
-const navigate = (hash: string) => {
-  history.replaceState(null, '', `/profile/${hash}`);
-  window.dispatchEvent(new PopStateEvent('popstate'));
-};
+const parcelsPath = '/profile/parcels/';
+
+it('гостю на странице участков предлагает вход без запроса списка', async () => {
+  history.replaceState({}, '', parcelsPath);
+  request.mockResolvedValueOnce(new Response(null, { status: 401 }));
+  await startPage(parcelsPage, false);
+  await ready();
+  expect(document.querySelector('[data-unsigned]:not([hidden])')).toBeTruthy();
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it('после закрытия подтверждения и возврата на страницу не использует разрешение повторно', async () => {
+  history.replaceState({}, '', '/profile/');
+  sessionStorage.setItem(deletionKey, 'x'.repeat(43));
+  request.mockImplementation(async () => profile());
+  await openPage(profilePage);
+  swap('/profile/security/', securityPage);
+  await ready();
+  document.querySelector<HTMLDialogElement>('#account-deletion[open]')!.close();
+  window.dispatchEvent(new Event('pagehide'));
+  window.dispatchEvent(new Event('pageshow'));
+  await ready();
+  expect(document.querySelector('dialog[open]')).toBeNull();
+  expect(request).toHaveBeenCalledTimes(3);
+  expect(request.mock.calls.every(([url]) => url === '/api/v1/profile')).toBe(true);
+});
+
+it('при переходе сохраняет меню до ответа, но скрывает его при потере сессии', async () => {
+  history.replaceState({}, '', '/profile/');
+  const pending = Promise.withResolvers<Response>();
+  request.mockResolvedValueOnce(profile()).mockReturnValueOnce(pending.promise);
+  await openPage(profilePage);
+  swap(parcelsPath, parcelsPage);
+  expect(document.querySelector('[data-account-nav]:not([hidden])')).toBeTruthy();
+  expect(document.querySelector('[data-signed][hidden]')).toBeTruthy();
+  pending.resolve(new Response(null, { status: 401 }));
+  await ready();
+  expect(document.querySelector('[data-account-nav][hidden]')).toBeTruthy();
+});
 
 it('открывает заявки после профиля, очищает при уходе и обновляет при возврате', async () => {
-  navigate('');
+  history.replaceState({}, '', '/profile/');
   request
     .mockResolvedValueOnce(profile())
+    .mockResolvedValueOnce(profile())
     .mockResolvedValueOnce(list())
+    .mockResolvedValueOnce(profile())
+    .mockResolvedValueOnce(profile())
     .mockResolvedValueOnce(list('confirmed'));
-  await openPage(parcelsPage);
+  await openPage(profilePage);
   expect(request).toHaveBeenCalledTimes(1);
-  navigate('#parcels');
-  window.dispatchEvent(new Event('hashchange'));
+  swap(parcelsPath, parcelsPage);
   const root = document.querySelector('[data-ownership]')!;
   await vi.waitFor(() => expect(root.textContent).toContain('K7M-4XT'));
-  navigate('#security');
+  swap('/profile/security/', securityPage);
   expect(root.childElementCount).toBe(0);
-  navigate('#parcels');
-  await vi.waitFor(() => expect(root.querySelector(unlink)).toBeTruthy());
-  expect(root.textContent).not.toContain('K7M-4XT');
-  expect(request).toHaveBeenCalledTimes(3);
+  await ready();
+  swap(parcelsPath, parcelsPage);
+  await vi.waitFor(() => expect(document.querySelector(`[data-ownership] ${unlink}`)).toBeTruthy());
+  expect(document.body.textContent).not.toContain('K7M-4XT');
+  expect(request).toHaveBeenCalledTimes(6);
   expect(JSON.stringify(sessionStorage)).not.toContain('K7M');
 });
 
+it.each(['profile', 'ownership'])(
+  'при уходе отменяет запрос %s и игнорирует поздний ответ',
+  async (resource) => {
+    history.replaceState({}, '', parcelsPath);
+    const pending = Promise.withResolvers<Response>();
+    if (resource === 'ownership') {
+      request.mockResolvedValueOnce(profile());
+    }
+    request.mockReturnValueOnce(pending.promise).mockResolvedValueOnce(profile());
+    await startPage(parcelsPage);
+    await vi.waitFor(() => expect(request.mock.lastCall?.[0]).toBe(`/api/v1/${resource}`));
+    const signal = request.mock.lastCall?.[1]?.signal;
+    swap('/profile/', profilePage);
+    expect(signal?.aborted).toBe(true);
+    pending.resolve(
+      resource === 'ownership' ? list() : Response.json({ pending: true, csrfToken: 'old' })
+    );
+    await ready();
+    expect(document.querySelector('[data-signed]:not([hidden])')).toBeTruthy();
+  }
+);
+
 it('не показывает запоздалый ответ, если маркер изменился во время чтения списка', async () => {
-  navigate('#parcels');
+  history.replaceState({}, '', parcelsPath);
   request.mockResolvedValueOnce(profile()).mockImplementationOnce(async () => {
     document.cookie = '__Host-sm=marker02; Secure; Path=/';
     return list();
@@ -289,7 +426,7 @@ it('не показывает запоздалый ответ, если марк
 });
 
 it('при возврате фокуса в незакрытое окно кабинета убирает заявки прежнего аккаунта', async () => {
-  navigate('#parcels');
+  history.replaceState({}, '', parcelsPath);
   request.mockResolvedValueOnce(profile()).mockResolvedValueOnce(list());
   await openPage(parcelsPage);
   const root = document.querySelector('[data-ownership]')!;
@@ -307,7 +444,7 @@ it('при возврате фокуса в незакрытое окно каб
 it.each(['сбоя', 'отмены'])(
   'при смене сеанса во время %s проверки кода убирает прежние заявки',
   async (outcome) => {
-    navigate('#parcels');
+    history.replaceState({}, '', parcelsPath);
     request
       .mockResolvedValueOnce(profile())
       .mockResolvedValueOnce(list())
@@ -336,7 +473,7 @@ it.each(['сбоя', 'отмены'])(
 );
 
 it('не копирует старый номер, если сеанс сменился в открытом окне', async () => {
-  navigate('#parcels');
+  history.replaceState({}, '', parcelsPath);
   request.mockResolvedValueOnce(profile()).mockResolvedValueOnce(list());
   await openPage(parcelsPage);
   const root = document.querySelector('[data-ownership]')!;
@@ -351,7 +488,7 @@ it('не копирует старый номер, если сеанс смен�
 it.each(['уходе из раздела', 'смене сеанса'])(
   'при %s закрывает диалог и не снимает прежнюю привязку',
   async (reason) => {
-    navigate('#parcels');
+    history.replaceState({}, '', parcelsPath);
     request.mockResolvedValueOnce(profile()).mockResolvedValueOnce(list('confirmed'));
     await openPage(parcelsPage);
     const root = document.querySelector('[data-ownership]')!;
@@ -364,7 +501,7 @@ it.each(['уходе из раздела', 'смене сеанса'])(
       confirm.click();
       expect(document.querySelector('#account-notice[open]')).toBeTruthy();
     } else {
-      navigate('#security');
+      document.dispatchEvent(new Event('astro:before-swap'));
     }
     expect(dialog.open).toBe(false);
     expect(root.childElementCount).toBe(0);
@@ -374,7 +511,7 @@ it.each(['уходе из раздела', 'смене сеанса'])(
 );
 
 it('проверяет только полный код в теле запроса и отклоняет ответ по другому участку', async () => {
-  navigate('#parcels');
+  history.replaceState({}, '', parcelsPath);
   request
     .mockResolvedValueOnce(profile())
     .mockResolvedValueOnce(list())
@@ -405,11 +542,9 @@ it('проверяет только полный код в теле запрос
 });
 
 it('при ожидании удаления прямая ссылка на участки не запрашивает список', async () => {
-  navigate('#parcels');
+  history.replaceState({}, '', parcelsPath);
   request.mockResolvedValueOnce(Response.json({ pending: true, csrfToken: 'limited' }));
   await openPage(parcelsPage);
-  navigate('#security');
-  navigate('#parcels');
   expect(request).toHaveBeenCalledTimes(1);
   expect(document.querySelector('[data-signed][hidden]')).toBeTruthy();
 });
@@ -417,7 +552,7 @@ it('при ожидании удаления прямая ссылка на уч
 it.each([404, 503, 200])(
   'после сбоя загрузки (%i) позволяет обновить заявки без повторного входа',
   async (status) => {
-    navigate('#parcels');
+    history.replaceState({}, '', parcelsPath);
     request
       .mockResolvedValueOnce(profile())
       .mockResolvedValueOnce(Response.json({ requests: [] }, { status }))
@@ -435,7 +570,7 @@ it.each([404, 503, 200])(
 const cancel = '[data-ownership] button[aria-label^="Отменить"]';
 
 it('при конфликте отмены показывает действующую привязку без повторной команды', async () => {
-  navigate('#parcels');
+  history.replaceState({}, '', parcelsPath);
   request
     .mockResolvedValueOnce(profile())
     .mockResolvedValueOnce(list())
@@ -451,7 +586,7 @@ it('при конфликте отмены показывает действую
 });
 
 it('после потери ответа на отмену перечитывает список без повтора команды', async () => {
-  navigate('#parcels');
+  history.replaceState({}, '', parcelsPath);
   request
     .mockResolvedValueOnce(profile())
     .mockResolvedValueOnce(list())

@@ -1,36 +1,43 @@
 ---
 import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
 import { FoldedMapIcon } from '@shelkovo/ui/icons';
-import AccountAvatar from '@/components/account/AccountAvatar.astro';
 import AccountLogin from '@/components/account/AccountLogin.astro';
+import AccountParcels from '@/components/account/AccountParcels.astro';
+import AccountProfile from '@/components/account/AccountProfile.astro';
+import AccountSecurity from '@/components/account/AccountSecurity.astro';
 import UserIcon from '@/components/account/UserIcon.astro';
-import Dialog from '@/components/Dialog.astro';
 import PageHeading from '@/components/PageHeading.astro';
 import { accountEnabled } from '@/config/account';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 
 export function getStaticPaths() {
-  return accountEnabled ? [{ params: { path: undefined } }] : [];
+  if (!accountEnabled) {
+    return [];
+  }
+
+  return [
+    { params: { path: undefined }, props: { label: 'Профиль' } },
+    { params: { path: 'parcels' }, props: { label: 'Участки' } },
+    { params: { path: 'security' }, props: { label: 'Безопасность' } },
+  ];
 }
 
+const section = Astro.params.path ?? 'profile';
 const title = 'Личный кабинет';
 ---
 
 <BaseLayout
-  title={`${title} — Шелково Онлайн`}
+  title={`${Astro.props.label} — ${title} — Шелково Онлайн`}
   description="Вход через Яндекс ID, данные профиля и завершение сеансов на всех устройствах."
   robots="noindex, nofollow"
 >
   <main id="account-page" class="ui-page">
     <header class="ui-page-header ui-page-header-stack">
       <Breadcrumbs items={withHomeBreadcrumbs([{ label: title }])} />
-      <PageHeading title={title} />
+      <PageHeading title={title} headingAttributes={{ tabindex: -1 }} />
     </header>
     <div class="account-body">
-      <p data-loading class="ui-muted" role="status">
-        Загружаем профиль…
-      </p>
       <div data-offline hidden>
         <p role="alert">Личный кабинет временно недоступен.</p>
         <button
@@ -82,17 +89,29 @@ const title = 'Личный кабинет';
           </button>
         </div>
       </section>
-      <div data-signed hidden>
-        <nav aria-label={title}>
-          <a href="/profile/" data-section="profile" aria-current="page">
+      <div class="sections">
+        <nav aria-label={title} data-account-nav hidden>
+          <a
+            href="/profile/"
+            data-section="profile"
+            aria-current={section === 'profile' ? 'page' : undefined}
+          >
             <UserIcon />
             Профиль
           </a>
-          <a href="/profile/#parcels" data-section="parcels">
+          <a
+            href="/profile/parcels/"
+            data-section="parcels"
+            aria-current={section === 'parcels' ? 'page' : undefined}
+          >
             <FoldedMapIcon />
             Участки
           </a>
-          <a href="/profile/#security" data-section="security">
+          <a
+            href="/profile/security/"
+            data-section="security"
+            aria-current={section === 'security' ? 'page' : undefined}
+          >
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
@@ -107,108 +126,17 @@ const title = 'Личный кабинет';
             Безопасность
           </a>
         </nav>
-        <section data-panel="profile">
-          <h2 class="ui-prose-title">Профиль</h2>
-          <div class="identity">
-            <AccountAvatar />
-            <div>
-              <strong data-name></strong>
-              <p data-email-row hidden>
-                <span data-email></span>
-              </p>
-              <p class="ui-muted">Вход через Яндекс ID</p>
-            </div>
-          </div>
-        </section>
-        <section data-panel="parcels" hidden>
-          <h2 class="ui-prose-title">Привязка участков</h2>
-          <p data-ownership-status class="ui-muted" role="status"></p>
-          <button
-            type="button"
-            class="ui-btn ui-btn-outline ui-btn-md"
-            data-ownership-retry
-            hidden
-          >
-            Обновить список
-          </button>
-          <div data-ownership></div>
-        </section>
-        <section data-panel="security" hidden>
-          <h2 class="ui-prose-title">Безопасность</h2>
-          <p>Если вы забыли выйти на чужом устройстве, завершите все сеансы.</p>
-          <button
-            type="button"
-            class="ui-btn ui-btn-outline ui-btn-md"
-            data-confirm
-            aria-haspopup="dialog"
-            aria-controls="account-confirm"
-          >
-            Завершить все сеансы
-          </button>
-          <div class="danger">
-            <h3 class="ui-card-title">Удаление аккаунта</h3>
-            <p>Мы удалим ваш профиль и все, что с ним связано, с сайта.</p>
-            <button
-              type="button"
-              class="ui-btn ui-btn-solid ui-btn-danger ui-btn-md"
-              data-start-deletion
-              aria-haspopup="dialog"
-              aria-controls="account-deletion-start"
-            >
-              Удалить
-            </button>
-          </div>
-        </section>
+        <p data-loading class="ui-muted" role="status">
+          Загружаем профиль…
+        </p>
+        <div data-signed hidden>
+          {section === 'profile' && <AccountProfile />}
+          {section === 'parcels' && <AccountParcels />}
+          {section === 'security' && <AccountSecurity />}
+        </div>
       </div>
     </div>
   </main>
-  {[false, true].map((verified) => (
-    <Dialog
-      id={verified ? 'account-deletion' : 'account-deletion-start'}
-      title={
-        verified
-          ? 'Подтвердить удаление аккаунта?'
-          : 'Вы уверены, что хотите удалить аккаунт?'
-      }
-    >
-      {verified ? (
-        <>
-          <p>
-            Мы завершим все прежние сеансы. В этом браузере вы сможете отменить
-            удаление или выйти.
-          </p>
-          <p>
-            Мы удалим аккаунт не раньше чем через сутки. Восстановить его после
-            удаления нельзя.
-          </p>
-        </>
-      ) : (
-        <>
-          <p>
-            Для безопасности мы попросим вас ещё раз войти с тем же Яндекс ID.
-            Так мы убедимся, что аккаунт удаляете именно вы.
-          </p>
-          <p>
-            После подтверждения мы завершим все прежние сеансы и отметим аккаунт
-            на удаление. У вас будут сутки, чтобы отменить удаление в личном
-            кабинете. Затем мы удалим аккаунт.
-          </p>
-        </>
-      )}
-      <form method="dialog" class="actions">
-        <button type="submit" class="ui-btn ui-btn-outline ui-btn-md">
-          Оставить аккаунт
-        </button>
-        <button
-          type="button"
-          class="ui-btn ui-btn-solid ui-btn-danger ui-btn-md"
-          data-deletion={verified ? 'confirm' : 'verify'}
-        >
-          {verified ? 'Подтвердить удаление' : 'Войти через Яндекс'}
-        </button>
-      </form>
-    </Dialog>
-  ))}
 </BaseLayout>
 
 <style>
@@ -217,17 +145,19 @@ const title = 'Личный кабинет';
     overflow-wrap: anywhere;
   }
 
-  [data-signed] {
+  .sections:has(nav:not([hidden])) {
+    --divider-gap: 1.5rem;
     display: grid;
     grid-template-columns: 14.5rem minmax(0, 42.5rem);
-    gap: clamp(1.875rem, 4vw, 3.75rem);
+    gap: var(--divider-gap);
   }
 
   nav {
     display: grid;
+    align-self: start;
     align-content: start;
     gap: 0.25rem;
-    padding-inline-end: 1.375rem;
+    padding-inline-end: var(--divider-gap);
     border-inline-end: 1px solid var(--color-border);
   }
 
@@ -259,12 +189,7 @@ const title = 'Личный кабинет';
     font-weight: 600;
   }
 
-  section {
-    padding-block: 0.4375rem 1rem;
-  }
-
   h2 + p,
-  h3 + p,
   p + p,
   .account-body button:not(.actions button) {
     margin-top: 1rem;
@@ -278,19 +203,8 @@ const title = 'Личный кабинет';
     padding: clamp(1rem, 3vw, 1.5rem);
   }
 
-  div.danger {
-    max-width: none;
-    margin-top: 2rem;
-    margin-inline-start: -1rem;
-    padding-inline-start: calc(1rem - var(--stripe-width));
-  }
-
-  .danger :is(h2, h3),
-  :global(dialog[id^='account-deletion'] > header h2) {
-    color: var(--color-danger-text);
-  }
-
   .danger h2 {
+    color: var(--color-danger-text);
     display: flex;
     align-items: center;
     gap: 0.625rem;
@@ -307,39 +221,14 @@ const title = 'Личный кабинет';
     margin-top: 1.5rem;
   }
 
-  form.actions {
-    justify-content: flex-end;
-  }
-
-  :global(dialog[id^='account-deletion']) {
-    inline-size: min(33rem, 100vw - 2rem);
-  }
-
   @media (width <= 32rem) {
     .actions button {
       width: 100%;
     }
   }
 
-  .identity {
-    display: flex;
-    gap: 1.25rem;
-    align-items: center;
-    margin-top: 1.25rem;
-  }
-
-  .identity strong {
-    font-size: 1.375rem;
-    font-weight: 600;
-    line-height: 1.25;
-  }
-
-  .identity .ui-muted {
-    font-size: 0.9375rem;
-  }
-
   @media (width <= 43.75rem) {
-    [data-signed] {
+    .sections:has(nav:not([hidden])) {
       display: block;
     }
 
@@ -365,15 +254,8 @@ const title = 'Личный кабинет';
 
     nav a[aria-current] {
       background: transparent;
+      font-weight: inherit;
       box-shadow: inset 0 -3px var(--color-primary);
-    }
-
-    .identity {
-      gap: 0.875rem;
-    }
-
-    .identity strong {
-      font-size: 1.1875rem;
     }
   }
 </style>

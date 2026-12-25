@@ -92,7 +92,7 @@ export const sitemapPathKey = (url: string): string => {
 export const shouldIncludeSitemapPage = (url: string): boolean => {
   const path = sitemapPathKey(url);
 
-  if (path === '/auth/callback/' || path === '/profile/') {
+  if (path === '/auth/callback/' || path.startsWith('/profile/')) {
     return false;
   }
 

@@ -98,12 +98,12 @@ it('отличает истёкший сеанс от сбоя связи', asyn
 });
 
 it('передаёт адрес возврата вместе с параметрами и разделом', async () => {
-  history.replaceState(null, '', '/profile/?next=1#security');
+  history.replaceState(null, '', '/profile/security/?next=1#fragment');
   const authorizationUrl = 'https://oauth.yandex.ru/authorize?state=test';
   request.mockResolvedValue(Response.json({ authorizationUrl }));
   await expect(login(signal)).resolves.toBe(authorizationUrl);
   expect(request).toHaveBeenCalledWith(
-    '/api/v1/auth/login?returnTo=%2Fprofile%2F%3Fnext%3D1%23security',
+    '/api/v1/auth/login?returnTo=%2Fprofile%2Fsecurity%2F%3Fnext%3D1%23fragment',
     expect.objectContaining({ method: 'POST', redirect: 'error' })
   );
 });

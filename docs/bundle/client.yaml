@@ -7,24 +7,18 @@
   apps/www/src/pages/815/regulation/bullshit/index.astro?astro&type=script&index=0&lang.ts: 1529
 AccountControls.js:
   apps/www/src/components/account/AccountControls.astro?astro&type=script&index=0&lang.ts: 0
-  apps/www/src/scripts/account/index.ts: 11522
-  apps/www/src/scripts/account/view.ts: 2501
+  apps/www/src/scripts/account/index.ts: 11724
+  apps/www/src/scripts/account/view.ts: 2010
 BaseLayout-script-1.js:
   apps/www/src/layouts/BaseLayout.astro?astro&type=script&index=1&lang.ts: 0
   apps/www/src/lib/home/status.ts: 1580
   apps/www/src/scripts/active-visit.ts: 3239
   apps/www/src/scripts/search-dialog-loader.ts: 176
-  apps/www/src/scripts/site-runtime.ts: 16231
+  apps/www/src/scripts/site-runtime.ts: 16322
 BaseLayout.js:
   apps/www/src/layouts/BaseLayout.astro?astro&type=script&index=0&lang.ts: 0
 ClientRouter.js:
-  astro:transitions/client: 0
-  node_modules/.pnpm/@astrojs+runtime@0.1.4/node_modules/@astrojs/runtime/dist/internal/server/render/server-islands-shared.js: 203
-  node_modules/.pnpm/@astrojs+runtime@0.1.4/node_modules/@astrojs/runtime/dist/internal/transitions/events.js: 3386
-  node_modules/.pnpm/@astrojs+runtime@0.1.4/node_modules/@astrojs/runtime/dist/internal/transitions/swap-functions.js: 5900
   node_modules/.pnpm/astro@7.5.1_@types+node@26.5.0_esbuild@0.28.2_tsx@4.23.16_yaml@2.9.1/node_modules/astro/components/ClientRouter.astro?astro&type=script&index=0&lang.ts: 2801
-  node_modules/.pnpm/astro@7.5.1_@types+node@26.5.0_esbuild@0.28.2_tsx@4.23.16_yaml@2.9.1/node_modules/astro/dist/transitions/router.js: 15065
-  node_modules/.pnpm/astro@7.5.1_@types+node@26.5.0_esbuild@0.28.2_tsx@4.23.16_yaml@2.9.1/node_modules/astro/dist/virtual-modules/transitions-router.js: 0
 CommonSpacesTable.js:
   apps/www/src/compare/components/CommonSpacesTable.svelte: 1663
 ComparisonTable.js:
@@ -118,8 +112,17 @@ TelegramWidgetScript.js:
   apps/www/src/components/site/TelegramWidgetScript.astro?astro&type=script&index=0&lang.ts: 0
   apps/www/src/scripts/telegram-embeds.ts: 1099
 account-api.js:
-  apps/www/src/scripts/account/api.ts: 3240
+  apps/www/src/scripts/account/api.ts: 3207
   apps/www/src/scripts/account/cache.ts: 667
+astro-adapter-config.js:
+  virtual:astro:adapter-config/client: 72
+astro-transitions.js:
+  astro:transitions/client: 0
+  node_modules/.pnpm/@astrojs+runtime@0.1.4/node_modules/@astrojs/runtime/dist/internal/server/render/server-islands-shared.js: 203
+  node_modules/.pnpm/@astrojs+runtime@0.1.4/node_modules/@astrojs/runtime/dist/internal/transitions/events.js: 3386
+  node_modules/.pnpm/@astrojs+runtime@0.1.4/node_modules/@astrojs/runtime/dist/internal/transitions/swap-functions.js: 5900
+  node_modules/.pnpm/astro@7.5.1_@types+node@26.5.0_esbuild@0.28.2_tsx@4.23.16_yaml@2.9.1/node_modules/astro/dist/transitions/router.js: 15059
+  node_modules/.pnpm/astro@7.5.1_@types+node@26.5.0_esbuild@0.28.2_tsx@4.23.16_yaml@2.9.1/node_modules/astro/dist/virtual-modules/transitions-router.js: 0
 async.js:
   node_modules/.pnpm/svelte@5.61.1/node_modules/svelte/src/internal/disclose-version.js: 203
   node_modules/.pnpm/svelte@5.61.1/node_modules/svelte/src/internal/flags/async.js: 116
@@ -227,12 +230,12 @@ opening-hours.js:
   apps/www/src/lib/places/opening-hours.ts: 1766
 ownership.js:
   apps/www/src/scripts/account/ownership/dom.ts: 585
-  apps/www/src/scripts/account/ownership/forms.ts: 5166
+  apps/www/src/scripts/account/ownership/forms.ts: 5175
   apps/www/src/scripts/account/ownership/index.ts: 2940
   apps/www/src/scripts/account/ownership/parcel-suggestions.ts: 3783
   apps/www/src/scripts/account/ownership/parcel.ts: 7466
   apps/www/src/scripts/account/ownership/requests.ts: 7221
-  apps/www/src/scripts/account/ownership/view.css?inline: 8970
+  apps/www/src/scripts/account/ownership/view.css?inline: 8913
   apps/www/src/scripts/account/ownership/view.ts: 629
   packages/api-contracts/src/ownership.ts: 1924
 page.js:
@@ -257,7 +260,6 @@ plural.js:
   packages/format/src/plural.ts: 410
 prefetch.js:
   node_modules/.pnpm/astro@7.5.1_@types+node@26.5.0_esbuild@0.28.2_tsx@4.23.16_yaml@2.9.1/node_modules/astro/dist/prefetch/index.js: 5016
-  virtual:astro:adapter-config/client: 72
 preload-helper.js:
   vite/preload-helper.js: 3755
 responses.js:

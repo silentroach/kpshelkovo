@@ -317,10 +317,6 @@
   }
 
   @media (width < 30rem) {
-    .ownership-forms .ownership-header {
-      flex-direction: column;
-    }
-
     .ownership form > .ownership-actions {
       margin-block-start: 0.5rem;
     }

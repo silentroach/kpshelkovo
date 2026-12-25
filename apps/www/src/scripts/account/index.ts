@@ -1,6 +1,8 @@
+import { navigate } from 'astro:transitions/client';
+
 import { Changed, Expired, expire, forget, marker } from './session';
 import type { Account, AccountState } from './types';
-import { renderAvatar, renderIdentity, selectSection, show, showDialog } from './view';
+import { renderAvatar, renderIdentity, show, showDialog } from './view';
 
 const unavailable = 'Личный кабинет временно недоступен.';
 const changed = 'Не удалось проверить сеанс. Обновите страницу.';
@@ -20,6 +22,9 @@ function render(
   context.notice = notice;
   renderIdentity(data, data?.email);
   show('[data-loading]', state === 'loading');
+  if (state !== 'loading') {
+    show('[data-account-nav]', !!data && !data.pending);
+  }
   show('[data-signed]', !!data && !data.pending);
   show('[data-pending]', !!data?.pending);
   show('[data-unsigned]', state === 'guest' || state === 'expired');
@@ -70,7 +75,7 @@ function handleError(state: AccountState, error: unknown, onFailure: () => void)
 
 function syncOwnership(state: AccountState) {
   const token = state.account?.csrfToken;
-  if (state.signal.aborted || !token || state.account?.pending || location.hash !== '#parcels') {
+  if (state.signal.aborted || !token || state.account?.pending) {
     state.ownership?.abort();
     state.ownership = undefined;
     return;
@@ -157,7 +162,11 @@ function readAccount(state: AccountState, button?: HTMLButtonElement) {
       const data = await api.readAccount(state.profile, state.signal, state.expected);
       if (!state.signal.aborted) {
         render(state, 'signed', data);
-        if (state.profile && !data.pending) {
+        if (
+          !data.pending &&
+          location.pathname === '/profile/security/' &&
+          document.getElementById('account-deletion')
+        ) {
           const grant = api.takeGrant();
           if (grant === 'retry') {
             showDialog('account-notice', undefined, retryVerification);
@@ -257,14 +266,18 @@ function deletion(state: AccountState, button: HTMLButtonElement) {
         throw new Changed();
       }
       render(state, 'loading');
+      if (action === 'cancel' && location.pathname !== '/profile/') {
+        // Новая страница сама проверит восстановленную сессию.
+        await navigate('/profile/', { history: 'replace' });
+        if (location.pathname === '/profile/' && document.activeElement === document.body) {
+          document.querySelector<HTMLElement>('#account-page h1')?.focus();
+        }
+        return;
+      }
       const data = await api.readAccount(true, state.signal, state.expected);
       state.signal.throwIfAborted();
       if (!!data.pending !== (action === 'confirm')) {
         throw new Changed();
-      }
-      if (action === 'cancel') {
-        history.replaceState(history.state, '', '/profile/');
-        selectSection();
       }
       render(state, 'signed', data);
       document
@@ -375,14 +388,6 @@ function bindActions(state: AccountState) {
       },
       { signal }
     );
-    const navigate = () => {
-      selectSection();
-      syncOwnership(state);
-    };
-    navigate();
-    // При переходе к якорю ClientRouter отправляет popstate без hashchange.
-    window.addEventListener('popstate', navigate, { signal });
-    window.addEventListener('hashchange', navigate, { signal });
   }
 }
 
@@ -444,7 +449,13 @@ function stop() {
   dispose?.();
   dispose = undefined;
 }
-document.addEventListener('astro:before-swap', stop);
+document.addEventListener('astro:before-swap', (event) => {
+  // Между разделами оставляем только меню. Данные ждут новой проверки сессии.
+  if (document.querySelector('[data-account-nav]:not([hidden])')) {
+    show('[data-account-nav]', true, event.newDocument);
+  }
+  stop();
+});
 document.addEventListener('astro:after-swap', start);
 document.addEventListener('astro:page-load', start);
 window.addEventListener('pagehide', stop);

@@ -20,7 +20,7 @@ afterEach(() => {
 });
 
 it('возвращает на свой сайт с параметрами и якорем', async () => {
-  const redirectUrl = `${origin}/profile/?next=1#security`;
+  const redirectUrl = `${origin}/profile/security/?next=1#fragment`;
   await callback({ redirectUrl });
   await vi.waitFor(() => expect(replace).toHaveBeenCalledWith(redirectUrl));
   expect(request).toHaveBeenCalledWith(

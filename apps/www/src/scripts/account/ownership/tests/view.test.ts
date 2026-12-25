@@ -545,6 +545,7 @@ it('сохраняет ввод при смене формы и не даёт в
   link.focus();
   link.click();
   expect(document.activeElement).toBe(link);
+  expect(link.pathname).toBe('/profile/parcels/');
   expect(inputs()).toHaveLength(0);
   const first = activeForm().querySelector('select')!;
   expect(Array.from(first.options, (option) => option.text).slice(1)).toEqual([

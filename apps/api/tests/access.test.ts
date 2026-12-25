@@ -63,12 +63,18 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')(
       const attempt = await verify(cookie);
       vi.mocked(b.yandex.exchange).mockResolvedValueOnce({ yandexId: other });
       const result = await b.callback(attempt);
-      expect(callbackResponseSchema.parse(await result.json()).deletion).toBe('retry');
+      expect(callbackResponseSchema.parse(await result.json())).toEqual({
+        redirectUrl: `${origin}/profile/security/`,
+        deletion: 'retry'
+      });
       expect(jar(result)).toBe('');
       expect((await b.callback(attempt)).status).toBe(400);
       expect(await redirectUrl(await login(other, '/news/'))).toBe(`${origin}/profile/`);
       const cancelled = await b.callback(await verify(cookie), { error: 'access_denied' });
-      expect(callbackResponseSchema.parse(await cancelled.json()).deletion).toBe('retry');
+      expect(callbackResponseSchema.parse(await cancelled.json())).toEqual({
+        redirectUrl: `${origin}/profile/security/`,
+        deletion: 'retry'
+      });
       const switched = await verify(cookie);
       expect(
         (
@@ -98,7 +104,7 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')(
       if (!deletion || deletion === 'retry') {
         throw new Error('Проверка не прошла');
       }
-      expect(target).toBe(`${origin}/profile/#security`);
+      expect(target).toBe(`${origin}/profile/security/`);
       expect((await b.confirm(second, await token(second), deletion)).status).toBe(400);
       expect((await b.confirm(cookie, csrf, 'a'.repeat(43))).status).toBe(400);
       expect((await a.confirm(cookie, '', deletion)).status).toBe(403);

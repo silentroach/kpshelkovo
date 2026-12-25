@@ -16,6 +16,8 @@ import { SessionsService } from '../sessions/sessions.service.ts';
 import { YandexService } from '../yandex/yandex.service.ts';
 import type { Access, Authorization, Confirmation } from './auth.types.ts';
 
+const securityPath = '/profile/security/';
+
 const deletionBinding = ({ sid, account }: Access): string =>
   createHash('sha256')
     .update(JSON.stringify([sid, account.id, account.version]))
@@ -84,7 +86,7 @@ export class AuthService {
     if (access.account.deletionRequestedAt) {
       throw new ForbiddenException();
     }
-    return this.authorize(`${this.config.origin}/profile/#security`, deletionBinding(access));
+    return this.authorize(`${this.config.origin}${securityPath}`, deletionBinding(access));
   }
 
   private async authorize(returnTo: string, deletion?: string): Promise<Authorization> {
@@ -116,7 +118,7 @@ export class AuthService {
         attempt.deletion,
         previousSid
       );
-      return { redirectUrl: `${this.config.origin}/profile/#security`, deletion };
+      return { redirectUrl: `${this.config.origin}${securityPath}`, deletion };
     }
     if (!input.code || input.error !== undefined) {
       throw new BadRequestException();
