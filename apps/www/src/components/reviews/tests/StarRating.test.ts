@@ -13,7 +13,7 @@ describe('StarRating defaults', () => {
     async (rating) => {
       const container = await createAstroContainer();
       const html = await container.renderToString(StarRating, {
-        props: { rating, label: `Оценка ${rating} из 5` }
+        props: { rating }
       });
       const document = new Window().document;
       document.body.innerHTML = html;
