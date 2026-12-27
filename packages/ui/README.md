@@ -1,12 +1,16 @@
 # `@shelkovo/ui`
 
+Запустите `pnpm storybook` из корня репозитория и откройте [документацию StarRating](http://localhost:6006/?path=/docs/starrating--docs). В Controls можно менять оценку и переключаться между [обычным](http://localhost:6006/?path=/story/starrating--standard) и [компактным](http://localhost:6006/?path=/story/starrating--compact) оформлением. Ссылку на историю можно отправить коллеге, который запустил каталог у себя.
+
+Для снимка откройте пример в новой вкладке кнопкой на панели истории или перейдите [сразу к рейтингу без панелей](http://localhost:6006/iframe.html?id=starrating--standard&viewMode=story&singleStory=true). Сделайте снимок средствами браузера.
+
 Компоненты пакета владеют своим scoped CSS. Host-приложение передает им только используемые semantic custom properties:
 
 - `Breadcrumbs.astro`: `--color-primary`, `--color-primary-hover`, `--color-text`, `--color-text-muted`;
 - `LinkWithIcon.astro`: `--color-primary`, `--color-primary-hover`, `--color-telegram`;
 - `NotFoundView.astro`: `--font-body`, `--font-heading`; без этих ролей использует системные generic fallback `system-ui` и `serif`;
 - `SiteFooter.astro`: `--color-border`, `--color-primary-hover`, `--color-text`, `--color-text-muted`, `--font-body`, `--page-max`, `--page-padding`;
-- `StarRating.astro`: `--color-border-strong`, `--color-star`. Локальные opt-in свойства: `--star-rating-size` (ширина и высота звезды, по умолчанию `1.25rem`), `--star-rating-gap` (промежуток, `0.125rem`), `--star-rating-fill` (цвет заполненных звёзд, `var(--color-star)`). Пустые звёзды сохраняют `--color-border-strong`; доступное имя задаёт обязательный `label`.
+- `StarRating.astro` принимает целую оценку `rating` от 1 до 5 и сам задаёт доступное имя, например «Оценка 3 из 5». По умолчанию звёзды имеют размер `1.25rem` и цвет заполнения `--color-star`. `<StarRating rating={4} compact />` показывает звёзды размером `0.875rem` с приглушённым заполнением. В обоих вариантах цвет пустых звёзд задаёт `--color-border-strong`, между звёздами всегда 2 px. Для позиционирования можно передать `class`.
 
 `Breadcrumbs.astro` сохраняет один SSR-список и полную microdata. До `64rem` показывает только родителей между главной и текущей страницей; пустой путь скрывает вместе с `nav`. До `40rem` родители размещаются вертикально, от `40rem` до `64rem` — горизонтально с естественным переносом, от `64rem` видна полная цепочка. Стабильный класс корневого элемента — `breadcrumbs`, пустого сокращённого пути — `breadcrumbs--desktop-only`. Хост отвечает за мобильный фон, полноширинную геометрию и отсутствие пустых внешних обёрток до `64rem`; `--color-breadcrumb-surface` принадлежит оформлению хоста и не читается компонентом. Мобильные ссылки используют `--color-text-muted`, при наведении и видимом фокусе — `--color-primary`; средний режим сохраняет цвета и оформление горизонтального вида, включая светлые ссылки над обложкой новости.
 

@@ -8,6 +8,7 @@
     "dev": "turbo run dev",
     "dev:full": "node scripts/dev-full.mjs",
     "start": "pnpm dev",
+    "storybook": "pnpm --filter @shelkovo/storybook storybook",
     "build": "turbo run build",
     "bundle:analyze": "pnpm --filter @shelkovo/www bundle:analyze",
     "search:prepare": "pnpm --filter @shelkovo/www search:prepare",

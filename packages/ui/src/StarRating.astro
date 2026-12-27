@@ -3,12 +3,12 @@ import StarIcon from './icons/system/Star.astro';
 
 interface Props {
   readonly rating: number;
-  readonly label: string;
+  readonly compact?: boolean;
   readonly class?: string;
 }
 
 const STAR_COUNT = 5;
-const { rating, label, class: className }: Props = Astro.props;
+const { rating, compact = false, class: className }: Props = Astro.props;
 
 if (!Number.isInteger(rating) || rating < 1 || rating > STAR_COUNT) {
   throw new RangeError(
@@ -19,7 +19,12 @@ if (!Number.isInteger(rating) || rating < 1 || rating > STAR_COUNT) {
 const stars = Array.from({ length: STAR_COUNT }, (_, index) => index < rating);
 ---
 
-<span class:list={['star-rating', className]} role="img" aria-label={label}>
+<span
+  class:list={['star-rating', className]}
+  data-compact={compact || undefined}
+  role="img"
+  aria-label={`Оценка ${rating} из ${STAR_COUNT}`}
+>
   {stars.map((filled) => (
     <StarIcon class={filled ? 'star-rating__star--filled' : undefined} />
   ))}
@@ -29,17 +34,26 @@ const stars = Array.from({ length: STAR_COUNT }, (_, index) => index < rating);
   .star-rating {
     display: inline-flex;
     align-items: center;
-    gap: var(--star-rating-gap, 0.125rem);
+    gap: 2px;
   }
 
   .star-rating > :global(svg) {
-    width: var(--star-rating-size, 1.25rem);
-    height: var(--star-rating-size, 1.25rem);
+    width: 1.25rem;
+    height: 1.25rem;
     color: var(--color-border-strong);
   }
 
   .star-rating > :global(.star-rating__star--filled) {
-    color: var(--star-rating-fill, var(--color-star));
+    color: var(--color-star);
     fill: currentColor;
+  }
+
+  .star-rating[data-compact] > :global(svg) {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  .star-rating[data-compact] > :global(.star-rating__star--filled) {
+    color: oklch(58% 0.065 84);
   }
 </style>

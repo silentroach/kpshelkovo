@@ -37,6 +37,9 @@ pnpm agents:setup
 # основной сайт на :4321 и media app на :4322
 pnpm dev
 
+# локальный каталог компонентов на :6006
+pnpm storybook
+
 # проверки
 pnpm lint
 pnpm typecheck

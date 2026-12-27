@@ -52,10 +52,7 @@ const ratedAspects = sortReviewAspects(review.aspects).filter(
               {formatReviewAspectLabel(aspect.type)}
             </span>
             <div class="review-card__rating">
-              <StarRating
-                rating={aspect.rating}
-                label={`Оценка ${aspect.rating} из 5`}
-              />
+              <StarRating rating={aspect.rating} compact />
             </div>
           </li>
         ))}
@@ -101,9 +98,6 @@ const ratedAspects = sortReviewAspects(review.aspects).filter(
     max-width: 28rem;
     column-gap: 0.75rem;
     row-gap: 0.75rem;
-    --star-rating-size: 0.875rem;
-    --star-rating-gap: 0.0625rem;
-    --star-rating-fill: oklch(58% 0.065 84);
   }
 
   .review-card__aspect {
