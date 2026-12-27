@@ -40,12 +40,16 @@ const stars = Array.from({ length: STAR_COUNT }, (_, index) => index < rating);
   .star-rating > :global(svg) {
     width: 1.25rem;
     height: 1.25rem;
-    color: var(--color-border-strong);
+    color: var(--ui-star-rating-stroke-empty, oklch(62.72% 0.023 140.9));
   }
 
   .star-rating > :global(.star-rating__star--filled) {
-    color: var(--color-star);
+    color: var(--ui-star-rating-fill, oklch(69% 0.12 84));
     fill: currentColor;
+  }
+
+  .star-rating[data-compact] {
+    gap: 1px;
   }
 
   .star-rating[data-compact] > :global(svg) {
@@ -54,6 +58,6 @@ const stars = Array.from({ length: STAR_COUNT }, (_, index) => index < rating);
   }
 
   .star-rating[data-compact] > :global(.star-rating__star--filled) {
-    color: oklch(58% 0.065 84);
+    color: var(--ui-star-rating-fill-compact, oklch(58% 0.065 84));
   }
 </style>

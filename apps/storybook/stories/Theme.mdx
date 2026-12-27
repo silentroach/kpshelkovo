@@ -1,0 +1,41 @@
+import { Meta, Story } from '@storybook/addon-docs/blocks';
+import * as Rating from './StarRating.stories.js';
+
+<Meta title="Theme" />
+
+# Цвета StarRating
+
+[StarRating](?path=/docs/starrating--docs) работает сразу после импорта. Во втором примере приложение меняет цвет заполненных звёзд и контур пустых.
+
+<div style={{ display: 'flex', gap: '1rem 3rem', flexWrap: 'wrap', marginBottom: '2rem' }}>
+  <div>
+    **По умолчанию**
+    <Story of={Rating.Playground} />
+  </div>
+  <div
+    style={{
+      '--ui-star-rating-fill': '#1264b2',
+      '--ui-star-rating-fill-compact': '#46658a',
+      '--ui-star-rating-stroke-empty': '#768aa3'
+    }}
+  >
+    **С цветами приложения**
+    <Story of={Rating.Playground} />
+  </div>
+</div>
+
+## Как поменять цвета
+
+Для всех рейтингов задайте переменные в `:root`. Для отдельной карточки задайте их на её контейнере. Можно изменить только один цвет, остальные останутся прежними.
+
+```css
+:root {
+  --ui-star-rating-fill: #1264b2;
+  --ui-star-rating-fill-compact: #46658a;
+  --ui-star-rating-stroke-empty: #768aa3;
+}
+```
+
+- `--ui-star-rating-fill` задаёт цвет заполненных звёзд в обычном варианте.
+- `--ui-star-rating-fill-compact` задаёт цвет заполненных звёзд в компактном варианте.
+- `--ui-star-rating-stroke-empty` задаёт контур пустых звёзд в обоих вариантах.

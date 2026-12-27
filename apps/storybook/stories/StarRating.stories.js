@@ -1,17 +1,4 @@
-import StarRating from './StarRating.astro';
-
-const example = (usage) => `---
 import StarRating from '@shelkovo/ui/StarRating.astro';
----
-<div class="rating">
-  ${usage}
-</div>
-<style>
-  .rating {
-    --color-star: oklch(69% 0.12 84);
-    --color-border-strong: oklch(62.72% 0.023 140.9);
-  }
-</style>`;
 
 export default {
   title: 'StarRating',
@@ -23,15 +10,18 @@ export default {
       story: { height: 'auto' },
       description: {
         component:
-          'Показывает оценку от 1 до 5. Собственных событий нет. Между звёздами всегда 2 px. Тема задаёт цвет пустых звёзд через `--color-border-strong` и цвет заполненных в обычном варианте через `--color-star`.'
+          'Показывает оценку от 1 до 5. Собственных событий нет. Цвета уже заданы в компоненте. [Как их изменить](?path=/docs/theme--docs).'
       },
       source: {
         language: 'html',
-        code: example('<StarRating rating={2} />')
+        code: `---
+import StarRating from '@shelkovo/ui/StarRating.astro';
+---
+<StarRating rating={2} />`
       }
     }
   },
-  args: { rating: 3, compact: false },
+  args: { rating: 2, compact: false },
   argTypes: {
     rating: {
       type: { name: 'number', required: true },
@@ -43,7 +33,8 @@ export default {
     compact: {
       type: 'boolean',
       control: 'boolean',
-      description: 'Уменьшает звёзды с 1.25rem до 0.875rem и приглушает цвет заполнения.',
+      description:
+        'Уменьшает звёзды с 1.25rem до 0.875rem, сокращает промежуток с 2 до 1 px и приглушает заливку.',
       table: { category: 'Свойства', defaultValue: { summary: 'false' } }
     },
     class: {
@@ -55,9 +46,4 @@ export default {
   }
 };
 
-export const Standard = { name: 'Обычный', args: { rating: 2 } };
-export const Compact = {
-  name: 'Компактный',
-  args: { compact: true },
-  parameters: { docs: { source: { code: example('<StarRating rating={3} compact />') } } }
-};
+export const Playground = {};

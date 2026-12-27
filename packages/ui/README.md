@@ -1,8 +1,8 @@
 # `@shelkovo/ui`
 
-Запустите `pnpm storybook` из корня репозитория и откройте [документацию StarRating](http://localhost:6006/?path=/docs/starrating--docs). В Controls можно менять оценку и переключаться между [обычным](http://localhost:6006/?path=/story/starrating--standard) и [компактным](http://localhost:6006/?path=/story/starrating--compact) оформлением. Ссылку на историю можно отправить коллеге, который запустил каталог у себя.
+Запустите `pnpm storybook` из корня репозитория. В [Docs](http://localhost:6006/?path=/docs/starrating--docs) есть описание `StarRating` и пример подключения. В [Playground](http://localhost:6006/?path=/story/starrating--playground) можно открыть тот же пример отдельно. На обеих страницах меняйте оценку ползунком `rating` и включайте компактный вариант переключателем `compact`.
 
-Для снимка откройте пример в новой вкладке кнопкой на панели истории или перейдите [сразу к рейтингу без панелей](http://localhost:6006/iframe.html?id=starrating--standard&viewMode=story&singleStory=true). Сделайте снимок средствами браузера.
+Для снимка откройте пример в новой вкладке кнопкой над звёздами или перейдите [сразу к рейтингу без панелей](http://localhost:6006/iframe.html?id=starrating--playground&viewMode=story&singleStory=true). Сделайте снимок средствами браузера.
 
 Компоненты пакета владеют своим scoped CSS. Host-приложение передает им только используемые semantic custom properties:
 
@@ -10,7 +10,7 @@
 - `LinkWithIcon.astro`: `--color-primary`, `--color-primary-hover`, `--color-telegram`;
 - `NotFoundView.astro`: `--font-body`, `--font-heading`; без этих ролей использует системные generic fallback `system-ui` и `serif`;
 - `SiteFooter.astro`: `--color-border`, `--color-primary-hover`, `--color-text`, `--color-text-muted`, `--font-body`, `--page-max`, `--page-padding`;
-- `StarRating.astro` принимает целую оценку `rating` от 1 до 5 и сам задаёт доступное имя, например «Оценка 3 из 5». По умолчанию звёзды имеют размер `1.25rem` и цвет заполнения `--color-star`. `<StarRating rating={4} compact />` показывает звёзды размером `0.875rem` с приглушённым заполнением. В обоих вариантах цвет пустых звёзд задаёт `--color-border-strong`, между звёздами всегда 2 px. Для позиционирования можно передать `class`.
+- `StarRating.astro` принимает целую оценку `rating` от 1 до 5 и сам задаёт доступное имя, например «Оценка 3 из 5». Для компактного варианта передайте `compact`, для позиционирования — `class`. Компонент работает без темы. Приложение может [изменить цвета](http://localhost:6006/?path=/docs/theme--docs) через `--ui-star-rating-fill`, `--ui-star-rating-fill-compact` и `--ui-star-rating-stroke-empty`.
 
 `Breadcrumbs.astro` сохраняет один SSR-список и полную microdata. До `64rem` показывает только родителей между главной и текущей страницей; пустой путь скрывает вместе с `nav`. До `40rem` родители размещаются вертикально, от `40rem` до `64rem` — горизонтально с естественным переносом, от `64rem` видна полная цепочка. Стабильный класс корневого элемента — `breadcrumbs`, пустого сокращённого пути — `breadcrumbs--desktop-only`. Хост отвечает за мобильный фон, полноширинную геометрию и отсутствие пустых внешних обёрток до `64rem`; `--color-breadcrumb-surface` принадлежит оформлению хоста и не читается компонентом. Мобильные ссылки используют `--color-text-muted`, при наведении и видимом фокусе — `--color-primary`; средний режим сохраняет цвета и оформление горизонтального вида, включая светлые ссылки над обложкой новости.
 
