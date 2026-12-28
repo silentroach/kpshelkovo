@@ -54,6 +54,10 @@
       --site-sticky-offset: 3.5625rem;
     }
 
+    .site-has-header main :where(:focus-visible:not(dialog *)) {
+      scroll-margin-block-start: calc(var(--site-sticky-offset) + 0.5rem);
+    }
+
     .ui-root-site.site-has-header .ui-page-header {
       padding-top: 1rem;
     }

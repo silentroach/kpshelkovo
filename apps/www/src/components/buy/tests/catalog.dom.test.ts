@@ -88,6 +88,69 @@ it('returns focus to the same offer and keeps independent selections from both s
   expect(location.search).toBe('?p=SHR-A2');
 });
 
+function pointerClick(pointerType: string, detail: number, isTrusted: boolean) {
+  const click = new PointerEvent('click', { bubbles: true, pointerType, detail });
+  Object.defineProperty(click, 'isTrusted', { value: isTrusted });
+  return click;
+}
+
+it('focuses the filter title only for the original pointer activation', async () => {
+  const view = phoneCatalog();
+  const edit = await view.findByRole('button', { name: 'Фильтры' });
+  await fireEvent(edit, pointerClick('touch', 1, true));
+  const dialog = view.getByRole('dialog');
+  expect(dialog.querySelector('h2[autofocus][tabindex="-1"]')).toBeTruthy();
+  history.back();
+  await waitFor(() => expect(document.activeElement).toBe(edit));
+  history.forward();
+  expect((await view.findByRole('dialog')).querySelector('[autofocus]')).toBeNull();
+  history.back();
+  await waitFor(() => expect(view.queryByRole('dialog')).toBeNull());
+  await fireEvent.click(edit, { detail: 1 });
+  expect(view.getByRole('dialog').querySelector('[autofocus]')).toBeNull();
+});
+
+async function openOffer(pointerType: string, detail: number, isTrusted: boolean) {
+  vi.stubGlobal('fetch', async () => new Response('', { status: 404 }));
+  const view = phoneCatalog();
+  const row = await view.findByRole('button', { name: 'Участок A2, Ривер' });
+  await fireEvent(row, pointerClick(pointerType, detail, isTrusted));
+  // Дожидаемся ответа на асинхронную загрузку до восстановления fetch.
+  await view.findByRole('alert');
+  return { view, row, dialog: view.getByRole('dialog') };
+}
+
+it.each([
+  { pointerType: 'touch', detail: 1, isTrusted: true, title: true },
+  { pointerType: 'mouse', detail: 1, isTrusted: true, title: true },
+  { pointerType: 'pen', detail: 1, isTrusted: true, title: true },
+  { pointerType: '', detail: 0, isTrusted: true, title: false },
+  { pointerType: '', detail: 1, isTrusted: true, title: false },
+  { pointerType: 'mouse', detail: 0, isTrusted: true, title: false },
+  { pointerType: 'touch', detail: 1, isTrusted: false, title: false }
+])('chooses the initial detail focus for %o', async ({ pointerType, detail, isTrusted, title }) => {
+  const { view, dialog } = await openOffer(pointerType, detail, isTrusted);
+  // В happy-dom showModal() только открывает диалог, фокус выбирает сам браузер.
+  const first = dialog.querySelector('[autofocus], button');
+  expect(first).toBe(
+    title ? dialog.querySelector('h2') : view.getByRole('button', { name: 'Назад к списку' })
+  );
+  if (title) {
+    expect(first?.getAttribute('tabindex')).toBe('-1');
+  }
+});
+
+it('returns focus on cancel and does not carry pointer autofocus into history navigation', async () => {
+  const { view, row, dialog } = await openOffer('touch', 1, true);
+  dialog.querySelector<HTMLElement>('h2[autofocus]')?.focus();
+  await fireEvent(dialog, new Event('cancel', { cancelable: true }));
+  await waitFor(() => expect(view.queryByRole('dialog')).toBeNull());
+  expect(document.activeElement).toBe(row);
+  history.forward();
+  await view.findByRole('alert');
+  expect(view.getByRole('dialog').querySelector('[autofocus]')).toBeNull();
+});
+
 it('returns from mobile comparison by browser history and the back button', async () => {
   localStorage.setItem('buy.compared', 'SHR-A1,SHR-A2');
   const view = phoneCatalog('?sort=-area');

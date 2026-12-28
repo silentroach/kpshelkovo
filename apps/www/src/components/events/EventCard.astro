@@ -118,7 +118,7 @@ const { event } = Astro.props;
     min-width: 0;
     align-self: start;
   }
-  .event-detail :global(a:focus-visible) {
+  .event-detail :global(a:focus-visible:not(.heading-action)) {
     outline: 2px solid var(--color-accent-text);
     outline-offset: 3px;
   }

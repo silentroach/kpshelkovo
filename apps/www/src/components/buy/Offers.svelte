@@ -29,7 +29,7 @@
     readonly compared: readonly string[];
     readonly onfavorite: (code: string) => void;
     readonly oncompare: (code: string) => void;
-    readonly onopen?: (row: BuySummary) => void;
+    readonly onopen?: (row: BuySummary, event: MouseEvent) => void;
     readonly onsimilar: (row: BuySummary) => void;
   } = $props();
 
@@ -114,7 +114,9 @@
                 aria-label={`Участок ${label}, ${partName(parcel.part)}`}
                 aria-expanded={onopen ? undefined : open}
                 aria-haspopup={onopen ? 'dialog' : undefined}
-                onclick={() => (onopen ? onopen(row) : (expanded = open ? undefined : code))}
+                onclick={(event) =>
+                  onopen ? onopen(row, event) : (expanded = open ? undefined : code)
+                }
               >
                 {label}
               </button>

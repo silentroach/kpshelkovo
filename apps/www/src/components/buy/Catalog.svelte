@@ -27,6 +27,7 @@
   let phone = $state(false);
   let navigation: ReturnType<typeof catalogHistory>;
   let detail = $state.raw<BuySummary>();
+  let focusScreenTitle = false;
   let draft = $state<typeof filters>();
   let apply = false;
   let screen = $state<HTMLDialogElement>();
@@ -116,14 +117,23 @@
     };
   });
 
-  function openDetail(row: BuySummary) {
+  const isPointerActivation = (event?: MouseEvent) =>
+    typeof PointerEvent !== 'undefined' &&
+    event instanceof PointerEvent &&
+    event.isTrusted &&
+    event.detail > 0 &&
+    ['touch', 'mouse', 'pen'].includes(event.pointerType);
+
+  function openDetail(row: BuySummary, event?: MouseEvent) {
     navigation.open(onlyFavorites, { code: row.parcel.code, index: result.rows.indexOf(row) });
+    focusScreenTitle = isPointerActivation(event);
     detailScroll = 0;
     detail = row;
   }
 
-  function edit() {
+  function edit(event: MouseEvent) {
     navigation.open(onlyFavorites, 'filters');
+    focusScreenTitle = isPointerActivation(event);
     draft = $state.snapshot(filters);
   }
 
@@ -355,6 +365,12 @@
       bind:this={screen}
       aria-labelledby="buy-screen-title"
       {@attach (node) => {
+        if (focusScreenTitle) {
+          focusScreenTitle = false;
+          const title = node.querySelector('#buy-screen-title');
+          title?.setAttribute('tabindex', '-1');
+          title?.setAttribute('autofocus', '');
+        }
         node.showModal();
         return () => node.close();
       }}
@@ -364,6 +380,9 @@
       }}
     >
       <header>
+        <h2 id="buy-screen-title">
+          {detail ? `${numberLabel(detail)} · ${partName(detail.parcel.part)}` : 'Фильтры'}
+        </h2>
         <button class="back" aria-label="Назад к списку" onclick={closeScreen}>
           <svg
             viewBox="0 0 24 24"
@@ -376,9 +395,6 @@
             <path d="m16 4-8 8 8 8" />
           </svg>
         </button>
-        <h2 id="buy-screen-title">
-          {detail ? `${numberLabel(detail)} · ${partName(detail.parcel.part)}` : 'Фильтры'}
-        </h2>
         {#if detail}
           <div class="switches">
             <SelectionButtons
@@ -480,6 +496,10 @@
     color: var(--color-text);
     background: var(--color-bg);
   }
+  .screen:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -3px;
+  }
   .screen header {
     display: grid;
     grid-template-columns: 1fr minmax(0, auto) 1fr;
@@ -497,6 +517,12 @@
     overflow-wrap: anywhere;
     max-width: calc(100vw - 12rem);
   }
+  #buy-screen-title:focus-visible {
+    outline: none;
+    text-decoration: underline 2px var(--color-primary);
+    text-underline-offset: 0.2em;
+    text-decoration-skip-ink: none;
+  }
   .switches,
   .cost {
     display: flex;
@@ -507,12 +533,29 @@
     justify-self: end;
   }
   .back {
+    order: -1;
     width: 2.75rem;
     height: 2.75rem;
     display: grid;
     place-items: center;
     color: var(--color-primary);
     cursor: pointer;
+  }
+  .back:focus-visible:has(> svg) {
+    outline: none;
+  }
+  .back:focus-visible > svg {
+    border-radius: 50%;
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  @media (forced-colors: active) {
+    #buy-screen-title:focus-visible {
+      text-decoration-color: CanvasText;
+    }
+    .back:focus-visible > svg {
+      outline-color: ButtonText;
+    }
   }
   .overview {
     padding: 0.625rem 1rem 0;

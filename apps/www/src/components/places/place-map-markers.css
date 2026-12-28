@@ -103,20 +103,29 @@
   user-select: none;
 }
 
-.place-map-marker:is(:hover, :focus-visible) {
-  outline: none;
-}
-
 .place-map-marker:is(:hover, :focus-visible) .place-map-marker-point,
 .place-map-marker:is(:hover, :focus-visible) .place-map-marker-graphic {
   transform: scale(1.16);
 }
 
 .place-map-marker:focus-visible {
+  outline: 0.1875rem solid var(--color-focus);
+  outline-offset: 0.125rem;
+  box-shadow: 0 0 0 0.4375rem var(--color-surface);
+}
+
+/* Контур фокуса снаружи, чтобы подсветка места не перекрывала его. */
+.place-map-marker[data-highlighted='true']:focus-visible {
+  outline-offset: 0.5rem;
+  box-shadow: 0 0 0 0.8125rem var(--color-surface);
+}
+
+.place-map-marker[data-selection-set='true']:focus-visible {
+  outline-offset: 8px;
   box-shadow:
-    0 0 0 0.125rem var(--color-surface),
-    0 0 0 0.3125rem var(--color-focus),
-    0 0 0 0.4375rem var(--color-surface);
+    0 0 0 3px var(--color-surface),
+    0 0 0 6px var(--parcel-map-set),
+    0 0 0 13px var(--color-surface);
 }
 
 .place-map-marker[data-open='false'] .place-map-marker-point-surface {
@@ -196,6 +205,25 @@
 
 .place-map-cluster:active .place-map-cluster__count {
   transform: scale(0.96);
+}
+
+@media (forced-colors: active) {
+  /* Сохраняем ореол поверх тайлов, используя системную пару цветов. */
+  .place-map-marker:focus-visible,
+  .place-map-cluster:focus-visible .place-map-cluster__count {
+    --color-surface: Canvas;
+    forced-color-adjust: none;
+    outline-color: CanvasText;
+  }
+
+  .place-map-marker:focus-visible > * {
+    forced-color-adjust: auto;
+  }
+
+  .place-map-cluster:focus-visible .place-map-cluster__count {
+    background: Canvas;
+    color: CanvasText;
+  }
 }
 
 @keyframes place-map-cluster-enter {

@@ -340,8 +340,11 @@ const isDirectoryCurrent = Boolean(
   }
 
   .site-nav-link {
+    --nav-inset: 0.25rem;
     position: relative;
     isolation: isolate;
+    padding-inline: var(--nav-inset);
+    margin-inline: calc(-1 * var(--nav-inset));
     transition:
       color 0.2s ease,
       opacity 0.2s ease;
@@ -352,9 +355,8 @@ const isDirectoryCurrent = Boolean(
     > [data-site-nav-dropdown-button]::before {
     content: '';
     position: absolute;
-    right: -0.625rem;
+    inset-inline: calc(var(--nav-inset) - 0.625rem);
     bottom: -1.125rem;
-    left: -0.625rem;
     z-index: -1;
     height: 0.1875rem;
     border-radius: 999px;
@@ -383,9 +385,8 @@ const isDirectoryCurrent = Boolean(
     > [data-site-nav-dropdown-button]::after {
     content: '';
     position: absolute;
-    right: -0.625rem;
+    inset-inline: calc(var(--nav-inset) - 0.625rem);
     bottom: -0.9375rem;
-    left: -0.625rem;
     z-index: -1;
     height: 0.75rem;
     border-radius: 999px 999px 0 0;
@@ -421,14 +422,6 @@ const isDirectoryCurrent = Boolean(
 
   .site-nav-status-link {
     gap: 0.5rem;
-  }
-
-  .site-nav-dropdown-button:focus-visible,
-  .site-nav-status-link:focus-visible {
-    outline: none;
-    box-shadow:
-      0 0 0 2px var(--color-surface-raised),
-      0 0 0 4px var(--color-focus);
   }
 
   .site-nav-dropdown-icon {
