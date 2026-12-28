@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 
-import { compactPrice, overview } from '../overview';
-import type { BuySummary } from '../types';
+import { compactPrice, overview } from '@/components/buy/catalog/overview';
+import type { BuySummary } from '@/components/buy/data/types';
 
 const row = (input: number | BuySummary['offer'], areaM2?: number): BuySummary => {
   const offer: BuySummary['offer'] =

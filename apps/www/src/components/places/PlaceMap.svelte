@@ -32,6 +32,7 @@
     waitForStableLayout
   } from '@/lib/yandex-maps/runtime';
 
+  import { formatParcelArea, parcelCardPath } from './parcel-card';
   import type { ParcelLayer, ParcelMapItem, ParcelMapPayload } from './parcel-layer-types';
   import ParcelMapPopup from './ParcelMapPopup.svelte';
 
@@ -145,7 +146,7 @@
   let mapListener: ymaps3.YMapListener | undefined;
   let setGeometryObjects: (ymaps3.YMapFeature | ymaps3.YMapMarker)[] = [];
   let mapReady = $state(false);
-  let error: string | undefined = $state(undefined);
+  let error = $state<'parcel' | 'place'>();
   let selectedParts = $state<ParcelPart[]>([]);
   let hasParcelParts = $derived(selectedParts.length > 0);
   let schemeLayer = $state.raw<ymaps3.YMapDefaultSchemeLayer>();
@@ -212,8 +213,9 @@
   let layersButton: HTMLButtonElement | undefined = $state(undefined);
   let mapRoot: HTMLDivElement | undefined;
   let popup: ReturnType<typeof ParcelMapPopup> | undefined;
-  const hasOffer = (item: ParcelMapItem): boolean =>
-    Boolean(item.listing) || item.status === 'available' || item.status === 'reserved';
+  const findParcel = (data: ParcelMapPayload, code: string) =>
+    data.find((item) => item.code === code || item.aliases?.includes(code));
+  let fallbackParcel = $state.raw<ParcelMapItem>();
   let closeParcel = $state<(restoreFocus?: boolean) => void>(() => {});
   let toggleParcelPart: (part: ParcelPart, checked: boolean) => void;
   let toggleAllParcels = $state<() => void>(() => {});
@@ -454,13 +456,13 @@
       if (selectedParcelCode !== item.code) {
         selectedParcelCode = item.code;
         focusSource = source;
-        if (hasOffer(item) && map) {
+        if (map) {
           popup?.show(item, map);
         } else {
           popup?.clear();
         }
       }
-      if (source && hasOffer(item)) {
+      if (source) {
         focusSource = source;
         void tick().then(() => {
           if (!signal.aborted && selectedParcelCode === item.code && focusSource === source) {
@@ -613,9 +615,7 @@
           return;
         }
         const focusCode = pendingParcelCode && pendingParcelPart === part ? code : undefined;
-        const canonical = focusCode
-          ? data.find((item) => item.code === focusCode || item.aliases?.includes(focusCode))?.code
-          : undefined;
+        const canonical = focusCode ? findParcel(data, focusCode)?.code : undefined;
         if (focusCode && !canonical) {
           removeParcelQuery(pendingParcelCode);
           pendingParcelCode = undefined;
@@ -1138,10 +1138,19 @@
         }
         console.error('Places map setup error:', reason);
         dispose();
-        removeParcelQuery(selectedParcelCode);
         removeHighlightQuery(highlightedPlace?.slug ?? requestedSlug);
         highlightedPlace = undefined;
-        error = reason instanceof Error ? reason.message : 'Карта недоступна';
+        const code = new URL(window.location.href).searchParams
+          .get(PARCEL_QUERY_PARAM)
+          ?.toUpperCase();
+        if (code && PARCEL_CODE.test(code)) {
+          error = 'parcel';
+          const part = code.slice(0, 3).toLowerCase() as ParcelPart;
+          const data = await loadParcelData(part).catch(() => []);
+          fallbackParcel = findParcel(data, code);
+        } else {
+          error = 'place';
+        }
       }
     })();
 
@@ -1157,7 +1166,16 @@
     <div class="map-placeholder map-placeholder--error" role="status">
       <div class="map-error-panel">
         <p class="map-error-title">Карта сейчас недоступна</p>
-        {#if errorPlace}
+        {#if fallbackParcel}
+          <p>
+            {PARCEL_PART_NAMES[fallbackParcel.part]}{fallbackParcel.area
+              ? `, ${formatParcelArea(fallbackParcel.area)}`
+              : ''}
+          </p>
+          <a href={parcelCardPath(fallbackParcel)} class="site-text-link map-error-link">
+            Карточка участка {fallbackParcel.code}
+          </a>
+        {:else if error === 'place' && errorPlace}
           <a href={errorPlace.url} class="site-text-link map-error-link">
             Открыть карточку «{errorPlace.name}»
           </a>

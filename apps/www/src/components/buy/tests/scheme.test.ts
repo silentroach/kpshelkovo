@@ -1,7 +1,12 @@
+import { render } from 'svelte/server';
 import { expect, it } from 'vitest';
 
-import { schemeLayout, silhouette } from '../scheme';
-import type { Point } from '../scheme-types';
+import { buildDetail } from '@/components/buy/data/detail-public';
+import { withDetail } from '@/components/buy/data/load-detail';
+import type { BuyRow, BuySummary } from '@/components/buy/data/types';
+import { directions, schemeLayout, silhouette } from '@/components/buy/parcel/scheme';
+import type { Point } from '@/components/buy/parcel/scheme-types';
+import Scheme from '@/components/buy/parcel/Scheme.svelte';
 
 const rectangle = (x: number, y: number, width: number, height: number): readonly Point[] => [
   [x, y],
@@ -10,6 +15,134 @@ const rectangle = (x: number, y: number, width: number, height: number): readonl
   [x, y + height],
   [x, y]
 ];
+
+it('joins both road surfaces outside the parcel and places the dimension inside', () => {
+  const plan = schemeLayout({
+    rings: [rectangle(0, 0, 40, 30)],
+    sides: [{ start: [0, 30], end: [40, 30], lengthM: 40 }],
+    labelM: [20, 15],
+    sharedBoundaryM: 0,
+    soldCount: 0,
+    neighbors: [],
+    roads: [
+      { start: [0, 35], end: [10, 35], asphalt: true },
+      { start: [10, 35], end: [40, 35], asphalt: false }
+    ]
+  });
+  const [asphalt, gravel] = plan.roads;
+  expect(asphalt!.end).toEqual(gravel!.start);
+  expect(plan.junctions.map(({ point }) => point)).toEqual([asphalt!.end]);
+  const north = Math.min(...plan.vertices.map(([, y]) => y));
+  expect(asphalt!.start[1] + plan.roadWidth / 2).toBeLessThan(north);
+  expect(plan.measures[0]!.y).toBeGreaterThan(north);
+});
+
+it('places the 37.8 m label inside the plot along a sloping roadside', () => {
+  const start: Point = [0, 0];
+  const end: Point = [-14.79, 34.73];
+  const { measures, vertices } = schemeLayout({
+    rings: [[start, end, [-39.91, 32.26], [-27.22, -5.07], start]],
+    sides: [{ start, end, lengthM: 37.76 }],
+    roads: [{ start: [-10.23, 34.11], end: [2.71, 2.66], asphalt: false }],
+    labelM: [-18.54, 10.09],
+    sharedBoundaryM: 0,
+    soldCount: 0,
+    neighbors: []
+  });
+  const { x, y, text } = measures[0]!;
+  expect(text).toBe('37,8');
+  // Inside this convex plot, the label center lies to the left of each edge on screen.
+  for (const [i, [ax, ay]] of vertices.entries()) {
+    const [bx, by] = vertices[(i + 1) % vertices.length]!;
+    expect((bx - ax) * (y - ay) - (by - ay) * (x - ax)).toBeLessThan(0);
+  }
+});
+
+it('keeps the opposite dimension outside even within a long diagonal road’s bounding box', () => {
+  const plan = schemeLayout({
+    rings: [rectangle(0, 0, 40, 30)],
+    sides: [{ start: [0, 30], end: [40, 30], lengthM: 40 }],
+    labelM: [20, 15],
+    sharedBoundaryM: 0,
+    soldCount: 0,
+    neighbors: [],
+    roads: [{ start: [-200, -64], end: [200, 36], asphalt: true }]
+  });
+  expect(plan.measures[0]!.y).toBeLessThan(Math.min(...plan.vertices.map(([, y]) => y)));
+});
+
+it('links offers and information pages in the drawing and unlabelled list only on the card', () => {
+  const row: BuyRow = {
+    parcel: {
+      code: 'SHR-A1',
+      aliases: [],
+      part: 'shr',
+      features: [],
+      cadastralNumbers: [],
+      areaM2: 900
+    },
+    offer: { source: 'developer', status: 'available', price: 900000, history: [] },
+    unitPrice: 100000,
+    checkpoints: {},
+    scheme: {
+      rings: [rectangle(0, 0, 30, 30)],
+      sides: [],
+      labelM: [15, 15],
+      sharedBoundaryM: 61,
+      soldCount: 1,
+      neighbors: [
+        { code: 'SHR-A2', rings: [rectangle(-30, 0, 30, 30)], status: 'sold', available: true },
+        { code: 'SHR-A3', rings: [rectangle(30, 0, 30, 30)], status: 'sold' },
+        { code: 'SHR-A4', rings: [rectangle(0, 30, 1, 1)], status: 'available', available: true }
+      ]
+    }
+  };
+  for (const card of [false, true]) {
+    const { body } = render(Scheme, { props: { row, card } });
+    const [drawing, list] = body.split('</svg>');
+    expect(drawing?.match(/href="[^"]+"/g) ?? []).toEqual(
+      card ? ['href="/buy/river/a2/"', 'href="/map/river/a3/"', 'href="/buy/river/a4/"'] : []
+    );
+    expect(list).toContain('A4');
+    expect(list?.match(/href="[^"]+"/g) ?? []).toEqual(card ? ['href="/buy/river/a4/"'] : []);
+  }
+});
+
+it('links a labelled offer across the road only on the card after loading details', () => {
+  const offer = { source: 'developer', status: 'available', price: 900000 } as const;
+  const summary: BuySummary = {
+    parcel: { code: 'SHV-E33', part: 'shv', aliases: [], features: [], cadastralNumbers: [] },
+    offer,
+    checkpoints: {},
+    scheme: {
+      rings: [rectangle(0, 0, 30, 30)],
+      neighborCount: 0,
+      soldCount: 0,
+      sharedBoundaryM: 0
+    }
+  };
+  const detail = buildDetail(
+    summary.parcel.code,
+    {
+      ...summary.scheme,
+      labelM: [15, 15],
+      sides: [],
+      neighbors: [],
+      roads: [{ start: [34, 0], end: [34, 30], asphalt: true }],
+      surroundings: [
+        { code: 'SHV-E18', rings: [rectangle(38, 0, 30, 30)], status: 'sold', available: true }
+      ]
+    },
+    { ...offer, history: [] }
+  );
+  const row = withDetail(summary, detail);
+  expect(row.scheme.surroundings?.[0]?.available).toBe(true);
+  for (const card of [false, true]) {
+    const { body } = render(Scheme, { props: { row, card } });
+    expect(body).toMatch(/<text[^>]*>\s*E18\s*<\/text>/);
+    expect(body.includes('href="/buy/village/e18/"')).toBe(card);
+  }
+});
 
 it('keeps both labels west of a split boundary and north above the plot', () => {
   const ring: readonly Point[] = [
@@ -53,6 +186,19 @@ it('keeps both labels west of a split boundary and north above the plot', () => 
     ]
   });
   expect(plan.measures).toHaveLength(5);
+  const numbers = [...plan.measures, ...plan.neighbors.flatMap(({ label }) => label ?? [])];
+  const [, , width, height] = plan.viewBox.split(' ').map(Number);
+  const halo = 10;
+  for (const { x, y } of directions) {
+    expect(Math.abs(x) + halo).toBeLessThan(width! / 2);
+    expect(Math.abs(y) + halo).toBeLessThan(height! / 2);
+    const gap = x ? Math.abs(x) - plan.mask.width / 2 : Math.abs(y) - plan.mask.height / 2;
+    expect(gap - halo).toBeGreaterThanOrEqual(4);
+  }
+  for (const { x, y, rx, ry } of numbers) {
+    expect(Math.abs(x) + rx).toBeLessThanOrEqual(plan.mask.width / 2);
+    expect(Math.abs(y) + ry).toBeLessThanOrEqual(plan.mask.height / 2);
+  }
   const left = Math.min(...plan.vertices.map(([x]) => x));
   const top = Math.min(...plan.vertices.map(([, y]) => y));
   expect(

@@ -1,0 +1,44 @@
+---
+interface Props {
+  code: string;
+  label?: string;
+}
+
+const { code, label = 'Сравнить' } = Astro.props;
+---
+
+<button
+  hidden
+  type="button"
+  class="ui-btn ui-icon-action"
+  aria-label={label}
+  title="Сравнить"
+  data-compare={code}
+>
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+    aria-hidden="true"
+  >
+    <path d="M3 9h6v12H3zM15 3h6v18h-6z" />
+  </svg>
+</button>
+
+<style>
+  button {
+    margin: 0.125rem;
+  }
+  button[hidden] {
+    display: none;
+  }
+  button[aria-pressed='true'] svg {
+    fill: currentColor;
+  }
+  @media print {
+    button {
+      display: none;
+    }
+  }
+</style>

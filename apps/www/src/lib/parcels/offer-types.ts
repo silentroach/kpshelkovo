@@ -17,6 +17,7 @@ export type ParcelOffer =
       readonly price: number;
       readonly house?: Parcel['house'];
       readonly secondarySale?: true;
+      /** Только последняя непрерывная серия сопоставимых цен генплана. */
       readonly history: readonly ParcelPriceObservation[];
       readonly lastChange?: {
         readonly previousOn: string;
@@ -50,6 +51,8 @@ export type CheckpointPlace = Pick<
 >;
 
 export interface CheckpointDistance {
+  readonly asphaltM?: number;
+  readonly gravelM?: number;
   readonly slug: string;
   readonly name: string;
   readonly meters: number;

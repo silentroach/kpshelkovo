@@ -4,6 +4,7 @@
   import type { ParcelDetailsPublicDto } from '@/lib/parcels/details-public-schema';
   import type { ParcelPart } from '@/lib/parcels/schema';
 
+  import { formatParcelArea, hasOffer, parcelCardPath } from './parcel-card';
   import type { ParcelMapItem } from './parcel-layer-types';
 
   let {
@@ -122,8 +123,8 @@
         const last = details.price.last;
         if (
           (details.area !== undefined && (!Number.isFinite(details.area) || details.area <= 0)) ||
-          (last !== undefined && (!Number.isFinite(last) || last <= 0)) ||
-          (details.price.history.length === 0 ? last !== undefined : last === undefined)
+          (last !== undefined &&
+            (!Number.isFinite(last) || last <= 0 || last !== details.price.history.at(-1)?.[1]))
         ) {
           throw new Error('Неверный формат сведений об участке');
         }
@@ -215,7 +216,7 @@
     map.addChild(popupAnchor);
     positionPopup();
     schedulePopupPosition();
-    if (!item.listing) {
+    if (hasOffer(item) && !item.listing) {
       showDetails(item);
     }
   };
@@ -224,6 +225,7 @@
 </script>
 
 {#if selectedParcel}
+  {const offered = $derived(hasOffer(selectedParcel))}
   <div
     bind:this={popupElement}
     class="parcel-map-popup"
@@ -281,7 +283,7 @@
           </svg>
         </button>
       </div>
-      {#if selectedParcel.house}
+      {#if offered && selectedParcel.house}
         <p class="parcel-map-popup__house">
           <span class="parcel-map-icon--house" role="img" aria-label="Дом"></span>
           {#if selectedParcel.house.areaM2}
@@ -289,38 +291,38 @@
           {/if}
         </p>
       {/if}
-      {#if detailsLoading}
-        <p role="status">Загружаем сведения…</p>
-      {:else if detailsError}
-        <p role="alert">Не удалось загрузить сведения об участке.</p>
-        <button type="button" class="parcel-map-popup__retry" onclick={retryDetails}>
-          Повторить
-        </button>
-      {:else if selectedParcel.listing || selectedDetails}
-        {const area = $derived(
-          selectedParcel.listing ? selectedParcel.area : selectedDetails?.area
-        )}
-        <p class="parcel-map-popup__area">
-          {area ? `${areaFormatter.format(area / 100)} сот.` : 'Нет данных о площади'}
-        </p>
-      {/if}
-      <p class="parcel-map-popup__price">
-        {#if selectedParcel.listing || selectedDetails}
-          {const price = $derived(selectedParcel.listing?.price ?? selectedDetails?.price.last)}
-          {#if price}
-            <strong>{priceFormatter.format(price)} ₽</strong>
-          {:else}
-            <span>Нет данных о цене</span>
-          {/if}
+      <div class="parcel-map-popup__summary">
+        {#if detailsLoading}
+          <p role="status">Загружаем сведения…</p>
+        {:else if detailsError}
+          <p role="alert">Не удалось загрузить сведения об участке.</p>
+          <button type="button" class="parcel-map-popup__retry" onclick={retryDetails}>
+            Повторить
+          </button>
+        {:else}
+          {const area = $derived(selectedDetails ? selectedDetails.area : selectedParcel.area)}
+          <p class="parcel-map-popup__area">
+            {area ? formatParcelArea(area) : 'Нет данных о площади'}
+          </p>
         {/if}
         <a
           class="site-text-link"
-          href={`/buy/?p=${selectedParcel.code}`}
-          aria-label={`Участок ${selectedParcel.code} в каталоге`}
+          href={parcelCardPath(selectedParcel)}
+          aria-label={`Карточка участка ${selectedParcel.code}`}
         >
-          в каталоге
+          Карточка участка
         </a>
-      </p>
+      </div>
+      {#if offered && (selectedParcel.listing || selectedDetails)}
+        {const price = $derived(selectedParcel.listing?.price ?? selectedDetails?.price.last)}
+        <p class="parcel-map-popup__price">
+          {#if price}
+            <strong>{priceFormatter.format(price)} ₽</strong>
+          {:else}
+            Нет данных о цене
+          {/if}
+        </p>
+      {/if}
       {#if selectedParcel.listing}
         <a class="site-text-link" href={selectedParcel.listing.url}>Частное объявление</a>
       {/if}
@@ -401,16 +403,19 @@
     color: var(--color-text-muted);
   }
 
-  .parcel-map-popup__price {
+  .parcel-map-popup__summary {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
     gap: 0.25rem 0.5rem;
+  }
+
+  .parcel-map-popup__price {
     margin-top: 0.5rem;
   }
 
-  .parcel-map-popup__price a {
+  .parcel-map-popup__summary a {
     font-size: 0.8125rem;
     white-space: nowrap;
     line-height: 1.5rem;

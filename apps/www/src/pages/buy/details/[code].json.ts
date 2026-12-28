@@ -1,7 +1,7 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 
-import { getCatalog } from '@/components/buy/data';
-import { buildDetail } from '@/components/buy/detail-public';
+import { getCatalog } from '@/components/buy/data/catalog';
+import { buildDetail } from '@/components/buy/data/detail-public';
 
 export const getStaticPaths = (async () =>
   (await getCatalog()).map(({ parcel, scheme, offer }) => {

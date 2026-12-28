@@ -7,8 +7,8 @@ import {
   selectRows,
   sortMetric,
   writeFilters
-} from '../filters';
-import type { BuySummary } from '../types';
+} from '@/components/buy/catalog/filters';
+import type { BuySummary } from '@/components/buy/data/types';
 
 const row = (n: number, price = 5_000_000): BuySummary => ({
   parcel: {
@@ -32,7 +32,7 @@ const codes = (rows: readonly BuySummary[], query = '') =>
 
 it('round-trips the public selection and omits defaults, private state and invalid options', () => {
   const filters = read(
-    'p=SHR-A2&q=A2&parts=shr,shf&features=trees,pond&areaFrom=0&areaTo=12&priceFrom=3500000&priceTo=5000000&unitTo=400&type=plot&resale=1&deal=1&sort=-median'
+    'p=SHR-A2&q=A2&parts=shr,shf&features=trees,pond&areaFrom=0&areaTo=12&priceFrom=3500000&priceTo=5000000&unitTo=400&type=plot&resale=1&deal=1&asphalt=1&paved=1&sort=-median'
   );
   expect(readFilters(writeFilters(filters))).toEqual(filters);
   expect(writeFilters(defaultFilters()).toString()).toBe('');
@@ -45,6 +45,30 @@ it('round-trips the public selection and omits defaults, private state and inval
   ).toBe('parts=shp');
 });
 
+it('keeps partial frontage and an alternative paved route independent', () => {
+  const access = { perimeterM: 120, roadM: 20, asphaltM: 0.2, fullyPaved: false, walks: [] };
+  const rows = [
+    row(1),
+    { ...row(2), access },
+    { ...row(3), access: { ...access, asphaltM: 0, fullyPaved: true } },
+    { ...row(4), access: { ...access, fullyPaved: true } }
+  ];
+  expect(codes(rows, 'asphalt=1')).toEqual(['SHR-A2', 'SHR-A4']);
+  expect(codes(rows, 'paved=1')).toEqual(['SHR-A3', 'SHR-A4']);
+  expect(codes(rows, 'asphalt=1&paved=1')).toEqual(['SHR-A4']);
+});
+
+it('sorts by the open checkpoint route and keeps missing routes last', () => {
+  const gate = { slug: 'river-checkpoint', name: 'КПП', meters: 130 };
+  const rows = [
+    { ...row(1), checkpoints: { closed: gate } },
+    { ...row(2), checkpoints: { open: { ...gate, meters: 250 }, closed: gate } },
+    { ...row(3), checkpoints: { open: { ...gate, meters: 180 } } }
+  ];
+  expect(codes(rows, 'sort=checkpoint')).toEqual(['SHR-A3', 'SHR-A2', 'SHR-A1']);
+  expect(codes(rows, 'sort=-checkpoint')).toEqual(['SHR-A2', 'SHR-A3', 'SHR-A1']);
+});
+
 it('restricts a map link to the full code even when only partial matches remain', () => {
   const other = row(2);
   const similar: BuySummary[] = [
@@ -53,6 +77,8 @@ it('restricts a map link to the full code even when only partial matches remain'
   ];
   expect(codes([row(2), ...similar], 'p=SHR-A2&q=A2')).toEqual(['SHR-A2']);
   expect(codes(similar, 'p=SHR-A2')).toEqual([]);
+  const aliased = { ...other, parcel: { ...other.parcel, aliases: ['SHR-B2'] } };
+  expect(codes([aliased, ...similar], 'p=shr-b2')).toEqual(['SHR-A2']);
 });
 
 it.each(['а2', 'shr-a2', '50:33:0010101:2', 'B2', 'SHR-B2'])(

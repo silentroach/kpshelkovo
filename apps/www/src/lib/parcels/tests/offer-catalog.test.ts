@@ -1,11 +1,15 @@
 import { expect, it } from 'vitest';
 
 import { buildParcelsDataset } from '../load';
-import { buildParcelOfferCatalog, nearestCheckpoints } from '../offer-catalog';
-import type { CheckpointPlace } from '../offer-types';
+import { buildParcelCatalog } from '../offer-catalog';
 import { RawParcelSchema } from '../raw-schema';
 
-const entry = (n: number, status: 'available' | 'reserved' | 'sold', price?: number) => {
+const entry = (
+  n: number,
+  status: 'available' | 'reserved' | 'sold',
+  price?: number,
+  south = 55
+) => {
   const x = 37 + n / 1000;
   const right = 37 + (n + 1) / 1000;
   return {
@@ -18,11 +22,11 @@ const entry = (n: number, status: 'available' | 'reserved' | 'sold', price?: num
         type: 'Polygon',
         coordinates: [
           [
-            [x, 55],
-            [right, 55],
-            [right, 55.001],
-            [x, 55.001],
-            [x, 55]
+            [x, south],
+            [right, south],
+            [right, south + 0.001],
+            [x, south + 0.001],
+            [x, south]
           ]
         ]
       },
@@ -36,7 +40,7 @@ it.each(['available', 'reserved'] as const)(
   'rejects an unpriced %s offer with its primary code',
   (status) => {
     const dataset = buildParcelsDataset([entry(1, status)]);
-    expect(() => buildParcelOfferCatalog(dataset, [])).toThrow(/price.*SHR-A1/);
+    expect(() => buildParcelCatalog(dataset, [])).toThrow(/price.*SHR-A1/);
   }
 );
 
@@ -51,18 +55,29 @@ it('uses the private price even when the reserved plot has no developer price', 
       url: https://example.org/ad
   `
   );
-  const [row] = buildParcelOfferCatalog(dataset, []);
+  const [row] = buildParcelCatalog(dataset, []).offers;
   expect(row?.offer).toMatchObject({ source: 'private', price: 3_000_000 });
+});
+
+it('shares scheme and routes with offers but keeps all cards free of prices and history', () => {
+  const entries = [entry(1, 'available', 4_000_000), entry(2, 'sold', 3_000_000)];
+  const { cards, offers } = buildParcelCatalog(buildParcelsDataset(entries), []);
+  expect(cards.map(({ parcel }) => parcel.code)).toEqual(['SHR-A1', 'SHR-A2']);
+  expect(JSON.stringify(cards)).not.toMatch(/price|history|offer|comparison|similarCodes/i);
+  for (const key of ['scheme', 'access', 'checkpoints'] as const) {
+    expect(cards[0]![key]).toBe(offers[0]![key]);
+  }
+  expect(cards[1]?.scheme.neighbors).toMatchObject([{ code: 'SHR-A1', available: true }]);
 });
 
 it('keeps the outline and status of a sold neighbor outside the selection', () => {
   const entries = [entry(1, 'available', 4_000_000), entry(2, 'sold')];
-  const catalog = buildParcelOfferCatalog(buildParcelsDataset(entries), []);
+  const catalog = buildParcelCatalog(buildParcelsDataset(entries), []).offers;
   expect(catalog).toHaveLength(1);
   expect(catalog[0]?.offer).toMatchObject({ price: 4_000_000, lastChange: undefined });
   expect(catalog[0]?.scheme).toMatchObject({
     soldCount: 1,
-    neighbors: [{ code: 'SHR-A2', status: 'sold', rings: [expect.any(Array)] }],
+    neighbors: [{ code: 'SHR-A2', status: 'sold', available: false, rings: [expect.any(Array)] }],
     sharedBoundaryM: expect.closeTo(111.195, 3),
     sides: [
       { lengthM: expect.closeTo(63.78, 1) },
@@ -73,27 +88,22 @@ it('keeps the outline and status of a sold neighbor outside the selection', () =
   });
 });
 
-it('measures from the label to the nearest open local checkpoint and keeps a closer closure', () => {
-  const place = (slug: string, lat: number): CheckpointPlace => ({
-    slug,
-    name: slug,
-    coordinates: { lng: 37, lat },
-    status: 'existing'
-  });
-  const places: readonly CheckpointPlace[] = [
-    place('greenwood-2-kpp', 55),
-    { ...place('park-checkpoint', 55), status: 'planned' },
-    { ...place('village-checkpoint', 55.001), availability: 'closed' },
-    place('river-checkpoint', 55.005),
-    place('forest-checkpoint', 55.01)
+it('shows a corner contact only in surroundings and omits distant plots', () => {
+  const entries = [
+    entry(1, 'available', 4_000_000),
+    entry(2, 'sold', undefined, 55.001),
+    entry(90, 'sold')
   ];
-  const nearest = nearestCheckpoints([37, 55], places);
-  expect(nearest).toMatchObject({
-    open: { slug: 'river-checkpoint', meters: expect.closeTo(556, 0) },
-    closed: { slug: 'village-checkpoint', meters: expect.closeTo(111, 0) }
+  const [row] = buildParcelCatalog(buildParcelsDataset(entries), []).offers;
+  expect(row?.scheme).toMatchObject({
+    surroundings: [{ code: 'SHR-A2', status: 'sold', rings: [expect.any(Array)] }],
+    neighbors: [],
+    soldCount: 0,
+    sharedBoundaryM: 0
   });
-  expect(nearestCheckpoints([37, 55.01], places)).toMatchObject({
-    open: { slug: 'forest-checkpoint', meters: 0 },
-    closed: undefined
-  });
+});
+
+it('omits distances outside the road network', () => {
+  const [row] = buildParcelCatalog(buildParcelsDataset([entry(1, 'available', 100)]), []).offers;
+  expect(row?.checkpoints).toEqual({ open: undefined, closed: undefined });
 });

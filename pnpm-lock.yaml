@@ -465,6 +465,9 @@ importers:
       css-tree:
         specifier: ^3.2.1
         version: 3.2.1
+      fontkitten:
+        specifier: 1.0.3
+        version: 1.0.3
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4

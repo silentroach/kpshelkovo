@@ -606,6 +606,7 @@ describe('public surface registry', () => {
       'places:index',
       'places:index-markdown',
       'places:data',
+      'places:parcel',
       'places:detail',
       'places:detail-markdown'
     ]);
@@ -615,6 +616,7 @@ describe('public surface registry', () => {
       placesPath(),
       placesMarkdownPath(),
       placesDataPath(),
+      '/map/:area/:number/',
       placePattern(),
       placeMarkdownPattern()
     ]);

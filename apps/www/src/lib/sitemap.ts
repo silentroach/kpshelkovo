@@ -100,6 +100,14 @@ export const shouldIncludeSitemapPage = (url: string): boolean => {
     return /^\/events\/(?:\d{4}\/\d{2}\/(?:(?!list\/)[a-z0-9]+(?:-[a-z0-9]+)*\/)?)?$/u.test(path);
   }
 
+  if (path.startsWith('/buy/') && EXTENSION.test(path)) {
+    return false;
+  }
+
+  if (/^\/map\/(?:river|village|forest|park)\/[^/]+\/$/u.test(path)) {
+    return false;
+  }
+
   if (/^\/ukogo\/(?:owners\/[^/]+\/|[^/]+\/[^/]+\/[^/]+\/)$/u.test(path)) {
     return false;
   }

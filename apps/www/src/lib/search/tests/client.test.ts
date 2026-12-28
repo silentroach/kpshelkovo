@@ -1388,6 +1388,27 @@ describe('Pagefind search client', () => {
     `);
   });
 
+  it('keeps the offer caption and matched alias together in site search only', async () => {
+    const caption = 'В продаже · 12\u00a0сот. · 4\u00a0500\u00a0000\u00a0₽';
+    const { runtime } = runtimeWith(
+      responseWith({
+        ...parcel('SHP-A10', 'shp', 'SHP-A11'),
+        filters: { parcelCaption: [caption] }
+      })
+    );
+    const client = createPagefindSearchClient({
+      available: true,
+      loadPagefind: async () => runtime
+    });
+    const context = 'Шелково Парк · также SHP-A11';
+    await expect(client.search('A11')).resolves.toMatchObject({
+      results: [{ url: '/map/?p=SHP-A10', matchContext: `${caption} · ${context}` }]
+    });
+    await expect(client.searchParcelSuggestions('A11', 1)).resolves.toMatchObject([
+      { matchContext: context }
+    ]);
+  });
+
   it('refreshes the alias explanation when the full input changes but the Pagefind query does not', async () => {
     const { runtime, search } = runtimeWith(
       responseWith({

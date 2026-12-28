@@ -1,5 +1,6 @@
 import type { SavedParcel } from '@shelkovo/parcels/read';
 
+import type { PublicationBinding } from './publication-types.ts';
 import type { RawParcel } from './raw-schema.ts';
 import type { RawNspdFeature, ParcelMatches } from './source-schemas.ts';
 import type { MappedGenplanPlot, MappedGenplanSnapshot } from './source-types.ts';
@@ -24,6 +25,7 @@ export type { SavedParcel };
 export type ParcelChange = SavedParcel;
 
 export interface ParcelUpdate {
+  readonly bindings: readonly PublicationBinding[];
   readonly records: readonly ParcelChange[];
   readonly added: readonly string[];
   readonly deleted: readonly string[];

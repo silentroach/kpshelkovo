@@ -13,6 +13,7 @@ import {
   place,
   parcel,
   details,
+  parcelFetch,
   parcelWithDetails,
   parcelSelectionColor,
   registerPlaceMapSetup
@@ -105,55 +106,75 @@ describe('PlaceMap', () => {
     }
   );
 
-  it('opens a permanent popup with the last price and exact area only for sale statuses', async () => {
-    const reserved = { ...parcel, code: 'SHR-L45', status: 'reserved' as const };
-    const sold = { ...parcel, code: 'SHR-L46', status: 'sold' as const };
-    const fetch = vi.fn(async (url: string) => {
-      if (url.endsWith('/details/SHR-L43.json')) {
-        return Response.json(details);
-      }
-      if (url.endsWith('/details/SHR-L45.json')) {
-        return Response.json({
-          ...details,
-          code: reserved.code,
-          status: 'reserved',
-          price: { history: [] }
-        });
-      }
-      return Response.json([{ ...parcel, status: 'available' }, reserved, sold]);
-    });
-    vi.stubGlobal('fetch', fetch);
-    render(PlaceMap, { props: { places: [place] } });
-    await waitFor(() => expect(mapUpdateHandlers).toHaveLength(1));
-    await fireEvent.click(screen.getByRole('button', { name: 'Слои' }));
-    await fireEvent.click(screen.getByRole('checkbox', { name: 'Ривер' }));
-    await waitFor(() => expect(areaFeatures).toHaveLength(3));
-    areaFeatures[0]?.props.onClick?.(new MouseEvent('click'), {} as never);
-    await waitFor(() => expect(screen.getByText(/12.000.000\s*₽/)).toBeDefined());
-    expect(screen.getByText(/10,51 сот\./)).toBeDefined();
-    expect(screen.getByRole('link', { name: /SHR-L43/ }).getAttribute('href')).toBe(
-      '/buy/?p=SHR-L43'
-    );
-    expect(screen.queryByTitle('Забронирован')).toBeNull();
-    expect(window.location.search).toBe('?p=SHR-L43');
-    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
-      '/map/data/parcels/shr.json',
-      '/map/data/parcels/details/SHR-L43.json'
-    ]);
+  it.each([{ history: [] }, { history: details.price.history }])(
+    'shows no current price for a reservation without a matching observation (%#)',
+    async ({ history }) => {
+      const reserved = { ...parcel, code: 'SHR-L45', status: 'reserved' as const };
+      const sold = { ...parcel, code: 'SHR-L46', status: 'sold' as const };
+      const fetch = vi.fn(async (url: string) => {
+        if (url.endsWith('/details/SHR-L43.json')) {
+          return Response.json(details);
+        }
+        if (url.endsWith('/details/SHR-L45.json')) {
+          return Response.json({
+            ...details,
+            code: reserved.code,
+            status: 'reserved',
+            price: { history }
+          });
+        }
+        return Response.json([{ ...parcel, status: 'available' }, reserved, sold]);
+      });
+      vi.stubGlobal('fetch', fetch);
+      render(PlaceMap, { props: { places: [place] } });
+      await waitFor(() => expect(mapUpdateHandlers).toHaveLength(1));
+      await fireEvent.click(screen.getByRole('button', { name: 'Слои' }));
+      await fireEvent.click(screen.getByRole('checkbox', { name: 'Ривер' }));
+      await waitFor(() => expect(areaFeatures).toHaveLength(3));
+      areaFeatures[0]?.props.onClick?.(new MouseEvent('click'), {} as never);
+      await waitFor(() => expect(screen.getByText(/12.000.000\s*₽/)).toBeDefined());
+      expect(screen.getByText(/10,51 сот\./)).toBeDefined();
+      expect(screen.getByRole('link', { name: /SHR-L43/ }).getAttribute('href')).toBe(
+        '/buy/river/l43/'
+      );
+      expect(screen.queryByTitle('Забронирован')).toBeNull();
+      expect(window.location.search).toBe('?p=SHR-L43');
+      expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+        '/map/data/parcels/shr.json',
+        '/map/data/parcels/details/SHR-L43.json'
+      ]);
 
-    areaFeatures[1]?.props.onClick?.(new MouseEvent('click'), {} as never);
-    await waitFor(() => expect(screen.getByText('Нет данных о цене')).toBeDefined());
-    expect(screen.getByTitle('Забронирован').getAttribute('aria-label')).toBe('Забронирован');
-    expect(screen.getByRole('link', { name: /SHR-L45/ }).getAttribute('href')).toBe(
-      '/buy/?p=SHR-L45'
-    );
-    areaFeatures[2]?.props.onClick?.(new MouseEvent('click'), {} as never);
-    await waitFor(() =>
-      expect(screen.queryByRole('button', { name: 'Закрыть сведения об участке' })).toBeNull()
-    );
-    expect(window.location.search).toBe('?p=SHR-L46');
-    expect(fetch).toHaveBeenCalledTimes(3);
-  });
+      areaFeatures[1]?.props.onClick?.(new MouseEvent('click'), {} as never);
+      await waitFor(() => expect(screen.getByText('Нет данных о цене')).toBeDefined());
+      expect(screen.getByTitle('Забронирован').getAttribute('aria-label')).toBe('Забронирован');
+      expect(screen.getByRole('link', { name: /SHR-L45/ }).getAttribute('href')).toBe(
+        '/buy/river/l45/'
+      );
+      areaFeatures[2]?.props.onClick?.(new MouseEvent('click'), {} as never);
+      const link = await screen.findByRole('link', { name: /SHR-L46/ });
+      expect(link.getAttribute('href')).toBe('/map/river/l46/');
+      expect(screen.queryByText('Нет данных о цене')).toBeNull();
+      expect(window.location.search).toBe('?p=SHR-L46');
+      expect(fetch).toHaveBeenCalledTimes(3);
+    }
+  );
+
+  it.each(['sold', 'unavailable', undefined])(
+    'opens a non-offer parcel via its alias without loading price history (%s)',
+    async (status) => {
+      const fetch = vi.fn(async () => Response.json([{ ...parcel, status, area: 945 }]));
+      vi.stubGlobal('fetch', fetch);
+      window.history.replaceState({}, '', '/map/?p=SHR-L44');
+      render(PlaceMap, { props: { places: [place] } });
+
+      const popup = await screen.findByRole('group', { name: 'Участок SHR-L43' });
+      expect(popup.textContent).toMatch(/L43.*Ривер.*9,45 сот\./s);
+      expect(popup.textContent).not.toMatch(/₽|цен|истори/i);
+      const link = screen.getByRole('link', { name: 'Карточка участка SHR-L43' });
+      expect(link.getAttribute('href')).toBe('/map/river/l43/');
+      expect(fetch).toHaveBeenCalledTimes(1);
+    }
+  );
 
   it('opens a direct alias popup without stealing focus or adding a history entry', async () => {
     const fetch = vi.fn(async (url: string) =>
@@ -197,7 +218,7 @@ describe('PlaceMap', () => {
       render(PlaceMap, { props: { places: [place] } });
       const popup = await screen.findByRole('group', { name: 'Участок SHR-L43' });
       expect(screen.getByRole('link', { name: /SHR-L43/ }).getAttribute('href')).toBe(
-        '/buy/?p=SHR-L43'
+        '/buy/river/l43/'
       );
       expect(window.location.search).toBe('?p=SHR-L43');
       expect(popup.textContent).toContain(area ? '9,45 сот.' : 'Нет данных о площади');
@@ -408,10 +429,9 @@ describe('PlaceMap', () => {
     await screen.findByRole('status');
     areaFeatures[1]?.props.onClick?.(new MouseEvent('click'), {} as never);
     pending.resolve(Response.json(details));
-    await Promise.resolve();
-    await waitFor(() =>
-      expect(screen.queryByRole('button', { name: 'Закрыть сведения об участке' })).toBeNull()
-    );
+    await new Promise((resolve) => window.setTimeout(resolve, 0));
+    const popup = screen.getByRole('group', { name: 'Участок SHR-L46' });
+    expect(popup.textContent).not.toMatch(/₽|10,51 сот\./);
     expect(window.location.search).toBe('?p=SHR-L46');
     expect(areaFeatures[1]?.update.mock.lastCall?.[0].style).toMatchObject({
       fill: parcelSelectionColor
@@ -481,8 +501,8 @@ describe('PlaceMap', () => {
     );
   });
 
-  it('moves keyboard focus into the popup and returns it to the label or map', async () => {
-    vi.stubGlobal('fetch', parcelWithDetails);
+  it.each([parcelWithDetails, parcelFetch])('restores popup focus (%#)', async (fetch) => {
+    vi.stubGlobal('fetch', fetch);
     render(PlaceMap, { props: { places: [place] } });
     await waitFor(() => expect(mapUpdateHandlers).toHaveLength(1));
     await fireEvent.click(screen.getByRole('button', { name: 'Слои' }));

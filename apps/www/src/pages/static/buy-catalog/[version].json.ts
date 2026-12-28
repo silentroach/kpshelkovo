@@ -1,6 +1,6 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 
-import { getBuySnapshot } from '@/components/buy/data';
+import { getBuySnapshot } from '@/components/buy/data/catalog';
 
 export const getStaticPaths = (async () => {
   const { version, body } = await getBuySnapshot();

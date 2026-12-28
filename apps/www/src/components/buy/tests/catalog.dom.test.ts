@@ -1,10 +1,13 @@
 import { fireEvent, render, waitFor } from '@testing-library/svelte';
 import { afterEach, expect, it, vi } from 'vitest';
 
-import Catalog from '../Catalog.svelte';
-import DetailLoader from '../DetailLoader.svelte';
-import { tabSelection } from '../selection';
-import type { BuySummary } from '../types';
+import Catalog from '@/components/buy/catalog/Catalog.svelte';
+import DetailLoader from '@/components/buy/catalog/DetailLoader.svelte';
+import type { BuySummary } from '@/components/buy/data/types';
+import Access from '@/components/buy/parcel/Access.svelte';
+import Maintenance from '@/components/buy/parcel/Maintenance.svelte';
+import CompareTable from '@/components/buy/selection/CompareTable.svelte';
+import { tabSelection } from '@/components/buy/selection/selection';
 
 const codes = ['SHR-A1', 'SHR-A2', 'SHR-A3'];
 const rows: readonly BuySummary[] = codes.map((code) => ({
@@ -43,6 +46,82 @@ const forest: BuySummary = {
 };
 const snapshot = [...rows, forest];
 
+it('shares rounded distances and maintenance estimates without filling gaps with zeroes', () => {
+  const row: BuySummary = {
+    ...rows[0]!,
+    access: {
+      perimeterM: 130,
+      roadM: 25,
+      asphaltM: 10,
+      fullyPaved: true,
+      walks: [{ slug: 'beach', name: 'Пляж', category: 'beach', meters: 452 }]
+    },
+    checkpoints: {
+      open: { slug: 'river-checkpoint', name: 'КПП', meters: 803, gravelM: 123, asphaltM: 680 }
+    }
+  };
+  const unknown = { ...forest, parcel: { ...forest.parcel, areaM2: undefined } };
+  const table = render(CompareTable, {
+    props: { rows: [row, unknown], differences: false, remove: vi.fn() }
+  });
+  const values = [...table.container.querySelectorAll('tbody tr')].map((tr) =>
+    [...tr.querySelectorAll('td')].map((td) => td.textContent.trim().replaceAll('\u00a0', ' '))
+  );
+  const details = render(Access, { props: { row } });
+  const full = render(Access, { props: { row, heading: true } });
+  for (const value of ['≈ 800 м', '≈ 450 м']) {
+    expect(details.container.textContent.replaceAll('\u00a0', ' ')).toContain(value);
+    expect(full.container.textContent.replaceAll('\u00a0', ' ')).toContain(value);
+    expect(values).toContainEqual([expect.stringContaining(value), '—']);
+  }
+  expect(details.container.textContent.replaceAll('\u00a0', ' ')).not.toContain('8 150 ₽');
+  const cost = render(Maintenance, { props: { row } });
+  expect(cost.container.textContent.replaceAll('\u00a0', ' ')).toContain('8 150 ₽');
+  expect(values).toContainEqual([expect.stringContaining('8 150 ₽'), '—']);
+  expect(details.container.textContent.replaceAll('\u00a0', ' ')).not.toMatch(/≈ (680|120) м/);
+  expect(full.container.textContent.replaceAll('\u00a0', ' ')).not.toMatch(/≈ (680|120) м/);
+  expect(values).toContainEqual(['≈ 120 м', '—']);
+  expect(cost.container.textContent.replaceAll('\u00a0', ' ')).not.toContain('97 800 ₽');
+  expect(cost.container.querySelector('a[href="/kb/ok/service-list/"]')).not.toBeNull();
+  expect(full.container.querySelector('a[href="/kb/ok/service-list/"]')).toBeNull();
+  expect(values).toContainEqual(['97 800 ₽', '—']);
+});
+
+it.each([750, 450])('shows checkpoint distances once for a %i m walk', (meters) => {
+  const open = { slug: 'river-checkpoint', name: 'КПП Ривер', meters: 750 };
+  const row: BuySummary = {
+    ...rows[0]!,
+    checkpoints: { open, closed: { slug: 'park-checkpoint', name: 'КПП Парк', meters: 300 } },
+    access: {
+      perimeterM: 130,
+      fullyPaved: false,
+      walks: [
+        { ...open, category: 'checkpoint', meters },
+        { slug: 'park-checkpoint', name: 'КПП Парк', category: 'closed-checkpoint', meters: 300 }
+      ]
+    }
+  };
+  const { container } = render(Access, { props: { row } });
+  const routes = (name: string) =>
+    [...container.querySelectorAll('dt')]
+      .filter((term) => term.textContent.includes(name))
+      .map((term) =>
+        `${term.textContent} ${term.nextElementSibling?.textContent}`.replace(/\s+/g, ' ')
+      );
+  const closed = routes('КПП Парк').join(' ');
+  expect(closed.match(/300 м/g)).toHaveLength(1);
+  expect(closed).toContain('4 мин');
+  const riverRoutes = routes(open.name);
+  if (meters === open.meters) {
+    expect(riverRoutes).toHaveLength(1);
+    expect(riverRoutes[0]?.match(/750 м/g)).toHaveLength(1);
+    expect(riverRoutes[0]).toContain('10 мин');
+  } else {
+    expect(riverRoutes.join(' ')).toContain('750 м');
+    expect(riverRoutes.join(' ')).toContain('450 м');
+  }
+});
+
 function river(query = '') {
   history.replaceState(null, '', `/buy/river/${query}`);
   return render(Catalog, { props: { rows: snapshot, part: 'shr' } });
@@ -58,11 +137,50 @@ afterEach(() => {
   localStorage.clear();
 });
 
-function phoneCatalog(query = '') {
+function phoneCatalog(query = '', offers = rows) {
   history.replaceState(null, '', `/buy/${query}`);
   vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: true }));
-  return render(Catalog, { props: { rows } });
+  return render(Catalog, { props: { rows: offers } });
 }
+
+it('marks only the reserved offer with a named lock before its full price', () => {
+  const reserved: BuySummary = {
+    ...forest,
+    offer: { source: 'developer', status: 'reserved', price: 3_000_000 }
+  };
+  const view = phoneCatalog('', [reserved, ...rows]);
+  const lock = view.getByRole('img', { name: 'Забронирован' });
+  expect(lock.title).toBe('Забронирован');
+  const afterLock = document.createRange();
+  afterLock.selectNodeContents(lock.closest('td')!);
+  afterLock.setStartAfter(lock);
+  expect(afterLock.toString().trim().replaceAll('\u00a0', ' ')).toBe('3 000 000 ₽');
+});
+
+it.each([undefined, 'shr', 'shf', 'shp', 'shv'] as const)(
+  'restores and clears asphalt filters (%s)',
+  async (part) => {
+    history.replaceState(null, '', '/buy/?asphalt=1&paved=1&sort=-checkpoint');
+    const area = part ?? 'shr';
+    const local = rows.map((row, i) => ({
+      ...row,
+      parcel: { ...row.parcel, part: area, code: `${area.toUpperCase()}-A${i + 1}` },
+      access: {
+        perimeterM: 130,
+        roadM: 25,
+        asphaltM: i === 0 ? 0 : 10,
+        fullyPaved: i !== 1,
+        walks: []
+      }
+    }));
+    const view = render(Catalog, { props: { rows: local, part } });
+    const reset = await view.findByRole('button', { name: 'Сбросить всё' });
+    expect(offerIds(view.container)).toEqual([local[2]!.parcel.code]);
+    await fireEvent.click(reset);
+    expect(offerIds(view.container)).toHaveLength(3);
+    expect(location.search).toBe('');
+  }
+);
 
 it('keeps the filter draft private until confirmation and discards it on Back', async () => {
   const view = phoneCatalog('?q=A&sort=-area');
@@ -302,6 +420,24 @@ function mockDetails() {
   );
 }
 
+it.each([true, false])(
+  'ends the price column with monthly maintenance without a chart (similar offers: %s)',
+  async (similar) => {
+    mockDetails();
+    const row = { ...rows[0]!, comparison: similar ? rows[0]!.comparison : undefined };
+    const view = render(DetailLoader, { props: { row, onsimilar: vi.fn() } });
+    const term = await view.findByText('Обслуживание ОК', { selector: 'dt' });
+    expect(term.nextElementSibling?.textContent.replaceAll('\u00a0', ' ')).toBe('≈ 8 150 ₽/мес.');
+    const costs = term.closest('.prices > dl:last-child');
+    expect(costs).not.toBeNull();
+    if (similar) {
+      expect(costs?.previousElementSibling?.querySelector('button')).toBeTruthy();
+    } else {
+      expect(costs?.previousElementSibling).toBeNull();
+    }
+  }
+);
+
 it('retries failed details and clears the old scheme when switching offers', async () => {
   const request = Promise.withResolvers<Response>();
   vi.stubGlobal('fetch', () => request.promise);
@@ -309,35 +445,61 @@ it('retries failed details and clears the old scheme when switching offers', asy
   const view = render(DetailLoader, {
     props: { row: structuredClone(rows[0]), onsimilar: vi.fn(), onloaded }
   });
-  expect(view.getByRole('status')).toBeTruthy();
+  expect(view.queryByRole('status')).toBeNull();
+  expect(await view.findByRole('status')).toBeTruthy();
   request.resolve(new Response('', { status: 503 }));
   expect(await view.findByRole('alert')).toBeTruthy();
+  expect(view.queryByRole('status')).toBeNull();
   expect(onloaded).not.toHaveBeenCalled();
 
   mockDetails();
   await fireEvent.click(view.getByRole('button', { name: 'Повторить' }));
-  expect(await view.findByRole('img', { name: /A1/ })).toBeTruthy();
+  expect(await view.findByRole('group', { name: /A1/ })).toBeTruthy();
   expect(view.queryByRole('alert')).toBeNull();
   expect(onloaded).toHaveBeenCalledOnce();
 
   await view.rerender({ row: structuredClone(rows[1]) });
-  expect(await view.findByRole('img', { name: /A2/ })).toBeTruthy();
-  expect(view.queryByRole('img', { name: /A1/ })).toBeNull();
+  expect(await view.findByRole('group', { name: /A2/ })).toBeTruthy();
+  expect(view.queryByRole('group', { name: /A1/ })).toBeNull();
 });
 
-it('returns from a shared similar list to a mobile detail screen, then to its row', async () => {
+it('restores a small selection from its URL and returns to the original row without a median', async () => {
   mockDetails();
-  const view = phoneCatalog('?similar=SHR-A1');
-  await fireEvent.click(await view.findByRole('button', { name: /Назад/ }));
-  expect(await view.findByRole('dialog', { name: /A1/ })).toBeTruthy();
-  await fireEvent.click(await view.findByRole('button', { name: /Посмотреть/ }));
-  expect(location.search).toBe('?similar=SHR-A1');
-  history.back();
-  await view.findByRole('dialog', { name: /A1/ });
-  history.back();
-  await waitFor(() => expect(document.activeElement?.id).toBe('offer-SHR-A1'));
+  history.replaceState(null, '', '/buy/river/?similar=SHR-A1');
+  const origin = { ...rows[0]!, comparison: undefined, similarCodes: ['SHR-A3'] };
+  const view = render(Catalog, { props: { rows: [origin, ...rows.slice(1)], part: 'shr' } });
+  const back = await view.findByRole('button', { name: /Назад/ });
+  expect(offerIds(view.container)).toEqual(['SHR-A3']);
+  expect(view.queryByRole('button', { name: /Как считаем/ })).toBeNull();
+  await fireEvent.click(back);
   expect(location.search).toBe('');
+  expect((await view.findByRole('link', { name: 'Карточка участка' })).getAttribute('href')).toBe(
+    '/buy/river/a1/'
+  );
+  await fireEvent.click(view.getByRole('button', { name: /Посмотреть/ }));
+  expect(location.search).toBe('?similar=SHR-A1');
+  expect(offerIds(view.container)).toEqual(['SHR-A3']);
 });
+
+it.each([true, false])(
+  'returns from a shared similar list to a mobile detail screen, then to its row (median: %s)',
+  async (median) => {
+    mockDetails();
+    const offers = median
+      ? rows
+      : [{ ...rows[0]!, comparison: undefined, similarCodes: ['SHR-A3'] }, ...rows.slice(1)];
+    const view = phoneCatalog('?similar=SHR-A1', offers);
+    await fireEvent.click(await view.findByRole('button', { name: /Назад/ }));
+    expect(await view.findByRole('dialog', { name: /A1/ })).toBeTruthy();
+    await fireEvent.click(await view.findByRole('button', { name: /Посмотреть/ }));
+    expect(location.search).toBe('?similar=SHR-A1');
+    history.back();
+    await view.findByRole('dialog', { name: /A1/ });
+    history.back();
+    await waitFor(() => expect(document.activeElement?.id).toBe('offer-SHR-A1'));
+    expect(location.search).toBe('');
+  }
+);
 
 it('restores the expanded row and selection at each level of similar offers', async () => {
   history.replaceState(null, '', '/buy/?q=A1&sort=-area');

@@ -485,6 +485,7 @@ test('parcel filter, status, #224 events, #372 KB and news archive indexing poli
 
     expect(urls.length).toBeGreaterThan(0);
     expect(urls).toContain('/815/tldr/');
+    expect(urls.filter((url) => /^\/buy\/[^/]+\/[^/]+\/$/u.test(url))).toEqual([]);
     expect(urls.filter((url) => /^\/news\/\d{4}\/(?:\d{2}\/)?$/u.test(url))).toEqual([]);
     const news = z
       .object({

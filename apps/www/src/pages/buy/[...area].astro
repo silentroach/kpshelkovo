@@ -8,12 +8,14 @@ import {
 } from '@shelkovo/ui/icons';
 
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Catalog from '@/components/buy/Catalog.svelte';
+import Catalog from '@/components/buy/catalog/Catalog.svelte';
+// При возврате в каталог Astro восстанавливает стили страницы, а ленивый импорт Details уже закеширован.
+import '@/components/buy/catalog/Details.svelte';
 import '@/components/copy-button.css';
 import '@/components/toast.css';
-import { getBuySnapshot } from '@/components/buy/data';
-import CatalogLinks from '@/components/buy/CatalogLinks.astro';
-import { catalogPage } from '@/components/buy/seo';
+import { getBuySnapshot } from '@/components/buy/data/catalog';
+import CatalogLinks from '@/components/buy/catalog/CatalogLinks.astro';
+import { catalogPage } from '@/components/buy/seo/catalog-seo';
 import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 import { areaCatalogs } from '@/lib/parcels/public-surface';
 import { SEARCH_SECTIONS } from '@/lib/search/sections';
@@ -101,5 +103,5 @@ const breadcrumbs = withHomeBreadcrumbs(
 
 <script>
   import '@/components/copy-button';
-  import '@/components/buy/hydrate';
+  import '@/components/buy/catalog/hydrate';
 </script>

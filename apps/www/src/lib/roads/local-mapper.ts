@@ -12,11 +12,16 @@ const mapLocalRoads = (roads: RawLocalRoads): readonly LocalRoad[] => {
     ids.add(id);
     return {
       id,
-      points: points.map((point): LocalRoadPoint =>
-        Array.isArray(point)
-          ? { kind: 'coordinate', position: point }
-          : { kind: 'osm', nodeId: point.osm_node }
-      )
+      points: points.map((point): LocalRoadPoint => {
+        if (!Array.isArray(point)) {
+          return 'osm_edge' in point
+            ? { kind: 'edge', nodes: point.osm_edge, position: point.position }
+            : { kind: 'osm', nodeId: point.osm_node };
+        }
+        return point.length === 3
+          ? { kind: 'junction', id: point[0], position: [point[1], point[2]] }
+          : { kind: 'coordinate', position: point };
+      })
     };
   });
 };

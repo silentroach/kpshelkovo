@@ -3,6 +3,14 @@ import type { ParcelPosition } from './types';
 /** East and north in metres, with a common origin for the entire dataset. */
 export type OfferPoint = readonly [east: number, north: number];
 
+export interface OpenSide {
+  readonly start: OfferPoint;
+  readonly end: OfferPoint;
+  readonly lengthM: number;
+  /** Sign of the outward normal relative to a left turn. */
+  readonly outward: number;
+}
+
 export interface OfferNeighbor {
   readonly code: string;
   readonly lengthM: number;
@@ -14,6 +22,8 @@ export interface OfferGeometry {
   readonly labelM: OfferPoint;
   /** Closed rings of the union, including holes (even-odd fill). */
   readonly rings: readonly (readonly OfferPoint[])[];
+  /** Unshared stretches in traversal order, grouped by exterior ring. */
+  readonly openRings: readonly (readonly OpenSide[])[];
   readonly sides: readonly {
     readonly start: OfferPoint;
     readonly end: OfferPoint;

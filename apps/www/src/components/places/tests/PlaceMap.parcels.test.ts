@@ -883,13 +883,15 @@ describe('PlaceMap', () => {
         }
         label.focus();
         await fireEvent.click(label, { detail: 0 });
-        expect(document.activeElement).toBe(label);
+        const close = screen.getByRole('button', { name: 'Закрыть сведения об участке' });
+        expect(document.activeElement).toBe(close);
         expect(window.location.search).toBe(`?p=${group.code}`);
         expect(feature.update.mock.lastCall?.[0].style).toMatchObject({
           fill: parcelSelectionColor
         });
 
-        await fireEvent.keyDown(label, { key: 'Escape' });
+        await fireEvent.keyDown(close, { key: 'Escape' });
+        expect(document.activeElement).toBe(label);
         expect(feature.update.mock.lastCall?.[0].style).toEqual(feature.props.style);
         feature.props.onClick?.(new MouseEvent('click'), {} as never);
         expect(window.location.search).toBe(`?p=${group.code}`);

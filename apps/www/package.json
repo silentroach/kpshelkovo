@@ -88,6 +88,7 @@
     "@yandex/ymaps3-types": "^1.0.22770509",
     "astro-compressor": "^2.0.2",
     "css-tree": "^3.2.1",
+    "fontkitten": "1.0.3",
     "happy-dom": "^21.0.4",
     "pagefind": "1.6.0",
     "remark-gfm": "^4.0.1",

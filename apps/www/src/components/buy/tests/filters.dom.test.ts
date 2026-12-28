@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/svelte';
 import { expect, it } from 'vitest';
 
-import Catalog from '../Catalog.svelte';
+import Catalog from '@/components/buy/catalog/Catalog.svelte';
 
 it('keeps an invalid unit price visible as an error instead of a chip when collapsed', async () => {
   const view = render(Catalog, { props: { rows: [] } });

@@ -548,7 +548,12 @@
                       {/each}{row.result.excerptCutEnd ? ' …' : ''}
                     </p>
                   {:else if row.result.matchContext}
-                    <p class="site-search-result-excerpt result-excerpt">
+                    <p
+                      class={[
+                        'site-search-result-excerpt result-excerpt',
+                        row.result.section.id === 'parcels' && 'result-excerpt--parcel'
+                      ]}
+                    >
                       {row.result.matchContext}
                     </p>
                   {:else if row.result.description}
@@ -741,6 +746,10 @@
 
   .result-excerpt--compare {
     -webkit-line-clamp: 3;
+  }
+
+  .result-excerpt--parcel {
+    -webkit-line-clamp: unset;
   }
 
   .load-more-sentinel {

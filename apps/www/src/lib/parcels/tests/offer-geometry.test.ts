@@ -29,7 +29,7 @@ describe('offer geometry', () => {
       parcel('C', box(10, 3, 14, 7)),
       parcel('D', box(2, 10, 8, 15)),
       parcel('E', box(5, 2, 6, 6))
-    ]).get('A')!;
+    ]).byCode.get('A')!;
     expect(result.rings).toHaveLength(1);
     expect(result.neighbors.map(({ code, lengthM }) => `${code}:${lengthM.toFixed(2)}`))
       .toMatchInlineSnapshot(`
@@ -43,7 +43,7 @@ describe('offer geometry', () => {
   });
 
   it('applies the strict metre threshold per position after summing disjoint pieces', () => {
-    const result = buildOfferGeometry([
+    const { byCode: result } = buildOfferGeometry([
       parcel('A', box(0, 0, 10, 10)),
       parcel('corner', box(10, 10, 12, 12)),
       parcel('exact', box(10, 0, 12, 1)),
@@ -55,7 +55,7 @@ describe('offer geometry', () => {
   });
 
   it('accepts millimetre discrepancies but not a gap of six millimetres', () => {
-    const result = buildOfferGeometry([
+    const { byCode: result } = buildOfferGeometry([
       parcel('A', box(0, 0, 10, 10)),
       parcel('near', box(10.004, 0, 15, 4)),
       parcel('far', box(10.006, 5, 15, 10))
@@ -65,7 +65,7 @@ describe('offer geometry', () => {
   });
 
   it('keeps the unshifted geographic label and a common east/north scale', () => {
-    const result = buildOfferGeometry([
+    const { byCode: result } = buildOfferGeometry([
       parcel('A', box(-5, -5, 5, 5)),
       parcel('B', box(5, -5, 15, 5))
     ]);

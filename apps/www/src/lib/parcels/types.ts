@@ -20,6 +20,8 @@ export interface ParcelPriceObservation {
   readonly on: string;
   /** Полная цена предложения в рублях. */
   readonly price: number;
+  /** Состав в момент наблюдения на генплане. Для старых записей неизвестен. */
+  readonly house?: boolean;
 }
 
 export interface ParcelCadastralPart {
@@ -39,6 +41,8 @@ export interface Parcel {
   /** Отметка генплана, не указание на источник объявления. */
   readonly secondarySale?: true;
   readonly house?: { readonly areaM2?: number };
+  /** Состав последней неразмеченной цены, если с тех пор предложение изменилось. */
+  readonly lastPriceHouse?: boolean;
   readonly priceHistory: readonly ParcelPriceObservation[];
   /** Исходное редакционное Markdown-тело, не предназначенное для рендера слоя. */
   readonly body: string;

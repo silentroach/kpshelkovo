@@ -218,11 +218,14 @@ const normalizeParcelResult = (
   if (!matchContext) {
     return;
   }
+  const caption = suggestion
+    ? undefined
+    : asStringList(asRecord(rawResult?.filters)?.parcelCaption)[0];
   return {
     url: `/map/?p=${title}`,
     title,
     section: { id: 'parcels', label: 'Участки' },
-    matchContext,
+    matchContext: caption ? `${caption} · ${matchContext}` : matchContext,
     subResults: []
   };
 };

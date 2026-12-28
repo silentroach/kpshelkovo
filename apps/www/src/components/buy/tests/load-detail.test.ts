@@ -1,8 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
 
-import { buildDetail } from '../detail-public';
-import { loadDetail } from '../load-detail';
-import type { BuySummary } from '../types';
+import { buildDetail } from '@/components/buy/data/detail-public';
+import { loadDetail } from '@/components/buy/data/load-detail';
+import type { BuySummary } from '@/components/buy/data/types';
 
 afterEach(() => vi.unstubAllGlobals());
 

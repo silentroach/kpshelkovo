@@ -8,7 +8,12 @@ import { describe, expect, it } from 'vitest';
 
 import { mapGenplanSnapshot } from '../genplan-mapper';
 import { parseGenplanPage } from '../genplan-page';
+import { resolveParcelListings } from '../listings';
 import { mapRawParcel } from '../mapper';
+import { resolveParcelOffer } from '../offers';
+import { transferGenplanHistory } from '../publication-genplan';
+import { readPublications, writePublications } from '../publication-mapper';
+import { reconcilePublications } from '../publication-registry';
 import { reconcileParcels } from '../reconcile';
 import { resolveParcels } from '../resolve';
 import { GenplanSnapshotSchema, RawNspdFeatureSchema } from '../source-schemas';
@@ -94,7 +99,7 @@ const saved = (
   update.records.map((record) => ({ path: record.path, data: record.data, body }));
 
 describe('parcel matching and updating', () => {
-  it('round-trips the whole offer from an alias and clears it without adding a price', async () => {
+  it('starts a new series when the house disappears at the same price and persists the boundary', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'parcel-offer-'));
     const confirmed: ConfirmedMatches = [
       {
@@ -133,6 +138,7 @@ describe('parcel matching and updating', () => {
           "code": "SHR-L43",
           "history": [
             {
+              "house": true,
               "on": "2026-09-22",
               "price": 200,
             },
@@ -156,7 +162,14 @@ describe('parcel matching and updating', () => {
       const current = await readSavedParcels(directory);
       const { secondary_sale, house, price_history } = current[0]!.data;
       expect([secondary_sale, house]).toEqual([undefined, undefined]);
-      expect(price_history).toEqual(record.data.price_history);
+      expect(price_history).toEqual([
+        { on: '2026-09-22', price: 200, house: true },
+        { on: '2026-09-23', price: 200, house: false }
+      ]);
+      const offer = resolveParcelOffer(
+        mapRawParcel({ ...current[0]!, id: record.path.slice(0, -3) })
+      );
+      expect(offer).toMatchObject({ history: [price_history[1]], lastChange: undefined });
       expect(current[0]?.body).toBe(records[0]?.body);
       const repeated = reconcileParcels(ended, cadastre, confirmed, current);
       expect(repeated.detailsChanged).toEqual([]);
@@ -164,6 +177,101 @@ describe('parcel matching and updating', () => {
     } finally {
       await rm(directory, { recursive: true, force: true });
     }
+  });
+
+  it('preserves the percentage when only the price of legacy land changes', () => {
+    const plot = { id: 'L43', cadastralReference: a, objectprice: 250 };
+    const cadastre = nspd([a]);
+    const record = saved(reconcileParcels(plans([plot]), cadastre, [], []))[0]!;
+    const legacy = { on: '2026-09-21', price: 200 };
+    const previous = [{ ...record, data: { ...record.data, price_history: [legacy] } }];
+    const latest = reconcileParcels(plans([plot]), cadastre, [], previous).records[0]!;
+    expect(latest.data.price_history).toStrictEqual([legacy, { on: '2026-09-22', price: 250 }]);
+    const offer = resolveParcelOffer(mapRawParcel({ ...latest, id: latest.path.slice(0, -3) }));
+    expect(offer).toMatchObject({
+      history: [legacy, { price: 250 }],
+      lastChange: { previousOn: legacy.on, amount: 50, percent: 25 }
+    });
+  });
+
+  it.each([false, true])(
+    'keeps the last priced composition through withdrawal (house=%s)',
+    (house) => {
+      const cadastre = nspd([a]);
+      const plot = { id: 'L43', cadastralReference: a, house: house ? {} : undefined };
+      const changed = { ...plot, house: house ? undefined : {} };
+      const initial = saved(reconcileParcels(plans([plot]), cadastre, [], []))[0]!;
+      const legacy = [
+        { on: '2026-09-20', price: 2_500_000 },
+        { on: '2026-09-21', price: 3_000_000 }
+      ];
+      const previous = [{ ...initial, data: { ...initial.data, price_history: legacy } }];
+      const removed = saved(
+        reconcileParcels(plans([{ ...changed, status: 'Снят с продажи' }]), cadastre, [], previous)
+      );
+      expect(removed[0]?.data.price_history).toStrictEqual(legacy);
+      const unpriced = saved(reconcileParcels(plans([changed]), cadastre, [], removed));
+      const offer = (record: SavedParcel) =>
+        resolveParcelOffer(mapRawParcel({ ...record, id: record.path.slice(0, -3) }));
+      expect(() => offer(unpriced[0]!)).toThrow(/Missing full price for SHR-L43/);
+      const returned = saved(
+        reconcileParcels(plans([{ ...changed, objectprice: 10_000_000 }]), cadastre, [], unpriced)
+      );
+      expect(offer(returned[0]!)).toMatchObject({
+        history: [{ house: !house, price: 10_000_000 }],
+        lastChange: undefined
+      });
+      const reverted = saved(
+        reconcileParcels(plans([{ ...plot, objectprice: 3_000_000 }]), cadastre, [], unpriced)
+      );
+      expect(offer(reverted[0]!)).toMatchObject({ history: legacy, lastChange: { percent: 20 } });
+    }
+  );
+
+  it.each([false, true])('rejects a zero price after a composition change (house=%s)', (house) => {
+    const cadastre = nspd([a]);
+    const plot = {
+      id: 'L43',
+      cadastralReference: a,
+      objectprice: 3_000_000,
+      house: house ? {} : undefined
+    };
+    const previous = saved(reconcileParcels(plans([plot]), cadastre, [], []));
+    const next = plans([{ ...plot, objectprice: 0, house: house ? undefined : {} }]);
+    const record = saved(reconcileParcels(next, cadastre, [], previous))[0]!;
+    const parcel = mapRawParcel({ ...record, id: record.path.slice(0, -3) });
+    expect(() => resolveParcelOffer(parcel)).toThrow(/Missing full price for SHR-L43/);
+    const listing = { url: 'https://example.org/ad', price: 7_000_000, publishedOn: '2026-09-22' };
+    expect(resolveParcelOffer(parcel, listing)).toMatchObject({
+      source: 'private',
+      price: listing.price
+    });
+  });
+
+  it('keeps legacy prices unlabelled and compares only consecutive observations with a house', () => {
+    const plot = { id: 'L43', cadastralReference: a, objectprice: 200 };
+    const cadastre = nspd([a]);
+    const [record] = saved(reconcileParcels(plans([plot]), cadastre, [], []));
+    const legacy = { on: '2026-09-21', price: 200 };
+    const previous = [{ ...record!, data: { ...record!.data, price_history: [legacy] } }];
+    const withHouse = { ...plot, house: {} };
+    const first = reconcileParcels(plans([withHouse]), cadastre, [], previous);
+    expect(first.records[0]?.data.price_history).toEqual([
+      legacy,
+      { on: '2026-09-22', price: 200, house: true }
+    ]);
+    const changed = reconcileParcels(
+      plans([{ ...withHouse, objectprice: 250 }]),
+      cadastre,
+      [],
+      saved(first)
+    );
+    const latest = changed.records[0]!;
+    const offer = resolveParcelOffer(mapRawParcel({ ...latest, id: latest.path.slice(0, -3) }));
+    expect(offer).toMatchObject({
+      history: [{ price: 200 }, { price: 250 }],
+      lastChange: { amount: 50, percent: 25 }
+    });
   });
 
   it('keeps the whole offer when its confirmed alias disappears', () => {
@@ -308,6 +416,7 @@ describe('parcel matching and updating', () => {
         [],
         [
           {
+            "house": false,
             "on": "2026-09-22",
             "price": 200,
           },
@@ -336,14 +445,14 @@ describe('parcel matching and updating', () => {
     expect(colliding.conflicts).toContain(
       `SHR-E36: direct reference collides with confirmed group ${b}`
     );
-    const renamed = reconcileParcels(
-      plans([{ id: 'E36', cadastralReference: c }]),
-      nspd([a, b]),
-      [{ ...confirmed[0]!, codes: ['SHR-E36'], source_cadastral_references: { 'SHR-E36': c } }],
-      saved(first)
-    );
-    expect(renamed.records).toEqual([]);
-    expect(renamed.conflicts[0]).toContain('cadastral group identity changed');
+    expect(() =>
+      reconcileParcels(
+        plans([{ id: 'E36', cadastralReference: c }]),
+        nspd([a, b]),
+        [{ ...confirmed[0]!, codes: ['SHR-E36'], source_cadastral_references: { 'SHR-E36': c } }],
+        saved(first)
+      )
+    ).toThrow(/cadastral group identity changed/);
   });
 
   it('checks the entire mixed-reference group and tolerates a vanished alias', () => {
@@ -467,6 +576,7 @@ describe('parcel matching and updating', () => {
       ",
             [
               {
+                "house": false,
                 "on": "2026-09-22",
                 "price": 100,
               },
@@ -505,9 +615,207 @@ describe('parcel matching and updating', () => {
     expect(chosen.records[0]?.body).not.toBe(old[0]?.body);
     expect(chosen.records[0]?.data.code).toBe('SHR-L44');
     expect(chosen.records[0]?.data.price_history).toEqual(old[1]?.data.price_history);
+    expect(chosen.bindings).toEqual([{ code: 'SHR-L44', retained: b, absorbed: [a] }]);
+    expect(merge.bindings).toEqual([{ code: 'SHR-L43', retained: a, absorbed: [b] }]);
   });
 
-  it('splits without moving the former shared note/history, and drops vanished aliases, codes, or contours', () => {
+  it.each([
+    { retained: a, absorbed: b, first: 'merge' },
+    { retained: b, absorbed: a, first: 'rename' }
+  ])(
+    'rejects reuse of an absorbed record when the $first comes first',
+    ({ retained, absorbed }) => {
+      const original = [
+        { id: 'L43', cadastralReference: retained, objectprice: 100 },
+        { id: 'L44', cadastralReference: absorbed, objectprice: 200 }
+      ];
+      const cadastre = nspd([a, b]);
+      const previous = saved(reconcileParcels(plans(original), cadastre, [], []));
+      const linked = match(
+        ['SHR-L43', 'SHR-L44'],
+        retained,
+        { 'SHR-L43': retained, 'SHR-L44': absorbed },
+        'SHR-L43'
+      );
+      const next = plans([...original, { id: 'L45', cadastralReference: absorbed }]);
+      expect(() => reconcileParcels(next, cadastre, linked, previous)).toThrow(
+        /l44\.md.*reused twice/
+      );
+    }
+  );
+
+  it('rejects swapped cadastral numbers on every import without deleting the saved records', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'parcel-swap-'));
+    const source = (first: string, second: string) =>
+      plans([
+        { id: 'L43', cadastralReference: first, objectprice: 100 },
+        { id: 'L44', cadastralReference: second, objectprice: 200 }
+      ]);
+    const cadastre = nspd([a, b]);
+    try {
+      const initial = reconcileParcels(source(a, b), cadastre, [], []);
+      await writeParcelUpdate(directory, { ...initial, records: saved(initial) });
+      const original = await readSavedParcels(directory);
+      const update = async () => {
+        const previous = await readSavedParcels(directory);
+        const changes = reconcileParcels(source(b, a), cadastre, [], previous);
+        await writeParcelUpdate(directory, changes);
+      };
+      await expect(update()).rejects.toThrow(/SHR-L4[34].*identity changed/);
+      await expect(update()).rejects.toThrow(/identity changed/);
+      expect(await readSavedParcels(directory)).toEqual(original);
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
+  it.each(['genplan', 'private'])(
+    'rejects a new key holding another parcel’s %s history',
+    (source) => {
+      const first = {
+        id: 'L43',
+        cadastralReference: a,
+        objectprice: source === 'genplan' ? 100 : 0
+      };
+      const second = { id: 'L44', cadastralReference: b, objectprice: 200 };
+      const cadastre = nspd([a, b]);
+      const initial = saved(reconcileParcels(plans([first, second]), cadastre, [], []));
+      const absent = reconcileParcels(plans([second]), cadastre, [], initial);
+      const series = [
+        {
+          publishedOn: '2026-09-21',
+          closed: true,
+          house: false,
+          observations: [{ on: '2026-09-21', price: 500 }]
+        }
+      ];
+      const removed = transferGenplanHistory(
+        source === 'private' ? [{ numbers: [a], series }] : [],
+        initial,
+        absent
+      );
+      const history = readPublications(writePublications(removed.publications));
+      const next = reconcileParcels(
+        plans([{ ...second, cadastralReference: a }]),
+        cadastre,
+        [],
+        removed.records
+      );
+      expect(() => transferGenplanHistory(history, removed.records, next)).toThrow(
+        /SHR-L44.*saved history.*2998/
+      );
+    }
+  );
+
+  it.each([
+    { before: [a], after: [c, b] },
+    { before: [b, a], after: [c, a] },
+    { before: [b, a], after: [c] },
+    { before: [a], after: [b] }
+  ])('keeps one history for unchanged designations from $before to $after', ({ before, after }) => {
+    const code = 'SHR-L43';
+    const source = plans([{ id: 'L43', cadastralReference: a, objectprice: 100 }]);
+    const confirmed = (numbers: string[]): ConfirmedMatches => [
+      {
+        codes: [code],
+        cadastral_number: numbers.length === 1 ? numbers[0] : undefined,
+        cadastral_numbers: numbers.length > 1 ? numbers : undefined,
+        source_cadastral_references: { [code]: a },
+        evidence: 'Проверены межи'
+      }
+    ];
+    const previous = saved(reconcileParcels(source, nspd(before), confirmed(before), []));
+    const series = [
+      {
+        publishedOn: '2026-09-22',
+        closed: false,
+        house: false,
+        observations: [{ on: '2026-09-22', price: 500 }]
+      }
+    ];
+    const next = reconcileParcels(
+      plans([{ id: 'L43', cadastralReference: a, objectprice: 150 }], '2026-09-23T12:00:00+03:00'),
+      nspd(after),
+      confirmed(after),
+      previous
+    );
+    const returned = transferGenplanHistory(
+      [{ numbers: before.toSorted(), series }],
+      previous,
+      next
+    );
+    const listings = resolveParcelListings(
+      JSON.stringify([
+        {
+          parcel: code,
+          cadastral_numbers: after,
+          price: 500,
+          url: 'https://example.org/ad',
+          published_on: '2026-09-22'
+        }
+      ]),
+      returned.records
+    );
+    const parcels = returned.records.map((record) =>
+      mapRawParcel({ ...record, id: record.path.slice(0, -3) })
+    );
+    const result = reconcilePublications(
+      returned.publications,
+      { parcels, listings },
+      { changes: next }
+    );
+    expect(returned.records[0]?.body).toBe(previous[0]?.body);
+    expect(parcels.map(({ priceHistory }) => priceHistory.map(({ price }) => price))).toEqual([
+      [100, 150]
+    ]);
+    const stored = readPublications(writePublications(result.records));
+    expect(stored).toEqual([{ numbers: after.toSorted(), series }]);
+    expect(reconcilePublications(stored, { parcels, listings }).history.get(code)).toHaveLength(1);
+  });
+
+  it('keeps the closed series and skips a repeated whole price for a position with an alias', () => {
+    const source = plans([
+      { id: 'L43', cadastralReference: a, objectprice: 100 },
+      { id: 'L44', cadastralReference: b, objectprice: 200 }
+    ]);
+    const group = {
+      codes: ['SHR-L43', 'SHR-L44'],
+      primary_code: 'SHR-L44',
+      source_cadastral_references: { 'SHR-L43': a, 'SHR-L44': b },
+      evidence: 'Проверены межи',
+      price_source_code: 'SHR-L43',
+      price_evidence: 'Цена целого'
+    };
+    const previous = saved(
+      reconcileParcels(source, nspd([a]), [{ ...group, cadastral_number: a }], [])
+    );
+    const next = reconcileParcels(
+      source,
+      nspd([b, c]),
+      [{ ...group, cadastral_numbers: [c, b] }],
+      previous
+    );
+    const series = [
+      {
+        publishedOn: '2026-09-21',
+        closed: true,
+        house: false,
+        observations: [{ on: '2026-09-21', price: 500 }]
+      }
+    ];
+    const returned = transferGenplanHistory([{ numbers: [a], series }], previous, next);
+    const parcels = returned.records.map((record) =>
+      mapRawParcel({ ...record, id: record.path.slice(0, -3) })
+    );
+    expect(parcels).toMatchObject([
+      { code: 'SHR-L44', aliases: ['SHR-L43'], priceHistory: [{ price: 100 }] }
+    ]);
+    expect(
+      reconcilePublications(returned.publications, { parcels }, { changes: next }).records
+    ).toEqual([{ numbers: [b, c], series }]);
+  });
+
+  it('drops vanished aliases, codes, or contours', () => {
     const source = plans([
       { id: 'L43', cadastralReference: a, objectprice: 100 },
       { id: 'L44', cadastralReference: b, objectprice: 200 }
@@ -542,37 +850,6 @@ describe('parcel matching and updating', () => {
         Второй абзац.
         ",
           [],
-        ]
-      `);
-    const split = reconcileParcels(source, nspd([a, b]), [], first);
-    expect(
-      split.records.map((record) => ({
-        path: record.path,
-        body: record.body,
-        history: record.data.price_history
-      }))
-    ).toMatchInlineSnapshot(`
-        [
-          {
-            "body": "",
-            "history": [
-              {
-                "on": "2026-09-22",
-                "price": 100,
-              },
-            ],
-            "path": "shr/l/l43.md",
-          },
-          {
-            "body": "",
-            "history": [
-              {
-                "on": "2026-09-22",
-                "price": 200,
-              },
-            ],
-            "path": "shr/l/l44.md",
-          },
         ]
       `);
     expect(
@@ -617,7 +894,9 @@ describe('parcel matching and updating', () => {
       { id: 'L44', cadastralReference: b, objectprice: 200 }
     ]);
     const observed = reconcileParcels(sameStatus, nspd([a]), withPrice, saved(initial));
-    expect(observed.records[0]?.data.price_history).toEqual([{ on: '2026-09-22', price: 100 }]);
+    expect(observed.records[0]?.data.price_history).toEqual([
+      { on: '2026-09-22', price: 100, house: false }
+    ]);
     expect(
       reconcileParcels(sameStatus, nspd([a]), withPrice, saved(observed)).records[0]?.data
         .price_history
@@ -649,14 +928,17 @@ describe('parcel matching and updating', () => {
     expect(returned.records[0]?.data.price_history).toMatchInlineSnapshot(`
       [
         {
+          "house": false,
           "on": "2026-09-22",
           "price": 100,
         },
         {
+          "house": false,
           "on": "2026-09-23",
           "price": 200,
         },
         {
+          "house": false,
           "on": "2026-09-24",
           "price": 100,
         },
@@ -700,6 +982,7 @@ describe('parcel matching and updating', () => {
       saved(unavailable)
     );
     expect(backOnSale.records[0]?.data.price_history.at(-1)).toEqual({
+      house: false,
       on: '2026-09-23',
       price: 300
     });

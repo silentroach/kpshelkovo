@@ -5,7 +5,8 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    "./areas": "./src/areas.ts"
+    "./areas": "./src/areas.ts",
+    "./maintenance": "./src/maintenance.ts"
   },
   "scripts": {
     "test": "vitest run",
