@@ -2,7 +2,8 @@
   "$schema": "https://opencode.ai/config.json",
   "agents": {
     "explore": {
-      "model": "kimi-code-plan-global/k3.2-flash#high"
+      // "model": "kimi-code-plan-global/k3.2-flash#high"
+      "model": "openai/gpt-6.3-astra#low"
     }
   },
   "mcp": {

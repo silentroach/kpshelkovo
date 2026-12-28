@@ -42,12 +42,19 @@ export const highlightSearchTerms = async (
   href: string,
   loadPagefindHighlight: PagefindHighlightLoader = loadGeneratedPagefindHighlight
 ): Promise<void> => {
-  if (!normalizeSearchHighlightQuery(new URL(href).search)) {
+  const url = new URL(href);
+  const query = normalizeSearchHighlightQuery(url.search);
+  if (!query) {
     return;
   }
 
+  const body = document.body;
   const PagefindHighlight = await loadPagefindHighlight();
-  if (location.href !== href) {
+  if (
+    document.body !== body ||
+    location.pathname !== url.pathname ||
+    normalizeSearchHighlightQuery(location.search) !== query
+  ) {
     return;
   }
 

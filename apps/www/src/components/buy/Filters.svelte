@@ -26,6 +26,7 @@
 
   let {
     rows,
+    part: pagePart,
     features,
     filters = $bindable(),
     count,
@@ -295,34 +296,38 @@
     </div>
     {#if searching || filters.q}{@render searchField()}{/if}
   {:else}
-    {#if draft}<strong>Часть Шелково</strong>{/if}
-    <div class="bar">
-      <div class="parts" role="group" aria-label="Части Шелково">
-        <button
-          type="button"
-          aria-pressed={!filters.parts.length}
-          onclick={() => (filters.parts = [])}
-        >
-          Все <span>{counts.all}</span>
-        </button>
-        {#each PARCEL_PARTS as part (part)}
-          {const selected = $derived(filters.parts.includes(part))}
-          <button
-            type="button"
-            aria-pressed={selected}
-            onclick={() =>
-              (filters.parts = selected
-                ? filters.parts.filter((p) => p !== part)
-                : [...filters.parts, part])
-            }
-          >
-            <svg width="28" height="14" aria-hidden="true"><use href={`#buy-${part}`} /></svg>
-            {partName(part)} <span>{counts[part]}</span>
-          </button>
-        {/each}
+    {#if draft && !pagePart}<strong>Часть Шелково</strong>{/if}
+    {#if !draft || !pagePart}
+      <div class="bar">
+        {#if !pagePart}
+          <div class="parts" role="group" aria-label="Части Шелково">
+            <button
+              type="button"
+              aria-pressed={!filters.parts.length}
+              onclick={() => (filters.parts = [])}
+            >
+              Все <span>{counts.all}</span>
+            </button>
+            {#each PARCEL_PARTS as part (part)}
+              {const selected = $derived(filters.parts.includes(part))}
+              <button
+                type="button"
+                aria-pressed={selected}
+                onclick={() =>
+                  (filters.parts = selected
+                    ? filters.parts.filter((p) => p !== part)
+                    : [...filters.parts, part])
+                }
+              >
+                <svg width="28" height="14" aria-hidden="true"><use href={`#buy-${part}`} /></svg>
+                {partName(part)} <span>{counts[part]}</span>
+              </button>
+            {/each}
+          </div>
+        {/if}
+        {#if !draft}{@render searchField()}{/if}
       </div>
-      {#if !draft}{@render searchField()}{/if}
-    </div>
+    {/if}
     <div class="grid">
       <div class="number-range price" role="group" aria-labelledby="{id}-price-label">
         <span id="{id}-price-label">{draft ? 'Цена участка' : 'Цена'}, ₽</span>

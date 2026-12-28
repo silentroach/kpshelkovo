@@ -51,7 +51,7 @@
   let visible = $state(false);
   let differences = $state(false);
   let lastTrigger: HTMLElement | undefined;
-  let favoritesInMemory = false;
+  let warnedAboutFavorites = false;
 
   onMount(() => {
     setupDialogs(document);
@@ -83,14 +83,10 @@
     if (!catalog.has(code)) {
       return;
     }
-    if (favoritesInMemory) {
-      favorites = toggleCode(favorites, code);
-      return;
-    }
     const result = updateFavorites(catalog, favorites, code);
     favorites = result.favorites;
-    if (!result.saved) {
-      favoritesInMemory = true;
+    if (!result.saved && !warnedAboutFavorites) {
+      warnedAboutFavorites = true;
       showToast(screen ?? notice, 'Избранное доступно только в этой вкладке');
     }
   }

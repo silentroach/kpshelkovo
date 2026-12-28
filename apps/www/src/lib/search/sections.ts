@@ -1,6 +1,10 @@
 import type { SearchSection } from './types';
 
 export const SEARCH_SECTIONS = {
+  buy: {
+    id: 'buy',
+    label: 'Каталог'
+  },
   events: {
     id: 'events',
     label: 'События'

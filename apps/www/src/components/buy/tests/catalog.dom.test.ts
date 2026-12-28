@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 
 import Catalog from '../Catalog.svelte';
 import DetailLoader from '../DetailLoader.svelte';
+import { tabSelection } from '../selection';
 import type { BuySummary } from '../types';
 
 const codes = ['SHR-A1', 'SHR-A2', 'SHR-A3'];
@@ -33,7 +34,25 @@ const rows: readonly BuySummary[] = codes.map((code) => ({
   }
 }));
 
+const forest: BuySummary = {
+  ...rows[0]!,
+  parcel: { ...rows[0]!.parcel, code: 'SHF-B1', part: 'shf', features: ['trees'] },
+  offer: { source: 'developer', status: 'available', price: 3_000_000, house: {} },
+  comparison: undefined,
+  unitPrice: undefined
+};
+const snapshot = [...rows, forest];
+
+function river(query = '') {
+  history.replaceState(null, '', `/buy/river/${query}`);
+  return render(Catalog, { props: { rows: snapshot, part: 'shr' } });
+}
+
+const offerIds = (container: HTMLElement) =>
+  [...container.querySelectorAll('[id^="offer-"]')].map(({ id }) => id.slice(6));
+
 afterEach(() => {
+  tabSelection.clear();
   vi.unstubAllGlobals();
   history.replaceState(null, '', '/');
   localStorage.clear();
@@ -335,4 +354,184 @@ it('restores the expanded row and selection at each level of similar offers', as
     ).toBe('true');
   }
   expect(location.search).toBe('?q=A1&sort=-area');
+});
+
+it('ограничивает каталог частью при загрузке, сортировке, сбросе и возврате из аналогов', async () => {
+  mockDetails();
+  const view = river('?parts=shf&p=SHF-B1&features=trees&sort=-code');
+  await view.findByRole('button', { name: 'Сбросить всё' });
+  expect(location.search).toBe('?p=SHF-B1&sort=-code');
+  expect(offerIds(view.container)).toEqual([]);
+  expect(view.queryByRole('group', { name: 'Части Шелково' })).toBeNull();
+  expect(view.container.querySelector('input[value="trees"]')).toBeNull();
+  await fireEvent.click(view.getByRole('button', { name: /Убрать: .*SHF-B1/ }));
+  expect(offerIds(view.container)).toEqual(codes.toReversed());
+  await fireEvent.click(view.getByRole('button', { name: 'Участок A2' }));
+  await fireEvent.click(await view.findByRole('button', { name: /Посмотреть/ }));
+  expect(offerIds(view.container)).toEqual(['SHR-A1', 'SHR-A3']);
+  await fireEvent.click(view.getByRole('button', { name: /Назад/ }));
+  expect(location.search).toBe('?sort=-code');
+  expect(offerIds(view.container)).toEqual(codes.toReversed());
+  await fireEvent.click(view.getByRole('button', { name: /В избранное: SHR-A2/ }));
+  await fireEvent.click(view.getByRole('button', { name: /Избранное/ }));
+  await fireEvent.click(view.getByRole('button', { name: 'Сбросить всё' }));
+  expect(offerIds(view.container)).toEqual(codes);
+});
+
+it('сохраняет номер, бюджет и сортировку в ссылке на совпадения в других частях', async () => {
+  const view = river('?q=B1&priceTo=4000000&sort=-area');
+  const alternative = await view.findByRole('link', { name: /других частях.*1 участок/ });
+  const href = alternative.getAttribute('href');
+  expect(href).toBe('/buy/?q=B1&priceTo=4000000&sort=-area');
+  await fireEvent.input(view.getByRole('textbox', { name: /Цена до/ }), {
+    target: { value: '2000000' }
+  });
+  expect(view.queryByRole('link', { name: /других частях/ })).toBeNull();
+  view.unmount();
+  history.replaceState(null, '', href);
+  const all = render(Catalog, { props: { rows: snapshot } });
+  await all.findByRole('button', { name: 'Участок B1, Форест' });
+  expect(offerIds(all.container)).toEqual(['SHF-B1']);
+});
+
+it('сохраняет заголовок и карту части без предложений', async () => {
+  const view = render(Catalog, { props: { rows, part: 'shf' } });
+  await view.findByRole('heading', { level: 1, name: /Шелково Форест/ });
+  expect(
+    view.getAllByRole('link', { name: 'Участки на карте' }).map((a) => a.getAttribute('href'))
+  ).toEqual(['/map/?l=shf', '/map/?l=shf']);
+  expect(offerIds(view.container)).toEqual([]);
+});
+
+it('ограничивает поисковый текст сводкой без ссылок, управления и строк', async () => {
+  const view = render(Catalog, { props: { rows: snapshot } });
+  const indexed = () => Array.from(view.container.querySelectorAll('[data-pagefind-body]'));
+  const check = () => {
+    expect(indexed()).toContain(view.getByText(/^В каталоге/));
+    expect(indexed().some((node) => node.querySelector('a,button,input,table'))).toBe(false);
+  };
+  check();
+  await view.rerender({ rows: snapshot, part: 'shr' });
+  check();
+});
+
+it('сохраняет все слова подсветки при восстановлении фильтров каталога', async () => {
+  const view = river('?h=Ривер&h=цены&parts=shf');
+  await view.findByRole('button', { name: 'Участок A1' });
+  const params = new URLSearchParams(location.search);
+  expect(params.getAll('h')).toEqual(['Ривер', 'цены']);
+  expect(params.has('parts')).toBe(false);
+});
+
+it('сохраняет сводку при выборе части в общем каталоге', async () => {
+  const view = render(Catalog, { props: { rows: snapshot } });
+  const riverButton = await view.findByRole('button', { name: /Ривер 3/ });
+  const summary = view.container.querySelector('span[data-pagefind-body]')?.textContent;
+  await fireEvent.click(riverButton);
+  expect(location.search).toBe('?parts=shr');
+  expect(offerIds(view.container)).toEqual(codes);
+  expect(view.container.querySelector('span[data-pagefind-body]')?.textContent).toBe(summary);
+});
+
+it('восстанавливает местное избранное и открывает всё актуальное избранное без кодов в URL', async () => {
+  localStorage.setItem('buy.favorites', 'SHR-A1,SHF-B1,SHF-B9');
+  const view = river('?favorites=1');
+  const all = await view.findByRole('link', { name: /Всё избранное \(2\)/ });
+  expect(offerIds(view.container)).toEqual(['SHR-A1']);
+  expect(all.getAttribute('href')).toBe('/buy/?favorites=1');
+  await fireEvent.click(view.getByRole('button', { name: 'В избранное: SHR-A1' }));
+  expect(offerIds(view.container)).toEqual([]);
+  const href = view.getByRole('link', { name: /Всё избранное \(1\)/ }).getAttribute('href');
+  expect(location.search).toBe('?favorites=1');
+  view.unmount();
+  history.replaceState(null, '', href);
+  const next = render(Catalog, { props: { rows: snapshot } });
+  await next.findByRole('button', { name: 'Участок B1, Форест' });
+  expect(offerIds(next.container)).toEqual(['SHF-B1']);
+});
+
+it('отделяет совпадения по бюджету от всего избранного', async () => {
+  localStorage.setItem('buy.favorites', 'SHR-A1,SHF-B1');
+  const view = river('?favorites=1&priceTo=3000000');
+  const link = await view.findByRole('link', { name: /других частях.*1 участок/ });
+  expect(link.getAttribute('href')).toBe('/buy/?priceTo=3000000&favorites=1');
+  expect(view.getByRole('link', { name: /Всё избранное \(2\)/ }).getAttribute('href')).toBe(
+    '/buy/?favorites=1'
+  );
+});
+
+it.each(['read', 'write'])(
+  'сохраняет выбор между частями при отказе хранилища: %s',
+  async (failure) => {
+    if (failure === 'read') {
+      vi.stubGlobal('localStorage', undefined);
+    } else {
+      vi.stubGlobal('localStorage', {
+        getItem: () => null,
+        setItem() {
+          throw new Error('Storage full');
+        }
+      });
+    }
+    const first = river();
+    await fireEvent.click(await first.findByRole('button', { name: 'В избранное: SHR-A1' }));
+    await fireEvent.click(first.getByRole('button', { name: 'К сравнению: SHR-A1' }));
+    first.unmount();
+    history.replaceState(null, '', '/buy/forest/?favorites=1');
+    const next = render(Catalog, { props: { rows: snapshot, part: 'shf' } });
+    expect(await next.findByRole('link', { name: /Всё избранное \(1\)/ })).toBeTruthy();
+    expect(next.getByRole('button', { name: /Убрать A1, Ривер/ })).toBeTruthy();
+    expect(location.search).toBe('?favorites=1');
+    next.unmount();
+    const back = river();
+    await fireEvent.click(
+      await back.findByRole('button', { name: 'В избранное: SHR-A1', pressed: true })
+    );
+    await fireEvent.click(back.getByRole('button', { name: 'К сравнению: SHR-A1', pressed: true }));
+    back.unmount();
+    const cleared = river();
+    expect(
+      await cleared.findByRole('button', { name: 'В избранное: SHR-A1', pressed: false })
+    ).toBeTruthy();
+    expect(
+      cleared.getByRole('button', { name: 'К сравнению: SHR-A1', pressed: false })
+    ).toBeTruthy();
+  }
+);
+
+it('открывает ссылку на сравнение в общем каталоге даже при запрете хранилища', async () => {
+  localStorage.setItem('buy.compared', 'SHF-B1,SHR-A2');
+  const view = river('?q=A1');
+  await fireEvent.click(await view.findByRole('button', { name: 'Сравнить' }));
+  await fireEvent.click(view.getByRole('button', { name: 'Получить ссылку' }));
+  const url = view.getByText(/^https?:/).textContent;
+  expect(url).toBe(`${location.origin}/buy/?compare=SHF-B1,SHR-A2`);
+  view.unmount();
+  vi.stubGlobal('localStorage', undefined);
+  history.replaceState(null, '', url);
+  const recipient = render(Catalog, { props: { rows: snapshot } });
+  const dialog = await recipient.findByRole('dialog');
+  expect(
+    [...dialog.querySelectorAll('a[href^="/map/"]')].map((a) => a.getAttribute('href'))
+  ).toEqual(['/map/?p=SHF-B1', '/map/?p=SHR-A2']);
+  await fireEvent.click(recipient.getByRole('button', { name: 'Закрыть' }));
+  await waitFor(() => expect(recipient.queryByRole('dialog')).toBeNull());
+  expect(offerIds(recipient.container)).toEqual(['SHF-B1', ...codes]);
+});
+
+it('возвращается из сравнения двух частей к местной выдаче на телефоне', async () => {
+  vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: true }));
+  localStorage.setItem('buy.compared', 'SHF-B1,SHR-A1');
+  const view = river('?parts=shf&sort=-code');
+  const open = await view.findByRole('button', { name: 'Сравнить' });
+  await fireEvent.click(open);
+  const dialog = view.getByRole('dialog');
+  expect(dialog.textContent).toContain('Форест');
+  expect(dialog.textContent).toContain('Ривер');
+  history.back();
+  await waitFor(() => expect(document.activeElement).toBe(open));
+  expect(offerIds(view.container)).toEqual(codes.toReversed());
+  expect(location.search).toBe('?sort=-code');
+  await fireEvent.click(view.getByRole('button', { name: 'Фильтры' }));
+  expect(view.queryByRole('group', { name: 'Части Шелково' })).toBeNull();
 });

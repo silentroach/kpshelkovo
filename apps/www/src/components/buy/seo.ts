@@ -1,9 +1,13 @@
 import { formatNumberUnitRu } from '@shelkovo/format';
 
+import { withHomeSchemaBreadcrumbs } from '@/lib/breadcrumbs';
+import { collectionPageSchema } from '@/lib/json-ld';
 import { parcelPartName } from '@/lib/parcels/designation';
+import { areaCatalogs, buyPath } from '@/lib/parcels/public-surface';
 
 import { defaultFilters, selectRows } from './filters';
 import { featureName, numberLabel } from './format';
+import { compactPrice, overview } from './overview';
 import type { BuySummary } from './types';
 
 const offerSchema = (row: BuySummary) => {
@@ -37,3 +41,35 @@ const offerSchema = (row: BuySummary) => {
 
 export const buyListEntries = (rows: readonly BuySummary[]) =>
   selectRows(rows, defaultFilters()).rows.map((row) => ({ entity: offerSchema(row) }));
+
+export function catalogPage(rows: readonly BuySummary[], catalog?: (typeof areaCatalogs)[number]) {
+  const path = catalog?.path ?? buyPath;
+  const name = catalog?.name ?? 'Шелково';
+  const heading = `Купить участок в ${name}`;
+  const local = catalog ? rows.filter(({ parcel }) => parcel.part === catalog.part) : rows;
+  const { snippet, minimum } = overview(local);
+  const title = `${heading}${minimum ? ` от ${compactPrice(minimum)}` : ''} — Шелково Онлайн`;
+  const description = `${name}: ${snippet}. ${local.length ? 'Сравните цены, площади и расположение участков на карте.' : 'Посмотрите карту и предложения в других частях посёлка.'}`;
+  const crumbs = [{ name: 'Участки в продаже', url: buyPath }];
+  if (catalog) {
+    crumbs.push({ name, url: path });
+  }
+  const schema = collectionPageSchema({
+    name: heading,
+    description,
+    url: path,
+    breadcrumbs: withHomeSchemaBreadcrumbs(crumbs),
+    items: buyListEntries(local)
+  });
+  return {
+    title,
+    searchTitle: catalog
+      ? `Участки в ${name}: цены и наличие`
+      : 'Участки в продаже в Шелково: цены и наличие',
+    description,
+    snippet,
+    path,
+    crumbs,
+    schema
+  };
+}

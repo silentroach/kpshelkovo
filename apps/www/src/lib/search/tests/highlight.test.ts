@@ -71,7 +71,11 @@ describe('Pagefind result highlighting', () => {
     `);
   });
 
-  it('does not let a stale import highlight a later Astro page', async () => {
+  it.each([
+    ['/second/?h=tariff', 0],
+    ['/first/?h=other', 0],
+    ['/first/?sort=area&h=tariff', 1]
+  ] as const)('checks the page and search terms after loading: %s', async (next, calls) => {
     const construct = vi.fn();
     class PagefindHighlight {
       public constructor() {
@@ -86,11 +90,11 @@ describe('Pagefind result highlighting', () => {
     history.replaceState({}, '', '/first/?h=tariff');
 
     const highlighting = highlightSearchTerms(location.href, loadPagefindHighlight);
-    history.replaceState({}, '', '/second/?h=tariff');
+    history.replaceState({}, '', next);
     resolveLoader(PagefindHighlight);
     await highlighting;
 
-    expect(construct).not.toHaveBeenCalled();
+    expect(construct).toHaveBeenCalledTimes(calls);
   });
 
   it('allows the alternate view but still excludes nested and unrelated ignored text', async () => {

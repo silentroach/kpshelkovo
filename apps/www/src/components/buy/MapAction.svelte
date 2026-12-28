@@ -1,10 +1,12 @@
 <script lang="ts">
-  let { code }: { readonly code?: string } = $props();
+  import type { ParcelPart } from '@/lib/parcels/schema';
+
+  let { code, part }: { readonly code?: string; readonly part?: ParcelPart } = $props();
 </script>
 
 <a
   class="ui-btn ui-icon-action"
-  href={code ? `/map/?p=${encodeURIComponent(code)}` : '/map/?l=parcels'}
+  href={code ? `/map/?p=${encodeURIComponent(code)}` : `/map/?l=${part ?? 'parcels'}`}
   aria-label={code ? `Участок ${code} на карте` : 'Участки на карте'}
   target={code ? '_blank' : undefined}
   rel="noopener"

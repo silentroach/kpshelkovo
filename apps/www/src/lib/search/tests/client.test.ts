@@ -54,6 +54,24 @@ const runtimeWith = (response: PagefindSearchResponse) => {
 };
 
 describe('Pagefind search client', () => {
+  it('uses the catalog summary without repeating the heading in the excerpt', async () => {
+    const description = '5 свободных участков по 4 млн ₽';
+    const { runtime } = runtimeWith(
+      responseWith({
+        url: '/buy/river/',
+        meta: { title: 'Шелково Ривер', sectionId: 'buy', sectionLabel: 'Участки', description },
+        excerpt: `Шелково <mark>Ривер</mark>. Цены: ${description}`
+      })
+    );
+    const client = createPagefindSearchClient({
+      available: true,
+      loadPagefind: async () => runtime
+    });
+    await expect(client.search('Ривер')).resolves.toMatchObject({
+      results: [{ description, excerptHtml: undefined }]
+    });
+  });
+
   it.each([
     [false, false],
     [true, false],

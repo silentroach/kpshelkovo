@@ -235,6 +235,21 @@ describe('Yandex Metrika', () => {
 });
 
 describe('search highlights', () => {
+  it('highlights the previous page again after a page with manual highlighting', () => {
+    history.replaceState({}, '', '/kb/?h=Ривер');
+    document.dispatchEvent(new Event('astro:page-load'));
+    expect(highlightSearchTerms).toHaveBeenCalledOnce();
+    highlightSearchTerms.mockClear();
+    document.body.innerHTML = '<main data-search-highlight-manual></main>';
+    history.replaceState({}, '', '/buy/river/?h=Ривер');
+    document.dispatchEvent(new Event('astro:page-load'));
+    expect(highlightSearchTerms).not.toHaveBeenCalled();
+    document.body.innerHTML = '<main></main>';
+    history.replaceState({}, '', '/kb/?h=Ривер');
+    document.dispatchEvent(new Event('astro:page-load'));
+    expect(highlightSearchTerms).toHaveBeenCalledOnce();
+  });
+
   it('runs after an Astro navigation with the destination query', () => {
     history.replaceState({}, '', '/news/?h=tariff');
 

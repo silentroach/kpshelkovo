@@ -5,7 +5,6 @@ import { handleLocalHistory } from '@/scripts/local-history';
 const entry = z.object({
   chain: z.number(),
   screen: z.enum(['list', 'filters', 'detail', 'compare']),
-  onlyFavorites: z.boolean(),
   nested: z.boolean(),
   code: z.optional(z.string()),
   index: z.optional(z.number()),
@@ -40,16 +39,13 @@ export function catalogHistory(restore: (target: CatalogEntry) => void) {
   return {
     current,
     destroy: handleLocalHistory(pop),
-    open(
-      onlyFavorites: boolean,
-      target: 'filters' | 'compare' | { readonly code: string; readonly index: number }
-    ) {
+    open(target: 'filters' | 'compare' | { readonly code: string; readonly index: number }) {
       const detail = typeof target === 'string' ? undefined : target;
       const screen = typeof target === 'string' ? target : 'detail';
       const top = detail
         ? document.getElementById(`offer-${detail.code}`)?.getBoundingClientRect().top
         : undefined;
-      const list = { chain, onlyFavorites, nested: current()?.nested ?? false, ...detail, top };
+      const list = { chain, nested: current()?.nested ?? false, ...detail, top };
       replace({ ...list, screen: 'list' });
       history.pushState({ ...history.state, buy: { ...list, screen } }, '');
     },
@@ -59,10 +55,7 @@ export function catalogHistory(restore: (target: CatalogEntry) => void) {
         return;
       }
       replace({ ...detail, scroll });
-      history.pushState(
-        { ...history.state, buy: { chain, screen: 'list', onlyFavorites: false, nested: true } },
-        ''
-      );
+      history.pushState({ ...history.state, buy: { chain, screen: 'list', nested: true } }, '');
     }
   };
 }
