@@ -19,11 +19,11 @@
     "typecheck": "node scripts/build-parcels.ts && tsc --noEmit && tsc -p scripts"
   },
   "dependencies": {
-    "@nestjs/common": "^12.0.0",
-    "@nestjs/config": "^12.1.1",
-    "@nestjs/core": "^12.0.0",
-    "@nestjs/platform-fastify": "^12.0.0",
-    "@nestjs/schedule": "^12.0.4",
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/config": "^12.1.2",
+    "@nestjs/core": "^12.7.6",
+    "@nestjs/platform-fastify": "^12.7.6",
+    "@nestjs/schedule": "^12.0.5",
     "@shelkovo/api-contracts": "workspace:*",
     "cookie": "2.0.2",
     "drizzle-orm": "^0.45.4",
@@ -35,9 +35,9 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@nestjs/testing": "^12.7.3",
+    "@nestjs/testing": "^12.7.6",
     "@shelkovo/parcels": "workspace:*",
-    "@types/node": "^26.5.0",
+    "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
     "drizzle-kit": "^0.31.11",
     "typescript": "^7.0.2",

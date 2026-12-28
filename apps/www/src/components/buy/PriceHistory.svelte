@@ -21,9 +21,8 @@
     {#if change}
       <span class={{ lower: change.amount < 0, higher: change.amount > 0 }}>
         {#if change.amount}
-          {change.amount < 0 ? '−' : '+'}{money(Math.abs(change.amount))} с {date(
-            change.previousOn
-          )}
+          {change.amount < 0 ? '−' : '+'}{money(Math.abs(change.amount))} с
+          {date(change.previousOn)}
         {:else}
           Та же цена, что и {date(change.previousOn)}
         {/if}

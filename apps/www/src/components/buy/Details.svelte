@@ -113,7 +113,8 @@
             </strong>
             <p>Медиана у похожих участков: {money(comparison.median)} за сотку.</p>
             <button type="button" class="ui-link" onclick={onsimilar}>
-              Посмотреть {count(comparison.codes.length, [
+              Посмотреть
+              {count(comparison.codes.length, [
                 'похожий участок',
                 'похожих участка',
                 'похожих участков'

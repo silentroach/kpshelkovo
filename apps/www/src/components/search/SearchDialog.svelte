@@ -566,12 +566,16 @@
                         row.result.section.id === 'compare' ? 'result-excerpt--compare' : undefined
                       ]}
                     >
-                      {row.result.excerptCutStart
-                        ? '… '
-                        : ''}{#each segments as segment, segmentIndex (segmentIndex)}
-                        {#if segment.breakBefore}<br />{/if}{#if segment.highlighted}<mark>
+                      {row.result.excerptCutStart ? '… ' : ''}{#each
+                        segments as segment, segmentIndex (segmentIndex)
+                      }
+                        {#if segment.breakBefore}<br />{/if}{#if segment.highlighted}
+                          <mark>
                             {segment.text}
-                          </mark>{:else}{segment.text}{/if}
+                          </mark>
+                        {:else}
+                          {segment.text}
+                        {/if}
                       {/each}{row.result.excerptCutEnd ? ' …' : ''}
                     </p>
                   {:else if row.result.matchContext}
@@ -592,8 +596,11 @@
             {#if session.failure}
               <div class="action-row" role="status">
                 <p class="action-message">
-                  {#if retry}{SEARCH_DATA_ERROR_MESSAGE}{:else}Не удалось загрузить остальные
-                    результаты. Попробуйте обновить страницу.{/if}
+                  {#if retry}
+                    {SEARCH_DATA_ERROR_MESSAGE}
+                  {:else}
+                    Не удалось загрузить остальные результаты. Попробуйте обновить страницу.
+                  {/if}
                 </p>
                 {#if retry}{@render retryAction()}{/if}
               </div>

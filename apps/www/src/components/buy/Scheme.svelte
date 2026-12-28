@@ -31,9 +31,8 @@
   >
     <title>Длины сторон в метрах с округлением до десятых</title>
     <desc id={`${id}-description`}>
-      Длины сторон в метрах: {row.scheme.sides
-        .map(({ lengthM }) => lengthLabel(lengthM))
-        .join('; ')}.
+      Длины сторон в метрах:
+      {row.scheme.sides.map(({ lengthM }) => lengthLabel(lengthM)).join('; ')}.
       {neighbors.length ? `Соседние участки: ${neighbors.join(', ')}.` : ''}
     </desc>
     <defs>

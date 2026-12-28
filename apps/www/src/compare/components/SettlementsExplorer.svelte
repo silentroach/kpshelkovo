@@ -351,7 +351,7 @@
       {/if}
     </p>
     <div class="sort-controls">
-      <label for={sortid} class="sort-label"> Сортировка: </label>
+      <label for={sortid} class="sort-label">Сортировка:</label>
       <div class="sort-field">
         <select
           id={sortid}
