@@ -159,23 +159,23 @@ auth-callback.js:
   packages/api-contracts/src/callback.ts: 200
 buy.js:
   apps/www/src/components/CopyButton.svelte: 1426
-  apps/www/src/components/buy/Catalog.svelte: 21572
+  apps/www/src/components/buy/Catalog.svelte: 21466
   apps/www/src/components/buy/Compare.svelte: 12200
   apps/www/src/components/buy/CompareTable.svelte: 9083
   apps/www/src/components/buy/DetailLoader.svelte: 2894
-  apps/www/src/components/buy/Filters.svelte: 32149
+  apps/www/src/components/buy/Filters.svelte: 32145
   apps/www/src/components/buy/MapAction.svelte: 786
   apps/www/src/components/buy/Median.svelte: 4126
-  apps/www/src/components/buy/Offers.svelte: 15073
+  apps/www/src/components/buy/Offers.svelte: 14543
   apps/www/src/components/buy/SelectionButtons.svelte: 1710
   apps/www/src/components/buy/Silhouette.svelte: 901
   apps/www/src/components/buy/catalog-history.ts: 1693
   apps/www/src/components/buy/decode-snapshot.ts: 1388
-  apps/www/src/components/buy/filters.ts: 8797
+  apps/www/src/components/buy/filters.ts: 8695
   apps/www/src/components/buy/format.ts: 950
   apps/www/src/components/buy/hydrate.ts: 1314
   apps/www/src/components/buy/scheme.ts: 5434
-  apps/www/src/components/buy/selection.ts: 1948
+  apps/www/src/components/buy/selection.ts: 1892
   apps/www/src/components/field-error.ts: 302
   apps/www/src/components/multi-select-element.ts: 2926
   apps/www/src/components/number-field-element.ts: 774

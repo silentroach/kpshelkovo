@@ -60,7 +60,7 @@
       if (offer.house) {
         continue;
       }
-      if (offer.price !== undefined && (minPrice === undefined || offer.price < minPrice)) {
+      if (minPrice === undefined || offer.price < minPrice) {
         minPrice = offer.price;
       }
       if (unitPrice !== undefined && (minUnitPrice === undefined || unitPrice < minUnitPrice)) {
@@ -430,9 +430,7 @@
         {@const { parcel, offer, unitPrice } = detail}
         <div class="overview">
           <div class="cost">
-            <strong>
-              {offer.price === undefined ? 'Цена не указана' : money(offer.price)}
-            </strong><MapAction code={parcel.code} />
+            <strong>{money(offer.price)}</strong><MapAction code={parcel.code} />
           </div>
           {parcel.areaM2
             ? formatNumberUnitRu(parcel.areaM2 / 100, 'сот.', { maximumFractionDigits: 2 })

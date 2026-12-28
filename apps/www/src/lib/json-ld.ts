@@ -24,11 +24,11 @@ const itemListSchema = (url: string, items: readonly ListEntry[]): SchemaDoc => 
   '@id': `${url}#items`,
   url,
   numberOfItems: items.length,
-  itemListElement: items.map((item, index) => ({
+  itemListElement: items.map((entry, index) => ({
     '@type': 'ListItem',
     position: index + 1,
-    name: item.name,
-    item: item.url ? absoluteUrl(item.url) : undefined
+    name: entry.name,
+    item: entry.url ? absoluteUrl(entry.url) : entry.entity
   }))
 });
 

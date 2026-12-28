@@ -79,10 +79,10 @@ describe('Выбор участков', () => {
     expect(toggleCode(selection.compared, favorites[0]!)).toEqual(['SHF-A1']);
   });
 
-  it('пересчитывает разницу после удаления минимума, пропускает неизвестные и равные цены', () => {
-    const prices = [undefined, 800000, 700000, 800000];
-    expect(priceExtras(prices)).toEqual([undefined, 100000, undefined, 100000]);
-    prices.splice(2, 1);
-    expect(priceExtras(prices)).toEqual([undefined, undefined, undefined]);
+  it('пересчитывает разницу после удаления минимума и пропускает равные цены', () => {
+    const prices = [800000, 700000, 800000];
+    expect(priceExtras(prices)).toEqual([100000, undefined, 100000]);
+    prices.splice(1, 1);
+    expect(priceExtras(prices)).toEqual([undefined, undefined]);
   });
 });

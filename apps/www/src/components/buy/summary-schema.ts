@@ -9,6 +9,7 @@ import {
 
 const code = z.string().check(z.regex(PARCEL_CODE));
 const positive = z.number().check(z.positive());
+const price = z.int().check(z.positive());
 const area = z.optional(positive);
 const house = z.optional(z.strictObject({ area }));
 const date = z.iso.date();
@@ -32,14 +33,14 @@ const summary = z.strictObject({
     z.strictObject({
       source: z.literal('developer'),
       status: z.enum(['available', 'reserved']),
-      price: z.optional(positive),
+      price,
       secondarySale: z.optional(z.literal(true)),
       house,
       lastChange: z.optional(z.tuple([date, z.number(), z.number()]))
     }),
     z.strictObject({
       source: z.literal('private'),
-      price: positive,
+      price,
       url: z.url({ protocol: /^https$/ }).check(z.startsWith('https://')),
       publishedOn: date,
       house

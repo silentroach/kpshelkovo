@@ -236,20 +236,14 @@ function* candidates(
     if (unitTo !== undefined && (unitPrice === undefined || unitPrice / 1000 > unitTo)) {
       continue;
     }
-    if (priceFrom !== undefined && (offer.price === undefined || offer.price < priceFrom)) {
+    if (priceFrom !== undefined && offer.price < priceFrom) {
       continue;
     }
     const rank = matchNumber(row, query);
     if (!rank) {
       continue;
     }
-    let over = 0;
-    if (priceTo !== undefined) {
-      if (offer.price === undefined) {
-        continue;
-      }
-      over = Math.max(0, offer.price - priceTo);
-    }
+    const over = priceTo === undefined ? 0 : Math.max(0, offer.price - priceTo);
     yield { row, rank, over };
   }
 }

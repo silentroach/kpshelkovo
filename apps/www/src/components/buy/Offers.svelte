@@ -168,11 +168,7 @@
               </svg>
             </span>
           {/if}
-          {#if offer.price !== undefined}
-            {money(offer.price)}
-          {:else}
-            <span class="missing">Цена не указана</span><span class="dash">—</span>
-          {/if}
+          {money(offer.price)}
           {#if offer.source === 'private'}
             <a class="ui-link" href={offer.url}>Частное объявление</a>
           {/if}

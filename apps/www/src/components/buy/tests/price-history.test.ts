@@ -7,13 +7,14 @@ import PriceHistory from '../PriceHistory.svelte';
 const observation = { on: '2026-12-17', price: 2500000 };
 
 it('hides the entire price history until there are two observations', () => {
+  const offer = { source: 'developer', status: 'available', price: observation.price } as const;
   const { body } = render(PriceHistory, {
-    props: { offer: { source: 'developer', status: 'available', history: [observation] } }
+    props: { offer: { ...offer, history: [observation] } }
   });
   expect(body).toMatch(/^(?:\s|<!--(?:(?!-->).)*-->)*$/s);
   const updated = render(PriceHistory, {
     props: {
-      offer: { source: 'developer', status: 'available', history: [observation, observation] }
+      offer: { ...offer, history: [observation, observation] }
     }
   });
   expect(updated.body).toContain('<polyline');

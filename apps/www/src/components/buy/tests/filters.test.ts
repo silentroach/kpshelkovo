@@ -10,7 +10,7 @@ import {
 } from '../filters';
 import type { BuySummary } from '../types';
 
-const row = (n: number, price?: number): BuySummary => ({
+const row = (n: number, price = 5_000_000): BuySummary => ({
   parcel: {
     code: `SHR-A${n}`,
     part: 'shr',
@@ -20,7 +20,7 @@ const row = (n: number, price?: number): BuySummary => ({
     areaM2: 1000
   },
   offer: { source: 'developer', status: 'available', price },
-  unitPrice: price && price / 10,
+  unitPrice: price / 10,
   scheme: { rings: [], neighborCount: 2, soldCount: 0, sharedBoundaryM: 50 },
   comparison: undefined,
   checkpoints: { open: undefined, closed: undefined }
@@ -73,7 +73,7 @@ it('includes both bounds, counts a multi-feature match once and ignores only par
     { ...item, parcel: { ...item.parcel, features: ['trees', 'pond'] } },
     row(3, 3_499_999),
     row(4, 4_000_001),
-    row(5),
+    { ...row(5, 4_000_000), unitPrice: undefined },
     { ...item, parcel: { ...item.parcel, code: 'SHP-A2', part: 'shp', features: ['pond'] } }
   ];
   const query =
@@ -96,6 +96,7 @@ it('filters private listings by house and price without borrowing the developer 
   const rows: BuySummary[] = [
     {
       ...row(1),
+      unitPrice: undefined,
       offer: {
         source: 'private',
         price: 4_000_000,
@@ -176,7 +177,7 @@ it('uses whole rubles in links without guessing the scale', () => {
 });
 
 it('suggests the smallest overrun only on empty results and respects other constraints', () => {
-  const rows = [row(1, 4_100_000), row(2, 4_800_000), row(20, 4_350_000), row(21)];
+  const rows = [row(1, 4_100_000), row(2, 4_800_000), row(20, 4_350_000), row(21, 4_500_000)];
   const result = selectRows(rows, read('priceTo=4200000&q=A2&sort=-price'));
   expect(result).toMatchObject({
     rows: [],
@@ -188,8 +189,8 @@ it('suggests the smallest overrun only on empty results and respects other const
 });
 
 it('keeps unknowns last in both directions and sorts numbers naturally', () => {
-  const rows = [row(1), row(10, 2), row(2, 3)];
-  expect(codes(rows)).toEqual(['SHR-A10', 'SHR-A2', 'SHR-A1']);
+  const rows = [{ ...row(1), unitPrice: undefined }, row(10, 2), row(2, 3)];
+  expect(codes(rows, 'sort=unit')).toEqual(['SHR-A10', 'SHR-A2', 'SHR-A1']);
   expect(codes(rows, 'sort=-unit')).toEqual(['SHR-A2', 'SHR-A10', 'SHR-A1']);
   expect(codes(rows, 'sort=code')).toEqual(['SHR-A1', 'SHR-A2', 'SHR-A10']);
 });
