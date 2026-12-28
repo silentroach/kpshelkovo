@@ -21,7 +21,7 @@
 AccountControls.js:
   bytes: { raw: 9665, brotli: 3203, gzip: 3691 }
 BaseLayout-script-1.js:
-  bytes: { raw: 11069, brotli: 3479, gzip: 3998 }
+  bytes: { raw: 11069, brotli: 3477, gzip: 3999 }
 BaseLayout.css:
   bytes: { raw: 68666, brotli: 10979, gzip: 12341 }
 BaseLayout.js:
@@ -249,7 +249,7 @@ schema.js:
 scheme.css:
   bytes: { raw: 139, brotli: 91, gzip: 132 }
 search-lazy.js:
-  bytes: { raw: 13253, brotli: 4597, gzip: 5216 }
+  bytes: { raw: 13028, brotli: 4536, gzip: 5130 }
 session.js:
   bytes: { raw: 393, brotli: 225, gzip: 267 }
 status-calendar-year-month.css:

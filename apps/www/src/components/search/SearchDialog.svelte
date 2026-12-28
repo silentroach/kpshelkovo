@@ -9,7 +9,6 @@
   import type { SearchResult } from '@/lib/search/client.types';
   import { SEARCH_QUERY_MAX_LENGTH } from '@/lib/search/client.types';
   import { SearchSession } from '@/lib/search/session.svelte';
-  import type { SearchCompleted } from '@/lib/search/session.types';
 
   import { SEARCH_DIALOG_OPEN_EVENT } from './search-dialog.events';
   import type {
@@ -19,8 +18,6 @@
   } from './search-dialog.types';
 
   const SEARCH_DEBOUNCE_MS = 150;
-  const SEARCH_OPEN_GOAL = 'search_open';
-  const SEARCH_GOAL = 'search';
   const RESULT_FORMS = ['результат', 'результата', 'результатов'] as const;
   const FOUND_FORMS = ['Найден', 'Найдено', 'Найдено'] as const;
   const SEARCH_ERROR_MESSAGE = 'Поиск не работает. Попробуйте обновить страницу.';
@@ -46,23 +43,6 @@
   const total = $derived(session.response?.total ?? 0);
   const isSearching = $derived(session.pending?.mode === 'initial');
   const retry = $derived(session.failure?.retryable);
-
-  const reachMetrikaGoal = (
-    target: string,
-    params?: Readonly<Record<string, string | number>>
-  ): void => {
-    const id = Number(document.documentElement.dataset.siteMetrikaId);
-    if (!Number.isFinite(id)) {
-      return;
-    }
-
-    if (params) {
-      window.ym?.(id, 'reachGoal', target, params);
-      return;
-    }
-
-    window.ym?.(id, 'reachGoal', target);
-  };
 
   const hasAnchor = (url: string): boolean => {
     const hashIndex = url.indexOf('#');
@@ -178,25 +158,16 @@
       dialogElement.showModal();
       inputElement?.focus();
     }
-    reachMetrikaGoal(SEARCH_OPEN_GOAL);
-    void client.init?.().catch(() => {});
-  };
-
-  const reportSearch: SearchCompleted = ({ query, searchQuery, total }, mode) => {
-    if (mode !== 'initial' || !dialogElement?.open) {
-      return;
+    const counterId = Number(document.documentElement.dataset.siteMetrikaId);
+    if (Number.isFinite(counterId)) {
+      window.ym?.(counterId, 'reachGoal', 'search_open');
     }
-    reachMetrikaGoal(
-      SEARCH_GOAL,
-      query === searchQuery
-        ? { query, results_count: total }
-        : { query, normalized_query: searchQuery, results_count: total }
-    );
+    void client.init?.().catch(() => {});
   };
 
   const scheduleSearch = (query: string): void => {
     clearPendingSearch();
-    const start = session.prepare(query, reportSearch);
+    const start = session.prepare(query);
     if (!start) {
       return;
     }
@@ -215,7 +186,6 @@
       return;
     }
     void session.retry(async (response, mode, previous) => {
-      reportSearch(response, mode, previous);
       if (document.activeElement !== button) {
         return;
       }

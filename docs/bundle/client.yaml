@@ -281,7 +281,7 @@ runtime.js:
 schema.js:
   packages/parcels/src/schema.ts: 363
 search-lazy.js:
-  apps/www/src/components/search/SearchDialog.svelte: 22467
+  apps/www/src/components/search/SearchDialog.svelte: 21884
   apps/www/src/components/search/lazy.ts: 550
   apps/www/src/components/search/search-dialog.events.ts: 100
   apps/www/src/lib/search/session.svelte.ts: 3021
