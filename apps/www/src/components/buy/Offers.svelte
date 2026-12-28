@@ -47,7 +47,8 @@
   {#if metric === 'neighbors'}
     {count(row.scheme.neighborCount, ['сосед', 'соседа', 'соседей'])}
     <small>
-      Общая граница: {formatNumberUnitRu(row.scheme.sharedBoundaryM, 'м', {
+      Общая граница:
+      {formatNumberUnitRu(row.scheme.sharedBoundaryM, 'м', {
         maximumFractionDigits: 2
       })}
     </small>
@@ -77,9 +78,9 @@
   {@const direction =
     sort === column ? 'ascending' : sort === `-${column}` ? 'descending' : undefined}
   <th scope="col" class={{ features: column === 'feature' }} aria-sort={direction}>
-    {title}{#if direction}<span aria-hidden="true">
-         {direction === 'ascending' ? '↑' : '↓'}
-      </span>{/if}
+    {title}{#if direction}
+      <span aria-hidden="true"> {direction === 'ascending' ? '↑' : '↓'}</span>
+    {/if}
   </th>
 {/snippet}
 
@@ -162,7 +163,8 @@
                 stroke-width="1.6"
                 aria-hidden="true"
               >
-                <rect x="3" y="7" width="10" height="8" rx="2" /><path d="M5 7V4a3 3 0 0 1 6 0v3" />
+                <rect x="3" y="7" width="10" height="8" rx="2" />
+                <path d="M5 7V4a3 3 0 0 1 6 0v3" />
               </svg>
             </span>
           {/if}

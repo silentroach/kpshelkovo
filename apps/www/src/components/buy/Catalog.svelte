@@ -438,7 +438,8 @@
             ? formatNumberUnitRu(parcel.areaM2 / 100, 'сот.', { maximumFractionDigits: 2 })
             : 'Площадь не указана'}
           {#if unitPrice !== undefined}
-            · {money(unitPrice)}/сот.{/if}
+            · {money(unitPrice)}/сот.
+          {/if}
           {#if parcel.features.length}<p>{parcel.features.map(featureName).join(' · ')}</p>{/if}
           {#if offer.house}
             <p>Дом{offer.house.areaM2 ? ` ${formatNumberUnitRu(offer.house.areaM2, 'м²')}` : ''}</p>

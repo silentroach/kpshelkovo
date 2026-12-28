@@ -176,9 +176,9 @@
           type="text"
           inputmode={price ? 'numeric' : 'decimal'}
           data-integer={price ? '' : undefined}
-          onbeforeinput={price
-            ? (event) => skipSeparator(event.currentTarget, event.inputType)
-            : undefined}
+          onbeforeinput={
+            price ? (event) => skipSeparator(event.currentTarget, event.inputType) : undefined
+          }
           oninputcapture={price ? (event) => groupPrice(event.currentTarget) : undefined}
           autocomplete="off"
           aria-label={label}
@@ -261,11 +261,9 @@
         aria-haspopup="dialog"
       >
         <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M1 4h3m4 0h7M1 12h7m4 0h3" /><circle cx="6" cy="4" r="2" /><circle
-            cx="10"
-            cy="12"
-            r="2"
-          />
+          <path d="M1 4h3m4 0h7M1 12h7m4 0h3" />
+          <circle cx="6" cy="4" r="2" />
+          <circle cx="10" cy="12" r="2" />
         </svg>
         Фильтры
       </button>
@@ -315,7 +313,8 @@
             onclick={() =>
               (filters.parts = selected
                 ? filters.parts.filter((p) => p !== part)
-                : [...filters.parts, part])}
+                : [...filters.parts, part])
+            }
           >
             <svg width="28" height="14" aria-hidden="true"><use href={`#buy-${part}`} /></svg>
             {partName(part)} <span>{counts[part]}</span>
@@ -374,7 +373,8 @@
               aria-expanded="false"
               aria-controls="{id}-locations-panel"
               {@attach (node) =>
-                syncMultiSelectLabel(node, locationLabel, filters.features.map(featureName))}
+                syncMultiSelectLabel(node, locationLabel, filters.features.map(featureName))
+              }
             >
               {locationLabel}
             </button>
@@ -421,11 +421,9 @@
             stroke="currentColor"
             stroke-width="1.4"
           >
-            <path d="M1 4h3m4 0h7M1 12h7m4 0h3" /><circle cx="6" cy="4" r="2" /><circle
-              cx="10"
-              cy="12"
-              r="2"
-            />
+            <path d="M1 4h3m4 0h7M1 12h7m4 0h3" />
+            <circle cx="6" cy="4" r="2" />
+            <circle cx="10" cy="12" r="2" />
           </svg>
           Ещё фильтры {#if extras.length}<span>{extras.length}</span>{/if}
         </button>
@@ -449,9 +447,7 @@
     {/if}
   {/if}
   {#snippet check(key: 'resale' | 'deal', label: string)}
-    <label class="ui-checkbox">
-      <input type="checkbox" bind:checked={filters[key]} />{label}
-    </label>
+    <label class="ui-checkbox"><input type="checkbox" bind:checked={filters[key]} />{label}</label>
   {/snippet}
   {#snippet typeField()}
     <div class="ui-select-wrap">
@@ -466,7 +462,12 @@
       </select>
     </div>
   {/snippet}
-  {#if filters.p || filters.features.length || ((!more || phone) && extras.length) || (phone && !draft && (narrowed || hasConditions(filters)))}
+  {#if
+    filters.p ||
+    filters.features.length ||
+    ((!more || phone) && extras.length) ||
+    (phone && !draft && (narrowed || hasConditions(filters)))
+  }
     <div class="chips" role="group" aria-label="Выбранные фильтры">
       {#if phone && !draft}
         {#each filters.parts as part (part)}

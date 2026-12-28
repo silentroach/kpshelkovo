@@ -97,7 +97,9 @@
       <tr class="ui-table-row">
         <th scope="row">Контуры в одном масштабе</th>
         {#each rows as row (row.parcel.code)}
-          <td><div class="shape"><Silhouette {row} {size} /></div></td>
+          <td>
+            <div class="shape"><Silhouette {row} {size} /></div>
+          </td>
         {/each}
       </tr>
       {#if !differences || rows.some(({ offer }) => offer.price !== rows[0]?.offer.price)}

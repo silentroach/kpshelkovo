@@ -1205,9 +1205,11 @@
     <div class="parcel-map-controls">
       {#if requestedSet}
         <button type="button" class="parcel-map-clear-set" onclick={clearSet}>Снять набор</button>
-        {#if setError || outlineError}<p class="parcel-map-set-error" role="alert">
+        {#if setError || outlineError}
+          <p class="parcel-map-set-error" role="alert">
             {setError ?? 'Не удалось показать общую обводку.'}
-          </p>{/if}
+          </p>
+        {/if}
       {/if}
       <div class="parcel-map-layers" bind:this={layersControl}>
         <button
@@ -1264,9 +1266,9 @@
                 type="checkbox"
                 checked={selectedParts.includes(part)}
                 aria-invalid={failedParts.includes(part) ? 'true' : undefined}
-                aria-describedby={failedParts.includes(part)
-                  ? `parcel-map-error-${part}`
-                  : undefined}
+                aria-describedby={
+                  failedParts.includes(part) ? `parcel-map-error-${part}` : undefined
+                }
                 onchange={(event) => toggleParcelPart(part, event.currentTarget.checked)}
               />
               {#if area}
@@ -1274,12 +1276,9 @@
               {:else}
                 {PARCEL_PART_NAMES[part]}
               {/if}
-              {#if failedParts.includes(part)}<span
-                  class="parcel-map-error-icon"
-                  aria-hidden="true"
-                >
-                  !
-                </span>{/if}
+              {#if failedParts.includes(part)}
+                <span class="parcel-map-error-icon" aria-hidden="true">!</span>
+              {/if}
             </label>
             {#if failedParts.includes(part)}
               <span id={`parcel-map-error-${part}`} class="ui-visually-hidden">
