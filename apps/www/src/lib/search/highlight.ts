@@ -17,7 +17,10 @@ export const highlightSearchTerms = async (href: string, query: string): Promise
   const marker = new Mark(bodies);
   // Переход к якорю той же страницы сохраняет DOM с предыдущей подсветкой.
   marker.unmark({ className: SEARCH_HIGHLIGHT_CLASS });
-  const terms = query.split(/\s+/u).map((term) => term.replace(/^\p{P}+|\p{P}+$/gu, ''));
+  const terms = query
+    .toLowerCase()
+    .split(/\s+/u)
+    .map((term) => term.replace(/^\p{P}+|\p{P}+$/gu, ''));
   const words = [...new Set(terms.filter((word) => Array.from(word).length > 1))];
   if (
     !words.length ||
@@ -30,8 +33,9 @@ export const highlightSearchTerms = async (href: string, query: string): Promise
   marker.mark(words, {
     className: SEARCH_HIGHLIGHT_CLASS,
     separateWordSearch: false,
-    // Обе версии адаптивной справки показывают один индексируемый текст.
     exclude: [
+      `mark.${SEARCH_HIGHLIGHT_CLASS}`,
+      // Обе версии адаптивной справки показывают один индексируемый текст.
       '[data-pagefind-ignore]:not([data-search-adaptive-copy])',
       '[data-pagefind-ignore]:not([data-search-adaptive-copy]) *'
     ]

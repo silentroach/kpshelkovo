@@ -43,9 +43,17 @@ describe('search result highlighting', () => {
     expect(document.querySelector('mark:not([class])')?.textContent).toBe('цена');
   });
 
-  it('ignores single letters, duplicate terms and excessive queries', async () => {
+  it('highlights each match once even when terms overlap or differ only in case', async () => {
+    document.body.innerHTML = '<main data-pagefind-body>Тариф и расчёт тарифа</main>';
+
+    await highlightSearchTerms(location.href, 'тариф Тариф тарифа');
+
+    expect(highlights()).toEqual(['Тариф', 'тарифа']);
+  });
+
+  it('ignores single letters and excessive queries', async () => {
     document.body.innerHTML = '<main data-pagefind-body>Я вижу воду</main>';
-    await highlightSearchTerms(location.href, 'я воду воду');
+    await highlightSearchTerms(location.href, 'я воду');
     expect(highlights()).toEqual(['воду']);
 
     await highlightSearchTerms(location.href, `воду ${'x'.repeat(SEARCH_QUERY_MAX_LENGTH)}`);

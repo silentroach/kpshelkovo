@@ -286,7 +286,7 @@ search-lazy.js:
   apps/www/src/components/search/SearchDialog.svelte: 22213
   apps/www/src/components/search/lazy.ts: 749
   apps/www/src/components/search/search-dialog.events.ts: 100
-  apps/www/src/lib/search/highlight.ts: 1202
+  apps/www/src/lib/search/highlight.ts: 1263
   apps/www/src/lib/search/session.svelte.ts: 2999
 session.js:
   apps/www/src/scripts/account/session.ts: 498
