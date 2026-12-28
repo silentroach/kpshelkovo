@@ -70,9 +70,7 @@ export function replaceComparison(codes: readonly string[]) {
   history.replaceState(history.state, '', url);
 }
 
-export function priceExtras(prices: readonly (number | undefined)[]) {
-  const minimum = Math.min(...prices.filter((price) => price !== undefined));
-  return prices.map((price) =>
-    price !== undefined && price > minimum ? price - minimum : undefined
-  );
+export function priceExtras(prices: readonly number[]) {
+  const minimum = Math.min(...prices);
+  return prices.map((price) => (price > minimum ? price - minimum : undefined));
 }

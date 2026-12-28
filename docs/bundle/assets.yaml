@@ -135,7 +135,7 @@ auth-callback.js:
 buy.css:
   bytes: { raw: 31528, brotli: 5479, gzip: 6097 }
 buy.js:
-  bytes: { raw: 69484, brotli: 20462, gzip: 23544 }
+  bytes: { raw: 69067, brotli: 20453, gzip: 23467 }
 client.js:
   bytes: { raw: 6713, brotli: 2708, gzip: 3019 }
 copy-button.js:

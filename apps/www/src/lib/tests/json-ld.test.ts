@@ -36,6 +36,18 @@ describe('shared JSON-LD schemas', () => {
     `);
   });
 
+  it('embeds an entity in the list when it has no page of its own', () => {
+    const offer = { '@type': 'Offer', price: 250_000, priceCurrency: 'RUB' };
+    const [, list] = collectionPageSchema({
+      name: 'Предложения',
+      description: 'Цены предложений.',
+      url: '/section/',
+      items: [{ entity: offer }]
+    });
+
+    expect(list?.itemListElement).toEqual([{ '@type': 'ListItem', position: 1, item: offer }]);
+  });
+
   it('keeps list item URLs optional and omits an empty list', () => {
     expectTypeOf<{ readonly name: string }>().toMatchTypeOf<ListEntry>();
 
