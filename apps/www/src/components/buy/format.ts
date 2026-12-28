@@ -1,7 +1,7 @@
+import { formatShortArea } from '@shelkovo/data/areas';
 import { formatCurrency } from '@shelkovo/format';
 
 import { formatParcelLabel } from '@/components/places/parcel-label';
-import { formatShortArea } from '@/lib/areas';
 import type { ParcelFeature, ParcelPart } from '@/lib/parcels/schema';
 
 import type { BuySummary } from './types';

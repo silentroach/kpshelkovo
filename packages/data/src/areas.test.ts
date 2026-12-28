@@ -1,6 +1,5 @@
+import { formatArea, formatShortArea } from '@shelkovo/data/areas';
 import { describe, expect, it } from 'vitest';
-
-import { formatArea, formatShortArea } from './areas';
 
 const areaLabels = [
   ['river', 'Шелково Ривер'],

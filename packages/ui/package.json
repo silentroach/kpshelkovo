@@ -11,6 +11,7 @@
     "./Fonts.astro": "./src/Fonts.astro",
     "./fonts": "./fonts.ts",
     "./NotFoundView.astro": "./src/NotFoundView.astro",
+    "./ShelkovoArea.astro": "./src/ShelkovoArea.astro",
     "./StarRating.astro": "./src/StarRating.astro",
     "./icons": "./src/icons/index.ts",
     "./icons/areas": "./src/icons/areas/index.ts",
@@ -76,6 +77,7 @@
   "dependencies": {
     "@fontsource/fira-sans": "5.3.1",
     "@fontsource/pt-serif": "5.3.1",
+    "@shelkovo/data": "workspace:*",
     "@shelkovo/url": "workspace:*"
   },
   "devDependencies": {

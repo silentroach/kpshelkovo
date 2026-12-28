@@ -338,6 +338,9 @@ importers:
 
   apps/storybook:
     devDependencies:
+      '@shelkovo/data':
+        specifier: workspace:*
+        version: link:../../packages/data
       '@shelkovo/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -386,6 +389,9 @@ importers:
       '@shelkovo/api-contracts':
         specifier: workspace:*
         version: link:../../packages/api-contracts
+      '@shelkovo/data':
+        specifier: workspace:*
+        version: link:../../packages/data
       '@shelkovo/format':
         specifier: workspace:*
         version: link:../../packages/format
@@ -499,6 +505,8 @@ importers:
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
+
+  packages/data: {}
 
   packages/format:
     dependencies:
@@ -639,6 +647,9 @@ importers:
       '@fontsource/pt-serif':
         specifier: 5.3.1
         version: 5.3.1
+      '@shelkovo/data':
+        specifier: workspace:*
+        version: link:../data
       '@shelkovo/url':
         specifier: workspace:*
         version: link:../url

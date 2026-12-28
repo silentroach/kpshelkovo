@@ -1,6 +1,6 @@
+import { formatArea } from '@shelkovo/data/areas';
 import { formatDate, formatMonth } from '@shelkovo/format';
 
-import { formatArea } from '../areas';
 import type { NewsArea } from './schema';
 import type { NewsAuthor } from './types';
 

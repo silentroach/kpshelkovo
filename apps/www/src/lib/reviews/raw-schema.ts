@@ -1,6 +1,5 @@
+import { AREAS } from '@shelkovo/data/areas';
 import { z } from 'astro/zod';
-
-import { AREAS } from '@/lib/areas';
 
 import { REVIEW_ASPECT_TYPES, REVIEW_DATE, REVIEW_SLUG } from './schema';
 

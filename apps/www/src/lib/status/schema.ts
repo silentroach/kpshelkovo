@@ -1,6 +1,5 @@
+import { AREAS, type Area } from '@shelkovo/data/areas';
 import { isAbsoluteUrl } from '@shelkovo/url';
-
-import { AREAS, type Area } from '../areas';
 
 export { isAbsoluteUrl };
 

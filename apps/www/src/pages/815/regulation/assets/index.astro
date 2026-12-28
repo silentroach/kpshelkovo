@@ -1,13 +1,13 @@
 ---
-import PageHeading from '@/components/PageHeading.astro';
-import ShelkovoArea from '@/components/ShelkovoArea.astro';
+import type { Area } from '@shelkovo/data/areas';
 import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
 import ResourceLink from '@shelkovo/ui/ResourceLink.astro';
+import ShelkovoArea from '@shelkovo/ui/ShelkovoArea.astro';
 
+import PageHeading from '@/components/PageHeading.astro';
 import StickyTableScript from '@/components/common/StickyTableScript.astro';
 import { fullReglamentDataset2026 } from '@/data/reglament/full-2026';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import type { Area } from '@/lib/areas';
 import { collectionPageSchema } from '@/lib/json-ld';
 import type {
   FullReglamentCommonAsset,
