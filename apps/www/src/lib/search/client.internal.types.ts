@@ -2,6 +2,7 @@ import type { SearchClient, SearchResult } from './client.types';
 
 export interface PagefindOptions {
   readonly excerptEllipsis: string;
+  readonly highlightParam: string;
   readonly ranking: {
     readonly metaWeights: Readonly<Record<string, number>>;
   };

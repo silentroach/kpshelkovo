@@ -44,12 +44,11 @@ const resultAt = (index: number): SearchResult => ({
 const readyResponse = (
   query: string,
   results: readonly SearchResult[],
-  total = results.length,
-  searchQuery = query
+  total = results.length
 ): SearchResponse => ({
   state: 'ready',
   query,
-  searchQuery,
+  searchQuery: query,
   results,
   total
 });
@@ -1096,17 +1095,16 @@ describe('SearchDialog', () => {
     expect(resultsRegion.getAttribute('aria-busy')).toBe('false');
   });
 
-  it('opens a result with the displayed search terms only for a current-tab click', async () => {
-    const search = vi.fn(async (query: string) => readyResponse(query, [resultAt(1)], 1, 'вода'));
+  it('leaves focused result navigation native and only closes for the current tab', async () => {
+    const search = vi.fn(async (query: string) => readyResponse(query, [resultAt(1)]));
     const client: SearchClient = { search };
-    const openResult = vi.fn();
     const opener = addOpener('Поиск');
-    const view = render(SearchDialog, { props: { client, openResult } });
+    const view = render(SearchDialog, { props: { client } });
     const dialog = dialogFrom(view.container);
 
     await requestOpen(opener);
     const input = view.getByRole('searchbox', { name: 'Что найти на сайте' });
-    await enterDebouncedQuery(input, 'и вода');
+    await enterDebouncedQuery(input, 'вода');
     const resultLink = await waitFor(() => view.getByRole('link'));
     resultLink.focus();
 
@@ -1123,15 +1121,13 @@ describe('SearchDialog', () => {
     await fireEvent.click(resultLink, { ctrlKey: true });
     await fireEvent.click(resultLink, { button: 1 });
     expect(dialog.open).toBe(true);
-    expect((input as HTMLInputElement).value).toBe('и вода');
+    expect((input as HTMLInputElement).value).toBe('вода');
 
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-    await fireEvent.input(input, { target: { value: 'вода горячая' } });
-    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
-    await fireEvent(resultLink, click);
+    const activation = vi.fn((event: Event) => event.preventDefault());
+    resultLink.addEventListener('click', activation);
+    await fireEvent.click(resultLink);
 
-    expect(click.defaultPrevented).toBe(true);
-    expect(openResult).toHaveBeenCalledExactlyOnceWith(resultLink, 'вода');
+    expect(activation).toHaveBeenCalledOnce();
     expect(dialog.open).toBe(false);
     expect(document.activeElement).not.toBe(opener);
   });
@@ -1302,7 +1298,7 @@ describe('SearchDialog', () => {
     { name: 'no sub-results', excerpts: [], targets: [], anchored: false }
   ])('preserves the primary excerpt with $name', async ({ excerpts, targets, anchored }) => {
     const primaryExcerpt = 'Текст с <mark>совпадением</mark> и &lt;script&gt;';
-    const url = '/news/long-page/';
+    const url = '/news/long-page/?h=совпадение';
     const result: SearchResult = {
       url,
       title: 'Основная страница',
@@ -1387,9 +1383,9 @@ describe('SearchDialog', () => {
   ])(
     'separates heading context without rewriting the $name',
     async ({ title, excerptHtml, text, context }) => {
-      const url = '/news/fragment/#details';
+      const url = '/news/fragment/?h=текст#details';
       const result: SearchResult = {
-        url: '/news/fragment/',
+        url: '/news/fragment/?h=текст',
         title: 'Основная страница',
         section: { id: 'news', label: 'Новости' },
         excerptHtml,

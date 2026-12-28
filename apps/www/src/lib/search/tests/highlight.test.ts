@@ -1,76 +1,123 @@
 // @vitest-environment happy-dom
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { SEARCH_QUERY_MAX_LENGTH } from '../client.types';
-import { highlightSearchTerms, SEARCH_HIGHLIGHT_CLASS } from '../highlight';
+import { highlightSearchTerms, normalizeSearchHighlightQuery } from '../highlight';
+import type { PagefindHighlightOptions } from '../highlight.types';
 
-const highlights = () =>
-  Array.from(
-    document.querySelectorAll(`mark.${SEARCH_HIGHLIGHT_CLASS}`),
-    (mark) => mark.textContent
-  );
-
-afterEach(() => {
-  document.body.replaceChildren();
-  history.replaceState({}, '', '/');
-});
-
-describe('search result highlighting', () => {
-  it('highlights both adaptive views and skips ignored text and navigation', async () => {
-    document.body.innerHTML =
-      '<nav>Газ</nav>' +
-      '<section data-pagefind-body>' +
-      '<div data-pagefind-ignore="all" data-search-adaptive-copy>' +
-      '<span>Газ</span><span data-pagefind-ignore><b>Газ</b></span></div>' +
-      '<span data-pagefind-ignore>Газ</span></section>' +
-      '<section data-pagefind-body>газ</section>';
-
-    await highlightSearchTerms(location.href, 'газ');
-
-    expect(highlights()).toEqual(['Газ', 'газ']);
-  });
-
-  it('replaces search marks in the same document and keeps authored marks', async () => {
-    document.body.innerHTML =
-      '<main data-pagefind-body>Газ, вода, счётчик <mark>цена</mark></main>';
-    await highlightSearchTerms(location.href, 'газ');
-    expect(highlights()).toEqual(['Газ']);
-
-    await highlightSearchTerms(location.href, '"вода счётчик"');
-
-    expect(highlights()).toEqual(['вода', 'счётчик']);
-    expect(document.querySelector('mark:not([class])')?.textContent).toBe('цена');
-  });
-
-  it('highlights each match once even when terms overlap or differ only in case', async () => {
-    document.body.innerHTML = '<main data-pagefind-body>Тариф и расчёт тарифа</main>';
-
-    await highlightSearchTerms(location.href, 'тариф Тариф тарифа');
-
-    expect(highlights()).toEqual(['Тариф', 'тарифа']);
-  });
-
-  it('ignores single letters and excessive queries', async () => {
-    document.body.innerHTML = '<main data-pagefind-body>Я вижу воду</main>';
-    await highlightSearchTerms(location.href, 'я воду');
-    expect(highlights()).toEqual(['воду']);
-
-    await highlightSearchTerms(location.href, `воду ${'x'.repeat(SEARCH_QUERY_MAX_LENGTH)}`);
-    expect(highlights()).toEqual([]);
-    await highlightSearchTerms(
-      location.href,
-      `воду ${Array.from({ length: 20 }, (_, i) => `x${i}`).join(' ')}`
+describe('Pagefind result highlighting', () => {
+  it('keeps only bounded, non-empty highlight parameters', () => {
+    const excessiveTerms = new URLSearchParams(
+      Array.from({ length: 21 }, (_, index) => ['h', `x${String(index)}`])
     );
-    expect(highlights()).toEqual([]);
+
+    expect([
+      normalizeSearchHighlightQuery(
+        '?source=search&h=%D1%8F&h=%D1%82%D0%B0%D1%80%D0%B8%D1%84&h=%D1%82%D0%B0%D1%80%D0%B8%D1%84&h=815'
+      ),
+      normalizeSearchHighlightQuery('?h=%D1%8F'),
+      normalizeSearchHighlightQuery('?h='),
+      normalizeSearchHighlightQuery(`?h=${'x'.repeat(SEARCH_QUERY_MAX_LENGTH + 1)}`),
+      normalizeSearchHighlightQuery(`?${excessiveTerms.toString()}`)
+    ]).toMatchInlineSnapshot(`
+      [
+        "?h=%D1%82%D0%B0%D1%80%D0%B8%D1%84&h=815",
+        "",
+        "",
+        "",
+        "",
+      ]
+    `);
   });
 
-  it('ignores a late import after navigating away', async () => {
-    document.body.innerHTML = '<main data-pagefind-body>Газ</main>';
-    const highlighting = highlightSearchTerms(location.href, 'газ');
-    history.replaceState({}, '', '/second/');
+  it('loads and configures Pagefind only when highlights are requested', async () => {
+    const construct = vi.fn<(options: PagefindHighlightOptions) => void>();
+    class PagefindHighlight {
+      public constructor(options: PagefindHighlightOptions) {
+        construct(options);
+      }
+    }
+    const loadPagefindHighlight = vi.fn(async () => PagefindHighlight);
+
+    history.replaceState({}, '', '/?source=search');
+    await highlightSearchTerms(location.href, loadPagefindHighlight);
+    expect(loadPagefindHighlight).not.toHaveBeenCalled();
+
+    history.replaceState({}, '', '/?h=tariff');
+    await highlightSearchTerms(location.href, loadPagefindHighlight);
+    expect({
+      constructCalls: construct.mock.calls,
+      loadCalls: loadPagefindHighlight.mock.calls.length
+    }).toMatchInlineSnapshot(`
+      {
+        "constructCalls": [
+          [
+            {
+              "addStyles": false,
+              "highlightParam": "h",
+              "markOptions": {
+                "className": "search-highlight",
+                "exclude": [
+                  "[data-pagefind-ignore]:not([data-search-adaptive-copy])",
+                  "[data-pagefind-ignore]:not([data-search-adaptive-copy]) *",
+                ],
+              },
+            },
+          ],
+        ],
+        "loadCalls": 1,
+      }
+    `);
+  });
+
+  it('does not let a stale import highlight a later Astro page', async () => {
+    const construct = vi.fn();
+    class PagefindHighlight {
+      public constructor() {
+        construct();
+      }
+    }
+    let resolveLoader: (value: typeof PagefindHighlight) => void = () => {};
+    const loadPagefindHighlight = () =>
+      new Promise<typeof PagefindHighlight>((resolve) => {
+        resolveLoader = resolve;
+      });
+    history.replaceState({}, '', '/first/?h=tariff');
+
+    const highlighting = highlightSearchTerms(location.href, loadPagefindHighlight);
+    history.replaceState({}, '', '/second/?h=tariff');
+    resolveLoader(PagefindHighlight);
     await highlighting;
 
-    expect(highlights()).toEqual([]);
+    expect(construct).not.toHaveBeenCalled();
+  });
+
+  it('allows the alternate view but still excludes nested and unrelated ignored text', async () => {
+    document.body.innerHTML = `
+      <div data-pagefind-ignore="all" data-search-adaptive-copy>
+        <span id="wide">Газ</span>
+        <span data-pagefind-ignore><b id="nested">Газ</b></span>
+      </div>
+      <div><span id="mobile">Газ</span></div>
+      <div data-pagefind-ignore><span id="other">Газ</span></div>`;
+    const excluded: string[] = [];
+    class PagefindHighlight {
+      public constructor(options: PagefindHighlightOptions) {
+        for (const node of document.querySelectorAll(options.markOptions.exclude.join(','))) {
+          if (node.id) {
+            excluded.push(node.id);
+          }
+        }
+      }
+    }
+    history.replaceState({}, '', '/?h=Газ');
+    await highlightSearchTerms(location.href, async () => PagefindHighlight);
+    expect(excluded.sort()).toMatchInlineSnapshot(`
+      [
+        "nested",
+        "other",
+      ]
+    `);
   });
 });

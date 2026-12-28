@@ -7,7 +7,7 @@ import { z } from 'zod';
 
 import { EventsPublicPayloadSchema } from '../src/lib/events/public-schema';
 import { isEventSearchable } from '../src/lib/events/search';
-import { SEARCH_HIGHLIGHT_CLASS } from '../src/lib/search/highlight';
+import { SEARCH_HIGHLIGHT_CLASS, SEARCH_HIGHLIGHT_PARAM } from '../src/lib/search/highlight';
 import type { StatusPublicPayloadDto } from '../src/lib/status/public-dto';
 
 const port = Number(process.env.SEARCH_QUALITY_PORT ?? 4330);
@@ -190,6 +190,7 @@ test.each(['тариф', 'калькулятор тарифа'])('#154 search re
   }
   const target = new URL(href, baseURL);
 
+  expect(target.searchParams.getAll(SEARCH_HIGHLIGHT_PARAM)).toEqual(query.split(' '));
   expect(target.hash).not.toBe('');
 
   await result.click();
@@ -200,10 +201,13 @@ test.each(['тариф', 'калькулятор тарифа'])('#154 search re
 
 test('adaptive KB copies share search highlights while only one is displayed', async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await page.goto(baseURL, { waitUntil: 'domcontentloaded' });
-  await page.locator('[data-search-trigger]:visible').first().click();
-  await page.getByRole('searchbox').fill('Организация контрольно-пропускного режима');
-  await page.locator('[data-search-result][href^="/kb/ok/service-list/"]').click();
+  await page.goto(`${baseURL}/kb/ok/service-list/`, { waitUntil: 'domcontentloaded' });
+  const title = await page.locator('.ui-adaptive__mobile li > p').first().textContent();
+  const term = title?.match(/[а-яё]{3,}/iu)?.[0];
+  if (!term) {
+    throw new Error('Expected an adaptive entry title');
+  }
+  await page.goto(`${baseURL}/kb/ok/service-list/?h=${encodeURIComponent(term)}`);
   const mobile = page.locator('.ui-adaptive__mobile').first();
   const wide = page.locator('.ui-adaptive__wide').first();
   await expectPage(mobile.locator(`mark.${SEARCH_HIGHLIGHT_CLASS}`).first()).toBeVisible();

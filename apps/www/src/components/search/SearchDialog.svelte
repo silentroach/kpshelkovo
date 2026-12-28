@@ -23,11 +23,7 @@
   const SEARCH_ERROR_MESSAGE = 'Поиск не работает. Попробуйте обновить страницу.';
   const SEARCH_DATA_ERROR_MESSAGE = 'Не удалось загрузить результаты поиска.';
 
-  let {
-    client = pagefindSearchClient,
-    initialQuery = '',
-    openResult
-  }: SearchDialogProps = $props();
+  let { client = pagefindSearchClient, initialQuery = '' }: SearchDialogProps = $props();
 
   const id = $props.id();
   const dialogId = `${id}-dialog`;
@@ -318,24 +314,12 @@
     }
   };
 
-  const handleResultClick = (event: MouseEvent, result: SearchResult): void => {
+  const handleResultClick = (event: MouseEvent): void => {
     if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
       return;
     }
 
-    const link = event.currentTarget;
-    const query = session.response?.searchQuery;
     closeDialog(false);
-    if (
-      !event.defaultPrevented &&
-      link instanceof HTMLAnchorElement &&
-      result.section.id !== 'parcels' &&
-      query &&
-      openResult
-    ) {
-      event.preventDefault();
-      openResult(link, query);
-    }
   };
 
   const excerptStartsWithTitle = (
@@ -525,7 +509,7 @@
                   class="result-link"
                   data-astro-prefetch="false"
                   data-search-result
-                  onclick={(event) => handleResultClick(event, row.result)}
+                  onclick={handleResultClick}
                 >
                   <span class="result-meta">
                     <span class="result-section">{row.result.section.label}</span>

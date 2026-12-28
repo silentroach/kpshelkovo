@@ -46,7 +46,7 @@ export class SearchSession {
   }
 
   // Invalidate the old request immediately, before the input debounce expires.
-  public prepare(query: string): (() => Promise<void>) | undefined {
+  public prepare(query: string, completed?: SearchCompleted): (() => Promise<void>) | undefined {
     if (!query.trim()) {
       this.reset(query);
       return;
@@ -58,7 +58,7 @@ export class SearchSession {
     this.pending = request;
     return async () => {
       if (this.pending === request) {
-        await this.run(request);
+        await this.run(request, completed);
       }
     };
   }

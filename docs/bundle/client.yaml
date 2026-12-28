@@ -15,7 +15,7 @@ BaseLayout-script-1.js:
   apps/www/src/scripts/active-visit.ts: 3239
   apps/www/src/scripts/search-dialog-loader.ts: 176
   apps/www/src/scripts/search-dialog-start.ts: 5414
-  apps/www/src/scripts/site-runtime.ts: 10438
+  apps/www/src/scripts/site-runtime.ts: 10946
 BaseLayout.js:
   apps/www/src/layouts/BaseLayout.astro?astro&type=script&index=0&lang.ts: 0
 ClientRouter.js:
@@ -185,7 +185,7 @@ buy.js:
   node_modules/.pnpm/svelte@5.63.0/node_modules/svelte/src/internal/shared/clone.js: 1657
 client.js:
   apps/www/src/lib/parcels/designation.ts: 591
-  apps/www/src/lib/search/client.ts: 13868
+  apps/www/src/lib/search/client.ts: 13904
   apps/www/src/lib/search/result-load-error.ts: 208
 copy-button.js:
   apps/www/src/components/copy-button.ts: 1187
@@ -214,6 +214,8 @@ explorer-component.js:
   packages/geo/src/distance.ts: 169
 format-date.js:
   packages/format/src/format-date.ts: 715
+highlight.js:
+  apps/www/src/lib/search/highlight.ts: 1419
 home.js:
   apps/www/src/lib/home/hero-scenes.ts: 2798
   apps/www/src/lib/home/hero.ts: 1210
@@ -232,8 +234,6 @@ map-gestures.js:
   apps/www/src/components/maps/map-gestures.ts: 1329
 map-slug.js:
   apps/www/src/pages/map/[slug]/index.astro?astro&type=script&index=0&lang.ts: 124
-mark.js:
-  node_modules/.pnpm/mark.js@8.11.1/node_modules/mark.js/dist/mark.js: 31298
 number.js:
   packages/format/src/number.ts: 857
 opening-hours.js:
@@ -274,20 +274,17 @@ preload-helper.js:
   vite/preload-helper.js: 3755
 responses.js:
   packages/api-contracts/src/responses.ts: 708
-rolldown-runtime.js:
-  rolldown/runtime.js: 1139
 runtime.js:
   apps/www/src/lib/yandex-maps/create-map.ts: 463
   apps/www/src/lib/yandex-maps/open-maps-control.ts: 349
-  apps/www/src/lib/yandex-maps/runtime.ts: 2389
+  apps/www/src/lib/yandex-maps/runtime.ts: 3669
 schema.js:
   packages/parcels/src/schema.ts: 363
 search-lazy.js:
-  apps/www/src/components/search/SearchDialog.svelte: 22213
-  apps/www/src/components/search/lazy.ts: 749
+  apps/www/src/components/search/SearchDialog.svelte: 22467
+  apps/www/src/components/search/lazy.ts: 550
   apps/www/src/components/search/search-dialog.events.ts: 100
-  apps/www/src/lib/search/highlight.ts: 1263
-  apps/www/src/lib/search/session.svelte.ts: 2999
+  apps/www/src/lib/search/session.svelte.ts: 3021
 session.js:
   apps/www/src/scripts/account/session.ts: 498
 status-calendar-year-month.js:

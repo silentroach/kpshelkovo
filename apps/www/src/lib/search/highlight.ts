@@ -1,43 +1,66 @@
 import { SEARCH_QUERY_MAX_LENGTH } from './client.types';
+import type {
+  PagefindHighlightConstructor,
+  PagefindHighlightLoader,
+  PagefindHighlightModule
+} from './highlight.types';
 
+export const SEARCH_HIGHLIGHT_PARAM = 'h';
 export const SEARCH_HIGHLIGHT_CLASS = 'search-highlight';
+
+const pagefindHighlightEntrypoint = '/search/pagefind-highlight.js';
 const searchHighlightMaxTerms = 20;
 
-export const highlightSearchTerms = async (href: string, query: string): Promise<void> => {
-  const bodies = document.querySelectorAll('[data-pagefind-body]');
-  if (location.href !== href || !bodies.length) {
-    return;
-  }
-
-  const { default: Mark } = await import('mark.js');
-  if (location.href !== href || !bodies[0].isConnected) {
-    return;
-  }
-
-  const marker = new Mark(bodies);
-  // Переход к якорю той же страницы сохраняет DOM с предыдущей подсветкой.
-  marker.unmark({ className: SEARCH_HIGHLIGHT_CLASS });
-  const terms = query
-    .toLowerCase()
-    .split(/\s+/u)
-    .map((term) => term.replace(/^\p{P}+|\p{P}+$/gu, ''));
-  const words = [...new Set(terms.filter((word) => Array.from(word).length > 1))];
+export const normalizeSearchHighlightQuery = (search: string): string => {
+  const rawValues = new URLSearchParams(search).getAll(SEARCH_HIGHLIGHT_PARAM);
+  const values = [...new Set(rawValues.filter((value) => Array.from(value).length > 1))];
+  const combinedLength = Array.from(values.join(' ')).length;
   if (
-    !words.length ||
-    words.length > searchHighlightMaxTerms ||
-    Array.from(query).length > SEARCH_QUERY_MAX_LENGTH
+    !values.length ||
+    values.length > searchHighlightMaxTerms ||
+    combinedLength > SEARCH_QUERY_MAX_LENGTH ||
+    rawValues.some((value) => !value.trim())
   ) {
+    return '';
+  }
+
+  const params = new URLSearchParams();
+  values.forEach((value) => params.append(SEARCH_HIGHLIGHT_PARAM, value));
+
+  return `?${params.toString()}`;
+};
+
+const loadGeneratedPagefindHighlight = async (): Promise<PagefindHighlightConstructor> => {
+  const pagefindHighlight: PagefindHighlightModule = await import(
+    /* @vite-ignore */ pagefindHighlightEntrypoint
+  );
+
+  return pagefindHighlight.default;
+};
+
+export const highlightSearchTerms = async (
+  href: string,
+  loadPagefindHighlight: PagefindHighlightLoader = loadGeneratedPagefindHighlight
+): Promise<void> => {
+  if (!normalizeSearchHighlightQuery(new URL(href).search)) {
     return;
   }
 
-  marker.mark(words, {
-    className: SEARCH_HIGHLIGHT_CLASS,
-    separateWordSearch: false,
-    exclude: [
-      `mark.${SEARCH_HIGHLIGHT_CLASS}`,
-      // Обе версии адаптивной справки показывают один индексируемый текст.
-      '[data-pagefind-ignore]:not([data-search-adaptive-copy])',
-      '[data-pagefind-ignore]:not([data-search-adaptive-copy]) *'
-    ]
+  const PagefindHighlight = await loadPagefindHighlight();
+  if (location.href !== href) {
+    return;
+  }
+
+  new PagefindHighlight({
+    addStyles: false,
+    highlightParam: SEARCH_HIGHLIGHT_PARAM,
+    markOptions: {
+      className: SEARCH_HIGHLIGHT_CLASS,
+      // Alternate authored views are excluded from indexing, not highlighting.
+      exclude: [
+        '[data-pagefind-ignore]:not([data-search-adaptive-copy])',
+        '[data-pagefind-ignore]:not([data-search-adaptive-copy]) *'
+      ]
+    }
   });
 };

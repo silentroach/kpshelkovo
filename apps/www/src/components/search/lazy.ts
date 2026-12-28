@@ -1,7 +1,4 @@
-import { navigate } from 'astro:transitions/client';
 import { flushSync, hydrate, unmount } from 'svelte';
-
-import { highlightSearchTerms } from '@/lib/search/highlight';
 
 import { SEARCH_DIALOG_OPEN_EVENT } from './search-dialog.events';
 import SearchDialog from './SearchDialog.svelte';
@@ -19,12 +16,6 @@ const unmountSearchDialog = (): void => {
 
 document.addEventListener('astro:before-swap', unmountSearchDialog);
 
-const openResult = async (link: HTMLAnchorElement, query: string): Promise<void> => {
-  const href = link.href;
-  await navigate(href, { sourceElement: link });
-  await highlightSearchTerms(href, query).catch(() => {});
-};
-
 export const openSearchDialog = (
   root: HTMLElement,
   opener: HTMLElement,
@@ -33,7 +24,7 @@ export const openSearchDialog = (
   if (!component) {
     component = hydrate(SearchDialog, {
       target: root,
-      props: { initialQuery, openResult }
+      props: { initialQuery }
     });
     flushSync();
     root.setAttribute('data-search-dialog-hydrated', '');
