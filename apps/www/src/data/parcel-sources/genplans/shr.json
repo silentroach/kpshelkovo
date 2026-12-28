@@ -1,7 +1,7 @@
 {
   "part": "shr",
   "page": "https://genplan.zmotech.ru/shelkovo-river/",
-  "capturedAt": "2026-12-25T19:06:56.021Z",
+  "capturedAt": "2026-12-28T19:11:22.898Z",
   "plots": [
     {
       "id": "E1",
@@ -1807,7 +1807,7 @@
       "cadastralReference": "50:33:0010101:2516",
       "status": "Свободен",
       "location": "с видом на лес",
-      "objectprice": 4999000
+      "objectprice": 4799000
     },
     {
       "id": "R31",
