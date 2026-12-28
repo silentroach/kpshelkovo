@@ -8,6 +8,12 @@ import { readSavedParcels } from '@shelkovo/parcels/read';
 import { mapGenplanSnapshot } from '../../src/lib/parcels/genplan-mapper.ts';
 import { parseGenplanPage } from '../../src/lib/parcels/genplan-page.ts';
 import { resolveParcelListings } from '../../src/lib/parcels/listings.ts';
+import { mapRawParcel } from '../../src/lib/parcels/mapper.ts';
+import { transferGenplanHistory } from '../../src/lib/parcels/publication-genplan.ts';
+import { readPublications, writePublications } from '../../src/lib/parcels/publication-mapper.ts';
+import { reconcilePublications } from '../../src/lib/parcels/publication-registry.ts';
+import { observationDate } from '../../src/lib/parcels/publication-schema.ts';
+import type { PublicationRecord } from '../../src/lib/parcels/publication-types.ts';
 import { reconcileParcels } from '../../src/lib/parcels/reconcile.ts';
 import { PARCEL_PARTS } from '../../src/lib/parcels/schema.ts';
 import type { GenplanSnapshots } from '../../src/lib/parcels/source-types.ts';
@@ -18,6 +24,7 @@ import {
 } from '../../src/lib/parcels/sources.ts';
 import { writeAtomic, writeParcelUpdate } from '../../src/lib/parcels/update-files.ts';
 import { formatParcelUpdate } from '../../src/lib/parcels/update-report.ts';
+import type { ParcelUpdate, SavedParcel } from '../../src/lib/parcels/update-types.ts';
 
 const sourceDir = fileURLToPath(new URL('../../src/data/parcel-sources/', import.meta.url));
 const recordsDir = resolve(import.meta.dirname, '../../../../data/parcels');
@@ -56,22 +63,51 @@ const writeIfChanged = async (file: string, text: string): Promise<void> => {
   }
 };
 
+const historyFile = `${sourceDir}/price-history.yaml`;
+const loadHistory = async () => readPublications(await readFile(historyFile, 'utf8'));
+
+const prepareHistory = async (
+  records: readonly SavedParcel[],
+  previous: readonly PublicationRecord[],
+  options: { readonly on?: string; readonly changes?: ParcelUpdate }
+): Promise<string> => {
+  const listings = resolveParcelListings(
+    await readFile(`${sourceDir}/listings.yaml`, 'utf8'),
+    records
+  );
+  const parcels = records.map(({ path, data, body }) =>
+    mapRawParcel({ id: path.slice(0, -3), data, body })
+  );
+  const result = reconcilePublications(previous, { parcels, listings }, options);
+  console.log(`Price histories: ${result.records.length}`);
+  return writePublications(result.records);
+};
+
 const main = async (): Promise<void> => {
   const { positionals, values } = parseArgs({
     args: process.argv.slice(2),
     allowPositionals: true,
-    options: { snapshot: { type: 'string' } }
+    options: { snapshot: { type: 'string' }, on: { type: 'string' } }
   });
   const [mode, ...extra] = positionals;
   const directory = values.snapshot;
+  if (mode === 'listings' && !extra.length && directory === undefined && values.on) {
+    const on = observationDate.parse(values.on);
+    const text = await prepareHistory(await readSavedParcels(recordsDir), await loadHistory(), {
+      on
+    });
+    await writeIfChanged(historyFile, text);
+    return;
+  }
   if (
+    values.on !== undefined ||
     (mode !== 'genplans' && mode !== 'nspd') ||
     extra.length > 0 ||
     directory === '' ||
     (mode === 'nspd' && !directory)
   ) {
     throw new Error(
-      'Usage: pnpm parcels:update genplans [--snapshot <directory>] | nspd --snapshot <directory>'
+      'Usage: pnpm parcels:update genplans [--snapshot <directory>] | nspd --snapshot <directory> | listings --on YYYY-MM-DD'
     );
   }
   const input = directory ? resolve(process.cwd(), directory) : undefined;
@@ -129,9 +165,13 @@ const main = async (): Promise<void> => {
     }
     return mapGenplanSnapshot(snapshot);
   });
-  const update = reconcileParcels(mapped, nspd, matches, previous);
+  const changes = reconcileParcels(mapped, nspd, matches, previous);
+  const restored = transferGenplanHistory(await loadHistory(), previous, changes);
+  const update = { ...changes, records: restored.records };
   // Validate the complete result before touching any accepted file.
-  resolveParcelListings(await readFile(`${sourceDir}/listings.yaml`, 'utf8'), update.records);
+  const history = await prepareHistory(update.records, restored.publications, {
+    changes: update
+  });
   console.log(formatParcelUpdate(update, nspd));
   if (mode === 'genplans') {
     for (const part of PARCEL_PARTS) {
@@ -146,6 +186,7 @@ const main = async (): Promise<void> => {
     }
   }
   await writeParcelUpdate(recordsDir, update);
+  await writeIfChanged(historyFile, history);
 };
 
 main().catch((error: unknown) => {

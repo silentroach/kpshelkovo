@@ -84,6 +84,9 @@ describe('PlaceMap selection-set own geometry', () => {
       ]
     `);
     const objects = routeObjects();
+    // The SDK mock returns distinct empty objects for the route marker and popup anchor.
+    const wasRemoved = (object: unknown) =>
+      map.removeChild.mock.calls.some(([child]) => child === object);
     for (const object of objects) {
       expect(map.addChild).toHaveBeenCalledWith(object);
     }
@@ -97,14 +100,14 @@ describe('PlaceMap selection-set own geometry', () => {
     const member = areaFeatures.find(({ props }) => props.id === 'parcel-SHR-L43')!;
     member.props.onClick?.({} as never, {} as never);
     for (const object of objects) {
-      expect(map.removeChild).not.toHaveBeenCalledWith(object);
+      expect(wasRemoved(object)).toBe(false);
     }
     await fireEvent.click(screen.getByRole('button', { name: 'Слои' }));
     const river = screen.getByRole('checkbox', { name: 'Ривер' });
     await fireEvent.click(river);
     expect(map.removeChild).toHaveBeenCalledWith(member);
     for (const object of objects) {
-      expect(map.removeChild).not.toHaveBeenCalledWith(object);
+      expect(wasRemoved(object)).toBe(false);
     }
     await fireEvent.click(river);
     const selectedMember = areaFeatures.findLast(({ props }) => props.id === 'parcel-SHR-L43')!;
@@ -112,7 +115,7 @@ describe('PlaceMap selection-set own geometry', () => {
     const cameraCalls = map.update.mock.calls.length;
     await fireEvent.click(screen.getByRole('button', { name: 'Снять набор' }));
     for (const object of objects) {
-      expect(map.removeChild).toHaveBeenCalledWith(object);
+      expect(wasRemoved(object)).toBe(true);
     }
     expect(map.update).toHaveBeenCalledTimes(cameraCalls);
     expect({

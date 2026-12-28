@@ -6,6 +6,7 @@ import * as pagefind from 'pagefind';
 import { parcelNumber } from '../src/lib/parcels/designation.ts';
 import { ParcelMapPublicSchema } from '../src/lib/parcels/map-public-schema.ts';
 import { PARCEL_PARTS } from '../src/lib/parcels/schema.ts';
+import { parcelCaption } from '../src/lib/search/parcel-caption.ts';
 
 const site = resolve('dist/site');
 const output = resolve(process.argv[2] ?? 'dist/site/search');
@@ -54,11 +55,18 @@ try {
 
   for (const parcel of parcels) {
     const aliases = parcel.aliases ?? [];
+    // Pagefind индексирует даже meta с нулевым весом. Фильтры приходят с результатом
+    // и не добавляют в полнотекстовый индекс цены, площади и слова из подписи.
+    const caption = parcelCaption(parcel);
+    const filters: Record<string, string[]> = { section: ['parcels'] };
+    if (caption) {
+      filters.parcelCaption = [caption];
+    }
     const record = await index.addCustomRecord({
       url: `/map/?p=${parcel.code}`,
       content: [parcel.code, ...aliases].flatMap((code) => [code, parcelNumber(code)]).join(' '),
       language: 'ru',
-      filters: { section: ['parcels'] },
+      filters,
       meta: {
         title: parcel.code,
         sectionId: 'parcels',

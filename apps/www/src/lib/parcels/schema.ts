@@ -1,3 +1,4 @@
+export { ParcelPriceHistorySchema } from '@shelkovo/parcels/raw';
 export {
   PARCEL_CADASTRAL_NUMBER,
   PARCEL_CODE,

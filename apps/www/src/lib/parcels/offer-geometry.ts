@@ -1,7 +1,13 @@
 import { calculateDistance, polygonLabelCoordinates, unionPolygonGeometries } from '@shelkovo/geo';
 
 import { roundPosition } from '../geometry/coordinate-precision.ts';
-import type { BoundaryEdge, Interval, OfferGeometry, OfferPoint } from './offer-geometry-types';
+import type {
+  BoundaryEdge,
+  Interval,
+  OfferGeometry,
+  OfferPoint,
+  OpenSide
+} from './offer-geometry-types';
 import type { Parcel, ParcelPosition } from './types';
 
 export type { OfferGeometry, OfferNeighbor, OfferPoint } from './offer-geometry-types';
@@ -13,9 +19,9 @@ const outline = (parcel: Parcel) => {
   const parts = parcel.cadastralParts.map(({ geometry }) => geometry);
   const single = parts.length === 1 && parts[0]!.type === 'Polygon';
   const shape = single ? parts[0]! : unionPolygonGeometries(parts);
-  const rings = shape.type === 'Polygon' ? shape.coordinates : shape.coordinates.flat();
+  const polygons = shape.type === 'Polygon' ? [shape.coordinates] : shape.coordinates;
   const label = roundPosition(polygonLabelCoordinates(parts.length > 1 ? parts : shape));
-  return { code: parcel.code, rings, label };
+  return { code: parcel.code, polygons, label };
 };
 
 const edgesOf = (code: string, ring: readonly OfferPoint[]): BoundaryEdge[] => {
@@ -100,6 +106,29 @@ const findContacts = (edges: BoundaryEdge[]) => {
   }
 };
 
+const openSides = (edges: readonly BoundaryEdge[]) => {
+  const outward = -Math.sign(
+    edges.reduce((sum, { start, end }) => sum + start[0] * end[1] - start[1] * end[0], 0)
+  );
+  const sides: OpenSide[] = [];
+  for (const { start, end, length, contacts } of edges) {
+    const point = (s: number): OfferPoint => [
+      start[0] + ((end[0] - start[0]) * s) / length,
+      start[1] + ((end[1] - start[1]) * s) / length
+    ];
+    let from = 0;
+    const intervals = Array.from(contacts.values()).flat();
+    intervals.push([length, length]);
+    for (const [a, b] of intervals.sort(([a], [b]) => a - b)) {
+      if (a - from > TOLERANCE_M) {
+        sides.push({ start: point(from), end: point(a), lengthM: a - from, outward });
+      }
+      from = Math.max(from, b);
+    }
+  }
+  return sides;
+};
+
 const unionLength = (intervals: Interval[]) => {
   let length = 0;
   let covered = 0;
@@ -128,41 +157,47 @@ const adjacency = (edges: readonly BoundaryEdge[]) => {
   return { neighbors, sharedBoundaryM };
 };
 
-export const buildOfferGeometry = (
-  parcels: readonly Parcel[]
-): ReadonlyMap<string, OfferGeometry> => {
-  const outlines = parcels.map(outline);
-  if (!outlines.length) {
-    return new Map();
-  }
+const offerProjection = (outlines: readonly Pick<OfferGeometry, 'label'>[]) => {
   const latitudes = outlines.map(({ label }) => label[1]);
-  const latitude = (Math.min(...latitudes) + Math.max(...latitudes)) / 2;
-  const longitude = Math.min(...outlines.map(({ label }) => label[0]));
+  const latitude = outlines.length ? (Math.min(...latitudes) + Math.max(...latitudes)) / 2 : 0;
+  const longitude = outlines.length ? Math.min(...outlines.map(({ label }) => label[0])) : 0;
   const eastScale = METRES_PER_DEGREE * Math.cos((latitude * Math.PI) / 180);
   const project = ([lng, lat]: ParcelPosition): OfferPoint => [
     (lng - longitude) * eastScale,
     (lat - latitude) * METRES_PER_DEGREE
   ];
-  const shapes = outlines.map(({ code, rings, label }) => {
-    const projected = rings.map((ring) => ring.map(project));
+  const unproject = ([x, y]: OfferPoint): ParcelPosition =>
+    roundPosition([longitude + x / eastScale, latitude + y / METRES_PER_DEGREE]);
+  return { project, unproject };
+};
+
+export const buildOfferGeometry = (parcels: readonly Parcel[]) => {
+  const outlines = parcels.map(outline);
+  const { project, unproject } = offerProjection(outlines);
+  const shapes = outlines.map(({ code, polygons, label }) => {
+    const projected = polygons.map((polygon) => polygon.map((ring) => ring.map(project)));
+    const boundaries = projected.map((polygon) => polygon.map((ring) => edgesOf(code, ring)));
     return {
       code,
       label,
-      rings: projected,
-      edges: projected.flatMap((ring) => edgesOf(code, ring))
+      rings: projected.flat(),
+      exterior: boundaries.map((polygon) => polygon[0]!),
+      edges: boundaries.flat(2)
     };
   });
   findContacts(shapes.flatMap(({ edges }) => edges));
-  return new Map(
-    shapes.map(({ code, label, rings, edges }) => [
+  const byCode = new Map<string, OfferGeometry>(
+    shapes.map(({ code, label, rings, edges, exterior }) => [
       code,
       {
         label,
         labelM: project(label),
         rings,
+        openRings: exterior.map(openSides),
         sides: edges.map(({ start, end, length }) => ({ start, end, lengthM: length })),
         ...adjacency(edges)
       }
     ])
   );
+  return { byCode, project, unproject };
 };

@@ -68,3 +68,55 @@ it('rejects duplicate local road keys so their private nodes cannot overlap', ()
     `)
   ).toThrow('Duplicate local road ID: connector');
 });
+
+const street = () =>
+  mapOverpassRoads(
+    {
+      osm3s: { timestamp_osm_base: '2026-11-25T00:00:00Z' },
+      elements: [
+        { type: 'node', id: 1, lon: 37.72, lat: 55.06 },
+        { type: 'node', id: 2, lon: 37.73, lat: 55.06 },
+        { type: 'way', id: 11, nodes: [1, 2], tags: { highway: 'service' } }
+      ]
+    },
+    [55.048, 37.701, 55.077, 37.758],
+    '2026-11-25T00:00:00Z'
+  );
+it('joins a reviewed entrance inside one OSM edge without modifying the snapshot', () => {
+  const snapshot = street();
+  const connect = (longitude: number, end = 2) =>
+    buildRoadNetwork(
+      snapshot,
+      parseLocalRoads(`
+      - id: entrance
+        points:
+          - [37.725, 55.061]
+          - osm_edge: [${end}, 1]
+            position: [${longitude}, 55.06]
+    `)
+    );
+  const { ways } = connect(37.725);
+  expect(ways[0]!.nodes).toEqual(['osm:1', ways[1]!.nodes[1], 'osm:2']);
+  expect(snapshot.ways[0]!.nodes).toEqual([1, 2]);
+  expect(() => connect(37.725, 3)).toThrow(/entrance/);
+  expect(() => connect(37.73)).toThrow(/entrance/);
+  expect(() => connect(37.731)).toThrow(/entrance/);
+});
+
+it('joins named local junctions only and rejects conflicting coordinates', () => {
+  const snapshot = street();
+  const build = (lng: number) =>
+    buildRoadNetwork(
+      snapshot,
+      parseLocalRoads(`
+    - id: a
+      points: [{osm_node: 1}, [cross, 37.73, 55.06]]
+    - id: b
+      points: [[cross, ${lng}, 55.06], [37.74,55.06]]
+  `)
+    );
+  const { ways } = build(37.73);
+  expect(ways[1]!.nodes[1]).toBe(ways[2]!.nodes[0]);
+  expect(ways[0]!.nodes[1]).not.toBe(ways[2]!.nodes[0]);
+  expect(() => build(37.71)).toThrow('Inconsistent position for junction:cross');
+});

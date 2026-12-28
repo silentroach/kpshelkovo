@@ -1,76 +1,91 @@
-import { calculateDistance } from '@shelkovo/geo';
+import type { Place } from '@/lib/places/types';
 
+import { createAccess } from './access';
+import { buildFrontages } from './frontage';
 import { buildOfferGeometry } from './offer-geometry';
-import type { CheckpointDistance, CheckpointPlace } from './offer-types';
-import { compareParcelOffers, selectParcelOffers } from './offers';
-import type { ParcelPosition, ParcelsDataset } from './types';
+import { compareParcelOffers, selectParcelOffers, similarLand } from './offers';
+import { intersectsBox, mask, schemeFrame } from './scheme-frame';
+import type { ParcelsDataset } from './types';
+import { walkingTargets } from './walking';
 
-const checkpointSlugs = new Set([
-  'forest-checkpoint',
-  'river-checkpoint',
-  'village-checkpoint',
-  'park-checkpoint'
-]);
-
-export const nearestCheckpoints = (
-  [lng, lat]: ParcelPosition,
-  places: readonly CheckpointPlace[]
-) => {
-  let open: CheckpointDistance | undefined;
-  let closed: CheckpointDistance | undefined;
-  for (const place of places) {
-    if (!checkpointSlugs.has(place.slug) || place.status !== 'existing') {
-      continue;
-    }
-    const distance = {
-      slug: place.slug,
-      name: place.name,
-      meters: calculateDistance(lat, lng, place.coordinates.lat, place.coordinates.lng) * 1000
-    };
-    if (place.availability === 'closed') {
-      if (!closed || distance.meters < closed.meters) {
-        closed = distance;
-      }
-    } else if (!open || distance.meters < open.meters) {
-      open = distance;
-    }
-  }
-  return { open, closed: open && closed && open.meters <= closed.meters ? undefined : closed };
-};
-
-export const buildParcelOfferCatalog = (
-  dataset: ParcelsDataset,
-  places: readonly CheckpointPlace[]
-) => {
+export const buildParcelCatalog = (dataset: ParcelsDataset, places: readonly Place[]) => {
   const positions = selectParcelOffers(dataset);
-  const comparisons = compareParcelOffers(positions);
-  const geometryByCode = buildOfferGeometry(dataset.parcels);
-  return positions.map((position) => {
-    const code = position.parcel.code;
+  const active = new Set(positions.map(({ parcel }) => parcel.code));
+  const groups = similarLand(positions);
+  const comparisons = compareParcelOffers(positions, groups);
+  const site = buildOfferGeometry(dataset.parcels);
+  const { byCode: geometryByCode } = site;
+  const frontages = buildFrontages(site);
+  const gates = places.filter((place) => place.showOnMap && place.category === 'entrance');
+  const routes = createAccess(gates, walkingTargets(places), frontages);
+  const outline = (code: string) => ({
+    code,
+    available: active.has(code),
+    status: dataset.listings?.has(code) ? undefined : dataset.byCode.get(code)!.status,
+    rings: geometryByCode.get(code)!.rings
+  });
+  const cards = dataset.parcels.map((parcel) => {
+    const code = parcel.code;
     const geometry = geometryByCode.get(code)!;
-    const neighbors = geometry.neighbors.map(({ code, lengthM }) => {
-      const neighbor = dataset.byCode.get(code)!;
-      const shape = geometryByCode.get(code)!;
-      return {
-        code,
-        lengthM,
-        status: neighbor.status,
-        rings: shape.rings,
-        labelM: shape.labelM
-      };
-    });
+    const frontage = frontages.frontage(code);
+    const { open, closed, fullyPaved, walks } = routes(frontage.exit, frontage.walkApproach);
+    const neighbors = geometry.neighbors.map(({ code }) => outline(code));
+    const { x, y, scale } = schemeFrame(geometry.rings);
+    const rx = mask.width / (2 * scale);
+    const ry = mask.height / (2 * scale);
+    const adjacent = new Set(neighbors.map(({ code }) => code));
+    const surroundings = [];
+    for (const [other, shape] of geometryByCode) {
+      if (other === code || adjacent.has(other)) {
+        continue;
+      }
+      if (shape.sides.some((side) => intersectsBox(side, x, y, rx, ry))) {
+        surroundings.push(outline(other));
+      }
+    }
     return {
-      ...position,
-      comparison: comparisons.get(code),
+      parcel: {
+        code,
+        aliases: parcel.aliases,
+        status: parcel.status,
+        part: parcel.part,
+        features: parcel.features,
+        areaM2: parcel.areaM2,
+        cadastralNumbers: parcel.cadastralParts.map((part) => part.cadastralNumber)
+      },
+      access: {
+        perimeterM: frontage.perimeterM,
+        roadM: frontage.roadM,
+        asphaltM: frontage.asphaltM,
+        fullyPaved,
+        walks
+      },
       scheme: {
+        roads: frontage.roads,
         rings: geometry.rings,
         labelM: geometry.labelM,
         sides: geometry.sides,
         sharedBoundaryM: geometry.sharedBoundaryM,
         neighbors,
+        surroundings,
         soldCount: neighbors.filter(({ status }) => status === 'sold').length
       },
-      checkpoints: nearestCheckpoints(geometry.label, places)
+      checkpoints: { open, closed }
     };
   });
+  const byCode = new Map(cards.map((card) => [card.parcel.code, card]));
+  const offers = positions.map((position) => {
+    const code = position.parcel.code;
+    const card = byCode.get(code)!;
+    const comparison = comparisons.get(code);
+    return {
+      ...position,
+      comparison,
+      similarCodes: comparison ? undefined : groups.get(code)?.map(({ parcel }) => parcel.code),
+      access: card.access,
+      scheme: card.scheme,
+      checkpoints: card.checkpoints
+    };
+  });
+  return { cards, offers };
 };

@@ -21,6 +21,7 @@ import {
   place,
   publicPlace,
   pondsPlace,
+  parcel,
   parcelFetch,
   parcelWithDetails,
   registerPlaceMapSetup
@@ -446,7 +447,9 @@ describe('PlaceMap', () => {
 
     expect(map.update.mock.calls.some(([update]) => update.location?.zoom === 17)).toBe(true);
     expect(map.addChild.mock.calls.map(([child]) => child)).not.toContain(nativeControl);
-    expect(screen.getByTestId('place-map').children).toHaveLength(2);
+    expect(screen.getByRole('link', { name: /SHR-L43/ }).getAttribute('href')).toBe(
+      '/map/river/l43/'
+    );
   });
 
   it.each(['resolve', 'reject'] as const)(
@@ -546,6 +549,39 @@ describe('PlaceMap', () => {
     `);
   });
 
+  it('keeps a parcel link usable through its alias when the map fails', async () => {
+    history.replaceState({}, '', '/map/?p=SHR-L44');
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        url === '/map/data/parcels/shr.json'
+          ? parcelWithDetails(url)
+          : new Response(null, { status: 503 })
+      )
+    );
+    render(PlaceMap, { props: { dataUrl: '/map/data/places.json', fallbackPlace: place } });
+    const link = await screen.findByRole('link', { name: /SHR-L43/ });
+    expect(link.getAttribute('href')).toBe('/buy/river/l43/');
+    expect(location.search).toBe('?p=SHR-L44');
+  });
+
+  it('links to the canonical parcel without an offer when the SDK fails', async () => {
+    history.replaceState({}, '', '/map/?p=SHR-L44');
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const ready = Promise.withResolvers<void>();
+    Object.defineProperty(window.ymaps3, 'ready', { value: ready.promise });
+    const fetch = vi.fn(async () => Response.json([{ ...parcel, status: 'sold', area: 945 }]));
+    vi.stubGlobal('fetch', fetch);
+    render(PlaceMap, { props: { places: [place] } });
+    ready.reject(new Error('SDK unavailable'));
+
+    const link = await screen.findByRole('link', { name: /SHR-L43/ });
+    expect(link.getAttribute('href')).toBe('/map/river/l43/');
+    expect(screen.getByRole('status').textContent).toContain('Ривер, 9,45 сот.');
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
   it('shows the place fallback when JSON cannot be parsed', async () => {
     vi.stubGlobal(
       'fetch',
@@ -556,6 +592,18 @@ describe('PlaceMap', () => {
     await screen.findByRole('status');
     expect(markerElements).toHaveLength(0);
     expect(screen.getByRole('link').getAttribute('href')).toBe(place.url);
+  });
+
+  it('does not suggest an unrelated place if both the map and parcel layer fail', async () => {
+    history.replaceState({}, '', '/map/?p=SHR-L44');
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const fetch = vi.fn(async () => new Response(null, { status: 503 }));
+    vi.stubGlobal('fetch', fetch);
+    render(PlaceMap, { props: { dataUrl: '/map/data/places.json', fallbackPlace: place } });
+    await screen.findByRole('status');
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith('/map/data/parcels/shr.json'));
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(location.search).toBe('?p=SHR-L44');
   });
 
   it('shows the fallback when the loaded API global is missing', async () => {

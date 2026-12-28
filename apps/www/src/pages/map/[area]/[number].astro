@@ -1,0 +1,109 @@
+---
+import { formatNumberUnitRu } from '@shelkovo/format';
+import { formatText } from '@shelkovo/typography';
+import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
+import PageHeading from '@/components/PageHeading.astro';
+import Access from '@/components/buy/parcel/Access.svelte';
+import ParcelOverview from '@/components/buy/parcel/ParcelOverview.astro';
+import { getCatalog, getParcelCards } from '@/components/buy/data/catalog';
+import { numberLabel } from '@/components/buy/format';
+import { parcelDescription } from '@/components/buy/seo/parcel-description';
+import HeadingActionSiteMap from '@/components/heading-actions/HeadingActionSiteMap.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
+import { parcelPartName } from '@/lib/parcels/designation';
+import { offerPath, parcelPath } from '@/lib/parcels/offer-path';
+import { loadPlacesData } from '@/lib/places/load';
+
+export async function getStaticPaths() {
+  const [cards, catalog] = await Promise.all([getParcelCards(), getCatalog()]);
+  const active = new Set(catalog.map(({ parcel }) => parcel.code));
+  const targets = new Map(cards);
+  for (const row of cards.values()) {
+    for (const alias of row.parcel.aliases) {
+      targets.set(alias, row);
+    }
+  }
+  return [...targets].map(([code, row]) => {
+    const [, , area, number] = parcelPath(code).split('/');
+    return {
+      params: { area, number },
+      props: { code, row, available: active.has(row.parcel.code) },
+    };
+  });
+}
+
+const { code, row, available } = Astro.props;
+const canonical = parcelPath(row.parcel.code);
+if (code !== row.parcel.code) {
+  return Astro.redirect(canonical, 301);
+}
+const part = parcelPartName(code);
+const title = `Участок ${numberLabel(row)}`;
+const area =
+  row.parcel.areaM2 &&
+  formatNumberUnitRu(row.parcel.areaM2 / 100, 'сот.', {
+    maximumFractionDigits: 2,
+  });
+const breadcrumbs = withHomeBreadcrumbs([
+  { label: 'Карта', href: '/map/' },
+  { label: part },
+  { label: title },
+]);
+---
+
+<BaseLayout
+  title={`${title}, ${part} — Шелково Онлайн`}
+  description={parcelDescription(row, (await loadPlacesData()).bySlug)}
+  canonical={canonical}
+  robots="noindex, follow"
+  markdownAlternate={false}
+>
+  <main class="ui-page" data-pagefind-ignore="all">
+    <div class="ui-page-header ui-page-header-stack">
+      <Breadcrumbs items={breadcrumbs} />
+      <PageHeading
+        {title}
+        headingAttributes={{ 'data-part': formatText(`в ${part}`) }}
+      >
+        <HeadingActionSiteMap slot="actions" href={`/map/?p=${code}`} />
+      </PageHeading>
+    </div>
+    <div class="record">
+      <ParcelOverview {row}>
+        {area && <strong class="area">{area}</strong>}
+        {available ? (
+          <a class="ui-link" href={offerPath(code)}>
+            Участок в продаже
+          </a>
+        ) : (
+          row.parcel.status === 'unavailable' && <p>Участок недоступен</p>
+        )}
+        <Access slot="access" {row} heading />
+      </ParcelOverview>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .record {
+    padding: 0 var(--page-content-inset) 3rem;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+  }
+  .area {
+    font-size: clamp(2rem, 3.4vw, 3rem);
+    line-height: 1;
+    letter-spacing: -0.025em;
+  }
+  @media print, (width >= 52rem) {
+    .ui-page-header :global(h1)::after {
+      content: ' ' attr(data-part);
+    }
+  }
+  @media screen and (width < 52rem) {
+    .ui-page-header :global(.ui-page-title) {
+      font-size: clamp(1.5rem, 8vw, 2.25rem);
+    }
+  }
+</style>

@@ -27,6 +27,24 @@ export const buyPublicSurfaceSlice = {
       discoveryRoles: ['section-entry'],
       acceptsNegotiation: 'not-negotiated'
     },
+    {
+      id: 'buy:offer',
+      label: 'Карточка участка',
+      routePattern: `${buyPath}:area/:number/`,
+      mediaType: 'text/html',
+      cacheClass: 'html',
+      discoveryRoles: ['detail-page'],
+      acceptsNegotiation: 'not-negotiated'
+    },
+    {
+      id: 'buy:offer-preview',
+      label: 'Схема участка для превью ссылки',
+      routePattern: `${buyPath}:area/:number/og.png`,
+      mediaType: 'image/png',
+      cacheClass: 'static',
+      discoveryRoles: [],
+      acceptsNegotiation: 'not-negotiated'
+    },
     ...areaCatalogs.map(
       ({ area, name, path }) =>
         ({

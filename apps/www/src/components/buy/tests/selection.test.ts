@@ -9,7 +9,7 @@ import {
   saveSelection,
   toggleCode,
   updateFavorites
-} from '../selection';
+} from '@/components/buy/selection/selection';
 
 const catalog = new Map(
   ['SHP-A1', 'SHF-A1', 'SHV-A2', 'SHR-A3', 'SHR-A4', 'SHR-A5', 'SHR-A6'].map((code) => [code, true])

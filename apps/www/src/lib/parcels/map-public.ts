@@ -56,7 +56,7 @@ export const buildParcelMapPayload = (
       aliases: parcel.aliases.length ? parcel.aliases : undefined,
       part: parcel.part,
       status: parcel.status,
-      area: sale ? parcel.areaM2 : undefined,
+      area: parcel.areaM2,
       price: sale?.source === 'developer' ? sale.latest?.price : undefined,
       house: sale ? sale.house : parcel.house,
       listing: sale?.source === 'private' ? { price: sale.price, url: sale.url } : undefined,

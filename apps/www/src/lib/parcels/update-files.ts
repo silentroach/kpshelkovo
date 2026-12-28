@@ -24,10 +24,10 @@ export const writeParcelUpdate = async (directory: string, update: ParcelUpdate)
     const data = {
       ...record.data,
       aliases: record.data.aliases.length ? record.data.aliases : undefined,
-      price_history: record.data.price_history.map(({ on, price }) => {
+      price_history: record.data.price_history.map(({ on, price, house }) => {
         const quoted = new Scalar(on);
         quoted.type = Scalar.QUOTE_SINGLE;
-        return { on: quoted, price };
+        return { on: quoted, price, house };
       })
     };
     const text = `---\n${stringify(data, { lineWidth: 0 })}---\n${record.body}`;

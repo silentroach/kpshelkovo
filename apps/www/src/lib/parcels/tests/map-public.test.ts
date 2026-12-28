@@ -66,6 +66,25 @@ const compound: Parcel = {
 };
 
 describe('parcel public payloads', () => {
+  it.each([false, true])(
+    'omits a price for a different composition in both map payloads (house=%s)',
+    (house) => {
+      for (const source of [
+        {
+          ...parcel,
+          house: house ? {} : undefined,
+          priceHistory: [{ on: '2026-09-22', price: 3_000_000, house: !house }]
+        },
+        { ...parcel, house: house ? {} : undefined, lastPriceHouse: !house }
+      ]) {
+        expect(buildParcelMapPayload([source])[0]?.price).toBeUndefined();
+        const price = buildParcelDetailsPayload(source).price;
+        expect(price.last).toBeUndefined();
+        expect(price.history).toEqual(source.priceHistory.map(({ on, price }) => [on, price]));
+      }
+    }
+  );
+
   it.each(['reserved', 'sold', 'unavailable', undefined] as const)(
     'publishes only the current offer and restores the plan after removing a listing (%s)',
     (status) => {
@@ -99,9 +118,11 @@ describe('parcel public payloads', () => {
         }
       `);
       listings.clear();
-      expect(readOffer()).toEqual(
-        status === 'reserved' ? { area: 1500, price: 9000000, house: {} } : { house: {} }
-      );
+      expect(readOffer()).toEqual({
+        area: 1500,
+        price: status === 'reserved' ? 9000000 : undefined,
+        house: {}
+      });
     }
   );
 
@@ -186,11 +207,11 @@ describe('parcel public payloads', () => {
   );
 
   it.each(['sold', 'unavailable', undefined] as const)(
-    'omits area and price for %s even when both remain in the domain record',
+    'keeps known area but omits historical prices for %s',
     (status) => {
       const text = JSON.stringify(buildParcelMapPayload([{ ...parcel, status }]));
-      expect(ParcelMapPublicSchema.parse(JSON.parse(text))).toHaveLength(1);
-      expect(text).not.toMatch(/area|price|history|features|body|notes/u);
+      expect(ParcelMapPublicSchema.parse(JSON.parse(text))[0]?.area).toBe(parcel.areaM2);
+      expect(text).not.toMatch(/price|history|features|body|notes/u);
     }
   );
 

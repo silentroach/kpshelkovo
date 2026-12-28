@@ -2,7 +2,10 @@ import type { EditorialPosition } from '@/lib/geometry/editorial-types';
 
 import type { RoadBounds } from './types.ts';
 
-export type RoadNetworkNodeId = `osm:${number}` | `local:${string}:${number}`;
+export type RoadNetworkNodeId =
+  | `osm:${number}`
+  | `local:${string}:${number}`
+  | `junction:${string}`;
 
 export type RoadNetworkNode = {
   readonly position: EditorialPosition;
