@@ -58,7 +58,7 @@
           />
         </svg>
         {#each chart.points as point, index (point)}
-          {@const tipId = `${id}-price-${index}`}
+          {const tipId = $derived(`${id}-price-${index}`)}
           <ui-tooltip data-open-on-click>
             <button
               type="button"

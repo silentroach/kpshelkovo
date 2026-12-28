@@ -35,7 +35,7 @@
   {#await Promise.all([load(row), import('./Details.svelte')])}
     <p role="status">Загружаем подробности…</p>
   {:then [detail, component]}
-    {@const Details = component.default}
+    {const Details = $derived(component.default)}
     <div {@attach () => onloaded?.()}>
       <Details row={detail} onsimilar={() => onsimilar(row)} />
     </div>

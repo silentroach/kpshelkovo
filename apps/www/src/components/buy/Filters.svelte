@@ -158,8 +158,8 @@
 </script>
 
 {#snippet field(key: Bound, prefix: string, label: string)}
-  {@const range = key !== 'unitTo'}
-  {@const price = isPrice(key)}
+  {const range = $derived(key !== 'unitTo')}
+  {const price = $derived(isPrice(key))}
   <ui-number-field
     class={{ bound: range }}
     {@attach (node: HTMLElement) => syncNumberField(node, filters[key])}
@@ -306,7 +306,7 @@
           Все <span>{counts.all}</span>
         </button>
         {#each PARCEL_PARTS as part (part)}
-          {@const selected = filters.parts.includes(part)}
+          {const selected = $derived(filters.parts.includes(part))}
           <button
             type="button"
             aria-pressed={selected}

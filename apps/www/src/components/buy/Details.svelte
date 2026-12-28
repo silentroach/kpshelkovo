@@ -98,8 +98,8 @@
           </div>
         {/if}
         {#if comparison}
-          {@const diff = Math.abs(comparison.difference)}
-          {@const percent = Math.abs(comparison.percent)}
+          {const diff = $derived(Math.abs(comparison.difference))}
+          {const percent = $derived(Math.abs(comparison.percent))}
           <div class="similar">
             <strong>
               {#if diff}

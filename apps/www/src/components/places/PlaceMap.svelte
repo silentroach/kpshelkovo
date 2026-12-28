@@ -1254,8 +1254,9 @@
             Участки
           </label>
           {#each PARCEL_PARTS as part (part)}
-            {@const area =
-              part === 'shf' ? forest : part === 'shv' ? village : part === 'shp' ? park : river}
+            {const area = $derived(
+              part === 'shf' ? forest : part === 'shv' ? village : part === 'shp' ? park : river
+            )}
             <label
               class={[
                 'parcel-map-layer parcel-map-layer--part',

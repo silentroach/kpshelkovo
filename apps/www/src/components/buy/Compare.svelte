@@ -216,7 +216,7 @@
     <span class="total" aria-live="polite">Выбрано: {selected.length} из {compareLimit}</span>
     <div class="chips">
       {#each selected as row (row.parcel.code)}
-        {@const label = numberLabel(row)}
+        {const label = $derived(numberLabel(row))}
         <button
           type="button"
           class="ui-btn ui-btn-sm ui-btn-primary ui-btn-soft"

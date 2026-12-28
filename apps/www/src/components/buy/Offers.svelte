@@ -75,8 +75,9 @@
 {/snippet}
 
 {#snippet heading(column: Sort, title: string)}
-  {@const direction =
-    sort === column ? 'ascending' : sort === `-${column}` ? 'descending' : undefined}
+  {const direction = $derived(
+    sort === column ? 'ascending' : sort === `-${column}` ? 'descending' : undefined
+  )}
   <th scope="col" class={{ features: column === 'feature' }} aria-sort={direction}>
     {title}{#if direction}
       <span aria-hidden="true"> {direction === 'ascending' ? '↑' : '↓'}</span>
@@ -97,10 +98,10 @@
     </tr>
   </thead>
   {#each rows as row (row.parcel.code)}
-    {@const { parcel, offer } = row}
-    {@const { code } = parcel}
-    {@const label = numberLabel(row)}
-    {@const open = expanded === code}
+    {const { parcel, offer } = $derived(row)}
+    {const { code } = $derived(parcel)}
+    {const label = $derived(numberLabel(row))}
+    {const open = $derived(expanded === code)}
     <tbody>
       <tr class={['summary', { open }]}>
         <th scope="row">

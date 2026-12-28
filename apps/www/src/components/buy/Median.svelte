@@ -15,8 +15,8 @@
 </script>
 
 {#if row.comparison}
-  {@const total = row.comparison.codes.length}
-  {@const middle = Math.ceil(total / 2)}
+  {const total = $derived(row.comparison.codes.length)}
+  {const middle = $derived(Math.ceil(total / 2))}
   <button
     type="button"
     class="ui-btn ui-btn-sm ui-btn-ghost"

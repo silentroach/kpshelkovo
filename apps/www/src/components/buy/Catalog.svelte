@@ -311,7 +311,7 @@
         <p>Чтобы добавить участок в избранное, нажмите на звёздочку в его строке.</p>
       {/if}
       {#if result.nearest}
-        {@const row = result.nearest}
+        {const row = $derived(result.nearest)}
         <p>
           Ближайший по цене вариант:
           <a href={`/map/?p=${row.parcel.code}`}>
@@ -427,7 +427,7 @@
           {/if}
         </div>
       {:else if detail}
-        {@const { parcel, offer, unitPrice } = detail}
+        {const { parcel, offer, unitPrice } = $derived(detail)}
         <div class="overview">
           <div class="cost">
             <strong>{money(offer.price)}</strong><MapAction code={parcel.code} />

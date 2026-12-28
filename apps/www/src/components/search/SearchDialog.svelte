@@ -523,9 +523,8 @@
                     {row.result.title}
                   </h3>
                   {#if row.excerptHtml}
-                    {@const segments = excerptSegments(
-                      row.excerptHtml,
-                      row.result.section.id === 'compare'
+                    {const segments = $derived(
+                      excerptSegments(row.excerptHtml, row.result.section.id === 'compare')
                     )}
                     {#if row.contextTitle && !excerptStartsWithTitle(segments, row.contextTitle)}
                       <p class="result-context">{row.contextTitle}</p>

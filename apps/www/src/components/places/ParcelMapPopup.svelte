@@ -297,14 +297,16 @@
           Повторить
         </button>
       {:else if selectedParcel.listing || selectedDetails}
-        {@const area = selectedParcel.listing ? selectedParcel.area : selectedDetails?.area}
+        {const area = $derived(
+          selectedParcel.listing ? selectedParcel.area : selectedDetails?.area
+        )}
         <p class="parcel-map-popup__area">
           {area ? `${areaFormatter.format(area / 100)} сот.` : 'Нет данных о площади'}
         </p>
       {/if}
       <p class="parcel-map-popup__price">
         {#if selectedParcel.listing || selectedDetails}
-          {@const price = selectedParcel.listing?.price ?? selectedDetails?.price.last}
+          {const price = $derived(selectedParcel.listing?.price ?? selectedDetails?.price.last)}
           {#if price}
             <strong>{priceFormatter.format(price)} ₽</strong>
           {:else}
