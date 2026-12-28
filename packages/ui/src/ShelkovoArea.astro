@@ -1,15 +1,10 @@
 ---
-import {
-  ForestIcon,
-  ParkIcon,
-  RiverIcon,
-  VillageIcon,
-} from '@shelkovo/ui/icons';
+import { formatShortArea, type Area } from '@shelkovo/data/areas';
+import { ForestIcon, ParkIcon, RiverIcon, VillageIcon } from './icons/areas';
 
-import { formatShortArea } from '@/lib/areas';
-import type { ShelkovoAreaProps as Props } from './shelkovo-area.types';
-
-const { area }: Props = Astro.props;
+interface Props {
+  readonly area: Area;
+}
 
 const AREA_ICONS = {
   river: RiverIcon,
@@ -18,6 +13,7 @@ const AREA_ICONS = {
   village: VillageIcon,
 } as const;
 
+const { area }: Props = Astro.props;
 const label = formatShortArea(area);
 const Icon = AREA_ICONS[area];
 ---

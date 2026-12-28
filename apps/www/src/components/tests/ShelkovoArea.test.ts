@@ -1,13 +1,12 @@
 /// <reference types="astro/client" />
 
+import { AREAS, formatShortArea } from '@shelkovo/data/areas';
+// @ts-expect-error Astro component modules are resolved by Astro/Vitest at test time.
+import ShelkovoArea from '@shelkovo/ui/ShelkovoArea.astro';
 import { Window } from 'happy-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { AREAS, formatShortArea } from '@/lib/areas';
 import { createAstroContainer } from '@/test/astro-container';
-
-// @ts-expect-error Astro component modules are resolved by Astro/Vitest at test time.
-import ShelkovoArea from '../ShelkovoArea.astro';
 
 const windows: Window[] = [];
 afterEach(async () => {

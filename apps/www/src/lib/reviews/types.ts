@@ -1,4 +1,5 @@
-import type { Area } from '@/lib/areas';
+import type { Area } from '@shelkovo/data/areas';
+
 import type { PreprocessedSiteMarkdownBody } from '@/lib/markdown/render';
 import type { EntityMentionTarget } from '@/lib/mentions';
 

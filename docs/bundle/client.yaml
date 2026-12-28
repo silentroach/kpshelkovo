@@ -25,7 +25,7 @@ CommonSpacesTable.js:
 ComparisonTable-29283f2e.js:
   apps/www/src/compare/components/ComparisonTable.svelte?svelte&type=style&lang.css: 0
 ComparisonTable.js:
-  apps/www/src/compare/components/ComparisonTable.svelte: 5013
+  apps/www/src/compare/components/ComparisonTable.svelte: 4935
   apps/www/src/compare/components/availability-status.ts: 490
 CopyButton-fac3a72c.js:
   apps/www/src/components/CopyButton.svelte?svelte&type=style&lang.css: 0
@@ -48,9 +48,9 @@ CopyButton-fac3a72c.js:
   apps/www/src/components/removable-chip.css: 0
   apps/www/src/components/tooltip.css: 0
 Details.js:
-  apps/www/src/components/buy/Details.svelte: 7486
-  apps/www/src/components/buy/PriceHistory.svelte: 6954
-  apps/www/src/components/buy/Scheme.svelte: 6872
+  apps/www/src/components/buy/Details.svelte: 7378
+  apps/www/src/components/buy/PriceHistory.svelte: 6876
+  apps/www/src/components/buy/Scheme.svelte: 6812
   apps/www/src/components/buy/price-chart.ts: 495
   apps/www/src/components/tooltip.ts: 3162
 Dialog.js:
@@ -58,7 +58,7 @@ Dialog.js:
 DifferencesToggle-8cf33998.js:
   apps/www/src/components/DifferencesToggle.svelte?svelte&type=style&lang.css: 0
 DifferencesToggle.js:
-  apps/www/src/components/DifferencesToggle.svelte: 1046
+  apps/www/src/components/DifferencesToggle.svelte: 1034
 EditorialMapScript.js:
   apps/www/src/components/maps/EditorialMapScript.astro?astro&type=script&index=0&lang.ts: 0
   apps/www/src/components/maps/editorial-map-element.ts: 4506
@@ -80,8 +80,8 @@ ParcelMapPopup-439f5d55.js:
   apps/www/src/components/places/place-map-markers.css: 0
   apps/www/src/components/places/place-marker-badge.css: 0
 PlaceMap.js:
-  apps/www/src/components/places/ParcelMapPopup.svelte: 13852
-  apps/www/src/components/places/PlaceMap.svelte: 41586
+  apps/www/src/components/places/ParcelMapPopup.svelte: 13750
+  apps/www/src/components/places/PlaceMap.svelte: 41382
   apps/www/src/components/places/marker-images.ts: 470
   apps/www/src/components/places/place-map-camera.ts: 1568
   apps/www/src/components/places/place-map-clusters.ts: 4969
@@ -158,17 +158,17 @@ auth-callback.js:
   apps/www/src/scripts/auth-callback.ts: 1428
   packages/api-contracts/src/callback.ts: 200
 buy.js:
-  apps/www/src/components/CopyButton.svelte: 1426
-  apps/www/src/components/buy/Catalog.svelte: 21466
-  apps/www/src/components/buy/Compare.svelte: 12200
-  apps/www/src/components/buy/CompareTable.svelte: 9083
+  apps/www/src/components/CopyButton.svelte: 1420
+  apps/www/src/components/buy/Catalog.svelte: 21316
+  apps/www/src/components/buy/Compare.svelte: 12098
+  apps/www/src/components/buy/CompareTable.svelte: 8921
   apps/www/src/components/buy/DetailLoader.svelte: 2894
-  apps/www/src/components/buy/Filters.svelte: 32145
-  apps/www/src/components/buy/MapAction.svelte: 786
-  apps/www/src/components/buy/Median.svelte: 4126
-  apps/www/src/components/buy/Offers.svelte: 14543
-  apps/www/src/components/buy/SelectionButtons.svelte: 1710
-  apps/www/src/components/buy/Silhouette.svelte: 901
+  apps/www/src/components/buy/Filters.svelte: 31749
+  apps/www/src/components/buy/MapAction.svelte: 774
+  apps/www/src/components/buy/Median.svelte: 4072
+  apps/www/src/components/buy/Offers.svelte: 14303
+  apps/www/src/components/buy/SelectionButtons.svelte: 1686
+  apps/www/src/components/buy/Silhouette.svelte: 895
   apps/www/src/components/buy/catalog-history.ts: 1693
   apps/www/src/components/buy/decode-snapshot.ts: 1388
   apps/www/src/components/buy/filters.ts: 8695
@@ -180,9 +180,9 @@ buy.js:
   apps/www/src/components/multi-select-element.ts: 2926
   apps/www/src/components/number-field-element.ts: 774
   apps/www/src/components/number-field.ts: 409
-  apps/www/src/lib/areas.ts: 199
   apps/www/src/pages/buy/index.astro?astro&type=script&index=0&lang.ts: 0
   node_modules/.pnpm/svelte@5.63.0/node_modules/svelte/src/internal/shared/clone.js: 1657
+  packages/data/src/areas.ts: 215
 client.js:
   apps/www/src/lib/parcels/designation.ts: 591
   apps/www/src/lib/search/client.ts: 13904
@@ -202,9 +202,9 @@ events.js:
   node_modules/.pnpm/svelte@5.63.0/node_modules/svelte/src/events/index.js: 0
 explorer-component.js:
   apps/www/src/compare/client/explorer-component.ts: 254
-  apps/www/src/compare/components/SettlementCard.svelte: 4395
-  apps/www/src/compare/components/SettlementMap.svelte: 16366
-  apps/www/src/compare/components/SettlementsExplorer.svelte: 15818
+  apps/www/src/compare/components/SettlementCard.svelte: 4305
+  apps/www/src/compare/components/SettlementMap.svelte: 16264
+  apps/www/src/compare/components/SettlementsExplorer.svelte: 15596
   apps/www/src/compare/lib/format.ts: 526
   apps/www/src/compare/lib/rating.ts: 770
   apps/www/src/compare/lib/url.ts: 1281
@@ -281,7 +281,7 @@ runtime.js:
 schema.js:
   packages/parcels/src/schema.ts: 363
 search-lazy.js:
-  apps/www/src/components/search/SearchDialog.svelte: 21884
+  apps/www/src/components/search/SearchDialog.svelte: 21728
   apps/www/src/components/search/lazy.ts: 550
   apps/www/src/components/search/search-dialog.events.ts: 100
   apps/www/src/lib/search/session.svelte.ts: 3021

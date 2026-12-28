@@ -1,6 +1,5 @@
+import { formatArea, type Area } from '@shelkovo/data/areas';
 import { formatDate } from '@shelkovo/format';
-
-import { formatArea, type Area } from '@/lib/areas';
 
 import {
   REVIEW_ASPECT_ORGANIZATIONS,

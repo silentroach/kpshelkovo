@@ -1,7 +1,7 @@
+import { formatArea } from '@shelkovo/data/areas';
 import { count, dateTimeFromISO, formatDate, formatMonth, pluralize } from '@shelkovo/format';
 import { formatText } from '@shelkovo/typography';
 
-import { formatArea } from '../areas';
 import type { StatusCalendarDay } from './calendar.types';
 import { getStatusIncidentState } from './lifecycle';
 import type { StatusArea, StatusKind, StatusService } from './schema';
