@@ -44,12 +44,11 @@ const resultAt = (index: number): SearchResult => ({
 const readyResponse = (
   query: string,
   results: readonly SearchResult[],
-  total = results.length,
-  searchQuery = query
+  total = results.length
 ): SearchResponse => ({
   state: 'ready',
   query,
-  searchQuery,
+  searchQuery: query,
   results,
   total
 });
@@ -722,71 +721,16 @@ describe('SearchDialog', () => {
     }
   );
 
-  it('reports opening and completed searches to Yandex Metrica', async () => {
-    const search = vi.fn(async (query: string) => {
-      if (query === 'подать в суд тариф') {
-        return readyResponse(query, [resultAt(1)], 12, 'подать суд тариф');
-      }
-      if (query === 'в') {
-        return readyResponse(query, [], 0, '');
-      }
-
-      return readyResponse(query, [], 0);
-    });
+  it('reports opening the dialog to Yandex Metrica', async () => {
     const ym = vi.fn();
     document.documentElement.dataset.siteMetrikaId = '123';
     window.ym = ym;
     const opener = addOpener('Поиск');
-    const view = render(SearchDialog, { props: { client: { search } } });
-    const dialog = dialogFrom(view.container);
+    render(SearchDialog, { props: { client: { search: vi.fn() } } });
 
     await requestOpen(opener);
-    const input = view.getByRole('searchbox', { name: 'Что найти на сайте' });
-    await enterDebouncedQuery(input, 'подать в суд тариф');
-    await waitFor(() => expect(dialog.dataset.searchState).toBe('results'));
-    await enterDebouncedQuery(input, 'в');
-    await waitFor(() => expect(dialog.dataset.searchState).toBe('empty'));
-    await enterDebouncedQuery(input, 'пусто');
-    await waitFor(() => expect(dialog.dataset.searchState).toBe('empty'));
 
-    expect(ym.mock.calls).toMatchInlineSnapshot(`
-      [
-        [
-          123,
-          "reachGoal",
-          "search_open",
-        ],
-        [
-          123,
-          "reachGoal",
-          "search",
-          {
-            "normalized_query": "подать суд тариф",
-            "query": "подать в суд тариф",
-            "results_count": 12,
-          },
-        ],
-        [
-          123,
-          "reachGoal",
-          "search",
-          {
-            "normalized_query": "",
-            "query": "в",
-            "results_count": 0,
-          },
-        ],
-        [
-          123,
-          "reachGoal",
-          "search",
-          {
-            "query": "пусто",
-            "results_count": 0,
-          },
-        ],
-      ]
-    `);
+    expect(ym).toHaveBeenCalledExactlyOnceWith(123, 'reachGoal', 'search_open');
   });
 
   it('initializes on open and preloads input without surfacing optimization failures', async () => {
@@ -1354,7 +1298,7 @@ describe('SearchDialog', () => {
     { name: 'no sub-results', excerpts: [], targets: [], anchored: false }
   ])('preserves the primary excerpt with $name', async ({ excerpts, targets, anchored }) => {
     const primaryExcerpt = 'Текст с <mark>совпадением</mark> и &lt;script&gt;';
-    const url = '/news/long-page/?h=совпадение';
+    const url = '/news/long-page/';
     const result: SearchResult = {
       url,
       title: 'Основная страница',
@@ -1439,9 +1383,9 @@ describe('SearchDialog', () => {
   ])(
     'separates heading context without rewriting the $name',
     async ({ title, excerptHtml, text, context }) => {
-      const url = '/news/fragment/?h=текст#details';
+      const url = '/news/fragment/#details';
       const result: SearchResult = {
-        url: '/news/fragment/?h=текст',
+        url: '/news/fragment/',
         title: 'Основная страница',
         section: { id: 'news', label: 'Новости' },
         excerptHtml,

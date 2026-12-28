@@ -1,5 +1,4 @@
 import { installHomeStatusHydration } from '@/lib/home/status';
-import { highlightSearchTerms } from '@/lib/search/highlight';
 import { installActiveVisitTracker } from '@/scripts/active-visit';
 import { bindSearchDialogLoader, SEARCH_TRIGGER_SELECTOR } from '@/scripts/search-dialog-start';
 
@@ -21,7 +20,6 @@ declare global {
     __shelkovoNavigationProgress?: boolean;
     __shelkovoSiteHeaderMenu?: boolean;
     __shelkovoSiteNavDropdowns?: boolean;
-    __shelkovoSearchHighlights?: boolean;
     __shelkovoYmDeferred?: boolean;
     __shelkovoYmLoaded?: boolean;
     __shelkovoYmTransitions?: boolean;
@@ -484,31 +482,6 @@ const bindSiteHeaderMenu = (): void => {
   });
 };
 
-const installSearchHighlights = (): void => {
-  if (window.__shelkovoSearchHighlights) {
-    return;
-  }
-
-  window.__shelkovoSearchHighlights = true;
-  let highlightedHref: string | undefined;
-  const highlight = (): void => {
-    const href = location.href;
-    if (highlightedHref === href) {
-      return;
-    }
-
-    highlightedHref = href;
-    void highlightSearchTerms(href).catch(() => {
-      if (highlightedHref === href) {
-        highlightedHref = undefined;
-      }
-    });
-  };
-
-  runWhenDocumentReady(highlight);
-  document.addEventListener('astro:page-load', highlight);
-};
-
 bindNavigationProgress();
 document.addEventListener('astro:before-swap', removeIncomingHomeHeroFallback);
 bindSiteHeaderMenu();
@@ -517,4 +490,3 @@ installSiteNavDropdowns();
 runWhenDocumentReady(() => installHomeStatusHydration());
 bindMetrikaLoader();
 bindMetrikaTransitions();
-installSearchHighlights();

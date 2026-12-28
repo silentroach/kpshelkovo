@@ -7,7 +7,7 @@
 815-compare.css:
   bytes: { raw: 15491, brotli: 2672, gzip: 3044 }
 815-compare.js:
-  bytes: { raw: 2126, brotli: 1017, gzip: 1176 }
+  bytes: { raw: 2126, brotli: 1025, gzip: 1175 }
 815-regulation-assets.css:
   bytes: { raw: 3402, brotli: 632, gzip: 760 }
 815-regulation-bullshit.css:
@@ -19,15 +19,15 @@
 815-tldr.css:
   bytes: { raw: 897, brotli: 281, gzip: 336 }
 AccountControls.js:
-  bytes: { raw: 9665, brotli: 3203, gzip: 3691 }
+  bytes: { raw: 9631, brotli: 3185, gzip: 3670 }
 BaseLayout-script-1.js:
-  bytes: { raw: 11069, brotli: 3479, gzip: 3998 }
+  bytes: { raw: 10930, brotli: 3473, gzip: 3985 }
 BaseLayout.css:
-  bytes: { raw: 68666, brotli: 10979, gzip: 12341 }
+  bytes: { raw: 66404, brotli: 10660, gzip: 11992 }
 BaseLayout.js:
   bytes: { raw: 36 }
 Breadcrumbs.css:
-  bytes: { raw: 2418, brotli: 534, gzip: 628 }
+  bytes: { raw: 2418, brotli: 532, gzip: 628 }
 CatalogPillLink.css:
   bytes: { raw: 917, brotli: 334, gzip: 441 }
 ClientRouter.js:
@@ -51,7 +51,7 @@ DifferencesToggle.css:
 DifferencesToggle.js:
   bytes: { raw: 883, brotli: 494, gzip: 583 }
 EditorialMapScript.js:
-  bytes: { raw: 3324, brotli: 1276, gzip: 1476 }
+  bytes: { raw: 3324, brotli: 1276, gzip: 1477 }
 EventList.css:
   bytes: { raw: 555, brotli: 197, gzip: 256 }
 EventMonthPage.css:
@@ -71,11 +71,11 @@ InventoryOffer.css:
 InventoryPage.css:
   bytes: { raw: 376, brotli: 151, gzip: 184 }
 LinkWithIcon.css:
-  bytes: { raw: 488, brotli: 200, gzip: 244 }
+  bytes: { raw: 488, brotli: 202, gzip: 241 }
 MapPreview.css:
   bytes: { raw: 1200, brotli: 350, gzip: 457 }
 MapPreview.js:
-  bytes: { raw: 4994, brotli: 1770, gzip: 2027 }
+  bytes: { raw: 4994, brotli: 1767, gzip: 2027 }
 NewsArchiveSummary.css:
   bytes: { raw: 261, brotli: 115, gzip: 159 }
 NewsList.css:
@@ -85,17 +85,17 @@ NewsMeta.css:
 NewsTagList.css:
   bytes: { raw: 1513, brotli: 431, gzip: 530 }
 NotFoundView.css:
-  bytes: { raw: 1647, brotli: 619, gzip: 720 }
+  bytes: { raw: 1647, brotli: 616, gzip: 720 }
 PageHeading.css:
   bytes: { raw: 903, brotli: 290, gzip: 371 }
 PlaceMap.js:
-  bytes: { raw: 39180, brotli: 12818, gzip: 14316 }
+  bytes: { raw: 39180, brotli: 12815, gzip: 14316 }
 PlaceOpeningHours.js:
   bytes: { raw: 78, brotli: 63 }
 RelatedLinksList.css:
   bytes: { raw: 874, brotli: 345, gzip: 414 }
 ReviewMeta.css:
-  bytes: { raw: 1108, brotli: 322, gzip: 378 }
+  bytes: { raw: 1108, brotli: 316, gzip: 379 }
 Search.js:
   bytes: { raw: 452, brotli: 273, gzip: 333 }
 ServiceTable.js:
@@ -137,7 +137,7 @@ buy.css:
 buy.js:
   bytes: { raw: 69484, brotli: 20462, gzip: 23544 }
 client.js:
-  bytes: { raw: 6713, brotli: 2708, gzip: 3019 }
+  bytes: { raw: 6644, brotli: 2684, gzip: 2987 }
 copy-button.js:
   bytes: { raw: 1026, brotli: 499, gzip: 622 }
 currency.js:
@@ -155,11 +155,9 @@ events-year-month-entry.css:
 events.js:
   bytes: { raw: 29 }
 explorer-component.js:
-  bytes: { raw: 23336, brotli: 7686, gzip: 8731 }
+  bytes: { raw: 23336, brotli: 7666, gzip: 8731 }
 format-date.js:
   bytes: { raw: 429, brotli: 235, gzip: 267 }
-highlight.js:
-  bytes: { raw: 669, brotli: 341, gzip: 408 }
 home.css:
   bytes: { raw: 6265, brotli: 1239, gzip: 1454 }
 home.js:
@@ -182,6 +180,8 @@ map-slug.js:
   bytes: { raw: 77, brotli: 61 }
 map.css:
   bytes: { raw: 17819, brotli: 3353, gzip: 3820 }
+mark.js:
+  bytes: { raw: 16681, brotli: 4940, gzip: 5799 }
 meetings-slug.css:
   bytes: { raw: 7000, brotli: 1209, gzip: 1396 }
 news-archive.css:
@@ -203,7 +203,7 @@ number.js:
 opening-hours.js:
   bytes: { raw: 921, brotli: 485, gzip: 540 }
 ownership.js:
-  bytes: { raw: 26540, brotli: 8182, gzip: 9277 }
+  bytes: { raw: 26540, brotli: 8187, gzip: 9275 }
 page.js:
   bytes: { raw: 47 }
 parcel-label.js:
@@ -236,8 +236,10 @@ reviews-rules.css:
   bytes: { raw: 457, brotli: 150, gzip: 187 }
 reviews.css:
   bytes: { raw: 2085, brotli: 503, gzip: 606 }
+rolldown-runtime.js:
+  bytes: { raw: 590, brotli: 318, gzip: 357 }
 runtime.js:
-  bytes: { raw: 2443, brotli: 1110, gzip: 1305 }
+  bytes: { raw: 1788, brotli: 846, gzip: 1010 }
 sarafan-category-slug.css:
   bytes: { raw: 3369, brotli: 747, gzip: 918 }
 sarafan-category.css:
@@ -249,7 +251,7 @@ schema.js:
 scheme.css:
   bytes: { raw: 139, brotli: 91, gzip: 132 }
 search-lazy.js:
-  bytes: { raw: 13253, brotli: 4597, gzip: 5216 }
+  bytes: { raw: 14348, brotli: 5003, gzip: 5662 }
 session.js:
   bytes: { raw: 393, brotli: 225, gzip: 267 }
 status-calendar-year-month.css:

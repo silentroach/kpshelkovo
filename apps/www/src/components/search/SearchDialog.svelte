@@ -9,7 +9,6 @@
   import type { SearchResult } from '@/lib/search/client.types';
   import { SEARCH_QUERY_MAX_LENGTH } from '@/lib/search/client.types';
   import { SearchSession } from '@/lib/search/session.svelte';
-  import type { SearchCompleted } from '@/lib/search/session.types';
 
   import { SEARCH_DIALOG_OPEN_EVENT } from './search-dialog.events';
   import type {
@@ -19,14 +18,16 @@
   } from './search-dialog.types';
 
   const SEARCH_DEBOUNCE_MS = 150;
-  const SEARCH_OPEN_GOAL = 'search_open';
-  const SEARCH_GOAL = 'search';
   const RESULT_FORMS = ['результат', 'результата', 'результатов'] as const;
   const FOUND_FORMS = ['Найден', 'Найдено', 'Найдено'] as const;
   const SEARCH_ERROR_MESSAGE = 'Поиск не работает. Попробуйте обновить страницу.';
   const SEARCH_DATA_ERROR_MESSAGE = 'Не удалось загрузить результаты поиска.';
 
-  let { client = pagefindSearchClient, initialQuery = '' }: SearchDialogProps = $props();
+  let {
+    client = pagefindSearchClient,
+    initialQuery = '',
+    openResult
+  }: SearchDialogProps = $props();
 
   const id = $props.id();
   const dialogId = `${id}-dialog`;
@@ -46,23 +47,6 @@
   const total = $derived(session.response?.total ?? 0);
   const isSearching = $derived(session.pending?.mode === 'initial');
   const retry = $derived(session.failure?.retryable);
-
-  const reachMetrikaGoal = (
-    target: string,
-    params?: Readonly<Record<string, string | number>>
-  ): void => {
-    const id = Number(document.documentElement.dataset.siteMetrikaId);
-    if (!Number.isFinite(id)) {
-      return;
-    }
-
-    if (params) {
-      window.ym?.(id, 'reachGoal', target, params);
-      return;
-    }
-
-    window.ym?.(id, 'reachGoal', target);
-  };
 
   const hasAnchor = (url: string): boolean => {
     const hashIndex = url.indexOf('#');
@@ -178,25 +162,16 @@
       dialogElement.showModal();
       inputElement?.focus();
     }
-    reachMetrikaGoal(SEARCH_OPEN_GOAL);
-    void client.init?.().catch(() => {});
-  };
-
-  const reportSearch: SearchCompleted = ({ query, searchQuery, total }, mode) => {
-    if (mode !== 'initial' || !dialogElement?.open) {
-      return;
+    const counterId = Number(document.documentElement.dataset.siteMetrikaId);
+    if (Number.isFinite(counterId)) {
+      window.ym?.(counterId, 'reachGoal', 'search_open');
     }
-    reachMetrikaGoal(
-      SEARCH_GOAL,
-      query === searchQuery
-        ? { query, results_count: total }
-        : { query, normalized_query: searchQuery, results_count: total }
-    );
+    void client.init?.().catch(() => {});
   };
 
   const scheduleSearch = (query: string): void => {
     clearPendingSearch();
-    const start = session.prepare(query, reportSearch);
+    const start = session.prepare(query);
     if (!start) {
       return;
     }
@@ -215,7 +190,6 @@
       return;
     }
     void session.retry(async (response, mode, previous) => {
-      reportSearch(response, mode, previous);
       if (document.activeElement !== button) {
         return;
       }
@@ -344,12 +318,24 @@
     }
   };
 
-  const handleResultClick = (event: MouseEvent): void => {
+  const handleResultClick = (event: MouseEvent, result: SearchResult): void => {
     if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
       return;
     }
 
+    const link = event.currentTarget;
+    const query = session.response?.searchQuery;
     closeDialog(false);
+    if (
+      !event.defaultPrevented &&
+      link instanceof HTMLAnchorElement &&
+      result.section.id !== 'parcels' &&
+      query &&
+      openResult
+    ) {
+      event.preventDefault();
+      openResult(link, query);
+    }
   };
 
   const excerptStartsWithTitle = (
@@ -539,7 +525,7 @@
                   class="result-link"
                   data-astro-prefetch="false"
                   data-search-result
-                  onclick={handleResultClick}
+                  onclick={(event) => handleResultClick(event, row.result)}
                 >
                   <span class="result-meta">
                     <span class="result-section">{row.result.section.label}</span>

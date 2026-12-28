@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const highlightSearchTerms = vi.hoisted(() => vi.fn(async () => {}));
 const installActiveVisitTracker = vi.hoisted(() => vi.fn());
 const { loadSearchDialog, openSearchDialog } = vi.hoisted(() => {
   const openSearchDialog = vi.fn();
@@ -11,10 +10,6 @@ const { loadSearchDialog, openSearchDialog } = vi.hoisted(() => {
   };
 });
 
-vi.mock('@/lib/search/highlight', () => ({
-  highlightSearchTerms,
-  SEARCH_HIGHLIGHT_PARAM: 'h'
-}));
 vi.mock('@/scripts/active-visit', () => ({ installActiveVisitTracker }));
 vi.mock('@/scripts/search-dialog-loader', () => ({
   loadSearchDialog
@@ -71,7 +66,6 @@ const renderSearchShell = () => {
 };
 
 beforeEach(() => {
-  highlightSearchTerms.mockClear();
   installActiveVisitTracker.mockClear();
   openSearchDialog.mockReset();
   loadSearchDialog.mockReset();
@@ -231,17 +225,6 @@ describe('Yandex Metrika', () => {
     onGoal();
 
     expect(push).toHaveBeenCalledWith([108975391, 'reachGoal', '60_sec']);
-  });
-});
-
-describe('search highlights', () => {
-  it('runs after an Astro navigation with the destination query', () => {
-    history.replaceState({}, '', '/news/?h=tariff');
-
-    document.dispatchEvent(new Event('astro:page-load'));
-
-    expect(highlightSearchTerms).toHaveBeenCalledOnce();
-    expect(highlightSearchTerms).toHaveBeenCalledWith(location.href);
   });
 });
 

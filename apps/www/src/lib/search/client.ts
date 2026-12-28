@@ -13,7 +13,6 @@ import type {
 } from './client.internal.types';
 import type { SearchResponse, SearchResult, SearchSubResult } from './client.types';
 import { SEARCH_QUERY_MAX_LENGTH, SEARCH_RESULT_DEFAULT_LIMIT } from './client.types';
-import { normalizeSearchHighlightQuery, SEARCH_HIGHLIGHT_PARAM } from './highlight';
 import { SearchResultLoadError } from './result-load-error';
 
 const pagefindEntrypoint = '/search/pagefind.js';
@@ -23,7 +22,6 @@ const prefixFallbackMaxLength = 3;
 const parcelDesignation = /^(?:(?:SHR|SHF|SHP|SHV)-[A-Z]+[0-9]*|[A-Z]+[0-9]+)$/;
 const pagefindOptions = {
   excerptEllipsis: excerptCutMarker,
-  highlightParam: SEARCH_HIGHLIGHT_PARAM,
   ranking: {
     metaWeights: {
       sectionId: 0,
@@ -107,9 +105,7 @@ const normalizeUrl = (value: unknown, preserveAnchor = false): string | undefine
     }
 
     const pathname = url.pathname.replace(/\/index\.html$/u, '/') || '/';
-    return `${pathname}${normalizeSearchHighlightQuery(url.search)}${
-      preserveAnchor ? url.hash : ''
-    }`;
+    return preserveAnchor ? pathname + url.hash : pathname;
   } catch {
     return;
   }

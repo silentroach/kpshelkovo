@@ -3,6 +3,7 @@ import type { SearchClient, SearchResult } from '@/lib/search/client.types';
 export interface SearchDialogProps {
   readonly client?: SearchClient;
   readonly initialQuery?: string;
+  readonly openResult?: (link: HTMLAnchorElement, query: string) => void;
 }
 
 export interface SearchExcerptSegment {
