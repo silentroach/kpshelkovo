@@ -22,13 +22,42 @@ function rememberBackdrop(event: PointerEvent) {
   pressed = backdrop(event);
 }
 
+function restoreTrigger(dialog: HTMLDialogElement, trigger: HTMLButtonElement) {
+  const root = dialog.ownerDocument;
+  function restore() {
+    if (
+      !dialog.open &&
+      root.activeElement === root.body &&
+      trigger.isConnected &&
+      !trigger.matches(':disabled') &&
+      !trigger.closest('[inert], [hidden]')
+    ) {
+      trigger.focus({ preventScroll: true });
+    }
+  }
+
+  if (dialog.open) {
+    return;
+  }
+  // В WebKit при close фокус может оставаться внутри окна до конца его скрытия.
+  if (dialog.contains(root.activeElement)) {
+    dialog.addEventListener('focusout', () => queueMicrotask(restore), { once: true });
+  } else {
+    restore();
+  }
+}
+
 export function openDialog(dialog: HTMLDialogElement, event?: MouseEvent) {
   if (dialog.open) {
     return;
   }
-  // Safari не фокусирует кнопку по клику. showModal запомнит её для возврата.
-  if (event?.target instanceof Element) {
-    event.target.closest('button')?.focus({ preventScroll: true });
+  const trigger = event?.target instanceof Element ? event.target.closest('button') : undefined;
+  const root = dialog.ownerDocument;
+  if (trigger && root.activeElement === root.body) {
+    // Предварительный focus() в Safari оставляет клавиатурный контур после касания.
+    dialog.addEventListener('close', () => restoreTrigger(dialog, trigger), { once: true });
+  } else if (trigger && root.activeElement !== trigger) {
+    trigger.focus({ preventScroll: true });
   }
   dialog.toggleAttribute('data-pointer', (event?.detail ?? 0) > 0);
   dialog.showModal();

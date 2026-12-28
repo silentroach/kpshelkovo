@@ -627,8 +627,8 @@
   }
 
   .sort-select:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--color-focus);
+    outline: 2px solid var(--color-focus);
+    outline-offset: 0;
   }
 
   .rating-help-slot,

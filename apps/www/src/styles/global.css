@@ -1283,11 +1283,6 @@
     color: var(--color-accent-text);
   }
 
-  .ui-icon-action:focus-visible {
-    outline: 2px solid var(--color-accent-text);
-    outline-offset: 2px;
-  }
-
   .ui-badge {
     display: inline-flex;
     align-items: center;

@@ -221,6 +221,26 @@ test('shows non-color keyboard focus on the brand at desktop and mobile sizes', 
   }
 });
 
+test('shows keyboard focus on the tariff button and status link in forced colors', async ({
+  page
+}) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/reviews/', { waitUntil: 'networkidle' });
+
+  const { tariffButton } = tariffDropdown(page);
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(tariffButton).toBeFocused();
+  expect(await hasNonColorFocusIndicator(tariffButton)).toBe(true);
+
+  const status = page.locator('.site-header-desktop-nav [data-home-status-link]');
+  await page.getByRole('button', { name: 'Поиск' }).press('Shift+Tab');
+  await expect(status).toBeFocused();
+  expect(await hasNonColorFocusIndicator(status)).toBe(true);
+});
+
 for (const hasTouch of [false, true]) {
   for (const path of ['/reviews/', '/']) {
     test(`keeps the closed mobile panel transparent during logo navigation from ${path} (${hasTouch ? 'touch' : 'mouse'})`, async ({
@@ -305,11 +325,22 @@ test('shows keyboard-only focus on the mobile menu button', async ({ page }) => 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/reviews/', { waitUntil: 'networkidle' });
 
+  const mobileActions = page.locator('.site-header-mobile-actions');
+  const searchButton = mobileActions.getByRole('button', { name: 'Поиск' });
+  const loginButton = mobileActions.locator('[data-account-trigger]');
   const menuButton = page.locator('summary[aria-label="Меню"]');
 
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
+  await expect(searchButton).toBeFocused();
+
+  if ((await loginButton.count()) > 0) {
+    await page.keyboard.press('Tab');
+    await expect(loginButton).toBeFocused();
+    expect(await hasNonColorFocusIndicator(loginButton)).toBe(true);
+  }
+
   await page.keyboard.press('Tab');
   await expect(menuButton).toBeFocused();
   expect(await hasNonColorFocusIndicator(menuButton)).toBe(true);
