@@ -44,11 +44,12 @@ const resultAt = (index: number): SearchResult => ({
 const readyResponse = (
   query: string,
   results: readonly SearchResult[],
-  total = results.length
+  total = results.length,
+  searchQuery = query
 ): SearchResponse => ({
   state: 'ready',
   query,
-  searchQuery: query,
+  searchQuery,
   results,
   total
 });
@@ -1095,16 +1096,17 @@ describe('SearchDialog', () => {
     expect(resultsRegion.getAttribute('aria-busy')).toBe('false');
   });
 
-  it('leaves focused result navigation native and only closes for the current tab', async () => {
-    const search = vi.fn(async (query: string) => readyResponse(query, [resultAt(1)]));
+  it('opens a result with the displayed search terms only for a current-tab click', async () => {
+    const search = vi.fn(async (query: string) => readyResponse(query, [resultAt(1)], 1, 'вода'));
     const client: SearchClient = { search };
+    const openResult = vi.fn();
     const opener = addOpener('Поиск');
-    const view = render(SearchDialog, { props: { client } });
+    const view = render(SearchDialog, { props: { client, openResult } });
     const dialog = dialogFrom(view.container);
 
     await requestOpen(opener);
     const input = view.getByRole('searchbox', { name: 'Что найти на сайте' });
-    await enterDebouncedQuery(input, 'вода');
+    await enterDebouncedQuery(input, 'и вода');
     const resultLink = await waitFor(() => view.getByRole('link'));
     resultLink.focus();
 
@@ -1121,13 +1123,15 @@ describe('SearchDialog', () => {
     await fireEvent.click(resultLink, { ctrlKey: true });
     await fireEvent.click(resultLink, { button: 1 });
     expect(dialog.open).toBe(true);
-    expect((input as HTMLInputElement).value).toBe('вода');
+    expect((input as HTMLInputElement).value).toBe('и вода');
 
-    const activation = vi.fn((event: Event) => event.preventDefault());
-    resultLink.addEventListener('click', activation);
-    await fireEvent.click(resultLink);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await fireEvent.input(input, { target: { value: 'вода горячая' } });
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    await fireEvent(resultLink, click);
 
-    expect(activation).toHaveBeenCalledOnce();
+    expect(click.defaultPrevented).toBe(true);
+    expect(openResult).toHaveBeenCalledExactlyOnceWith(resultLink, 'вода');
     expect(dialog.open).toBe(false);
     expect(document.activeElement).not.toBe(opener);
   });
