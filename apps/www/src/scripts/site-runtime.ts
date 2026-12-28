@@ -493,6 +493,10 @@ const installSearchHighlights = (): void => {
   let highlightedHref: string | undefined;
   const highlight = (): void => {
     const href = location.href;
+    if (document.querySelector('[data-search-highlight-manual]')) {
+      highlightedHref = undefined;
+      return;
+    }
     if (highlightedHref === href) {
       return;
     }

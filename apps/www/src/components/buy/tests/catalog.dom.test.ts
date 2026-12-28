@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 
 import Catalog from '../Catalog.svelte';
 import DetailLoader from '../DetailLoader.svelte';
+import { tabSelection } from '../selection';
 import type { BuySummary } from '../types';
 
 const codes = ['SHR-A1', 'SHR-A2', 'SHR-A3'];
@@ -51,6 +52,7 @@ const offerIds = (container: HTMLElement) =>
   [...container.querySelectorAll('[id^="offer-"]')].map(({ id }) => id.slice(6));
 
 afterEach(() => {
+  tabSelection.clear();
   vi.unstubAllGlobals();
   history.replaceState(null, '', '/');
   localStorage.clear();
@@ -413,6 +415,14 @@ it('ограничивает поисковый текст сводкой без
   check();
 });
 
+it('сохраняет все слова подсветки при восстановлении фильтров каталога', async () => {
+  const view = river('?h=Ривер&h=цены&parts=shf');
+  await view.findByRole('button', { name: 'Участок A1' });
+  const params = new URLSearchParams(location.search);
+  expect(params.getAll('h')).toEqual(['Ривер', 'цены']);
+  expect(params.has('parts')).toBe(false);
+});
+
 it('сохраняет сводку при выборе части в общем каталоге', async () => {
   const view = render(Catalog, { props: { rows: snapshot } });
   const riverButton = await view.findByRole('button', { name: /Ривер 3/ });
@@ -449,6 +459,45 @@ it('отделяет совпадения по бюджету от всего и
     '/buy/?favorites=1'
   );
 });
+
+it.each(['read', 'write'])(
+  'сохраняет выбор между частями при отказе хранилища: %s',
+  async (failure) => {
+    if (failure === 'read') {
+      vi.stubGlobal('localStorage', undefined);
+    } else {
+      vi.stubGlobal('localStorage', {
+        getItem: () => null,
+        setItem() {
+          throw new Error('Storage full');
+        }
+      });
+    }
+    const first = river();
+    await fireEvent.click(await first.findByRole('button', { name: 'В избранное: SHR-A1' }));
+    await fireEvent.click(first.getByRole('button', { name: 'К сравнению: SHR-A1' }));
+    first.unmount();
+    history.replaceState(null, '', '/buy/forest/?favorites=1');
+    const next = render(Catalog, { props: { rows: snapshot, part: 'shf' } });
+    expect(await next.findByRole('link', { name: /Всё избранное \(1\)/ })).toBeTruthy();
+    expect(next.getByRole('button', { name: /Убрать A1, Ривер/ })).toBeTruthy();
+    expect(location.search).toBe('?favorites=1');
+    next.unmount();
+    const back = river();
+    await fireEvent.click(
+      await back.findByRole('button', { name: 'В избранное: SHR-A1', pressed: true })
+    );
+    await fireEvent.click(back.getByRole('button', { name: 'К сравнению: SHR-A1', pressed: true }));
+    back.unmount();
+    const cleared = river();
+    expect(
+      await cleared.findByRole('button', { name: 'В избранное: SHR-A1', pressed: false })
+    ).toBeTruthy();
+    expect(
+      cleared.getByRole('button', { name: 'К сравнению: SHR-A1', pressed: false })
+    ).toBeTruthy();
+  }
+);
 
 it('открывает ссылку на сравнение в общем каталоге даже при запрете хранилища', async () => {
   localStorage.setItem('buy.compared', 'SHF-B1,SHR-A2');

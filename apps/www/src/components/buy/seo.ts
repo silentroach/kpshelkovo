@@ -63,7 +63,9 @@ export function catalogPage(rows: readonly BuySummary[], catalog?: (typeof areaC
   });
   return {
     title,
-    searchTitle: catalog ? `Участки в ${name}` : 'Участки в продаже в Шелково',
+    searchTitle: catalog
+      ? `Участки в ${name}: цены и наличие`
+      : 'Участки в продаже в Шелково: цены и наличие',
     description,
     snippet,
     path,

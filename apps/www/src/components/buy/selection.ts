@@ -5,10 +5,18 @@ export const toggleCode = (codes: readonly string[], code: string) =>
 
 const codes = (value: string) => [...new Set(value.split(',').filter(Boolean))];
 
+// Переживает переходы ClientRouter между каталогами при запрете localStorage.
+export const tabSelection = new Map<string, string>();
+
 function readCodes(key: string) {
+  const temporary = tabSelection.get(key);
+  if (temporary !== undefined) {
+    return codes(temporary);
+  }
   try {
     return codes(localStorage.getItem(key) ?? '');
   } catch {
+    tabSelection.set(key, '');
     return;
   }
 }
@@ -27,12 +35,18 @@ export function restoreSelection(catalog: ReadonlyMap<string, unknown>, link: st
 }
 
 export function saveSelection(key: 'favorites' | 'compared', codes: readonly string[]) {
-  try {
-    localStorage.setItem(`buy.${key}`, codes.join(','));
-    return true;
-  } catch {
-    return false;
+  const name = `buy.${key}`;
+  const value = codes.join(',');
+  if (!tabSelection.has(name)) {
+    try {
+      localStorage.setItem(name, value);
+      return true;
+    } catch {
+      // После отказа записи localStorage содержит устаревший выбор.
+    }
   }
+  tabSelection.set(name, value);
+  return false;
 }
 
 export function updateFavorites(
@@ -50,7 +64,7 @@ export function updateFavorites(
   const favorites = [...next];
   return {
     favorites: favorites.filter((item) => catalog.has(item)),
-    saved: !!stored && saveSelection('favorites', favorites)
+    saved: saveSelection('favorites', favorites)
   };
 }
 

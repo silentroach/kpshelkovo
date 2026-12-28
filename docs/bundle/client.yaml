@@ -15,7 +15,7 @@ BaseLayout-script-1.js:
   apps/www/src/scripts/active-visit.ts: 3239
   apps/www/src/scripts/search-dialog-loader.ts: 176
   apps/www/src/scripts/search-dialog-start.ts: 5414
-  apps/www/src/scripts/site-runtime.ts: 10946
+  apps/www/src/scripts/site-runtime.ts: 11056
 BaseLayout.js:
   apps/www/src/layouts/BaseLayout.astro?astro&type=script&index=0&lang.ts: 0
 ClientRouter.js:
@@ -160,8 +160,8 @@ auth-callback.js:
   packages/api-contracts/src/callback.ts: 200
 buy.js:
   apps/www/src/components/CopyButton.svelte: 1420
-  apps/www/src/components/buy/Catalog.svelte: 22273
-  apps/www/src/components/buy/Compare.svelte: 12098
+  apps/www/src/components/buy/Catalog.svelte: 22385
+  apps/www/src/components/buy/Compare.svelte: 12042
   apps/www/src/components/buy/CompareTable.svelte: 8921
   apps/www/src/components/buy/DetailLoader.svelte: 3161
   apps/www/src/components/buy/Filters.svelte: 32354
@@ -174,10 +174,10 @@ buy.js:
   apps/www/src/components/buy/decode-snapshot.ts: 1388
   apps/www/src/components/buy/filters.ts: 8655
   apps/www/src/components/buy/format.ts: 878
-  apps/www/src/components/buy/hydrate.ts: 1500
+  apps/www/src/components/buy/hydrate.ts: 1594
   apps/www/src/components/buy/overview.ts: 3032
   apps/www/src/components/buy/scheme.ts: 5434
-  apps/www/src/components/buy/selection.ts: 1892
+  apps/www/src/components/buy/selection.ts: 2149
   apps/www/src/components/field-error.ts: 302
   apps/www/src/components/multi-select-element.ts: 2926
   apps/www/src/components/number-field-element.ts: 774
@@ -218,7 +218,7 @@ explorer-component.js:
 format-date.js:
   packages/format/src/format-date.ts: 715
 highlight.js:
-  apps/www/src/lib/search/highlight.ts: 1419
+  apps/www/src/lib/search/highlight.ts: 1586
 home.js:
   apps/www/src/lib/home/hero-scenes.ts: 2798
   apps/www/src/lib/home/hero.ts: 1210

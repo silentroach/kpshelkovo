@@ -2,6 +2,8 @@
   import { count, formatNumberUnitRu } from '@shelkovo/format';
   import { onMount, tick } from 'svelte';
 
+  import { normalizeSearchHighlightQuery } from '@/lib/search/highlight';
+
   import { catalogHistory, type CatalogEntry } from './catalog-history';
   import Compare from './Compare.svelte';
   import DetailLoader from './DetailLoader.svelte';
@@ -10,6 +12,7 @@
     catalogLink,
     defaultFilters,
     hasConditions,
+    partCounts,
     readFilters,
     selectRows,
     writeFilters
@@ -73,9 +76,7 @@
   const result = $derived(selectRows(pool, filters));
   const preview = $derived(draft && selectRows(pool, draft));
   const alternatives = $derived(
-    part && !result.rows.length && !result.error
-      ? selectRows(selection(snapshot), filters).rows.length
-      : 0
+    part && !result.rows.length && !result.error ? partCounts(selection(snapshot), filters).all : 0
   );
   const localFavorites = $derived(
     part ? rows.filter(({ parcel }) => favorites.includes(parcel.code)).length : favorites.length
@@ -186,6 +187,9 @@
     const compare = url.searchParams.get('compare');
     if (compare) {
       params.set('compare', compare);
+    }
+    for (const [key, value] of new URLSearchParams(normalizeSearchHighlightQuery(url.search))) {
+      params.append(key, value);
     }
     url.search = params.toString();
     if (url.href !== location.href) {

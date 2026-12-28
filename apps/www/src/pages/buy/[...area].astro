@@ -77,7 +77,12 @@ const breadcrumbs = withHomeBreadcrumbs(
           Повторить загрузку
         </button>
       </p>
-      <div data-buy-catalog={url} data-integrity={integrity} data-part={part}>
+      <div
+        data-buy-catalog={url}
+        data-integrity={integrity}
+        data-part={part}
+        data-search-highlight-manual
+      >
         <Catalog {rows} {part} />
       </div>
     </div>

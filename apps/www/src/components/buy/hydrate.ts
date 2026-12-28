@@ -1,6 +1,7 @@
-import { hydrate, unmount } from 'svelte';
+import { hydrate, tick, unmount } from 'svelte';
 
 import { PARCEL_PARTS } from '@/lib/parcels/schema';
+import { highlightSearchTerms } from '@/lib/search/highlight';
 
 import Catalog from './Catalog.svelte';
 import { decodeSnapshot } from './decode-snapshot';
@@ -46,6 +47,11 @@ document.addEventListener('astro:page-load', () => {
         target.querySelector('h1')?.focus();
       }
       error.hidden = true;
+      // Pagefind меняет текстовые узлы. Дождёмся гидратации и записи фильтров в URL.
+      await tick();
+      if (!signal.aborted) {
+        void highlightSearchTerms(location.href).catch(() => {});
+      }
     } catch {
       if (signal.aborted) {
         return;

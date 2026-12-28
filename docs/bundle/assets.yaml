@@ -19,9 +19,9 @@
 815-tldr.css:
   bytes: { raw: 897, brotli: 281, gzip: 336 }
 AccountControls.js:
-  bytes: { raw: 9665, brotli: 3200, gzip: 3693 }
+  bytes: { raw: 9665, brotli: 3199, gzip: 3690 }
 BaseLayout-script-1.js:
-  bytes: { raw: 11069, brotli: 3481, gzip: 4001 }
+  bytes: { raw: 11135, brotli: 3493, gzip: 4021 }
 BaseLayout.css:
   bytes: { raw: 68343, brotli: 10959, gzip: 12339 }
 BaseLayout.js:
@@ -43,7 +43,7 @@ ContactMethods.css:
 Details-93c69865.css:
   bytes: { raw: 5614, brotli: 1502, gzip: 1746 }
 Details.js:
-  bytes: { raw: 13421, brotli: 4894, gzip: 5684 }
+  bytes: { raw: 13421, brotli: 4897, gzip: 5682 }
 Dialog.js:
   bytes: { raw: 53 }
 DifferencesToggle.css:
@@ -135,9 +135,9 @@ auth-callback.js:
 buy.css:
   bytes: { raw: 30502, brotli: 5704, gzip: 6349 }
 buy.js:
-  bytes: { raw: 70328, brotli: 21163, gzip: 24312 }
+  bytes: { raw: 70568, brotli: 21287, gzip: 24409 }
 client.js:
-  bytes: { raw: 6731, brotli: 2720, gzip: 3033 }
+  bytes: { raw: 6731, brotli: 2721, gzip: 3033 }
 copy-button.js:
   bytes: { raw: 1026, brotli: 499, gzip: 622 }
 currency.js:
@@ -159,7 +159,7 @@ explorer-component.js:
 format-date.js:
   bytes: { raw: 429, brotli: 235, gzip: 267 }
 highlight.js:
-  bytes: { raw: 669, brotli: 341, gzip: 408 }
+  bytes: { raw: 753, brotli: 376, gzip: 445 }
 home.css:
   bytes: { raw: 6265, brotli: 1239, gzip: 1454 }
 home.js:
@@ -203,7 +203,7 @@ number.js:
 opening-hours.js:
   bytes: { raw: 921, brotli: 485, gzip: 540 }
 ownership.js:
-  bytes: { raw: 26540, brotli: 8202, gzip: 9278 }
+  bytes: { raw: 26540, brotli: 8183, gzip: 9278 }
 page.js:
   bytes: { raw: 47 }
 parcel-label.js:
@@ -247,7 +247,7 @@ sarafan.css:
 schema.js:
   bytes: { raw: 264, brotli: 170, gzip: 187 }
 search-lazy.js:
-  bytes: { raw: 12893, brotli: 4518, gzip: 5116 }
+  bytes: { raw: 12893, brotli: 4515, gzip: 5115 }
 session.js:
   bytes: { raw: 393, brotli: 225, gzip: 267 }
 status-calendar-year-month.css:
