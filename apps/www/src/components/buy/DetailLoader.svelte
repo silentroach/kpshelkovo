@@ -28,23 +28,28 @@
     readonly onsimilar: (row: BuySummary) => void;
     readonly onloaded?: () => void;
   } = $props();
-  let retry = $state(0);
 </script>
 
-{#key retry}
-  {#await Promise.all([load(row), import('./Details.svelte')])}
-    <p role="status">Загружаем подробности…</p>
-  {:then [detail, component]}
-    {const Details = $derived(component.default)}
+{#key row}
+  <svelte:boundary>
+    {const [detail, { default: Details }] = $derived(
+      await Promise.all([load(row), import('./Details.svelte')])
+    )}
     <div {@attach () => onloaded?.()}>
       <Details row={detail} onsimilar={() => onsimilar(row)} />
     </div>
-  {:catch}
-    <p role="alert">Не удалось загрузить подробности.</p>
-    <button class="ui-btn ui-btn-sm" onclick={() => retry++}>Повторить</button>
-    <a class="ui-link" href={`/map/?p=${row.parcel.code}`}>На карте</a>
-    {#if row.offer.source === 'private'}
-      <a class="ui-link" href={row.offer.url}>Частное объявление</a>
-    {/if}
-  {/await}
+
+    {#snippet pending()}
+      <p role="status">Загружаем подробности…</p>
+    {/snippet}
+
+    {#snippet failed(_, reset)}
+      <p role="alert">Не удалось загрузить подробности.</p>
+      <button class="ui-btn ui-btn-sm" onclick={reset}>Повторить</button>
+      <a class="ui-link" href={`/map/?p=${row.parcel.code}`}>На карте</a>
+      {#if row.offer.source === 'private'}
+        <a class="ui-link" href={row.offer.url}>Частное объявление</a>
+      {/if}
+    {/snippet}
+  </svelte:boundary>
 {/key}

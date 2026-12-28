@@ -2,6 +2,7 @@ import { fireEvent, render, waitFor } from '@testing-library/svelte';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import Catalog from '../Catalog.svelte';
+import DetailLoader from '../DetailLoader.svelte';
 import type { BuySummary } from '../types';
 
 const codes = ['SHR-A1', 'SHR-A2', 'SHR-A3'];
@@ -218,6 +219,29 @@ function mockDetails() {
     })
   );
 }
+
+it('retries failed details and clears the old scheme when switching offers', async () => {
+  const request = Promise.withResolvers<Response>();
+  vi.stubGlobal('fetch', () => request.promise);
+  const onloaded = vi.fn();
+  const view = render(DetailLoader, {
+    props: { row: structuredClone(rows[0]), onsimilar: vi.fn(), onloaded }
+  });
+  expect(view.getByRole('status')).toBeTruthy();
+  request.resolve(new Response('', { status: 503 }));
+  expect(await view.findByRole('alert')).toBeTruthy();
+  expect(onloaded).not.toHaveBeenCalled();
+
+  mockDetails();
+  await fireEvent.click(view.getByRole('button', { name: 'Повторить' }));
+  expect(await view.findByRole('img', { name: /A1/ })).toBeTruthy();
+  expect(view.queryByRole('alert')).toBeNull();
+  expect(onloaded).toHaveBeenCalledOnce();
+
+  await view.rerender({ row: structuredClone(rows[1]) });
+  expect(await view.findByRole('img', { name: /A2/ })).toBeTruthy();
+  expect(view.queryByRole('img', { name: /A1/ })).toBeNull();
+});
 
 it('returns from a shared similar list to a mobile detail screen, then to its row', async () => {
   mockDetails();
