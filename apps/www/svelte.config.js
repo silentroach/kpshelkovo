@@ -6,6 +6,7 @@ const isDependencyFile = (filename) =>
 export default {
   preprocess: vitePreprocess(),
   compilerOptions: {
+    cssHash: ({ hash, filename }) => `s${hash(filename)}`,
     experimental: {
       async: true
     }
