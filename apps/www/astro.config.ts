@@ -6,7 +6,7 @@ import type { SitemapItem } from '@astrojs/sitemap';
 import sitemap from '@astrojs/sitemap';
 import svelte from '@astrojs/svelte';
 import { wwwFonts } from '@shelkovo/ui/fonts';
-import compressor from 'astro-compressor';
+import compressor, { defaultFileExtensions, defaultFileFilter } from 'astro-compressor';
 import { defineConfig, type AstroIntegration } from 'astro/config';
 
 import { clientAssetName, clientScriptName } from './src/integrations/client-asset-names';
@@ -21,6 +21,7 @@ import { loadSitemapMetadataIndex } from './src/lib/sitemap-data';
 const devServerPort = 4321;
 const site = 'https://kpshelkovo.online';
 const indexNowUrls = new Set<string>();
+const compressedExtensions = new Set([...defaultFileExtensions, '.md', '.json']);
 
 const preloadSitemapMetadata = (): AstroIntegration => ({
   name: 'sitemap-metadata',
@@ -147,18 +148,10 @@ export default defineConfig({
         }
       },
       zstd: false,
-      fileExtensions: [
-        '.css',
-        '.js',
-        '.html',
-        '.md',
-        '.xml',
-        '.cjs',
-        '.mjs',
-        '.svg',
-        '.txt',
-        '.json'
-      ]
+      hooks: {
+        fileFilter: ({ filePath, logger }) =>
+          defaultFileFilter(compressedExtensions, filePath, logger)
+      }
     })
   ],
   build: {

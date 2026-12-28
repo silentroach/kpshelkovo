@@ -69,21 +69,22 @@ function visitText(node: HtmlTreeNode): void {
  */
 export const rehypeTypograf = () => visitText;
 
-export const satteriTypograf = (): HastPluginDefinition => ({
-  name: 'shelkovo-typograf',
-  text(node, ctx) {
-    if (!/\S/u.test(node.value)) {
-      return;
-    }
-
-    let parent: Readonly<HastNode> | undefined = ctx.parent(node);
-    while (parent) {
-      if (isProtected(parent)) {
+export const satteriTypograf = () =>
+  ({
+    name: 'shelkovo-typograf',
+    text(node, ctx) {
+      if (!/\S/u.test(node.value)) {
         return;
       }
-      parent = ctx.parent(parent);
-    }
 
-    ctx.replaceNode(node, formatTextNode(node.value));
-  }
-});
+      let parent: Readonly<HastNode> | undefined = ctx.parent(node);
+      while (parent) {
+        if (isProtected(parent)) {
+          return;
+        }
+        parent = ctx.parent(parent);
+      }
+
+      ctx.replaceNode(node, formatTextNode(node.value));
+    }
+  }) satisfies HastPluginDefinition;
