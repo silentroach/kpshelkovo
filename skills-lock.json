@@ -9,9 +9,9 @@
       "sourceType": "github"
     },
     "agent-browser": {
-      "commit": "bd5d91b1a0c56ea784a2198fb2e55b228d1c2559",
-      "computedHash": "a0dfac7503f69bcf529b2660fc79964064c4f179eb65695904ddc45fc0d99d20",
-      "ref": "bd5d91b1a0c56ea784a2198fb2e55b228d1c2559",
+      "commit": "e461e8e92fc8b90d1952259f52b0351045ee6594",
+      "computedHash": "36cf8ad2cbff53497cd8d3033903cd1f4221f89d26c1c975a7fef01a2e630172",
+      "ref": "e461e8e92fc8b90d1952259f52b0351045ee6594",
       "skillPath": "skills/agent-browser/SKILL.md",
       "source": "vercel-labs/agent-browser",
       "sourceType": "github"
@@ -25,9 +25,9 @@
       "sourceType": "github"
     },
     "apple-design": {
-      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
-      "computedHash": "51f46a0bb090131ec3eaff35e66e931564d9064aaf053a0498e4667471627fee",
-      "ref": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "computedHash": "d1286bfd40bb6612bda04ae5d3bdc9dcbafe13980e97d5e721b076a7b90942ad",
+      "ref": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "skillPath": "skills/apple-design/SKILL.md",
       "source": "emilkowalski/skills",
       "sourceType": "github"
@@ -65,25 +65,25 @@
       "sourceType": "github"
     },
     "domain-modeling": {
-      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "computedHash": "0309daaa3e5520b6a1d9c8496bb20284c478748148910730294311ee5690e364",
-      "ref": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "commit": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "computedHash": "e528181cc3ef908ba6267c47ec9877d4ac904fa5e74e7fdd106d4b067a687116",
+      "ref": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "grilling": {
-      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "commit": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
       "computedHash": "d5a97de4772ce8bd340be2870235fe94a0c97ec19cfb33f1d9459d59a9dbbd40",
-      "ref": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "ref": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
       "skillPath": "skills/productivity/grilling/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "humanizer-ru": {
-      "commit": "193f4b845e58effe56418da468b73a9e682ad240",
-      "computedHash": "0693698414d7b285c91ec948a1c7c7bf6f4b0412b8a55bc549b81f6f4c39392b",
-      "ref": "193f4b845e58effe56418da468b73a9e682ad240",
+      "commit": "6c9825dbfa26b2831cc8aa1dd8bdd1473bc984c6",
+      "computedHash": "0233d1ace46e22ccfcbb78ae6d24b01590d6a59de2db9064bbe1bf486ea4d11d",
+      "ref": "6c9825dbfa26b2831cc8aa1dd8bdd1473bc984c6",
       "skillPath": "skills/humanizer-ru/SKILL.md",
       "source": "ilyautov/humanizer-ru",
       "sourceType": "github"
@@ -97,9 +97,9 @@
       "sourceType": "github"
     },
     "mex": {
-      "commit": "c96be096043d679f089f2e6d8ab0ba9f35476682",
-      "computedHash": "714267b98dd5cbe3aba0fa3a6eea6487b4de7f29c7faaf3cecb172e0b9331301",
-      "ref": "c96be096043d679f089f2e6d8ab0ba9f35476682",
+      "commit": "7216fa84f3a3507884633d496c7e81c1a063ce4f",
+      "computedHash": "c5900e474b654275e1183669b96c84e61d2ef5ad7c5f210a9ea0b59772804c4f",
+      "ref": "7216fa84f3a3507884633d496c7e81c1a063ce4f",
       "skillPath": "standalone/mex/SKILL.md",
       "source": "evilmartians/martian-explainer",
       "sourceType": "github"
@@ -153,9 +153,9 @@
       "sourceType": "github"
     },
     "nginx-expert": {
-      "commit": "79ccaa9820486121fa33aaa696ec16fa1607bf02",
-      "computedHash": "1209fec6bb2d9bbad164a6808b5fc5f6d4673e15d102e7155534cbe4a845bd5d",
-      "ref": "79ccaa9820486121fa33aaa696ec16fa1607bf02",
+      "commit": "c7a94105750d8d8446326b9ed9efb1d033677360",
+      "computedHash": "47a9611cf919bc7198085aacec0c5190b359c8ad23596db922b4bf044c3a003a",
+      "ref": "c7a94105750d8d8446326b9ed9efb1d033677360",
       "skillPath": "stdlib/devops/nginx-expert/SKILL.md",
       "source": "personamanagmentlayer/pcl",
       "sourceType": "github"
@@ -185,241 +185,241 @@
       "sourceType": "github"
     },
     "research": {
-      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "commit": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
       "computedHash": "7662666af51f8b1672ed7d88360d4b82656da21bb7b11c49e956eeb3036b85d5",
-      "ref": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "ref": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
       "skillPath": "skills/engineering/research/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "seo": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "2fec421657a2036e9afe279bdd0ded2e2946701dccc88114fb8dc3fcc7f3cb10",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "94cf312b0d10a74c72cc2b43067aecc3deea67ecd39b0c60a113e4a8a40d1d5a",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-agentic": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "292d7a355b16906197ef14ee5c52dd50dcae752a040ac4af7382ad4476aeca2f",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "168d3c2dc57cbd4b48588b9adcada248ab396ef8657cb84a445feaf4fabc205d",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-agentic/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-audit": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "f60079f042021f015254830e5d423235b1991d4445faac9bdbd41e2c84c5fb1f",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "7806fda3a4f3a4c93120211d816d88881f44c7f8ef1ff11ef2b04b205ff15172",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-audit/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-backlinks": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "49a2673a3eeb6b6c5940467a0f2cb14c4f2b47bec96fbc0bf3ae230cb46caac0",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "58ace37d76fe9bb2cb078ab82d0686cbc0906bb066ca9bb20f8259d411c65474",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-backlinks/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-bing": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "4323d03db704fe5129a5d2628d5e16065e367b7926f85bb5e82c7119cace8d60",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "83ec0eea4edcad09a3fb477c1b0ff3d7fe678910acac6fcc496a3f9cbf7b5812",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-bing/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-cluster": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "a0f8907ebbc72a2737a92947a03f0af8bf427bdb7278fd03a2e58421601b7213",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "e9226643add9015bc3539e9792fa36b93097e74105e136e797fdf265f54912ff",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-cluster/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-competitor-pages": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "af6fa7b0cac3be8263d66f5563eb827c92f4dc763471e9a3d4a799476774cefe",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "aa70b8506d083877e8a4d5d8da652b4766f17181a52f8f9c6e7cbffb3ddd1fc1",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-competitor-pages/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-content": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "4291f490cc53cf6a256dc34db8889017f6dd59a235715dbe0ed4a4251c3d6871",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "223da2ea4e1d3fa693bd84a6b1228257bfe463fe589d8c6b13983acca41fd713",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-content/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-content-brief": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "computedHash": "34bc3a8e75ac191dbc8ce907051968d6326d1ec7c8127ff4df9df5c614213c6a",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-content-brief/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-dataforseo": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "4a4f370ac98c92852eb13813135d532063feb2b99b72ce452dd67371bdfbc8e5",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "cd418adb0a45cca712e9620eef7dee61f37965e0834b0451d411453deafc9a05",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-dataforseo/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-drift": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "b3caac7e087a66cbeb0fdd9a7493ff7b015219da616c28d474812f36ffd25cd9",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "8d35b74cd73cfbd1e0a879a24090b52a060bc7f8fa85b8895b8c74aa54c150c4",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-drift/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-ecommerce": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "4547d3b40e3f1c523816e2bad9381173aab72f812c1dae1d69053cb31481ce04",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "d98c60701157b600043c9e20f51c3dd931fb4397e7890a8d0182fcb654556f01",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-ecommerce/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-flow": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "083dff429d34dba9c451a4e882c69dd66eeed1c274944ae1d97014821c4bcae2",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "24459269e680e6c78a218df1edef3f22d11316c7c650bc97fa09f8a301c55eec",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-flow/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-geo": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "2a8ab7f160b622c7ff1981853e195e3e8fdc70f6e7b0c61692c34091e57512b3",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "935e994edfd8df853dd9e9b71194553fa098ddf0f9cb99477a1fa882d42c65c0",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-geo/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-google": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "2ad841eeee93372eef00ec0b476f103c243e9caddd87c2290b0117eb75a2025e",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "39a98550833b20a1e436cc80895e19e26db9f3aee19c303cfa7f8de64e99e4ad",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-google/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-hreflang": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "6fb719a897cf5001a8e5573983ed8b44dce8aaf3ec91755db145e56e43e4a7f8",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "c8ef305148cde352fe5851d298669918709637994732799d43a1d4348df9d3dd",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-hreflang/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-image-gen": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "7c30e1932bff25dbe0d500933abfb5834fadb6c9c75a9b683568c0ee83b06a83",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "8086e36ad7842b185cf18f88b4c54154e7f330512d74850487a340af300278f4",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-image-gen/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-images": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "38c42cc4d8ef9428bdf69fbe9e20220ec5ad4c9a9396f48ec846c99c9f04ebb1",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "adfd8fbb80d6fa21ff267c0d46ce9c6b7defac3c53439f5e2f6714702c3e16b5",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-images/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-local": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "b61d7e41b9cbb1022cd896f8a8993d8d3a6451adce9d31a6d27133afdf6f2c38",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "018d223214b5a767daa2f8db468fd892a36d9dbc37dfed4a4a4c376afca0b532",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-local/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-maps": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "bbf6fadc523d4c1d93977f7d810250d80e4e5dcd659ea6be055a4ce4548a822a",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "613458189bd7a4bd4c17740153dd1c8512d6caabbb501d340835ae1fcc45485c",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-maps/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-page": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "337749eb055023d9899b2bec1d5a6ab6cb97d6e3b3dc542e3b4fc43cc3f4ec67",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "fb32926c452eade0fd57f4d302398e9dd15a8773b813c9e533545ee7c4f0f5de",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-page/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-plan": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "5e266e93a1ff22244a1ad497ddc6e988775f21f16405f8225fed69e6ab127e76",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "a24b0b96bb9b21b209289562712deaaec9d484aeb7d53174f94c9f0e72269a13",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-plan/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-posthog": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "fd2ee06cc45206b42cb9cc4864ad71e5050e42b06997640e7b0fbd59a875d0a5",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "3f594309989a694b501d8441c8a68f2130700e8023e515cabfd5241a69e10356",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-posthog/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-programmatic": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "303a93f13a6a7634844ff39e07d0cc8ea18501eca91483febebd85baa6433f83",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "bb425fc483924b55b9f56f57f83f70a6c084cb9429bba6ca393d65b60740f78d",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-programmatic/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-schema": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "6e60de2c51da30ebd401f50fca8609feebe0d4f320d88b234bc2292c72e00698",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "74cec1a2a1e4c34ed5ee5a4649342eee8d167327a824611ab070112a926a6c35",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-schema/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-shopify": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "906d37f346dcdc6881bcdc7b27d66022708589cba1cba4aba8fad393d3f6d386",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "46ff7688966694d8cce540fb9d6a7a7a510ee028779ec7a0f87c1f453ce14ade",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-shopify/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-sitemap": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "1dd0fc240329e693075c791e0e60d30d5fe32ef18e173189d248fe3814950c59",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "57a0c194aaf8074cb769eb8d37eab548db178aa6456cd5cf1760f93160812863",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-sitemap/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-sxo": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "88a24a7a37ed73e2e86177fa048c5e02c9c6811e7c9e017804ba5edc32d0ac3a",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "f5e53264839cffd45becbe1ad4147e2c9bdc1d611fb12fe7d0252fe2e5186a40",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-sxo/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
     },
     "seo-technical": {
-      "commit": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
-      "computedHash": "70c00154f361897f5f35e5ee7220ee4e0cb1549fe809bd7490ba776111ab549e",
-      "ref": "f599db7b1f4dbc3208ae0991792fc4b52181290a",
+      "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+      "computedHash": "38cf056908ec0c127b7b44e9d96010320d2b8305531f51c3d884fc023c521769",
+      "ref": "63e1a5905c709e2149f0143d6c29b67892baa140",
       "skillPath": "skills/seo-technical/SKILL.md",
       "source": "AgriciDaniel/claude-seo",
       "sourceType": "github"
@@ -465,9 +465,9 @@
       "sourceType": "github"
     },
     "wayfinder": {
-      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "commit": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
       "computedHash": "06a01b840b54691c52a158e4f6da070eb7442743c6c7bb202ad39b5ccf312c10",
-      "ref": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "ref": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
       "skillPath": "skills/engineering/wayfinder/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
@@ -481,9 +481,9 @@
       "sourceType": "github"
     },
     "writing-for-agents": {
-      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "commit": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
       "computedHash": "e79a2476b2417b228922453478d9505a6b9af19f3a412e560728ce62ed3555ca",
-      "ref": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "ref": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
       "skillPath": "skills/productivity/writing-for-agents/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
