@@ -1118,6 +1118,7 @@ describe('SettlementMap', () => {
   });
 
   it('renders fallback message when API is unavailable', async () => {
+    vi.useFakeTimers();
     delete (window as { ymaps3?: unknown }).ymaps3;
     const loadedScript = document.createElement('script');
     loadedScript.dataset.yandexMapsApi = 'true';
@@ -1128,13 +1129,12 @@ describe('SettlementMap', () => {
       props: { settlements: mockSettlements }
     });
 
-    await waitFor(
-      () => {
-        expect(container.textContent).toMatch(
-          /API ключ не настроен|Не удалось загрузить карту|Yandex Maps API не доступен/
-        );
-      },
-      { timeout: 2000 }
+    // The real loader starts a layout wait even when SDK loading fails.
+    await vi.runAllTimersAsync();
+    expect(vi.getTimerCount()).toBe(0);
+    vi.useRealTimers();
+    expect(container.textContent).toMatch(
+      /API ключ не настроен|Не удалось загрузить карту|Yandex Maps API не доступен/
     );
 
     Object.defineProperty(window, 'ymaps3', {
