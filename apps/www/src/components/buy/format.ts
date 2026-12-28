@@ -2,11 +2,11 @@ import { formatShortArea } from '@shelkovo/data/areas';
 import { formatCurrency } from '@shelkovo/format';
 
 import { formatParcelLabel } from '@/components/places/parcel-label';
+import { parcelAreas } from '@/lib/parcels/areas';
 import type { ParcelFeature, ParcelPart } from '@/lib/parcels/schema';
 
 import type { BuySummary } from './types';
 
-const areas = { shr: 'river', shv: 'village', shf: 'forest', shp: 'park' } as const;
 const features: Record<ParcelFeature, string> = {
   forest_view: 'С видом на лес',
   forest_border: 'На границе с лесом',
@@ -23,7 +23,7 @@ const features: Record<ParcelFeature, string> = {
   forest_park: 'В лесном парке'
 };
 
-export const partName = (part: ParcelPart): string => formatShortArea(areas[part]);
+export const partName = (part: ParcelPart): string => formatShortArea(parcelAreas[part]);
 export const featureName = (feature: ParcelFeature): string => features[feature];
 export const numberLabel = ({ parcel }: Pick<BuySummary, 'parcel'>): string =>
   formatParcelLabel({

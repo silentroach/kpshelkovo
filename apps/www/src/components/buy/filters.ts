@@ -6,7 +6,8 @@ import {
   PARCEL_CODE,
   PARCEL_FEATURES,
   PARCEL_PARTS,
-  type ParcelFeature
+  type ParcelFeature,
+  type ParcelPart
 } from '@/lib/parcels/schema';
 
 import type { Bound, Filters, Selection, Sort } from './filters.types';
@@ -99,7 +100,8 @@ export const availableFeatures = (rows: readonly BuySummary[]) =>
 
 export const readFilters = (
   params: URLSearchParams,
-  features: readonly ParcelFeature[] = PARCEL_FEATURES
+  features: readonly ParcelFeature[] = PARCEL_FEATURES,
+  part?: ParcelPart
 ): Filters => {
   const list = <T extends string>(key: string, values: readonly T[]) => {
     const selected = params.get(key)?.split(',');
@@ -117,7 +119,7 @@ export const readFilters = (
   return {
     p: PARCEL_CODE.test(code) ? code : '',
     q: params.get('q') ?? '',
-    parts: list('parts', PARCEL_PARTS),
+    parts: part ? [] : list('parts', PARCEL_PARTS),
     features: list('features', features),
     priceFrom: bound('priceFrom'),
     priceTo: bound('priceTo'),
@@ -145,7 +147,11 @@ export const hasConditions = (filters: Filters) =>
     filters.resale
   );
 
-export const writeFilters = (filters: Filters): URLSearchParams => {
+export const writeFilters = (
+  filters: Filters,
+  onlyFavorites = false,
+  origin?: BuySummary
+): URLSearchParams => {
   const params = new URLSearchParams();
   for (const key of ['p', 'q', 'type'] as const) {
     if (filters[key]) {
@@ -172,8 +178,16 @@ export const writeFilters = (filters: Filters): URLSearchParams => {
   if (filters.sort !== 'price') {
     params.set('sort', filters.sort);
   }
+  if (onlyFavorites) {
+    params.set('favorites', '1');
+  }
+  if (origin) {
+    params.set('similar', origin.parcel.code);
+  }
   return params;
 };
+
+export const catalogLink = (params: URLSearchParams) => (params.size ? `/buy/?${params}` : '/buy/');
 
 export const sortMetric = (sort: Sort) =>
   (['change', 'median', 'checkpoint', 'neighbors'] as const).find(
@@ -239,12 +253,14 @@ function* candidates(
     if (priceFrom !== undefined && offer.price < priceFrom) {
       continue;
     }
+    if (priceTo !== undefined && offer.price > priceTo) {
+      continue;
+    }
     const rank = matchNumber(row, query);
     if (!rank) {
       continue;
     }
-    const over = priceTo === undefined ? 0 : Math.max(0, offer.price - priceTo);
-    yield { row, rank, over };
+    yield { row, rank };
   }
 }
 
@@ -254,10 +270,7 @@ export const partCounts = (rows: readonly BuySummary[], filters: Filters) => {
   if (typeof limits === 'string') {
     return counts;
   }
-  for (const { row, over } of candidates(rows, filters, limits)) {
-    if (over) {
-      continue;
-    }
+  for (const { row } of candidates(rows, filters, limits)) {
     counts[row.parcel.part]++;
     counts.all++;
   }
@@ -303,24 +316,12 @@ export const selectRows = (rows: readonly BuySummary[], filters: Filters): Selec
   if (typeof limits === 'string') {
     return { rows: [], error: limits };
   }
-  let nearest: BuySummary | undefined;
-  let excess: number | undefined;
   const selected = [];
-  for (const { row, rank, over } of candidates(rows, filters, limits)) {
+  for (const { row, rank } of candidates(rows, filters, limits)) {
     if (filters.parts.length && !filters.parts.includes(row.parcel.part)) {
       continue;
     }
-    if (over) {
-      if (excess === undefined || over < excess) {
-        nearest = row;
-        excess = over;
-      }
-      continue;
-    }
     selected.push({ row, rank, value: sortValue(row, filters.sort) });
-  }
-  if (!selected.length && nearest) {
-    return { rows: [], nearest, excess };
   }
   const direction = filters.sort.startsWith('-') ? -1 : 1;
   const neighbors = sortMetric(filters.sort) === 'neighbors';

@@ -1,5 +1,7 @@
 import { hydrate, unmount } from 'svelte';
 
+import { PARCEL_PARTS } from '@/lib/parcels/schema';
+
 import Catalog from './Catalog.svelte';
 import { decodeSnapshot } from './decode-snapshot';
 import type { BuySnapshot } from './types';
@@ -35,7 +37,11 @@ document.addEventListener('astro:page-load', () => {
         return;
       }
       const rows = decodeSnapshot(snapshot);
-      catalog = hydrate(Catalog, { target, props: { rows } });
+      const part = PARCEL_PARTS.find((value) => value === target.dataset.part);
+      if (target.dataset.part !== undefined && !part) {
+        throw new Error('Unknown catalog part');
+      }
+      catalog = hydrate(Catalog, { target, props: { rows, part } });
       if (!error.hidden) {
         target.querySelector('h1')?.focus();
       }

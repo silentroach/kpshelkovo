@@ -1,7 +1,9 @@
 import { expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { buyListEntries } from '../seo';
+import { areaCatalogs } from '@/lib/parcels/public-surface';
+
+import { buyListEntries, catalogPage } from '../seo';
 import type { BuySummary } from '../types';
 
 const offerSchema = z.strictObject({
@@ -33,6 +35,30 @@ const offers = (rows: readonly BuySummary[]) =>
   buyListEntries(rows).map(({ entity }) =>
     offerSchema.parse(JSON.parse(JSON.stringify(entity).replaceAll('\u00a0', '·')))
   );
+
+it('keeps only local offers in the list and excludes reserved prices from metadata', () => {
+  const village = areaCatalogs.find(({ part }) => part === 'shv');
+  const reserved = row(plot, { source: 'developer', status: 'reserved', price: 3_000_000 });
+  const other = row(
+    { ...plot, part: 'shp', code: 'SHP-A1' },
+    {
+      source: 'developer',
+      status: 'available',
+      price: 2_000_000
+    }
+  );
+  const page = catalogPage([other, reserved], village);
+  const list = z
+    .object({
+      itemListElement: z.array(z.object({ item: z.object({ identifier: z.string() }) }))
+    })
+    .parse(page.schema.find((doc) => doc['@type'] === 'ItemList'));
+  expect(list.itemListElement.map(({ item }) => item.identifier)).toEqual(['SHV-A1']);
+  expect([page.title, page.description, page.snippet].join(' ')).not.toMatch(/₽|млн/);
+  expect(catalogPage([other], village).schema.some((doc) => doc['@type'] === 'ItemList')).toBe(
+    false
+  );
+});
 
 it('orders matching numbers by full price and marks only the reserved offer', () => {
   const house = row(

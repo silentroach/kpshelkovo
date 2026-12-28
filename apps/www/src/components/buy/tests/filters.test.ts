@@ -118,7 +118,7 @@ it.each([
   ['priceFrom=5&priceTo=3', /цен/],
   ['areaFrom=12&areaTo=8', /площад/],
   ['priceFrom=1&priceTo=0', /цен/]
-] as const)('rejects reversed bounds without a budget suggestion: %s', (query, field) => {
+] as const)('rejects reversed bounds: %s', (query, field) => {
   const filters = read(query);
   expect(selectRows([row(1, 5_000_000)], filters)).toEqual({
     rows: [],
@@ -153,13 +153,13 @@ it('reports invalid fields before reversed ranges and keeps valid bounds in link
   expect(partCounts([row(1, 2)], filters).all).toBe(0);
 });
 
-it('includes both ruble limits and reports a one-ruble overrun', () => {
+it('includes both ruble limits and excludes offers one ruble above the budget', () => {
   const filters = defaultFilters();
   filters.priceFrom = '7 000 000';
   filters.priceTo = '7 000 001';
   const rows = [row(1, 6_999_999), row(2, 7_000_000), row(3, 7_000_001)];
   expect(selectRows(rows, filters).rows).toEqual(rows.slice(1));
-  expect(selectRows([row(4, 7_000_002)], filters).excess).toBe(1);
+  expect(selectRows([row(4, 7_000_002)], filters)).toEqual({ rows: [] });
 });
 
 it.each(['7,5', '7.5', '9007199254740992'])('rejects invalid ruble amounts: %s', (priceTo) => {
@@ -176,16 +176,12 @@ it('uses whole rubles in links without guessing the scale', () => {
   expect(writeFilters(filters).toString()).toBe(query);
 });
 
-it('suggests the smallest overrun only on empty results and respects other constraints', () => {
+it('applies the same budget to number search and part counts', () => {
   const rows = [row(1, 4_100_000), row(2, 4_800_000), row(20, 4_350_000), row(21, 4_500_000)];
-  const result = selectRows(rows, read('priceTo=4200000&q=A2&sort=-price'));
-  expect(result).toMatchObject({
-    rows: [],
-    nearest: { parcel: { code: 'SHR-A20' } },
-    excess: 150_000
-  });
-  expect(selectRows(rows, read('priceTo=4200000')).nearest).toBeUndefined();
-  expect(selectRows(rows, read('priceTo=4000000&areaFrom=11')).nearest).toBeUndefined();
+  const filters = read('priceTo=4200000&q=A2&sort=-price');
+  expect(selectRows(rows, filters)).toEqual({ rows: [] });
+  expect(partCounts(rows, filters).all).toBe(0);
+  expect(partCounts(rows, read('priceTo=4200000')).all).toBe(1);
 });
 
 it('keeps unknowns last in both directions and sorts numbers naturally', () => {

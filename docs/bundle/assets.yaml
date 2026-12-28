@@ -5,9 +5,9 @@
 815-compare-settlements-slug.css:
   bytes: { raw: 14122, brotli: 2284, gzip: 2654 }
 815-compare.css:
-  bytes: { raw: 14489, brotli: 2645, gzip: 3014 }
+  bytes: { raw: 14490, brotli: 2637, gzip: 3010 }
 815-compare.js:
-  bytes: { raw: 2126, brotli: 1022, gzip: 1177 }
+  bytes: { raw: 2126, brotli: 1015, gzip: 1177 }
 815-regulation-assets.css:
   bytes: { raw: 3402, brotli: 632, gzip: 760 }
 815-regulation-bullshit.css:
@@ -19,11 +19,11 @@
 815-tldr.css:
   bytes: { raw: 897, brotli: 281, gzip: 336 }
 AccountControls.js:
-  bytes: { raw: 9665, brotli: 3203, gzip: 3691 }
+  bytes: { raw: 9665, brotli: 3200, gzip: 3693 }
 BaseLayout-script-1.js:
-  bytes: { raw: 11069, brotli: 3477, gzip: 4000 }
+  bytes: { raw: 11069, brotli: 3481, gzip: 4001 }
 BaseLayout.css:
-  bytes: { raw: 68522, brotli: 10954, gzip: 12331 }
+  bytes: { raw: 68343, brotli: 10959, gzip: 12339 }
 BaseLayout.js:
   bytes: { raw: 36 }
 Breadcrumbs.css:
@@ -33,23 +33,23 @@ CatalogPillLink.css:
 ClientRouter.js:
   bytes: { raw: 1642, brotli: 689, gzip: 810 }
 CommonSpacesTable.js:
-  bytes: { raw: 1310, brotli: 651, gzip: 778 }
+  bytes: { raw: 1310, brotli: 637, gzip: 774 }
 ComparisonTable.js:
-  bytes: { raw: 2917, brotli: 1201, gzip: 1416 }
+  bytes: { raw: 2923, brotli: 1224, gzip: 1431 }
 ContactListItem.css:
   bytes: { raw: 700, brotli: 244, gzip: 289 }
 ContactMethods.css:
   bytes: { raw: 1657, brotli: 421, gzip: 518 }
-Details.css:
+Details-93c69865.css:
   bytes: { raw: 5614, brotli: 1502, gzip: 1746 }
 Details.js:
-  bytes: { raw: 13413, brotli: 4891, gzip: 5666 }
+  bytes: { raw: 13421, brotli: 4894, gzip: 5684 }
 Dialog.js:
   bytes: { raw: 53 }
 DifferencesToggle.css:
   bytes: { raw: 220, brotli: 125, gzip: 167 }
 DifferencesToggle.js:
-  bytes: { raw: 871, brotli: 489, gzip: 580 }
+  bytes: { raw: 871, brotli: 493, gzip: 581 }
 EditorialMapScript.js:
   bytes: { raw: 3324, brotli: 1276, gzip: 1476 }
 EventList.css:
@@ -59,11 +59,11 @@ EventMonthPage.css:
 EventWidget.css:
   bytes: { raw: 4379, brotli: 977, gzip: 1171 }
 HeadingAction.css:
-  bytes: { raw: 802, brotli: 237, gzip: 307 }
+  bytes: { raw: 933, brotli: 267, gzip: 343 }
 HomeServiceSummary.js:
   bytes: { raw: 2052, brotli: 801, gzip: 969 }
 InfrastructureTable.js:
-  bytes: { raw: 2521, brotli: 961, gzip: 1142 }
+  bytes: { raw: 2521, brotli: 958, gzip: 1139 }
 InventoryKindList.css:
   bytes: { raw: 461, brotli: 170, gzip: 229 }
 InventoryOffer.css:
@@ -89,7 +89,7 @@ NotFoundView.css:
 PageHeading.css:
   bytes: { raw: 903, brotli: 290, gzip: 371 }
 PlaceMap.js:
-  bytes: { raw: 38874, brotli: 12825, gzip: 14295 }
+  bytes: { raw: 38878, brotli: 12808, gzip: 14301 }
 PlaceOpeningHours.js:
   bytes: { raw: 78, brotli: 63 }
 RelatedLinksList.css:
@@ -97,9 +97,9 @@ RelatedLinksList.css:
 ReviewMeta.css:
   bytes: { raw: 1108, brotli: 322, gzip: 378 }
 Search.js:
-  bytes: { raw: 452, brotli: 273, gzip: 333 }
+  bytes: { raw: 452, brotli: 275, gzip: 332 }
 ServiceTable.js:
-  bytes: { raw: 908, brotli: 469, gzip: 555 }
+  bytes: { raw: 908, brotli: 470, gzip: 553 }
 ShelkovoArea.css:
   bytes: { raw: 217, brotli: 125, gzip: 158 }
 StatusCalendarDayMarker.css:
@@ -127,23 +127,23 @@ astro-adapter-config.js:
 astro-transitions.js:
   bytes: { raw: 13353, brotli: 4094, gzip: 4615 }
 async.js:
-  bytes: { raw: 127, brotli: 112 }
+  bytes: { raw: 127, brotli: 110 }
 auth-callback.css:
   bytes: { raw: 383, brotli: 192, gzip: 235 }
 auth-callback.js:
   bytes: { raw: 1163, brotli: 570, gzip: 687 }
 buy.css:
-  bytes: { raw: 28870, brotli: 5413, gzip: 6028 }
+  bytes: { raw: 30502, brotli: 5704, gzip: 6349 }
 buy.js:
-  bytes: { raw: 67915, brotli: 20412, gzip: 23384 }
+  bytes: { raw: 70328, brotli: 21163, gzip: 24312 }
 client.js:
-  bytes: { raw: 6713, brotli: 2708, gzip: 3019 }
+  bytes: { raw: 6731, brotli: 2720, gzip: 3033 }
 copy-button.js:
   bytes: { raw: 1026, brotli: 499, gzip: 622 }
 currency.js:
   bytes: { raw: 193, brotli: 152, gzip: 183 }
 dialog.js:
-  bytes: { raw: 879, brotli: 397, gzip: 488 }
+  bytes: { raw: 1307, brotli: 527, gzip: 639 }
 editorial-map-95bd2c01.css:
   bytes: { raw: 3946, brotli: 900, gzip: 1086 }
 editorial-map.css:
@@ -151,11 +151,11 @@ editorial-map.css:
 editorial-map.js:
   bytes: { raw: 2314, brotli: 833, gzip: 915 }
 events-year-month-entry.css:
-  bytes: { raw: 1589, brotli: 453, gzip: 549 }
+  bytes: { raw: 1610, brotli: 464, gzip: 561 }
 events.js:
   bytes: { raw: 29 }
 explorer-component.js:
-  bytes: { raw: 22922, brotli: 7685, gzip: 8706 }
+  bytes: { raw: 22932, brotli: 7639, gzip: 8689 }
 format-date.js:
   bytes: { raw: 429, brotli: 235, gzip: 267 }
 highlight.js:
@@ -181,7 +181,7 @@ map-slug.css:
 map-slug.js:
   bytes: { raw: 77, brotli: 61 }
 map.css:
-  bytes: { raw: 17195, brotli: 3328, gzip: 3803 }
+  bytes: { raw: 17816, brotli: 3405, gzip: 3883 }
 meetings-slug.css:
   bytes: { raw: 7000, brotli: 1209, gzip: 1396 }
 news-archive.css:
@@ -203,7 +203,7 @@ number.js:
 opening-hours.js:
   bytes: { raw: 921, brotli: 485, gzip: 540 }
 ownership.js:
-  bytes: { raw: 26540, brotli: 8182, gzip: 9277 }
+  bytes: { raw: 26540, brotli: 8202, gzip: 9278 }
 page.js:
   bytes: { raw: 47 }
 parcel-label.js:
@@ -239,17 +239,15 @@ reviews.css:
 runtime.js:
   bytes: { raw: 2443, brotli: 1110, gzip: 1305 }
 sarafan-category-slug.css:
-  bytes: { raw: 3369, brotli: 747, gzip: 918 }
+  bytes: { raw: 3213, brotli: 702, gzip: 860 }
 sarafan-category.css:
   bytes: { raw: 663, brotli: 213, gzip: 251 }
 sarafan.css:
   bytes: { raw: 1433, brotli: 386, gzip: 451 }
 schema.js:
   bytes: { raw: 264, brotli: 170, gzip: 187 }
-scheme.css:
-  bytes: { raw: 133, brotli: 89, gzip: 128 }
 search-lazy.js:
-  bytes: { raw: 12872, brotli: 4518, gzip: 5118 }
+  bytes: { raw: 12893, brotli: 4518, gzip: 5116 }
 session.js:
   bytes: { raw: 393, brotli: 225, gzip: 267 }
 status-calendar-year-month.css:
@@ -273,11 +271,11 @@ stories-id.css:
 stories.css:
   bytes: { raw: 909, brotli: 276, gzip: 339 }
 svelte-client.js:
-  bytes: { raw: 1003, brotli: 469, gzip: 552 }
+  bytes: { raw: 1003, brotli: 470, gzip: 553 }
 svelte-reactivity.js:
-  bytes: { raw: 2165, brotli: 891, gzip: 995 }
+  bytes: { raw: 2165, brotli: 893, gzip: 999 }
 svelte.js:
-  bytes: { raw: 62254, brotli: 21329, gzip: 23536 }
+  bytes: { raw: 63705, brotli: 21687, gzip: 23901 }
 timeline.dom.js:
   bytes: { raw: 3876, brotli: 1458, gzip: 1695 }
 ukogo-group-kind-offer.css:

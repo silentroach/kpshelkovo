@@ -1,0 +1,95 @@
+---
+import { formatShortArea } from '@shelkovo/data/areas';
+import { count } from '@shelkovo/format';
+import { formatText } from '@shelkovo/typography';
+import { areaCatalogs } from '@/lib/parcels/public-surface';
+import { overview } from './overview';
+import type { BuySummary } from './types';
+
+interface Props {
+  readonly rows: readonly BuySummary[];
+  readonly part?: BuySummary['parcel']['part'];
+}
+
+const { rows, part } = Astro.props;
+const links = areaCatalogs
+  .filter((catalog) => catalog.part !== part)
+  .map((catalog) => {
+    const { total, startingPrice } = overview(
+      rows.filter(({ parcel }) => parcel.part === catalog.part),
+    );
+    const offers = total
+      ? count(total, ['предложение', 'предложения', 'предложений'])
+      : 'Нет предложений';
+    return {
+      ...catalog,
+      caption: formatText([offers, startingPrice].filter(Boolean).join(' · ')),
+    };
+  });
+---
+
+<nav aria-labelledby="areas-heading">
+  <h2 id="areas-heading" class="ui-section-title">
+    {part ? 'Участки в других частях Шелково' : 'Участки по частям Шелково'}
+  </h2>
+  <div class="areas">
+    {links.map(({ path, area, part, caption }) => (
+      <a href={path}>
+        <span class="ui-link">
+          <svg aria-hidden="true" width="32" height="16">
+            <use href={`#buy-${part}`} />
+          </svg>
+          {formatShortArea(area)}
+        </span>
+        <span class="caption">{caption}</span>
+      </a>
+    ))}
+  </div>
+</nav>
+<nav aria-labelledby="guides-heading">
+  <h2 id="guides-heading" class="ui-section-title">
+    Перед покупкой
+  </h2>
+  <div class="guides">
+    <a class="ui-link" href="/kb/before-you-buy/how-to-choose-plot/">
+      Как выбрать участок
+    </a>
+    <a class="ui-link" href="/kb/ok/service-list/">
+      Что входит в тариф за обслуживание
+    </a>
+    <a class="ui-link" href="/kb/ok/transport/">
+      Въезд строительной техники
+    </a>
+    <a class="ui-link" href="/reviews/">
+      Отзывы собственников
+    </a>
+  </div>
+</nav>
+
+<style>
+  nav {
+    margin: 2rem var(--page-content-inset);
+  }
+  .areas,
+  .guides {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    margin-top: 1rem;
+  }
+  .areas a {
+    display: grid;
+    flex: 1 1 15rem;
+    gap: 0.25rem;
+    text-decoration: none;
+  }
+  .areas .ui-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .caption {
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+  }
+</style>

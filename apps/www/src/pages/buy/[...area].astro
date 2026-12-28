@@ -1,0 +1,100 @@
+---
+import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
+import {
+  ForestIcon,
+  ParkIcon,
+  RiverIcon,
+  VillageIcon,
+} from '@shelkovo/ui/icons';
+
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Catalog from '@/components/buy/Catalog.svelte';
+import '@/components/copy-button.css';
+import '@/components/toast.css';
+import { getBuySnapshot } from '@/components/buy/data';
+import CatalogLinks from '@/components/buy/CatalogLinks.astro';
+import { catalogPage } from '@/components/buy/seo';
+import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
+import { areaCatalogs } from '@/lib/parcels/public-surface';
+import { SEARCH_SECTIONS } from '@/lib/search/sections';
+import '@/styles/fields.css';
+
+export const getStaticPaths = () =>
+  [undefined, ...areaCatalogs].map((catalog) => ({
+    params: { area: catalog?.area },
+    props: { catalog },
+  }));
+
+const { catalog } = Astro.props;
+const part = catalog?.part;
+const { rows, url, integrity } = await getBuySnapshot();
+const page = catalogPage(rows, catalog);
+const breadcrumbs = withHomeBreadcrumbs(
+  page.crumbs.map(({ name, url }) => ({
+    label: name,
+    href: url === page.path ? undefined : url,
+  })),
+);
+---
+
+<BaseLayout
+  title={page.title}
+  description={page.description}
+  canonical={page.path}
+  schema={page.schema}
+  search={{
+    scope: 'manual',
+    title: page.searchTitle,
+    description: page.snippet,
+    section: SEARCH_SECTIONS.buy,
+  }}
+  markdownAlternate={false}
+>
+  <main class="ui-page">
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <defs>
+        <symbol id="buy-shf" viewBox="0 0 32 16">
+          <ForestIcon />
+        </symbol>
+        <symbol id="buy-shr" viewBox="0 0 32 16">
+          <RiverIcon />
+        </symbol>
+        <symbol id="buy-shv" viewBox="0 0 32 16">
+          <VillageIcon />
+        </symbol>
+        <symbol id="buy-shp" viewBox="0 0 32 16">
+          <ParkIcon />
+        </symbol>
+      </defs>
+    </svg>
+    <div class="ui-page-header-stack">
+      <div class="ui-page-header catalog-trail">
+        <Breadcrumbs items={breadcrumbs} />
+      </div>
+      <p data-buy-error hidden role="alert">
+        Не удалось загрузить фильтры и сравнение.
+        <button type="button" class="ui-btn ui-btn-sm ui-btn-outline">
+          Повторить загрузку
+        </button>
+      </p>
+      <div data-buy-catalog={url} data-integrity={integrity} data-part={part}>
+        <Catalog {rows} {part} />
+      </div>
+    </div>
+    <CatalogLinks {rows} {part} />
+  </main>
+</BaseLayout>
+
+<style>
+  .catalog-trail {
+    padding-bottom: 0;
+  }
+  [data-buy-catalog] :global(.ui-page-header) {
+    padding-top: 0;
+  }
+</style>
+
+<script>
+  import '@/components/copy-button';
+  import '@/components/buy/hydrate';
+</script>

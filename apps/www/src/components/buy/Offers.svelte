@@ -11,6 +11,7 @@
 
   let {
     rows,
+    part,
     sort,
     ready,
     expanded = $bindable(),
@@ -22,6 +23,7 @@
     onsimilar
   }: {
     readonly rows: readonly BuySummary[];
+    readonly part?: BuySummary['parcel']['part'];
     readonly sort: Sort;
     readonly ready: boolean;
     expanded?: string;
@@ -111,7 +113,9 @@
               <button
                 id={`offer-${code}`}
                 class="toggle"
-                aria-label={`Участок ${label}, ${partName(parcel.part)}`}
+                aria-label={
+                  part ? `Участок ${label}` : `Участок ${label}, ${partName(parcel.part)}`
+                }
                 aria-expanded={onopen ? undefined : open}
                 aria-haspopup={onopen ? 'dialog' : undefined}
                 onclick={(event) =>
@@ -123,12 +127,14 @@
             {:else}
               <span class="number">{label}</span>
             {/if}
-            <span class="area" aria-hidden={ready}>
-              <svg width="28" height="14" aria-hidden="true">
-                <use href={`#buy-${parcel.part}`} />
-              </svg>
-              {partName(parcel.part)}
-            </span>
+            {#if !part}
+              <span class="area" aria-hidden={ready}>
+                <svg width="28" height="14" aria-hidden="true">
+                  <use href={`#buy-${parcel.part}`} />
+                </svg>
+                {partName(parcel.part)}
+              </span>
+            {/if}
           </div>
         </th>
         <td

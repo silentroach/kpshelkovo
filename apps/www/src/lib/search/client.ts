@@ -158,12 +158,17 @@ const normalizeResult = (
     matchedMetaFields.includes('tags')
       ? newsTagContext(meta?.tags)
       : undefined;
-  const excerpt = matchContext ? undefined : trustedPagefindExcerpt(rawResult?.excerpt);
+  const description = cleanText(meta?.description);
+  // Pagefind joins the catalog heading and prices, repeating the result title.
+  const excerpt =
+    matchContext || (sectionId === 'buy' && description)
+      ? undefined
+      : trustedPagefindExcerpt(rawResult?.excerpt);
 
   return {
     url,
     title,
-    description: cleanText(meta?.description),
+    description,
     section: {
       id: sectionId,
       label: sectionLabel

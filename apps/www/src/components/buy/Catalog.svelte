@@ -7,6 +7,7 @@
   import DetailLoader from './DetailLoader.svelte';
   import {
     availableFeatures,
+    catalogLink,
     defaultFilters,
     hasConditions,
     readFilters,
@@ -18,11 +19,19 @@
   import MapAction from './MapAction.svelte';
   import Median from './Median.svelte';
   import Offers from './Offers.svelte';
+  import { overview } from './overview';
   import { replaceComparison } from './selection';
   import SelectionButtons from './SelectionButtons.svelte';
   import type { BuySummary } from './types';
 
-  let { rows }: { readonly rows: readonly BuySummary[] } = $props();
+  let {
+    rows: snapshot,
+    part
+  }: {
+    readonly rows: readonly BuySummary[];
+    readonly part?: BuySummary['parcel']['part'];
+  } = $props();
+  const rows = $derived(part ? snapshot.filter(({ parcel }) => parcel.part === part) : snapshot);
   let ready = $state(false);
   let phone = $state(false);
   let navigation: ReturnType<typeof catalogHistory>;
@@ -50,47 +59,35 @@
     expanded: string;
   }[] = [];
 
-  const summary = $derived.by(() => {
-    if (!rows.length) {
-      return 'В каталоге пока нет предложений.';
-    }
-
-    let minPrice: number | undefined;
-    let minUnitPrice: number | undefined;
-    for (const { offer, unitPrice } of rows) {
-      if (offer.house) {
-        continue;
-      }
-      if (minPrice === undefined || offer.price < minPrice) {
-        minPrice = offer.price;
-      }
-      if (unitPrice !== undefined && (minUnitPrice === undefined || unitPrice < minUnitPrice)) {
-        minUnitPrice = unitPrice;
-      }
-    }
-
-    const total = count(rows.length, ['предложение', 'предложения', 'предложений']);
-    const prices = [];
-    if (minPrice !== undefined) {
-      prices.push(`от ${money(minPrice)} за участок`);
-    }
-    if (minUnitPrice !== undefined) {
-      prices.push(`от ${money(minUnitPrice)} за сотку`);
-    }
-    return `В каталоге ${total}.${prices.length ? ` Цены ${prices.join(' и ')}.` : ''}`;
-  });
-
+  const summary = $derived(overview(rows).summary);
   const features = $derived(availableFeatures(rows));
-  const pool = $derived.by(() => {
+  function selection(source: readonly BuySummary[]) {
     const codes = origin?.comparison?.codes;
-    return rows.filter(
+    return source.filter(
       ({ parcel }) =>
         (!codes || codes.includes(parcel.code)) &&
         (!onlyFavorites || favorites.includes(parcel.code))
     );
-  });
+  }
+  const pool = $derived(selection(rows));
   const result = $derived(selectRows(pool, filters));
   const preview = $derived(draft && selectRows(pool, draft));
+  const alternatives = $derived(
+    part && !result.rows.length && !result.error
+      ? selectRows(selection(snapshot), filters).rows.length
+      : 0
+  );
+  const localFavorites = $derived(
+    part ? rows.filter(({ parcel }) => favorites.includes(parcel.code)).length : favorites.length
+  );
+
+  function readLocation() {
+    const params = new URLSearchParams(location.search);
+    filters = readFilters(params, features, part);
+    onlyFavorites = params.get('favorites') === '1';
+    const code = params.get('similar');
+    origin = rows.find((row) => row.comparison && row.parcel.code === code);
+  }
 
   onMount(() => {
     const media = window.matchMedia('(width < 720px)');
@@ -106,10 +103,7 @@
     };
     resize();
     media.addEventListener('change', resize);
-    const params = new URLSearchParams(location.search);
-    filters = readFilters(params, features);
-    const code = params.get('similar');
-    origin = rows.find((row) => row.comparison && row.parcel.code === code);
+    readLocation();
     ready = true;
     return () => {
       media.removeEventListener('change', resize);
@@ -125,14 +119,14 @@
     ['touch', 'mouse', 'pen'].includes(event.pointerType);
 
   function openDetail(row: BuySummary, event?: MouseEvent) {
-    navigation.open(onlyFavorites, { code: row.parcel.code, index: result.rows.indexOf(row) });
+    navigation.open({ code: row.parcel.code, index: result.rows.indexOf(row) });
     focusScreenTitle = isPointerActivation(event);
     detailScroll = 0;
     detail = row;
   }
 
   function edit(event: MouseEvent) {
-    navigation.open(onlyFavorites, 'filters');
+    navigation.open('filters');
     focusScreenTitle = isPointerActivation(event);
     draft = $state.snapshot(filters);
   }
@@ -145,11 +139,11 @@
     comparison?.restoreDialog(target.screen === 'compare');
     const fromDetail = detail;
     const fromFilters = !!draft;
-    const params = new URLSearchParams(location.search);
-    filters = apply && draft ? draft : readFilters(params, features);
+    readLocation();
+    if (apply && draft) {
+      filters = draft;
+    }
     apply = false;
-    onlyFavorites = target.onlyFavorites;
-    origin = rows.find((row) => row.comparison && row.parcel.code === params.get('similar'));
     replaceComparison(compared);
     detailScroll = target.scroll ?? 0;
     detail =
@@ -187,10 +181,7 @@
     if (!ready) {
       return;
     }
-    const params = writeFilters(filters);
-    if (origin) {
-      params.set('similar', origin.parcel.code);
-    }
+    const params = writeFilters(filters, onlyFavorites, origin);
     const url = new URL(location.href);
     const compare = url.searchParams.get('compare');
     if (compare) {
@@ -253,11 +244,16 @@
 <div class="catalog ui-compact">
   <div class="ui-page-header title">
     <div class="intro">
-      <h1 class="ui-page-title" tabindex="-1" bind:this={heading}>
-        Участки в продаже<span>{' в Шелково'}</span>
-      </h1>
-      <MapAction />
-      <p>{summary} <a class="ui-link" href="/map/?l=parcels">Участки на карте</a></p>
+      <div class="headline">
+        <h1 class="ui-page-title" tabindex="-1" bind:this={heading} data-pagefind-body>
+          Купить участок в Шелково{part ? ` ${partName(part)}` : ''}
+        </h1>
+        <MapAction {part} />
+      </div>
+      <p>
+        <span data-pagefind-body>{summary}</span>
+        <a class="ui-link map" href={`/map/?l=${part ?? 'parcels'}`}>Участки на карте</a>
+      </p>
     </div>
     {#if ready && !phone}
       <button
@@ -268,11 +264,16 @@
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="m12 2 3.1 6.4 7 1-5.1 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-5 7-1Z" />
         </svg>
-        Избранное <span>{favorites.length}</span>
+        Избранное <span>{localFavorites}</span>
       </button>
     {/if}
   </div>
   {#if ready}
+    {#if onlyFavorites && favorites.length > localFavorites}
+      <p class="favorites">
+        <a class="ui-link" href="/buy/?favorites=1">Всё избранное ({favorites.length})</a>
+      </p>
+    {/if}
     {#if origin}
       <div class="similar">
         <button class="ui-btn ui-btn-outline ui-btn-sm" bind:this={back} onclick={restore}>
@@ -286,6 +287,7 @@
     {/if}
     <Filters
       bind:this={controls}
+      {part}
       {phone}
       onedit={edit}
       bind:onlyFavorites
@@ -300,6 +302,7 @@
   {#if result.rows.length}
     <Offers
       rows={result.rows}
+      {part}
       sort={filters.sort}
       {ready}
       {favorites}
@@ -310,7 +313,7 @@
       oncompare={(code) => comparison?.toggleCompare(code)}
       onsimilar={similar}
     />
-  {:else}
+  {:else if rows.length || hasConditions(filters) || onlyFavorites}
     <div class="empty">
       <h2 class="ui-card-title" tabindex="-1" id="buy-empty">
         {onlyFavorites && !favorites.length
@@ -318,17 +321,12 @@
           : (result.error ?? 'Подходящих участков нет')}
       </h2>
       {#if onlyFavorites && !favorites.length}
-        <p>Чтобы добавить участок в избранное, нажмите на звёздочку в его строке.</p>
+        <p>Нажмите на звёздочку рядом с участком.</p>
       {/if}
-      {#if result.nearest}
-        {const row = $derived(result.nearest)}
-        <p>
-          Ближайший по цене вариант:
-          <a href={`/map/?p=${row.parcel.code}`}>
-            {numberLabel(row)} ({partName(row.parcel.part)})
-          </a>
-          за {money(row.offer.price)}. Это на {money(result.excess)} выше бюджета.
-        </p>
+      {#if alternatives && (!onlyFavorites || hasConditions(filters) || origin)}
+        <a class="ui-link" href={catalogLink(writeFilters(filters, onlyFavorites, origin))}>
+          В других частях Шелково: {count(alternatives, ['участок', 'участка', 'участков'])}
+        </a>
       {/if}
       {#if ready}
         <button
@@ -342,13 +340,14 @@
         </button>
       {/if}
     </div>
+    <hr />
   {/if}
   {#if ready}
     <Compare
-      {rows}
+      rows={snapshot}
       {screen}
       {phone}
-      onopen={() => navigation.open(onlyFavorites, 'compare')}
+      onopen={() => navigation.open('compare')}
       onclose={() => {
         if (navigation.current()?.screen === 'compare') {
           closeScreen();
@@ -413,6 +412,7 @@
         <div class="editor">
           <Filters
             phone
+            {part}
             draft
             rows={pool}
             {features}
@@ -597,17 +597,26 @@
   }
   .intro {
     display: grid;
-    gap: 0.5rem;
+    gap: 0.375rem;
     margin-right: auto;
+  }
+  .headline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .favorites {
+    margin-bottom: 0.875rem;
   }
   .intro a {
     white-space: nowrap;
   }
-  .title button {
+  .title > button {
     color: var(--color-primary);
     padding-inline: 0.75rem;
   }
-  .title svg {
+  .title > button svg {
     width: 1.125rem;
     height: 1.125rem;
     fill: none;
@@ -615,14 +624,14 @@
     stroke-width: 1.75;
     stroke-linejoin: round;
   }
-  .title button span {
+  .title > button span {
     min-width: 1.25rem;
     padding: 0.125rem 0.25rem;
     border-radius: var(--radius-sm);
     background: var(--color-primary-soft);
     font-variant-numeric: tabular-nums;
   }
-  .title [aria-pressed='true'] {
+  .title > [aria-pressed='true'] {
     color: var(--color-primary);
     border-color: currentColor;
     background: var(--color-primary-soft);
@@ -634,8 +643,16 @@
     display: grid;
     justify-items: center;
     text-align: center;
-    gap: 1rem;
-    padding: 2rem 0;
+    gap: 0.75rem;
+    padding: 2rem 1rem;
+  }
+  hr {
+    margin: 0;
+    border: 0;
+    border-top: 1px solid var(--color-border);
+  }
+  .catalog:has(> hr) {
+    padding-bottom: 0;
   }
   @container (width < 46rem) {
     .title {
@@ -648,7 +665,7 @@
     h1 {
       font-size: clamp(1.75rem, 9.5cqi, 2.125rem);
     }
-    .title button {
+    .title > button {
       padding-inline: 0.375rem;
       gap: 0.25rem;
     }
@@ -664,7 +681,7 @@
       min-width: 0;
       text-wrap: balance;
     }
-    .title button {
+    .title > button {
       flex-shrink: 0;
     }
     h1 {
@@ -679,15 +696,13 @@
       padding-block: 0.625rem;
     }
     .intro {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
+      font-size: 0.9375rem;
     }
     h1 {
-      font-size: clamp(1.375rem, 7.65vw, 1.875rem);
+      font-size: clamp(1.375rem, 7vw, 1.875rem);
+      text-wrap: balance;
     }
-    h1 span,
-    .intro p {
+    .map {
       display: none;
     }
   }
