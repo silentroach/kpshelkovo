@@ -51,6 +51,12 @@ describe('active parcel offers', () => {
     expect(resolveParcelOffer(sold)).toBeUndefined();
   });
 
+  it('rejects an unpriced reservation after the private listing is removed', () => {
+    const parcel = plot('SHV-A1', { status: 'reserved', priceHistory: [] });
+    expect(resolveParcelOffer(parcel, listing)?.price).toBe(listing.price);
+    expect(() => resolveParcelOffer(parcel)).toThrow(/price.*SHV-A1/);
+  });
+
   it('compares the last two observations even on the same day', () => {
     const parcel = plot('SHV-A1', {
       priceHistory: [
@@ -71,17 +77,11 @@ describe('active parcel offers', () => {
       parcels: [
         plot('SHV-A1', { house: { areaM2: 225 } }),
         plot('SHV-A2', { status: 'sold' }),
-        plot('SHV-A3', { areaM2: undefined }),
-        plot('SHV-A4', { priceHistory: [] })
+        plot('SHV-A3', { areaM2: undefined })
       ],
       listings: new Map([['SHV-A2', { ...listing, house: {} }]])
     });
-    expect(positions.map(({ unitPrice }) => unitPrice)).toEqual([
-      undefined,
-      undefined,
-      undefined,
-      undefined
-    ]);
+    expect(positions.map(({ unitPrice }) => unitPrice)).toEqual([undefined, undefined, undefined]);
   });
 });
 
@@ -98,7 +98,6 @@ describe('land price peers', () => {
     plot('SHV-A8', { house: {} }),
     plot('SHV-A9', { features: ['near_river'] }),
     plot('SHF-A1', { part: 'shf' }),
-    plot('SHV-A10', { priceHistory: [] }),
     plot('SHV-A11', { areaM2: undefined })
   ];
 

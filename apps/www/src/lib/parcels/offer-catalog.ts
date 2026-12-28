@@ -47,10 +47,6 @@ export const buildParcelOfferCatalog = (
   const geometryByCode = buildOfferGeometry(dataset.parcels);
   return positions.map((position) => {
     const code = position.parcel.code;
-    const { offer } = position;
-    if (!offer.price) {
-      throw new Error(`Missing full price for ${code}`);
-    }
     const geometry = geometryByCode.get(code)!;
     const neighbors = geometry.neighbors.map(({ code, lengthM }) => {
       const neighbor = dataset.byCode.get(code)!;
@@ -65,7 +61,6 @@ export const buildParcelOfferCatalog = (
     });
     return {
       ...position,
-      offer: { ...offer, price: offer.price } as const,
       comparison: comparisons.get(code),
       scheme: {
         rings: geometry.rings,

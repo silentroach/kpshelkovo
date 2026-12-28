@@ -14,7 +14,7 @@ export type ParcelOffer =
   | {
       readonly source: 'developer';
       readonly status: 'available' | 'reserved';
-      readonly price?: number;
+      readonly price: number;
       readonly house?: Parcel['house'];
       readonly secondarySale?: true;
       readonly history: readonly ParcelPriceObservation[];

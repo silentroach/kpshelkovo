@@ -2,10 +2,7 @@ import type { ParcelListing } from './listing-types';
 import type { OfferComparison, OfferPosition, ParcelOffer, PricedLand } from './offer-types';
 import type { Parcel, ParcelsDataset } from './types';
 
-export const resolveParcelOffer = (
-  parcel: Parcel,
-  listing?: ParcelListing
-): ParcelOffer | undefined => {
+export const resolveParcelOfferSource = (parcel: Parcel, listing?: ParcelListing) => {
   if (listing) {
     return {
       source: 'private',
@@ -13,29 +10,45 @@ export const resolveParcelOffer = (
       url: listing.url,
       publishedOn: listing.publishedOn,
       house: listing.house
-    };
+    } as const;
   }
-  if (parcel.status !== 'available' && parcel.status !== 'reserved') {
-    return;
+  if (parcel.status === 'available' || parcel.status === 'reserved') {
+    return {
+      source: 'developer',
+      status: parcel.status,
+      house: parcel.house,
+      latest: parcel.priceHistory.at(-1)
+    } as const;
   }
+};
 
-  const price = parcel.priceHistory.at(-1)?.price;
+export const resolveParcelOffer = (
+  parcel: Parcel,
+  listing?: ParcelListing
+): ParcelOffer | undefined => {
+  const sale = resolveParcelOfferSource(parcel, listing);
+  if (!sale || sale.source === 'private') {
+    return sale;
+  }
+  const price = sale.latest?.price;
+  if (!price) {
+    throw new Error(`Missing full price for ${parcel.code}`);
+  }
   const previous = parcel.priceHistory.at(-2);
   return {
-    source: 'developer',
-    status: parcel.status,
+    source: sale.source,
+    status: sale.status,
     price,
-    house: parcel.house,
+    house: sale.house,
     secondarySale: parcel.secondarySale,
     history: parcel.priceHistory,
-    lastChange:
-      price && previous
-        ? {
-            previousOn: previous.on,
-            amount: price - previous.price,
-            percent: ((price - previous.price) * 100) / previous.price
-          }
-        : undefined
+    lastChange: previous
+      ? {
+          previousOn: previous.on,
+          amount: price - previous.price,
+          percent: ((price - previous.price) * 100) / previous.price
+        }
+      : undefined
   };
 };
 
@@ -52,10 +65,7 @@ export const selectParcelOffers = (
     positions.push({
       parcel,
       offer,
-      unitPrice:
-        !offer.house && offer.price && parcel.areaM2
-          ? (offer.price * 100) / parcel.areaM2
-          : undefined
+      unitPrice: !offer.house && parcel.areaM2 ? (offer.price * 100) / parcel.areaM2 : undefined
     });
   }
   return positions;

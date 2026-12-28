@@ -6,7 +6,7 @@ import displayConfig from '@/config/parcel-map.yaml?raw';
 import { roundPosition } from '@/lib/geometry/coordinate-precision';
 
 import { ParcelMapPublicSchema, type ParcelMapPublicDto } from './map-public-schema';
-import { resolveParcelOffer } from './offers';
+import { resolveParcelOfferSource } from './offers';
 import type { ParcelPart } from './schema';
 import type { Parcel, ParcelGeometry, ParcelsDataset } from './types';
 
@@ -45,7 +45,7 @@ export const buildParcelMapPayload = (
   const shift = createDisplayOffset(config.offset_east_m, config.offset_north_m, referenceLatitude);
 
   return parcels.map((parcel) => {
-    const offer = resolveParcelOffer(parcel, listings?.get(parcel.code));
+    const sale = resolveParcelOfferSource(parcel, listings?.get(parcel.code));
     const geometry = mapGeometry(parcel);
     const labelGeometry =
       parcel.cadastralParts.length > 1
@@ -56,10 +56,10 @@ export const buildParcelMapPayload = (
       aliases: parcel.aliases.length ? parcel.aliases : undefined,
       part: parcel.part,
       status: parcel.status,
-      area: offer ? parcel.areaM2 : undefined,
-      price: offer?.source === 'developer' ? offer.price : undefined,
-      house: offer ? offer.house : parcel.house,
-      listing: offer?.source === 'private' ? { price: offer.price, url: offer.url } : undefined,
+      area: sale ? parcel.areaM2 : undefined,
+      price: sale?.source === 'developer' ? sale.latest?.price : undefined,
+      house: sale ? sale.house : parcel.house,
+      listing: sale?.source === 'private' ? { price: sale.price, url: sale.url } : undefined,
       multipleCadastralParcels: parcel.cadastralParts.length > 1 ? true : undefined,
       geometry:
         geometry.type === 'Polygon'
