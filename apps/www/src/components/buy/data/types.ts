@@ -1,5 +1,6 @@
 import type * as z from 'zod/mini';
 
+import type { ForestScheme } from '@/lib/parcels/forest-types';
 import type { buildParcelCatalog } from '@/lib/parcels/offer-catalog';
 import type { Parcel } from '@/lib/parcels/types';
 
@@ -16,6 +17,7 @@ type Card = Catalog['cards'][number];
 type Scheme = Card['scheme'];
 type Neighbor = Pick<Scheme['neighbors'][number], 'code' | 'rings' | 'status'> & {
   readonly available?: boolean;
+  readonly wooded?: boolean;
 };
 
 export interface ParcelCard {
@@ -24,7 +26,8 @@ export interface ParcelCard {
     readonly asphaltM?: number;
   };
   readonly checkpoints: Partial<Card['checkpoints']>;
-  readonly scheme: Omit<Scheme, 'neighbors' | 'roads' | 'surroundings'> & {
+  readonly scheme: Omit<Scheme, 'forest' | 'neighbors' | 'roads' | 'surroundings'> & {
+    readonly forest?: ForestScheme;
     readonly surroundings?: readonly Neighbor[];
     readonly roads?: Scheme['roads'];
     readonly neighbors: readonly Neighbor[];

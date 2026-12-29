@@ -20,11 +20,21 @@ export function detailScheme(
     code,
     rings,
     status,
-    available: detail.available?.includes(code)
+    available: detail.available?.includes(code),
+    wooded: detail.wooded?.includes(code)
   });
   return {
     ...base,
     labelM: detail.labelM,
+    forest: detail.forest && {
+      rings: detail.forest.rings,
+      contacts: detail.forest.contacts.map(([start, end, lengthM, side]) => ({
+        start,
+        end,
+        lengthM,
+        side
+      }))
+    },
     sides: detail.sides.map(([start, end, lengthM]) => ({ start, end, lengthM })),
     roads: detail.roads?.map(([start, end, asphalt]) => ({ start, end, asphalt })),
     surroundings: detail.surroundings?.map(outline),

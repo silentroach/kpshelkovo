@@ -206,6 +206,53 @@ export const directions = [
   { text: 'З', x: -164, y: 0 }
 ];
 
+const compass = [
+  ['С', 'Север'],
+  ['СВ', 'Северо-восток'],
+  ['В', 'Восток'],
+  ['ЮВ', 'Юго-восток'],
+  ['Ю', 'Юг'],
+  ['ЮЗ', 'Юго-запад'],
+  ['З', 'Запад'],
+  ['СЗ', 'Северо-запад']
+] as const;
+
+function forestLayout(scheme: BuyRow['scheme'], project: (point: Point) => Point) {
+  const { forest } = scheme;
+  if (!forest) {
+    return;
+  }
+  const totals = new Map<number, number>();
+  for (const { side, lengthM } of forest.contacts) {
+    totals.set(side, (totals.get(side) ?? 0) + lengthM);
+  }
+  const groups = new Map<number, number[]>();
+  for (const [side, lengthM] of totals) {
+    const {
+      start: [x, y],
+      end: [a, b],
+      lengthM: length
+    } = scheme.sides[side]!;
+    // Pick the outward normal in east/north coordinates, regardless of ring winding.
+    const east = (y - b) / length;
+    const north = (a - x) / length;
+    const inward = inside(scheme.rings, (x + a) / 2 + east * 0.1, (y + b) / 2 + north * 0.1);
+    const bearing = Math.round((Math.atan2(east, north) * 4) / Math.PI);
+    const index = (bearing + (inward ? 4 : 8)) % 8;
+    const lengths = groups.get(index) ?? [];
+    lengths.push(lengthM);
+    groups.set(index, lengths);
+  }
+  return {
+    d: path(forest.rings.map((ring) => ring.map(project))),
+    edge: forest.contacts.map(({ start, end }) => `M${project(start)}L${project(end)}`).join(''),
+    boundaries: Array.from(groups, ([index, lengths]) => {
+      const [direction, title] = compass[index]!;
+      return { direction, title, lengths };
+    })
+  };
+}
+
 export function schemeLayout(scheme: BuyRow['scheme']) {
   const { x, y, scale } = schemeFrame(scheme.rings);
   const project = ([east, north]: Point): Point => [(east - x) * scale, (y - north) * scale];
@@ -243,6 +290,7 @@ export function schemeLayout(scheme: BuyRow['scheme']) {
       code: neighbor.code,
       available: neighbor.available,
       status: neighbor.status,
+      wooded: neighbor.wooded,
       d: path(projected),
       label,
       text
@@ -254,6 +302,7 @@ export function schemeLayout(scheme: BuyRow['scheme']) {
     viewBox: '-176 -136 352 272',
     mask,
     fade,
+    forest: forestLayout(scheme, project),
     roadWidth,
     junctions: [...junctions.values()],
     roads,

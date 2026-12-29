@@ -3,12 +3,19 @@ import type { ParcelPosition } from './types';
 /** East and north in metres, with a common origin for the entire dataset. */
 export type OfferPoint = readonly [east: number, north: number];
 
-export interface OpenSide {
+export interface MeasuredSide {
   readonly start: OfferPoint;
   readonly end: OfferPoint;
   readonly lengthM: number;
+}
+
+export interface OpenSide extends MeasuredSide {
   /** Sign of the outward normal relative to a left turn. */
   readonly outward: number;
+}
+
+export interface OpenStretch extends OpenSide {
+  readonly side: number;
 }
 
 export interface OfferNeighbor {
@@ -23,22 +30,15 @@ export interface OfferGeometry {
   /** Closed rings of the union, including holes (even-odd fill). */
   readonly rings: readonly (readonly OfferPoint[])[];
   /** Unshared stretches in traversal order, grouped by exterior ring. */
-  readonly openRings: readonly (readonly OpenSide[])[];
-  readonly sides: readonly {
-    readonly start: OfferPoint;
-    readonly end: OfferPoint;
-    readonly lengthM: number;
-  }[];
+  readonly openRings: readonly (readonly OpenStretch[])[];
+  readonly sides: readonly MeasuredSide[];
   readonly neighbors: readonly OfferNeighbor[];
   /** Union of shared intervals, before rounding. */
   readonly sharedBoundaryM: number;
 }
 
-export interface BoundaryEdge {
+export interface BoundaryEdge extends MeasuredSide {
   readonly code: string;
-  readonly start: OfferPoint;
-  readonly end: OfferPoint;
-  readonly length: number;
   readonly minX: number;
   readonly maxX: number;
   readonly contacts: Map<string, Interval[]>;

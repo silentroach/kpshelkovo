@@ -2,7 +2,7 @@ import { render } from 'svelte/server';
 import { expect, it } from 'vitest';
 
 import { buildDetail } from '@/components/buy/data/detail-public';
-import { withDetail } from '@/components/buy/data/load-detail';
+import { detailScheme, withDetail } from '@/components/buy/data/load-detail';
 import type { BuyRow, BuySummary } from '@/components/buy/data/types';
 import { directions, schemeLayout, silhouette } from '@/components/buy/parcel/scheme';
 import type { Point } from '@/components/buy/parcel/scheme-types';
@@ -71,6 +71,52 @@ it('keeps the opposite dimension outside even within a long diagonal road’s bo
   expect(plan.measures[0]!.y).toBeLessThan(Math.min(...plan.vertices.map(([, y]) => y)));
 });
 
+it('draws separate forest contacts but reports one length per side on the card and in the row', () => {
+  const scheme: BuyRow['scheme'] = {
+    rings: [rectangle(0, 0, 30, 30)],
+    sides: [
+      { start: [30, 30], end: [0, 30], lengthM: 30 },
+      { start: [30, 30], end: [30, 15], lengthM: 15 },
+      { start: [30, 15], end: [30, 0], lengthM: 15 }
+    ],
+    labelM: [15, 15],
+    sharedBoundaryM: 0,
+    soldCount: 0,
+    neighbors: [],
+    forest: {
+      rings: [rectangle(0, 30, 10, 5), rectangle(20, 30, 10, 5), rectangle(30, 0, 5, 30)],
+      contacts: [
+        { start: [30, 30], end: [20, 30], side: 0, lengthM: 10 },
+        { start: [30, 30], end: [30, 15], side: 1, lengthM: 15 },
+        { start: [30, 15], end: [30, 0], side: 2, lengthM: 15 },
+        { start: [10, 30], end: [0, 30], side: 0, lengthM: 10 }
+      ]
+    }
+  };
+  const parcel = {
+    code: 'SHR-A1',
+    aliases: [],
+    part: 'shr',
+    features: [],
+    cadastralNumbers: []
+  } as const;
+  const loaded = detailScheme(scheme, buildDetail(parcel.code, scheme));
+  for (const card of [false, true]) {
+    const row = { parcel, checkpoints: {}, scheme: card ? scheme : loaded };
+    const plan = schemeLayout(row.scheme);
+    expect(plan.forest?.edge.match(/M/g)).toHaveLength(4);
+    expect(plan.measures).toHaveLength(3);
+    const { body } = render(Scheme, { props: { row, card } });
+    expect(body.match(/≈[^<]+/g)?.map((text) => text.replaceAll(' ', '·'))).toMatchInlineSnapshot(`
+      [
+        "≈·20·м",
+        "≈·15·м +·15·м",
+      ]
+    `);
+    expect(plan.forest?.boundaries.map(({ direction }) => direction)).toEqual(['С', 'В']);
+  }
+});
+
 it('links offers and information pages in the drawing and unlabelled list only on the card', () => {
   const row: BuyRow = {
     parcel: {
@@ -92,19 +138,22 @@ it('links offers and information pages in the drawing and unlabelled list only o
       soldCount: 1,
       neighbors: [
         { code: 'SHR-A2', rings: [rectangle(-30, 0, 30, 30)], status: 'sold', available: true },
-        { code: 'SHR-A3', rings: [rectangle(30, 0, 30, 30)], status: 'sold' },
+        { code: 'SHR-A3', rings: [rectangle(30, 0, 30, 30)], status: 'sold', wooded: true },
         { code: 'SHR-A4', rings: [rectangle(0, 30, 1, 1)], status: 'available', available: true }
       ]
     }
   };
   for (const card of [false, true]) {
     const { body } = render(Scheme, { props: { row, card } });
-    const [drawing, list] = body.split('</svg>');
+    const [drawing, ...rest] = body.split('</svg>');
+    const list = rest.join('</svg>');
     expect(drawing?.match(/href="[^"]+"/g) ?? []).toEqual(
       card ? ['href="/buy/river/a2/"', 'href="/map/river/a3/"', 'href="/buy/river/a4/"'] : []
     );
     expect(list).toContain('A4');
-    expect(list?.match(/href="[^"]+"/g) ?? []).toEqual(card ? ['href="/buy/river/a4/"'] : []);
+    expect(list).toContain('A3');
+    expect(body).not.toContain('≈');
+    expect(list.match(/href="[^"]+"/g) ?? []).toEqual(card ? ['href="/buy/river/a4/"'] : []);
   }
 });
 
@@ -129,6 +178,7 @@ it('links a labelled offer across the road only on the card after loading detail
       sides: [],
       neighbors: [],
       roads: [{ start: [34, 0], end: [34, 30], asphalt: true }],
+      forest: { rings: [rectangle(38, 0, 10, 10)], contacts: [] },
       surroundings: [
         { code: 'SHV-E18', rings: [rectangle(38, 0, 30, 30)], status: 'sold', available: true }
       ]
@@ -141,6 +191,7 @@ it('links a labelled offer across the road only on the card after loading detail
     const { body } = render(Scheme, { props: { row, card } });
     expect(body).toMatch(/<text[^>]*>\s*E18\s*<\/text>/);
     expect(body.includes('href="/buy/village/e18/"')).toBe(card);
+    expect(body).not.toContain('≈');
   }
 });
 

@@ -14,9 +14,12 @@ export type PolygonGeometry =
   | { readonly type: 'Polygon'; readonly coordinates: PolygonCoordinates }
   | { readonly type: 'MultiPolygon'; readonly coordinates: readonly PolygonCoordinates[] };
 
-export type PlanarEdge = {
+export type PlanarSegment = {
   readonly start: PolygonPosition;
   readonly end: PolygonPosition;
+};
+
+export type PlanarEdge = PlanarSegment & {
   readonly dx: number;
   readonly dy: number;
   readonly length: number;

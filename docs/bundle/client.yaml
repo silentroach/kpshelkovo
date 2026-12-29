@@ -54,8 +54,8 @@ Details.js:
   apps/www/src/components/buy/catalog/Details.svelte: 8253
   apps/www/src/components/buy/offer/PriceHistory.svelte: 7554
   apps/www/src/components/buy/offer/price-chart.ts: 1178
-  apps/www/src/components/buy/parcel/Access.svelte: 7566
-  apps/www/src/components/buy/parcel/Scheme.svelte: 13772
+  apps/www/src/components/buy/parcel/Access.svelte: 8414
+  apps/www/src/components/buy/parcel/Scheme.svelte: 18847
 Dialog.js:
   apps/www/src/components/Dialog.astro?astro&type=script&index=0&lang.ts: 89
 DifferencesToggle-18970ba1.js:
@@ -181,10 +181,10 @@ buy.js:
   apps/www/src/components/buy/catalog/hydrate.ts: 1602
   apps/www/src/components/buy/catalog/overview.ts: 3040
   apps/www/src/components/buy/data/decode-snapshot.ts: 1889
-  apps/www/src/components/buy/format.ts: 2096
+  apps/www/src/components/buy/format.ts: 2173
   apps/www/src/components/buy/parcel/Silhouette.svelte: 902
   apps/www/src/components/buy/parcel/maintenance.ts: 240
-  apps/www/src/components/buy/parcel/scheme.ts: 6554
+  apps/www/src/components/buy/parcel/scheme.ts: 7956
   apps/www/src/components/buy/selection/Compare.svelte: 12035
   apps/www/src/components/buy/selection/CompareTable.svelte: 10305
   apps/www/src/components/buy/selection/SelectionButtons.svelte: 1696
@@ -238,7 +238,7 @@ home.js:
 lifecycle.js:
   apps/www/src/lib/status/lifecycle.ts: 1307
 load-detail.js:
-  apps/www/src/components/buy/data/load-detail.ts: 1107
+  apps/www/src/components/buy/data/load-detail.ts: 1338
 local-history.js:
   apps/www/src/scripts/local-history.ts: 281
 locale.js:
@@ -277,7 +277,7 @@ parcel-set-outline.js:
   node_modules/.pnpm/bignumber.js@9.3.1/node_modules/bignumber.js/bignumber.mjs: 35595
   node_modules/.pnpm/polyclip-ts@0.16.8/node_modules/polyclip-ts/dist/esm/index.js: 32206
   node_modules/.pnpm/splaytree-ts@1.0.2/node_modules/splaytree-ts/dist/esm/index.js: 10392
-  packages/geo/src/polygon-union.ts: 444
+  packages/geo/src/polygon-union.ts: 481
 place-availability.js:
   apps/www/src/components/places/place-availability.ts: 4097
 place-marker-state.js:
@@ -293,7 +293,7 @@ responses.js:
 runtime.js:
   apps/www/src/lib/yandex-maps/create-map.ts: 463
   apps/www/src/lib/yandex-maps/open-maps-control.ts: 349
-  apps/www/src/lib/yandex-maps/runtime.ts: 3669
+  apps/www/src/lib/yandex-maps/runtime.ts: 2389
 schema.js:
   packages/parcels/src/schema.ts: 363
 search-lazy.js:
