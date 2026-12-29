@@ -21,9 +21,9 @@
 AccountControls.js:
   bytes: { raw: 9665, brotli: 3205, gzip: 3690 }
 BaseLayout-script-1.js:
-  bytes: { raw: 11135, brotli: 3495, gzip: 4022 }
+  bytes: { raw: 11412, brotli: 3552, gzip: 4077 }
 BaseLayout.css:
-  bytes: { raw: 68400, brotli: 10971, gzip: 12353 }
+  bytes: { raw: 69203, brotli: 11155, gzip: 12579 }
 BaseLayout.js:
   bytes: { raw: 36 }
 Breadcrumbs.css:
@@ -93,7 +93,7 @@ ParcelOverview.css:
 ParcelOverview.js:
   bytes: { raw: 64 }
 PlaceMap.js:
-  bytes: { raw: 39560, brotli: 13001, gzip: 14496 }
+  bytes: { raw: 39762, brotli: 13050, gzip: 14518 }
 PlaceOpeningHours.js:
   bytes: { raw: 78, brotli: 63 }
 PriceHistory.css:
@@ -195,7 +195,7 @@ map-slug.css:
 map-slug.js:
   bytes: { raw: 77, brotli: 61 }
 map.css:
-  bytes: { raw: 17853, brotli: 3411, gzip: 3891 }
+  bytes: { raw: 18090, brotli: 3446, gzip: 3932 }
 meetings-slug.css:
   bytes: { raw: 7000, brotli: 1209, gzip: 1396 }
 news-archive.css:

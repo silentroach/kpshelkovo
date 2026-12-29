@@ -27,9 +27,9 @@ const statusWindows = getHomeStatusWindows(status.incidents, buildNow);
 <header class="site-header" data-winter-header={winter ? '' : undefined}>
   <div class="site-header-inner ui-page">
     <div class="site-header-brand-area">
-      <a href="/" class="site-header-brand">
+      <a href="/" class="site-header-brand" aria-label="Шелково Онлайн">
         <span class="site-header-brand-name">
-          Шелково Онлайн
+          Шелк<span class="site-header-stress">о</span>во Онлайн
           {winter && (
             <svg
               class="site-header-brand-snow"
@@ -214,6 +214,49 @@ const statusWindows = getHomeStatusWindows(status.incidents, buildNow);
   .site-header-brand-name {
     position: relative;
     grid-column: 1;
+  }
+
+  .site-header-stress {
+    position: relative;
+  }
+
+  .site-header-stress::after {
+    content: '';
+    position: absolute;
+    top: 0.275em;
+    left: 50%;
+    width: 0.21em;
+    height: 0.19em;
+    /* Center the narrow tip of the accent over the letter. */
+    translate: -11%;
+    clip-path: polygon(
+      0 86%,
+      49% 0,
+      78% 4%,
+      96% 12%,
+      100% 24%,
+      93% 35%,
+      22% 100%
+    );
+    background: currentColor;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s ease-in-out;
+    animation: site-header-stress-float 1.5s ease-in-out infinite alternate
+      paused;
+  }
+
+  .site-header-brand[data-mouse-hover] .site-header-stress::after {
+    opacity: 0.57;
+    transition-duration: 0.2s;
+    transition-timing-function: ease;
+    animation-play-state: running;
+  }
+
+  @keyframes site-header-stress-float {
+    to {
+      transform: translateY(-0.06em);
+    }
   }
 
   .site-header-brand-snow {
@@ -456,6 +499,11 @@ const statusWindows = getHomeStatusWindows(status.incidents, buildNow);
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .site-header-stress::after {
+      animation: none;
+      transition: none;
+    }
+
     .site-header-menu-icon {
       transition: none;
     }

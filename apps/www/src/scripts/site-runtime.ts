@@ -51,6 +51,13 @@ const focusVisibleHeaderBrand = (): void => {
   document.querySelector<HTMLElement>('.site-header-brand')?.focus();
 };
 
+// A touchscreen tap can also trigger :hover when a mouse is connected.
+const updateBrandHover = (event: PointerEvent): void => {
+  if (event.pointerType === 'mouse' && event.currentTarget instanceof HTMLElement) {
+    event.currentTarget.toggleAttribute('data-mouse-hover', event.type === 'pointerenter');
+  }
+};
+
 const runWhenDocumentReady = (callback: () => void): void => {
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', callback, { once: true });
@@ -382,6 +389,10 @@ const installSiteNavDropdowns = (): void => {
 
 const bindSiteHeaderMenu = (): void => {
   const hydrate = (): void => {
+    const brand = document.querySelector<HTMLElement>('.site-header-brand');
+    brand?.addEventListener('pointerenter', updateBrandHover);
+    brand?.addEventListener('pointerleave', updateBrandHover);
+
     document.querySelectorAll<HTMLDetailsElement>('details.site-header-menu').forEach((menu) => {
       menu.dataset.siteHeaderMenuHydrated = 'true';
       setSiteHeaderMenuOpen(menu, menu.open);
