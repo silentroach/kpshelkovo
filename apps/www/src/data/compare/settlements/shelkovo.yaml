@@ -56,6 +56,11 @@ service_model:
   emergency_service: yes
   dispatcher: yes
 sources:
+  - title: Приказ ОК Комфорт № SH-1/2026 от 2 февраля 2026 года (PDF)
+    url: https://ok-komfort.ru/upload/iblock/2a0/lly2jwa4l4apbs32xcwn7v65p97a7ug2.pdf
+    type: official
+    date_checked: 2026-12-29
+    comment: С 1 марта 2026 года обычный тариф для всех четырёх частей Шелково составляет 815 ₽ за сотку.
   - title: Официальный сайт Шелково Эко Клаб
     url: https://kpshelkovo.ru
     type: official
