@@ -9,6 +9,7 @@ import { absoluteUrl } from '../site';
 import { buildReglamentPayload } from './discovery';
 import { formatReglamentAnnualMoney, formatReglamentNumber, formatReglamentTariff } from './format';
 import {
+  TARIFF_ORDER_2026_URL,
   reglamentApiCatalogUrl,
   reglamentEstimate2026DataUrl,
   reglamentEstimate2026OpenApiUrl,
@@ -89,6 +90,13 @@ export function buildReglamentMarkdown(estimate: Estimate): string {
   return serialize([
     md.heading(1, payload.title),
     md.paragraph([
+      md.text('С 1 марта 2026 года ОК Комфорт начисляет жителям '),
+      md.link(absoluteUrl('/815/compare/settlements/shelkovo/'), 'Шелково'),
+      md.text(' 815 ₽ за сотку в месяц по '),
+      md.link(TARIFF_ORDER_2026_URL, 'приказу № SH-1/2026 (PDF)'),
+      md.text('.')
+    ]),
+    md.paragraph([
       md.text('Здесь и в поле '),
       md.inlineCode('tariff_per_sotka_month'),
       md.text(' в JSON тариф указан в рублях за сотку в месяц.')
@@ -97,6 +105,7 @@ export function buildReglamentMarkdown(estimate: Estimate): string {
     md.list([
       linkedUrlRow('Обзор регламента', reglamentUrl()),
       linkedUrlRow('Полный регламент', reglamentFullMarkdownUrl()),
+      linkedUrlRow('Услуги по договору', '/kb/ok/service-list/'),
       linkedUrlRow('Аномалии сметы: калькулятор тарифа', reglamentScenariosUrl()),
       linkedUrlRow('Условия расчёта и источники в Markdown', reglamentScenariosMarkdownUrl()),
       linkedUrlRow('JSON сметы', reglamentEstimate2026DataUrl()),
@@ -107,6 +116,9 @@ export function buildReglamentMarkdown(estimate: Estimate): string {
       ...payload.sources.map((item) => linkedUrlRow(`Исходный PDF ${item.pdf}.pdf`, item.pdf_url))
     ]),
     md.heading(2, 'Итоги сметы'),
+    md.paragraph(
+      'Тариф по смете складывается из месячных ставок по семи разделам. В приказе ОК не объяснила, почему начисляет меньше, чем получилось по смете.'
+    ),
     md.paragraph([
       md.text('В JSON итоги сметы и её разделов записаны в поле '),
       md.inlineCode('official'),

@@ -2,6 +2,8 @@ import { canon, withBase } from '../site';
 import { ESTIMATE_SOURCE_PDFS, type EstimateSourcePdf } from './schema';
 
 const REGLAMENT_ROOT = '/815/regulation/';
+export const TARIFF_ORDER_2026_URL =
+  'https://ok-komfort.ru/upload/iblock/2a0/lly2jwa4l4apbs32xcwn7v65p97a7ug2.pdf';
 const REGLAMENT_MARKDOWN = '/815/regulation/index.md';
 const REGLAMENT_FULL_MARKDOWN = '/815/regulation/full.md';
 const REGLAMENT_FULL_ASSETS_MARKDOWN = '/815/regulation/full/assets.md';

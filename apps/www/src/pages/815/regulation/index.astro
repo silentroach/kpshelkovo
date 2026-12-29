@@ -6,8 +6,10 @@ import ResourceLink from '@shelkovo/ui/ResourceLink.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { collectionPageSchema } from '@/lib/json-ld';
 import {
+  TARIFF_ORDER_2026_URL,
   reglamentAssetsUrl,
   reglamentFullSourcePdfUrl,
+  reglamentSourcePdfUrl,
   reglamentScenariosUrl,
   reglamentUrl,
 } from '@/lib/reglament/routes';
@@ -61,8 +63,21 @@ const schema = collectionPageSchema({
         <div data-pagefind-body>
           <PageHeading title="Регламент на 2026 год">
             <p slot="subtitle">
-              ОК Комфорт обосновывает тариф регламентом. В смету компания
-              включила расходы на обслуживание нескольких посёлков.
+              С 1 марта 2026 года ОК Комфорт начисляет жителям{' '}
+              <a class="ui-link" href="/815/compare/settlements/shelkovo/">
+                Шелково
+              </a>{' '}
+              815&nbsp;₽ за сотку в месяц по{' '}
+              <a class="ui-link" href={TARIFF_ORDER_2026_URL}>
+                приказу №&nbsp;SH-1/2026 (PDF)
+              </a>
+              . В{' '}
+              <a class="ui-link" href={reglamentSourcePdfUrl('final')}>
+                смете (PDF)
+              </a>{' '}
+              компания учла расходы нескольких посёлков. Если сложить месячные
+              ставки по семи разделам сметы, получится 902,07&nbsp;₽ за сотку. В
+              приказе ОК не объяснила разницу между этими суммами.
             </p>
           </PageHeading>
           <div class="overview">
@@ -88,7 +103,7 @@ const schema = collectionPageSchema({
                   <dt>По смете&nbsp;</dt>
                   <dd>
                     <strong>
-                      902&nbsp;<span class="ui-unit">₽</span>
+                      902,07&nbsp;<span class="ui-unit">₽</span>
                     </strong>
                   </dd>
                 </div>
@@ -121,7 +136,11 @@ const schema = collectionPageSchema({
               </ResourceLink>
               <p>
                 Перечень услуг и периодичность работ смотрите в приложении
-                №&nbsp;4 на странице&nbsp;135 регламента.
+                №&nbsp;4 на странице&nbsp;135 регламента. Для сравнения:{' '}
+                <a class="site-text-link" href="/kb/ok/service-list/">
+                  услуги по договору
+                </a>
+                .
               </p>
             </li>
             <li>
