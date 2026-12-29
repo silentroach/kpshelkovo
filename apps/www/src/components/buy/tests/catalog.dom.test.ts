@@ -69,6 +69,7 @@ it('shares rounded distances and maintenance estimates without filling gaps with
   );
   const details = render(Access, { props: { row } });
   const full = render(Access, { props: { row, heading: true } });
+  expect(details.container.querySelector('a')).toBeNull();
   for (const value of ['≈ 800 м', '≈ 450 м']) {
     expect(details.container.textContent.replaceAll('\u00a0', ' ')).toContain(value);
     expect(full.container.textContent.replaceAll('\u00a0', ' ')).toContain(value);
@@ -85,6 +86,37 @@ it('shares rounded distances and maintenance estimates without filling gaps with
   expect(cost.container.querySelector('a[href="/kb/ok/service-list/"]')).not.toBeNull();
   expect(full.container.querySelector('a[href="/kb/ok/service-list/"]')).toBeNull();
   expect(values).toContainEqual(['97 800 ₽', '—']);
+});
+
+it('links only destinations with a place card and keeps the closure button separate', () => {
+  const closed = { slug: 'gate', name: 'КПП', meters: 300 };
+  const row = {
+    checkpoints: { closed },
+    access: {
+      perimeterM: 130,
+      fullyPaved: false,
+      walks: [
+        { ...closed, category: 'closed-checkpoint' },
+        { slug: 'park', name: 'Парк', category: 'park', meters: 450 },
+        { slug: 'trail', name: 'Тропа', category: 'trail', meters: 600 }
+      ]
+    }
+  };
+  const places = new Map([
+    ['gate', { url: '/map/gate/' }],
+    ['park', { url: '/map/park/' }]
+  ]);
+  const { container } = render(Access, { props: { row, places } });
+  const links = [...container.querySelectorAll('a')];
+  expect(links.map((link) => `${link.textContent}: ${link.getAttribute('href')}`))
+    .toMatchInlineSnapshot(`
+    [
+      "КПП: /map/gate/",
+      "Парк: /map/park/",
+    ]
+  `);
+  expect(container.querySelector('dt button')?.closest('a')).toBeNull();
+  expect(container.textContent.replace(/\s+/g, ' ')).toContain('Тропа ≈ 600 м · 8 мин');
 });
 
 it.each([750, 450])('shows checkpoint distances once for a %i m walk', (meters) => {
