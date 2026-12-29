@@ -1,6 +1,9 @@
 import type { Place } from '@/lib/places/types';
+import { forestPolygons } from '@/lib/territory/forest';
 
 import { createAccess } from './access';
+import { buildForest } from './forest';
+import { createForestWalk } from './forest-walk';
 import { buildFrontages } from './frontage';
 import { buildOfferGeometry } from './offer-geometry';
 import { compareParcelOffers, selectParcelOffers, similarLand } from './offers';
@@ -16,10 +19,15 @@ export const buildParcelCatalog = (dataset: ParcelsDataset, places: readonly Pla
   const site = buildOfferGeometry(dataset.parcels);
   const { byCode: geometryByCode } = site;
   const frontages = buildFrontages(site);
+  const forest = buildForest(
+    forestPolygons.map((polygon) => polygon.map((ring) => ring.map(site.project)))
+  );
+  const forestWalk = createForestWalk(frontages);
   const gates = places.filter((place) => place.showOnMap && place.category === 'entrance');
   const routes = createAccess(gates, walkingTargets(places), frontages);
   const outline = (code: string) => ({
     code,
+    wooded: dataset.byCode.get(code)!.features.includes('forest_plot') || undefined,
     available: active.has(code),
     status: dataset.listings?.has(code) ? undefined : dataset.byCode.get(code)!.status,
     rings: geometryByCode.get(code)!.rings
@@ -28,11 +36,24 @@ export const buildParcelCatalog = (dataset: ParcelsDataset, places: readonly Pla
     const code = parcel.code;
     const geometry = geometryByCode.get(code)!;
     const frontage = frontages.frontage(code);
-    const { open, closed, fullyPaved, walks } = routes(frontage.exit, frontage.walkApproach);
+    const {
+      open,
+      closed,
+      fullyPaved,
+      walks: destinations
+    } = routes(frontage.exit, frontage.walkApproach);
     const neighbors = geometry.neighbors.map(({ code }) => outline(code));
     const { x, y, scale } = schemeFrame(geometry.rings);
     const rx = mask.width / (2 * scale);
     const ry = mask.height / (2 * scale);
+    const { scheme, path } = forest(geometry, x, y, rx, ry);
+    const meters = path && forestWalk(geometry, frontage, path.start, path.end);
+    const walks = meters
+      ? [
+          ...destinations,
+          { name: 'Опушка леса', slug: 'forest-edge', category: 'forest-edge', meters }
+        ].sort((a, b) => a.meters - b.meters)
+      : destinations;
     const adjacent = new Set(neighbors.map(({ code }) => code));
     const surroundings = [];
     for (const [other, shape] of geometryByCode) {
@@ -61,6 +82,7 @@ export const buildParcelCatalog = (dataset: ParcelsDataset, places: readonly Pla
         walks
       },
       scheme: {
+        forest: scheme,
         roads: frontage.roads,
         rings: geometry.rings,
         labelM: geometry.labelM,

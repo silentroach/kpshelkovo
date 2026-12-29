@@ -9,13 +9,14 @@ import type { OfferPoint } from './offer-geometry-types';
 import type { CheckpointDistance, CheckpointPlace } from './offer-types';
 
 // Keep the original edge: a projection is a destination, never a new junction.
-const nearest = (
-  { network, roadPoint, placePoint }: ReturnType<typeof buildFrontages>,
-  point: EditorialPosition,
+export const nearestRoad = (
+  { network, roadPoint }: ReturnType<typeof buildFrontages>,
+  target: OfferPoint,
   mode: 'walk' | 'drive'
 ) => {
-  const target = placePoint(point);
-  let best: { readonly location: Location; readonly meters: number } | undefined;
+  let best:
+    | { readonly location: Location; readonly meters: number; readonly foot: OfferPoint }
+    | undefined;
   for (const segment of network) {
     if (segment[mode] === 'none') {
       continue;
@@ -35,7 +36,7 @@ const nearest = (
     if (best && meters >= best.meters) {
       continue;
     }
-    best = { location: { segment, fraction }, meters };
+    best = { location: { segment, fraction }, meters, foot };
   }
   return best;
 };
@@ -47,7 +48,7 @@ export const createAccess = (
 ) => {
   const segments = frontages.network;
   const walks = targets.flatMap(({ slug, name, category, point, extraM }) => {
-    const start = nearest(frontages, point, 'walk');
+    const start = nearestRoad(frontages, frontages.placePoint(point), 'walk');
     return start
       ? [
           {
@@ -64,11 +65,11 @@ export const createAccess = (
     if (status !== 'existing') {
       return [];
     }
-    const point: EditorialPosition = [coordinates.lng, coordinates.lat];
+    const point = frontages.placePoint([coordinates.lng, coordinates.lat]);
     const closed = availability === 'closed';
     // Путь до закрытого шлагбаума не заменяет путь до открытого КПП.
     const category = closed ? 'closed-checkpoint' : 'checkpoint';
-    const walk = nearest(frontages, point, 'walk');
+    const walk = nearestRoad(frontages, point, 'walk');
     if (walk) {
       walks.push({
         slug,
@@ -78,7 +79,7 @@ export const createAccess = (
         route: routesTo(segments, walk.location, 'walk')
       });
     }
-    const drive = nearest(frontages, point, 'drive');
+    const drive = nearestRoad(frontages, point, 'drive');
     if (!drive) {
       return [];
     }

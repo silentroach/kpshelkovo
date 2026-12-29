@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Лес у участков Шелково · Сверка</title>
+  <style>
+    body {
+      margin: 0;
+      font: 15px/1.45 system-ui;
+      color: #183b2c;
+      accent-color: #215842;
+    }
+    main {
+      display: grid;
+      height: 100dvh;
+      grid-template-columns: 320px 1fr;
+    }
+    aside {
+      overflow: auto;
+      padding: 16px;
+    }
+    h1 {
+      font: bold 24px Georgia;
+      margin: 0 0 14px;
+    }
+    form,
+    nav,
+    section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    input,
+    button,
+    select {
+      font: inherit;
+      color: inherit;
+      max-width: 100%;
+    }
+    button,
+    select,
+    input[type='search'] {
+      padding: 6px;
+      background: white;
+      border: 1px solid #839d90;
+      border-radius: 5px;
+    }
+    input[type='search'] {
+      min-width: 0;
+      flex: 1;
+    }
+    button,
+    label,
+    select {
+      cursor: pointer;
+    }
+    button {
+      min-width: 36px;
+    }
+    button:hover,
+    output {
+      background: #edf4ef;
+    }
+    select {
+      width: 100%;
+      margin-bottom: 12px;
+    }
+    output {
+      display: block;
+      padding: 10px;
+      white-space: pre-line;
+      margin-bottom: 12px;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      touch-action: none;
+      cursor: grab;
+      background: #f4f4ed;
+    }
+    canvas:active {
+      cursor: grabbing;
+    }
+    @media (max-width: 680px) {
+      main {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+      }
+      canvas {
+        order: -1;
+        height: 46dvh;
+      }
+      aside {
+        padding: 10px;
+      }
+      h1 {
+        display: none;
+      }
+    }
+  </style>
+  <main>
+    <aside>
+      <h1>Лес у участков Шелково</h1>
+      <form>
+        <input type="search" required placeholder="L43 или SHR-L43" aria-label="Номер участка" />
+        <button>Найти</button>
+      </form>
+      <select id="zone" aria-label="Лесная зона"></select>
+      <select id="feature" aria-label="Выделить признак генплана">
+        <option value="">Признак генплана</option>
+      </select>
+      <nav>
+        <button id="plus" aria-label="Приблизить">+</button>
+        <button id="minus" aria-label="Отдалить">−</button>
+        <button id="reset">Вся карта</button>
+      </nav>
+      <output>Выберите зону или участок на карте.</output>
+      <section>
+        <label><input id="review" type="checkbox" checked />На проверке</label>
+        <label><input id="outside" type="checkbox" checked />Внешние</label>
+        <label><input id="plots" type="checkbox" checked />Участки</label>
+        <label><input id="roads" type="checkbox" checked />Дороги</label>
+        <label><input id="water" type="checkbox" checked />Вода</label>
+        <label><input id="border" type="checkbox" checked />Граница</label>
+      </section>
+      <div id="photo" hidden>
+        <label><input id="show" type="checkbox" checked />Подложка</label>
+        <input aria-label="Выбрать снимок" type="file" accept="image/png,image/jpeg,image/webp" />
+      </div>
+      <p>Зелёный — принятые зоны, оранжевый — спорные. Сиреневый пунктир — граница Шелково.</p>
+      <small>Дороги: © OpenStreetMap contributors (ODbL) и местные данные.</small>
+    </aside>
+    <canvas aria-label="Сверка лесных зон и участков"></canvas>
+  </main>
+  <script src="data.js"></script>
+  <script src="map.js"></script>
+</html>

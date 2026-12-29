@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { ParcelCard } from '@/components/buy/data/types';
-  import { numberLabel } from '@/components/buy/format';
+  import { boundary, numberLabel } from '@/components/buy/format';
   import { offerPath, parcelPath } from '@/lib/parcels/offer-path';
 
   import { directions, lengthLabel, schemeColors, schemeLayout } from './scheme';
@@ -23,9 +23,14 @@
     reserved: 'забронирован',
     unavailable: 'недоступен'
   };
-  const neighborText = ({ code, status, available }: (typeof plan.neighbors)[number]) =>
-    status ? `${code} (${statuses[status]})` : available ? `${code} (частное объявление)` : code;
+  const neighborText = ({ code, status, available, wooded }: (typeof plan.neighbors)[number]) => {
+    const state = status ? statuses[status] : available ? 'частное объявление' : '';
+    const info = [wooded && 'лесной участок', state].filter(Boolean).join(', ');
+    return info ? `${code} (${info})` : code;
+  };
   const neighbors = $derived(plan.neighbors.map(neighborText));
+  const woodedNeighbors = $derived(plan.neighbors.filter(({ wooded }) => wooded));
+  const hasTrees = $derived(plan.forest?.d || plan.plots.some(({ wooded }) => wooded));
   const unlabelled = $derived(plan.neighbors.filter(({ label }) => !label));
 </script>
 
@@ -46,6 +51,24 @@
       {neighbors.length ? `Соседние участки: ${neighbors.join(', ')}.` : ''}
     </desc>
     <defs>
+      {#if hasTrees}
+        <!-- Шаг кратен шагу штриховки проданных участков, ёлки стоят между диагоналями. -->
+        <pattern
+          id={`${id}-trees`}
+          width="24"
+          height="24"
+          patternUnits="userSpaceOnUse"
+          patternTransform="translate(3.5 0)"
+        >
+          <path
+            d="M4 9l3-6 3 6ZM7 9v2M16 21l3-6 3 6ZM19 21v2"
+            fill="#397150"
+            fill-opacity=".35"
+            stroke="#397150"
+            stroke-opacity=".6"
+          />
+        </pattern>
+      {/if}
       <pattern id={`${id}-sold`} width="12" height="12" patternUnits="userSpaceOnUse">
         <path d="M1 11L4 8M7 5L10 2" stroke="#73898b" stroke-opacity=".5" stroke-width="1" />
       </pattern>
@@ -57,6 +80,12 @@
       </mask>
     </defs>
     <g mask={`url(#${id}-fade)`}>
+      {#if plan.forest?.d}
+        <g fill-rule="nonzero">
+          <path d={plan.forest.d} fill="#d6ebce" />
+          <path d={plan.forest.d} fill={`url(#${id}-trees)`} />
+        </g>
+      {/if}
       <g class="roads" stroke-width={plan.roadWidth}>
         {#each plan.junctions as junction (junction)}
           <circle
@@ -80,6 +109,9 @@
           <path class="plot" {d} stroke="#85989f" fill={status === 'sold' ? '#e1e6e5' : '#dfe7ea'}>
             <title>{neighborText(neighbor)}</title>
           </path>
+          {#if neighbor.wooded}
+            <path {d} fill={`url(#${id}-trees)`} pointer-events="none" />
+          {/if}
           {#if status === 'sold'}
             <path {d} fill={`url(#${id}-sold)`} pointer-events="none" />
           {/if}
@@ -87,7 +119,7 @@
         {#if card}
           <a
             href={available ? offerPath(code) : parcelPath(code)}
-            aria-label={`Участок ${code}`}
+            aria-label={`Участок ${neighborText(neighbor)}`}
             tabindex={unlabelled.includes(neighbor) ? -1 : undefined}
           >
             {@render contour()}
@@ -107,6 +139,12 @@
     {#each plan.vertices as point (point)}
       <circle cx={point[0]} cy={point[1]} r="2" fill="white" stroke="currentColor" />
     {/each}
+    {#if plan.forest?.edge}
+      <g fill="none" pointer-events="none" stroke-linecap="round">
+        <path d={plan.forest.edge} stroke="white" stroke-width="6" />
+        <path d={plan.forest.edge} stroke="#23733d" stroke-width="4" />
+      </g>
+    {/if}
     <g class="labels">
       {#each plan.measures as measure (measure)}
         <text transform={`translate(${measure.x} ${measure.y}) rotate(${measure.angle})`} y="3.5">
@@ -138,10 +176,11 @@
       <text x={plan.area[0]} y={plan.area[1] + 6} font-size="19" font-weight="600">{area}</text>
     {/if}
   </svg>
-  {#if asphaltPath || gravelPath}
+  {#if asphaltPath || gravelPath || plan.forest?.d}
     <div class="legend">
       {#if asphaltPath}<span class="asphalt">Асфальт</span>{/if}
       {#if gravelPath}<span class="gravel">Щебень</span>{/if}
+      {#if plan.forest?.d}<span class="forest">Лес</span>{/if}
     </div>
   {/if}
   {#if unlabelled.length}
@@ -156,22 +195,35 @@
       {/each}
     </p>
   {/if}
-  {#if neighbors.length}
-    <dl>
-      <dt>Соседних участков</dt>
-      <dd>{neighbors.length}</dd>
-      <dt>
-        Из них продано
-        <svg class="sold" viewBox="0 0 18 18" aria-hidden="true">
-          <rect width="18" height="18" fill={`url(#${id}-sold)`} />
-        </svg>
-      </dt>
-      <dd>{row.scheme.soldCount}</dd>
-      <dt>Общая граница с соседями</dt>
-      <dd>{lengthLabel(row.scheme.sharedBoundaryM)} м</dd>
-    </dl>
-  {:else}
+  {#if !neighbors.length}
     <p>Нет смежных участков</p>
+  {/if}
+  {#if neighbors.length || plan.forest?.boundaries.length}
+    <dl>
+      {#if neighbors.length}
+        <dt>Соседних участков</dt>
+        <dd>{neighbors.length}</dd>
+        <dt>
+          Из них продано
+          <svg class="sold" viewBox="0 0 18 18" aria-hidden="true">
+            <rect width="18" height="18" fill={`url(#${id}-sold)`} />
+          </svg>
+        </dt>
+        <dd>{row.scheme.soldCount}</dd>
+        <dt>Общая граница с соседями</dt>
+        <dd>{lengthLabel(row.scheme.sharedBoundaryM)} м</dd>
+        {#if woodedNeighbors.length}
+          <dt>
+            {woodedNeighbors.length === 1 ? 'Соседний лесной участок' : 'Соседние лесные участки'}
+          </dt>
+          <dd>{woodedNeighbors.map(({ text }) => text).join(', ')}</dd>
+        {/if}
+      {/if}
+      {#each plan.forest?.boundaries ?? [] as { direction, title, lengths } (direction)}
+        <dt class="edge">Граница с лесом (<abbr {title}>{direction}</abbr>)</dt>
+        <dd>{lengths[0]! < 0.1 ? '' : '≈ '}{lengths.map(boundary).join(' + ')}</dd>
+      {/each}
+    </dl>
   {/if}
 </div>
 
@@ -243,6 +295,24 @@
     background: #7b858e;
   }
 
+  .forest::before {
+    height: 0.625rem;
+    background: #d6ebce;
+  }
+
+  .edge::before {
+    content: '';
+    display: inline-block;
+    width: 1rem;
+    margin-right: 0.375rem;
+    vertical-align: middle;
+    border-top: 0.25rem solid #23733d;
+  }
+
+  .edge abbr {
+    text-decoration: none;
+  }
+
   .gravel::before {
     height: 0.625rem;
     background: repeating-linear-gradient(to right, #b27a35 0 5px, transparent 5px 8px) center /
@@ -251,7 +321,7 @@
 
   dl {
     display: grid;
-    grid-template-columns: 1fr max-content;
+    grid-template-columns: 1fr fit-content(45%);
     align-items: baseline;
     gap: 0.25rem 0.75rem;
   }

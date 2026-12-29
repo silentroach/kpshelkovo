@@ -4,9 +4,10 @@ import { roundPosition } from '../geometry/coordinate-precision.ts';
 import type {
   BoundaryEdge,
   Interval,
+  MeasuredSide,
   OfferGeometry,
   OfferPoint,
-  OpenSide
+  OpenStretch
 } from './offer-geometry-types';
 import type { Parcel, ParcelPosition } from './types';
 
@@ -37,7 +38,7 @@ const edgesOf = (code: string, ring: readonly OfferPoint[]): BoundaryEdge[] => {
       code,
       start,
       end,
-      length,
+      lengthM: length,
       minX: Math.min(start[0], end[0]),
       maxX: Math.max(start[0], end[0]),
       contacts: new Map()
@@ -48,15 +49,15 @@ const edgesOf = (code: string, ring: readonly OfferPoint[]): BoundaryEdge[] => {
 
 // Check separation only over the common interval: the sides can diverge
 // beyond it, even when both are longer than their shared boundary.
-const contact = (edge: BoundaryEdge, other: BoundaryEdge): Interval | undefined => {
+export const contact = (edge: MeasuredSide, other: MeasuredSide): Interval | undefined => {
   const [x, y] = edge.start;
-  const ux = (edge.end[0] - x) / edge.length;
-  const uy = (edge.end[1] - y) / edge.length;
+  const ux = (edge.end[0] - x) / edge.lengthM;
+  const uy = (edge.end[1] - y) / edge.lengthM;
   const along = ([a, b]: OfferPoint) => (a - x) * ux + (b - y) * uy;
   const a = along(other.start);
   const b = along(other.end);
   const start = Math.max(0, Math.min(a, b));
-  const end = Math.min(edge.length, Math.max(a, b));
+  const end = Math.min(edge.lengthM, Math.max(a, b));
   // A vertex within tolerance can project a few millimetres onto a crossing side.
   if (end - start <= TOLERANCE_M) {
     return;
@@ -65,7 +66,7 @@ const contact = (edge: BoundaryEdge, other: BoundaryEdge): Interval | undefined 
   const dy = other.end[1] - other.start[1];
   const distance = (t: number) =>
     Math.abs((x + t * ux - other.start[0]) * dy - (y + t * uy - other.start[1]) * dx) /
-    other.length;
+    other.lengthM;
   if (distance(start) > TOLERANCE_M || distance(end) > TOLERANCE_M) {
     return;
   }
@@ -106,22 +107,30 @@ const findContacts = (edges: BoundaryEdge[]) => {
   }
 };
 
-const openSides = (edges: readonly BoundaryEdge[]) => {
+export const pointAlong = ({ start, end, lengthM }: MeasuredSide, s: number): OfferPoint => [
+  start[0] + ((end[0] - start[0]) * s) / lengthM,
+  start[1] + ((end[1] - start[1]) * s) / lengthM
+];
+
+const openSides = (edges: readonly BoundaryEdge[], all: readonly BoundaryEdge[]) => {
   const outward = -Math.sign(
     edges.reduce((sum, { start, end }) => sum + start[0] * end[1] - start[1] * end[0], 0)
   );
-  const sides: OpenSide[] = [];
-  for (const { start, end, length, contacts } of edges) {
-    const point = (s: number): OfferPoint => [
-      start[0] + ((end[0] - start[0]) * s) / length,
-      start[1] + ((end[1] - start[1]) * s) / length
-    ];
+  const sides: OpenStretch[] = [];
+  for (const edge of edges) {
+    const { lengthM, contacts } = edge;
     let from = 0;
     const intervals = Array.from(contacts.values()).flat();
-    intervals.push([length, length]);
+    intervals.push([lengthM, lengthM]);
     for (const [a, b] of intervals.sort(([a], [b]) => a - b)) {
       if (a - from > TOLERANCE_M) {
-        sides.push({ start: point(from), end: point(a), lengthM: a - from, outward });
+        sides.push({
+          side: all.indexOf(edge),
+          start: pointAlong(edge, from),
+          end: pointAlong(edge, a),
+          lengthM: a - from,
+          outward
+        });
       }
       from = Math.max(from, b);
     }
@@ -129,15 +138,21 @@ const openSides = (edges: readonly BoundaryEdge[]) => {
   return sides;
 };
 
-const unionLength = (intervals: Interval[]) => {
-  let length = 0;
-  let covered = 0;
+export const mergeIntervals = (intervals: Interval[]) => {
+  const merged: Interval[] = [];
   for (const [start, end] of intervals.sort(([a], [b]) => a - b)) {
-    length += Math.max(0, end - Math.max(start, covered));
-    covered = Math.max(covered, end);
+    const previous = merged.at(-1);
+    if (previous && previous[1] >= start) {
+      merged[merged.length - 1] = [previous[0], Math.max(previous[1], end)];
+    } else {
+      merged.push([start, end]);
+    }
   }
-  return length;
+  return merged;
 };
+
+const unionLength = (intervals: Interval[]) =>
+  mergeIntervals(intervals).reduce((sum, [a, b]) => sum + (b - a), 0);
 
 const adjacency = (edges: readonly BoundaryEdge[]) => {
   const lengths = new Map<string, number>();
@@ -193,8 +208,8 @@ export const buildOfferGeometry = (parcels: readonly Parcel[]) => {
         label,
         labelM: project(label),
         rings,
-        openRings: exterior.map(openSides),
-        sides: edges.map(({ start, end, length }) => ({ start, end, lengthM: length })),
+        openRings: exterior.map((ring) => openSides(ring, edges)),
+        sides: edges.map(({ start, end, lengthM }) => ({ start, end, lengthM })),
         ...adjacency(edges)
       }
     ])

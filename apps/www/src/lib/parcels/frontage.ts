@@ -29,7 +29,7 @@ const water = parseEditorialGeometry(JSON.parse(ponds), 'hunting-ponds').feature
 const roadEast = -8.2;
 const roadNorth = -0.3;
 
-const maxApproachM = 10;
+export const maxApproachM = 10;
 
 export const buildFrontages = (
   { byCode, project, unproject }: ReturnType<typeof buildOfferGeometry>,
@@ -132,6 +132,8 @@ export const buildFrontages = (
   return {
     roadPoint,
     placePoint,
+    banks,
+    splitObstacles: split,
     network,
     frontage: (code: string): Frontage => {
       const shape = byCode.get(code)!;

@@ -12,6 +12,13 @@ export const detailSchema = z.strictObject({
   labelM: point,
   roads: z.optional(z.array(z.tuple([point, point, z.boolean()]))),
   available: z.optional(z.array(code)),
+  wooded: z.optional(z.array(code)),
+  forest: z.optional(
+    z.strictObject({
+      rings: z.array(z.array(point)),
+      contacts: z.array(z.tuple([point, point, z.number(), z.int().check(z.nonnegative())]))
+    })
+  ),
   sides: z.array(z.tuple([point, point, z.number()])),
   neighbors: outlines,
   surroundings: z.optional(outlines),

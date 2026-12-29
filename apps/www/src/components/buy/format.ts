@@ -53,10 +53,11 @@ export const distance = (meters?: number) => {
   return `≈ ${formatNumberUnitRu(Math.round(meters / 10) * 10, 'м')}`;
 };
 
-export const walkingMinutes = (meters: number) => Math.max(1, Math.round(meters / 75));
+const metersPerMinute = 75;
+export const walkingMinutes = (meters: number) => Math.max(1, Math.round(meters / metersPerMinute));
 
 export const walkingDistance = (meters: number) =>
-  `${distance(meters)} · ${walkingMinutes(meters)} мин`;
+  `${distance(meters)} · ${meters < metersPerMinute ? '< 1' : walkingMinutes(meters)} мин`;
 
 export function routesForDisplay({
   access,

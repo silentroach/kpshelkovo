@@ -1,15 +1,17 @@
 import { calculateDistance } from '@shelkovo/geo';
 import { describe, expect, it } from 'vitest';
 
+import { buildForest } from '../forest';
 import { buildOfferGeometry } from '../offer-geometry';
 import type { Parcel, ParcelGeometry, ParcelPosition } from '../types';
 
 const degree = 1 / (calculateDistance(0, 0, 1, 0) * 1000);
 const point = (x: number, y: number): ParcelPosition => [x * degree, y * degree];
-const box = (x: number, y: number, right: number, top: number): ParcelGeometry => ({
-  type: 'Polygon',
-  coordinates: [[point(x, y), point(x, top), point(right, top), point(right, y), point(x, y)]]
-});
+const box = (x: number, y: number, right: number, top: number) =>
+  ({
+    type: 'Polygon',
+    coordinates: [[point(x, y), point(x, top), point(right, top), point(right, y), point(x, y)]]
+  }) satisfies ParcelGeometry;
 
 const parcel = (code: string, ...parts: readonly ParcelGeometry[]): Parcel => ({
   code,
@@ -22,6 +24,52 @@ const parcel = (code: string, ...parts: readonly ParcelGeometry[]): Parcel => ({
 });
 
 describe('offer geometry', () => {
+  it('counts only exposed parts of a compound plot, merging forest overlaps per side', () => {
+    const site = buildOfferGeometry([
+      parcel('A', box(0, 0, 5, 10), box(5, 0, 10, 10)),
+      parcel('B', box(10, 4, 15, 6))
+    ]);
+    const woods = [box(10, 1, 14, 3), box(10, 2, 14, 8), box(5, 10, 40, 15)];
+    const forest = buildForest(
+      woods.map(({ coordinates }) => coordinates.map((ring) => ring.map(site.project)))
+    );
+    const geometry = site.byCode.get('A')!;
+    const { scheme, path } = forest(geometry, ...geometry.labelM, 10, 10);
+    expect(path).toBeUndefined();
+    expect(scheme?.rings.flat().every(([x]) => x <= geometry.labelM[0] + 10)).toBe(true);
+    const sides = scheme!.contacts.map(
+      ({ side, lengthM }) => `${lengthM.toFixed(2)} of ${geometry.sides[side]!.lengthM.toFixed(2)}`
+    );
+    expect(sides.sort()).toMatchInlineSnapshot(`
+      [
+        "2.00 of 10.00",
+        "3.00 of 10.00",
+        "5.00 of 10.00",
+      ]
+    `);
+  });
+
+  it('skips zero-length routes without counting corners or crossings as shared sides', () => {
+    const site = buildOfferGeometry([parcel('A', box(0, 0, 10, 10))]);
+    const geometry = site.byCode.get('A')!;
+    const measure = (x: number, y: number) => {
+      const wood = box(x, y, 20, 20);
+      return buildForest([wood.coordinates.map((ring) => ring.map(site.project))])(
+        geometry,
+        ...geometry.labelM,
+        12,
+        12
+      );
+    };
+    for (const result of [measure(10, 10), measure(5, 5)]) {
+      expect(result.scheme?.contacts).toHaveLength(0);
+      expect(result.path).toBeUndefined();
+    }
+    const gap = measure(10.006, 3);
+    expect(gap.scheme?.contacts).toHaveLength(0);
+    expect(gap.path!.end[0] - gap.path!.start[0]).toBeCloseTo(0.006, 6);
+  });
+
   it('joins parts without the seam, clipping partial sides and counting repeated boundaries once', () => {
     const result = buildOfferGeometry([
       parcel('A', box(0, 0, 5, 10), box(5, 0, 10, 10)),
