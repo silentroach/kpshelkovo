@@ -55,7 +55,8 @@ const { row, developer, privateSeries = [] } = Astro.props;
 const { code } = row.parcel;
 const { rows } = await getBuySnapshot();
 const detail = (await getParcelCards()).get(code)!;
-const { meta, crumbs } = offerPage(row, (await loadPlacesData()).bySlug);
+const { bySlug: places } = await loadPlacesData();
+const { meta, crumbs } = offerPage(row, places);
 const breadcrumbs = withHomeBreadcrumbs(
   crumbs.map(({ name, url }) => ({
     label: name,
@@ -182,7 +183,7 @@ const source =
           <h2 class="ui-section-title">История цен</h2>
           <OfferHistory {developer} {privateSeries} />
         </section>
-        <Access {row} heading />
+        <Access row={detail} {places} heading />
       </div>
       {picks.length > 0 && (
         <section class="similar">

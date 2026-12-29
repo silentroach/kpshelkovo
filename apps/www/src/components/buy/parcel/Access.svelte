@@ -9,12 +9,17 @@
     routesForDisplay,
     walkingDistance
   } from '@/components/buy/format';
+  import type { Place } from '@/lib/places/types';
 
   let {
     row,
+    places,
     heading = false
-  }: { readonly row: Pick<BuySummary, 'access' | 'checkpoints'>; readonly heading?: boolean } =
-    $props();
+  }: {
+    readonly row: Pick<BuySummary, 'access' | 'checkpoints'>;
+    readonly places?: ReadonlyMap<string, Pick<Place, 'url'>>;
+    readonly heading?: boolean;
+  } = $props();
   const id = $props.id();
   const access = $derived(row.access);
   const routes = $derived(routesForDisplay(row));
@@ -26,6 +31,15 @@
     ].filter((gate) => gate !== undefined)
   );
 </script>
+
+{#snippet placeName(place: Pick<Place, 'slug' | 'name'>)}
+  {const href = $derived(places?.get(place.slug)?.url)}
+  {#if href}
+    <a class="ui-link" {href}>{place.name}</a>
+  {:else}
+    {place.name}
+  {/if}
+{/snippet}
 
 {#if access || gates.length}
   <div class="access">
@@ -53,7 +67,7 @@
       <dl>
         {#each gates as gate (gate.slug)}
           <dt class="gate">
-            {gate.name}
+            {@render placeName(gate)}
             {#if gate !== row.checkpoints.open}
               <ui-tooltip data-open-on-click>
                 <button type="button" aria-labelledby="{id}-closed-{gate.slug}">
@@ -82,7 +96,7 @@
           </dd>
         {/each}
         {#each routes.walks as walk (walk.slug)}
-          <dt>{walk.name}{walk.category === 'checkpoint' ? ' пешком' : ''}</dt>
+          <dt>{@render placeName(walk)}{walk.category === 'checkpoint' ? ' пешком' : ''}</dt>
           <dd>{walkingDistance(walk.meters)}</dd>
         {/each}
       </dl>

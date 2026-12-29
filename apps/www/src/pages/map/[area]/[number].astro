@@ -39,6 +39,7 @@ if (code !== row.parcel.code) {
   return Astro.redirect(canonical, 301);
 }
 const part = parcelPartName(code);
+const { bySlug: places } = await loadPlacesData();
 const title = `Участок ${numberLabel(row)}`;
 const area =
   row.parcel.areaM2 &&
@@ -54,7 +55,7 @@ const breadcrumbs = withHomeBreadcrumbs([
 
 <BaseLayout
   title={`${title}, ${part} — Шелково Онлайн`}
-  description={parcelDescription(row, (await loadPlacesData()).bySlug)}
+  description={parcelDescription(row, places)}
   canonical={canonical}
   robots="noindex, follow"
   markdownAlternate={false}
@@ -79,7 +80,7 @@ const breadcrumbs = withHomeBreadcrumbs([
         ) : (
           row.parcel.status === 'unavailable' && <p>Участок недоступен</p>
         )}
-        <Access slot="access" {row} heading />
+        <Access slot="access" {row} {places} heading />
       </ParcelOverview>
     </div>
   </main>
