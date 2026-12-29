@@ -221,6 +221,45 @@ test('shows non-color keyboard focus on the brand at desktop and mobile sizes', 
   }
 });
 
+test('shows the pronunciation mark only for mouse hover on a touchscreen laptop', async ({
+  page
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/reviews/', { waitUntil: 'networkidle' });
+  const brand = page.getByRole('link', { name: 'Шелково Онлайн', exact: true });
+  const opacity = () =>
+    brand
+      .locator('.site-header-stress')
+      .evaluate((letter) => Number(getComputedStyle(letter, '::after').opacity));
+
+  await page.keyboard.press('Tab');
+  await expect(brand).toBeFocused();
+  expect(await opacity()).toBe(0);
+
+  // Keep the page in place to observe Chromium's synthetic :hover after a tap.
+  const point = await brand.evaluate((link) => {
+    link.addEventListener('click', (event) => event.preventDefault(), { once: true });
+    const { x, y, width, height } = link.getBoundingClientRect();
+    return { x: x + width / 2, y: y + height / 2 };
+  });
+  const session = await page.context().newCDPSession(page);
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect(brand.and(page.locator(':hover'))).toBeVisible();
+  expect(await opacity()).toBe(0);
+
+  await page.mouse.move(0, 0);
+  await brand.hover();
+  expect(await opacity()).toBeGreaterThan(0);
+  await brand.click();
+  await expect(page).toHaveURL('/');
+  await page.mouse.move(0, 0);
+  await brand.hover();
+  expect(await opacity()).toBeGreaterThan(0);
+  await page.mouse.move(0, 0);
+  expect(await opacity()).toBe(0);
+});
+
 test('shows keyboard focus on the tariff button and status link in forced colors', async ({
   page
 }) => {

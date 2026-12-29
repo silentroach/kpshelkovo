@@ -15,7 +15,7 @@ BaseLayout-script-1.js:
   apps/www/src/scripts/active-visit.ts: 3239
   apps/www/src/scripts/search-dialog-loader.ts: 176
   apps/www/src/scripts/search-dialog-start.ts: 5414
-  apps/www/src/scripts/site-runtime.ts: 11056
+  apps/www/src/scripts/site-runtime.ts: 11449
 BaseLayout.js:
   apps/www/src/layouts/BaseLayout.astro?astro&type=script&index=0&lang.ts: 0
 ClientRouter.js:
@@ -85,7 +85,7 @@ ParcelMapPopup-439f5d55.js:
 ParcelOverview.js:
   apps/www/src/components/buy/parcel/ParcelOverview.astro?astro&type=script&index=0&lang.ts: 0
 PlaceMap.js:
-  apps/www/src/components/places/ParcelMapPopup.svelte: 13809
+  apps/www/src/components/places/ParcelMapPopup.svelte: 14013
   apps/www/src/components/places/PlaceMap.svelte: 42347
   apps/www/src/components/places/marker-images.ts: 470
   apps/www/src/components/places/parcel-card.ts: 405
