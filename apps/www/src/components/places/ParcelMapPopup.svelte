@@ -305,24 +305,37 @@
             {area ? formatParcelArea(area) : 'Нет данных о площади'}
           </p>
         {/if}
+        {#if offered && (selectedParcel.listing || selectedDetails)}
+          {const price = $derived(selectedParcel.listing?.price ?? selectedDetails?.price.last)}
+          <p class="parcel-map-popup__price">
+            {#if price}
+              <strong>{priceFormatter.format(price)} ₽</strong>
+            {:else}
+              Нет данных о цене
+            {/if}
+          </p>
+        {/if}
         <a
           class="site-text-link"
           href={parcelCardPath(selectedParcel)}
           aria-label={`Карточка участка ${selectedParcel.code}`}
         >
           Карточка участка
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 12 12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 2l4 4-4 4" />
+          </svg>
         </a>
       </div>
-      {#if offered && (selectedParcel.listing || selectedDetails)}
-        {const price = $derived(selectedParcel.listing?.price ?? selectedDetails?.price.last)}
-        <p class="parcel-map-popup__price">
-          {#if price}
-            <strong>{priceFormatter.format(price)} ₽</strong>
-          {:else}
-            Нет данных о цене
-          {/if}
-        </p>
-      {/if}
       {#if selectedParcel.listing}
         <a class="site-text-link" href={selectedParcel.listing.url}>Частное объявление</a>
       {/if}
@@ -384,13 +397,14 @@
 
   .parcel-map-popup__title {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 0.5rem;
     white-space: nowrap;
   }
 
   .parcel-map-popup__part {
     color: var(--color-text-muted);
+    translate: 0 0.5px;
   }
 
   .parcel-map-popup__house {
@@ -406,19 +420,27 @@
   .parcel-map-popup__summary {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 0.25rem 0.5rem;
   }
 
-  .parcel-map-popup__price {
-    margin-top: 0.5rem;
+  .parcel-map-popup__area:has(+ .parcel-map-popup__price) {
+    flex-basis: 100%;
+    margin-bottom: 0.25rem;
   }
 
   .parcel-map-popup__summary a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.1875rem;
     font-size: 0.8125rem;
     white-space: nowrap;
     line-height: 1.5rem;
+  }
+
+  .parcel-map-popup__summary a:not(:hover, :focus-visible) {
+    text-decoration-line: none;
   }
 
   .parcel-map-popup__lock {
