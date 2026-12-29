@@ -174,6 +174,17 @@ const hasMarkdownTable =
     margin-inline: var(--kb-content-inset);
   }
 
+  @media screen {
+    .kb-prose > :global(p > em > a:only-child) {
+      font-size: 0.875rem;
+      font-style: normal;
+    }
+
+    .kb-prose > :global(p > em > a:only-child:not(:hover, :focus-visible)) {
+      color: var(--color-text-muted);
+    }
+  }
+
   .kb-prose > :global(.ui-markdown-toc) {
     margin-block: 1.5rem;
     padding-block: 1.5rem;
