@@ -45,9 +45,10 @@
 
 ### Requirement: HTML и Markdown представляют одну цитату
 
-Страница SHALL иметь companion `/815/tldr/index.md` из того же редакционного источника, сохраняющий заголовок, атрибуцию, дату, полный текст и ссылки. Доставка и обнаружение SHALL следовать [public-markdown-delivery](/openspec/specs/public-markdown-delivery/spec.md) и [public-content-discovery](/openspec/specs/public-content-discovery/spec.md).
+Сайт SHALL публиковать Markdown-версию `/815/tldr/index.md` из того же источника, сохраняя заголовок, атрибуцию, дату и полный текст цитаты. Ссылки в Markdown SHALL сохранять авторские подписи и вести по абсолютным URL к тем же целям, что и в HTML. Доставка и обнаружение SHALL следовать [public-markdown-delivery](/openspec/specs/public-markdown-delivery/spec.md) и [public-content-discovery](/openspec/specs/public-content-discovery/spec.md).
 
 #### Scenario: Чтение Markdown отдельно от сайта
 
-- **WHEN** потребитель получает companion страницы
-- **THEN** он получает ту же цитату с её датой, происхождением и доступными ссылками без необходимости читать HTML
+- **WHEN** читатель открывает скачанный Markdown-файл со ссылками на место и на фрагмент вводной страницы
+- **THEN** он видит ту же цитату с датой и источником сообщения
+- **AND** ссылка на место открывает его карточку, а ссылка на фрагмент вводной страницы ведёт к этому фрагменту на `/815/tldr/`
