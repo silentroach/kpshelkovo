@@ -1,7 +1,7 @@
 {
   "part": "shp",
   "page": "https://genplan.zmotech.ru/shelkovo-park/",
-  "capturedAt": "2026-12-29T19:04:37.694Z",
+  "capturedAt": "2026-12-30T19:06:57.485Z",
   "plots": [
     {
       "id": "B1",
@@ -1845,7 +1845,7 @@
     {
       "id": "F86",
       "cadastralReference": "50:33:0010101:2671",
-      "status": "Забронирован",
+      "status": "Продан",
       "location": "лесной участок",
       "objectprice": 7748750
     },
@@ -3672,7 +3672,7 @@
     {
       "id": "А80",
       "cadastralReference": "50:33:0010101:2618",
-      "status": "Свободен",
+      "status": "Продан",
       "location": "луговой",
       "objectprice": 3519200
     },
