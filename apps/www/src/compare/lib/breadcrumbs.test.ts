@@ -50,9 +50,10 @@ const assertPageContract = (breadcrumbs: readonly Required<BreadcrumbItem>[]) =>
       throw new Error(`Missing visible breadcrumb at position ${index + 1}`);
     }
 
+    const url = new URL(breadcrumb.href, SITE).toString();
     expect(item).toMatchObject({
       name: breadcrumb.label,
-      item: new URL(breadcrumb.href, SITE).toString(),
+      item: index === breadcrumbs.length - 1 ? { '@id': url } : url,
       position: index + 1
     });
   });

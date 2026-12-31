@@ -47,7 +47,13 @@ afterAll(() => window.happyDOM.close());
 
 const breadcrumbSchema = z.object({
   '@type': z.literal('BreadcrumbList'),
-  itemListElement: z.array(z.object({ name: z.string(), item: z.url(), position: z.number() }))
+  itemListElement: z.array(
+    z.object({
+      name: z.string(),
+      item: z.union([z.url(), z.object({ '@id': z.url() })]),
+      position: z.number()
+    })
+  )
 });
 
 const tariffParents = [
@@ -138,11 +144,14 @@ describe('tariff section page breadcrumbs', () => {
       throw new Error('Expected BreadcrumbList JSON-LD');
     }
     expect(breadcrumb.itemListElement).toEqual(
-      visible.map(([name, href], index) => ({
-        name,
-        item: new URL(href ?? path, request.url).toString(),
-        position: index + 1
-      }))
+      visible.map(([name, href], index) => {
+        const url = new URL(href ?? path, request.url).toString();
+        return {
+          name,
+          item: index === visible.length - 1 ? { '@id': url } : url,
+          position: index + 1
+        };
+      })
     );
   });
 });

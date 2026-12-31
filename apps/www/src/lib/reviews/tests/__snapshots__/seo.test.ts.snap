@@ -85,7 +85,9 @@ exports[`reviews schema > connects the collection, item list, and review entitie
       },
       {
         "@type": "ListItem",
-        "item": "https://example.com/reviews/",
+        "item": {
+          "@id": "https://example.com/reviews/",
+        },
         "name": "Отзывы",
         "position": 2,
       },
@@ -273,7 +275,9 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
       },
       {
         "@type": "ListItem",
-        "item": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
+        "item": {
+          "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
+        },
         "name": "Год жизни в Шелково",
         "position": 3,
       },
