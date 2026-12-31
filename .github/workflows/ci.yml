@@ -316,19 +316,32 @@ jobs:
           fi
           chmod 600 ~/.ssh/known_hosts
 
-      - name: Deploy nginx config
+      - name: Deploy nginx config and sync static files
         run: |
-          opts=(-o ControlMaster=auto -o ControlPersist=600 -o "ControlPath=$HOME/.ssh/cm-%C")
-          scp_opts=(-P "$DEPLOY_PORT" "${opts[@]}")
+          socket="$RUNNER_TEMP/deploy.sock"
+          target="$DEPLOY_USER@$DEPLOY_HOST"
+          cleanup() {
+            if [ -S "$socket" ]; then ssh -S "$socket" -O exit "$target"; fi
+            rm -f "$pagefind_manifest" "$static_manifest"
+          }
+          pagefind_manifest=$(mktemp)
+          static_manifest=$(mktemp)
+          trap cleanup EXIT
 
-          scp "${scp_opts[@]}" ops/nginx/deploy-nginx-service.sh "$DEPLOY_USER@$DEPLOY_HOST:/tmp/deploy-nginx-service.sh"
-          scp "${scp_opts[@]}" ops/nginx/deploy-nginx-site.sh "$DEPLOY_USER@$DEPLOY_HOST:/tmp/deploy-nginx-site.sh"
-          scp "${scp_opts[@]}" ops/nginx/nginx-service-restart.conf "$DEPLOY_USER@$DEPLOY_HOST:/tmp/nginx-service-restart.conf.new"
-          scp "${scp_opts[@]}" ops/nginx/kpshelkovo-online.conf "$DEPLOY_USER@$DEPLOY_HOST:/tmp/kpshelkovo-online.conf.new"
-          scp "${scp_opts[@]}" ops/nginx/security.conf "$DEPLOY_USER@$DEPLOY_HOST:/tmp/security.conf.new"
-          scp "${scp_opts[@]}" ops/nginx/media-kpshelkovo-online.conf "$DEPLOY_USER@$DEPLOY_HOST:/tmp/media-kpshelkovo-online.conf.new"
+          # scp forces ControlMaster=no. Start the master first and forbid direct fallback.
+          ssh -MNf -S "$socket" -p "$DEPLOY_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=10 -o ConnectionAttempts=3 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 "$target"
+          ssh_opts=(-o "ControlPath=$socket" -o ProxyCommand=false)
+          remote=(ssh "${ssh_opts[@]}" "$target")
 
-          ssh -p "$DEPLOY_PORT" "${opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST" '
+          scp "${ssh_opts[@]}" ops/nginx/deploy-nginx-service.sh "$target:/tmp/deploy-nginx-service.sh"
+          scp "${ssh_opts[@]}" ops/nginx/deploy-nginx-site.sh "$target:/tmp/deploy-nginx-site.sh"
+          scp "${ssh_opts[@]}" ops/nginx/nginx-service-restart.conf "$target:/tmp/nginx-service-restart.conf.new"
+          scp "${ssh_opts[@]}" ops/nginx/kpshelkovo-online.conf "$target:/tmp/kpshelkovo-online.conf.new"
+          scp "${ssh_opts[@]}" ops/nginx/security.conf "$target:/tmp/security.conf.new"
+          scp "${ssh_opts[@]}" ops/nginx/media-kpshelkovo-online.conf "$target:/tmp/media-kpshelkovo-online.conf.new"
+
+          "${remote[@]}" '
             set -eu
 
             trap "rm -f /tmp/deploy-nginx-service.sh /tmp/deploy-nginx-site.sh /tmp/nginx-service-restart.conf.new /tmp/kpshelkovo-online.conf.new /tmp/security.conf.new /tmp/media-kpshelkovo-online.conf.new" EXIT
@@ -340,17 +353,10 @@ jobs:
             sudo -n /usr/local/sbin/deploy-nginx-site /tmp/media-kpshelkovo-online.conf.new media-kpshelkovo-online
           '
 
-      - name: Sync build to server
-        run: |
-          ssh_opts=(-p "$DEPLOY_PORT" -o ControlMaster=auto -o ControlPersist=600 -o "ControlPath=$HOME/.ssh/cm-%C")
-          remote=(ssh "${ssh_opts[@]}" "$DEPLOY_USER@$DEPLOY_HOST")
-
           # --no-t: не обновлять mtime у файлов, контент которых не изменился
           # (-c сравнивает по checksum, без -t mtime на сервере остается прежним
           # для уже существующих файлов; новые файлы получат mtime деплоя)
           rsync_opts=(-azc --no-t --delete --mkpath '--chmod=D755,F644' -e "ssh ${ssh_opts[*]}")
-          pagefind_manifest=$(mktemp)
-          static_manifest=$(mktemp)
           pagefind_retention_minutes=$((7 * 24 * 60))
           static_retention_minutes=$((30 * 24 * 60))
           static_current_manifest_path='.cache/kpshelkovo/static-current-files.manifest'
@@ -362,7 +368,6 @@ jobs:
             --filter='protect /search/fragment/*.pf_fragment'
             --filter='protect /static/***'
           )
-          trap 'rm -f "$pagefind_manifest" "$static_manifest"' EXIT
 
           find dist/www/search -type f \
             \( -name 'pagefind.*.pf_meta' -o -name '*.pf_index' -o -name '*.pf_filter' -o -name '*.pf_fragment' \) \
@@ -400,7 +405,7 @@ jobs:
           # Sync Pagefind text assets together with their post-build .br/.gz variants.
           rsync "${rsync_opts[@]}" --itemize-changes --out-format='%i|%n' \
             "${rsync_filters[@]}" \
-            dist/www/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_WWW_PATH/" \
+            dist/www/ "$target:$DEPLOY_WWW_PATH/" \
             > "$RUNNER_TEMP/indexnow-rsync-changes.txt"
 
           # Keep current chunks and prune generations outside the client activity window.
@@ -424,7 +429,7 @@ jobs:
 
           "${remote[@]}" "test -d '$DEPLOY_MEDIA_PATH' && test -w '$DEPLOY_MEDIA_PATH'"
           rsync "${rsync_opts[@]}" \
-            dist/media/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_MEDIA_PATH/"
+            dist/media/ "$target:$DEPLOY_MEDIA_PATH/"
 
       - name: Submit new URLs to IndexNow
         if: steps.indexnow.outcome == 'success'
