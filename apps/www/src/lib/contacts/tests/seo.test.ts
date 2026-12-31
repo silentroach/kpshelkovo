@@ -52,10 +52,10 @@ describe('contactPageSchema', () => {
       breadcrumbs: []
     });
 
-    expect(schema).toMatchInlineSnapshot(`
+    const [page, contactPoint] = schema;
+    expect([page, contactPoint]).toMatchInlineSnapshot(`
       [
         {
-          "@context": "https://schema.org",
           "@id": "https://example.com/sarafan/fence/ivan-petrov-fence/",
           "@type": "ContactPage",
           "about": {
@@ -82,7 +82,6 @@ describe('contactPageSchema', () => {
           "url": "https://example.com/sarafan/fence/ivan-petrov-fence/",
         },
         {
-          "@context": "https://schema.org",
           "@id": "https://example.com/sarafan/fence/ivan-petrov-fence/#contact",
           "@type": "ContactPoint",
           "areaServed": {

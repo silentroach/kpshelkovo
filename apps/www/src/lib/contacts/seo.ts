@@ -1,4 +1,4 @@
-import type { SchemaDoc } from '@shelkovo/seo';
+import type { GraphEntity } from '@jdevalk/seo-graph-core';
 
 import { normalizeContactPhone } from '@/lib/contact-methods/phone';
 import { pageSchema } from '@/lib/json-ld';
@@ -8,7 +8,6 @@ import { absoluteUrl } from '@/lib/site';
 import type { Contact } from './types';
 import { formatContactCategory } from './view';
 
-const CONTEXT = 'https://schema.org';
 const LANG = 'ru-RU';
 
 interface ContactPageInput {
@@ -26,7 +25,6 @@ const contactPointSchema = (contact: Contact, url: string) => {
   const sameAs = externalContactUrls(contact);
 
   return {
-    '@context': CONTEXT,
     '@type': 'ContactPoint',
     '@id': `${url}#contact`,
     name: contact.title,
@@ -44,7 +42,7 @@ const contactPointSchema = (contact: Contact, url: string) => {
   };
 };
 
-export const contactPageSchema = (input: ContactPageInput): readonly SchemaDoc[] => {
+export const contactPageSchema = (input: ContactPageInput): readonly GraphEntity[] => {
   const { contact } = input;
   const url = absoluteUrl(contact.url);
   const contactPoint = contactPointSchema(contact, url);

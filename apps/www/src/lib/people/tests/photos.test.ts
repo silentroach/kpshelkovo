@@ -99,6 +99,7 @@ describe('people photos', () => {
     const nodes = z
       .array(
         z.looseObject({
+          '@context': z.never().optional(),
           '@type': z.string(),
           '@id': z.string(),
           image: z.strictObject({ '@id': z.url() }).optional(),

@@ -5,6 +5,7 @@ import { Window } from 'happy-dom';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
+import { readSchemaGraph } from '@/lib/tests/schema-graph';
 // @ts-expect-error Astro page modules are resolved by Astro/Vitest at test time.
 import AssetsPage from '@/pages/815/regulation/assets/index.astro';
 // @ts-expect-error Astro page modules are resolved by Astro/Vitest at test time.
@@ -136,13 +137,9 @@ describe('tariff section page breadcrumbs', () => {
       expected.at(-1)?.[0]
     );
 
-    const schemas = [...document.querySelectorAll('script[type="application/ld+json"]')].map(
-      (script) => breadcrumbSchema.safeParse(JSON.parse(script.textContent))
+    const breadcrumb = breadcrumbSchema.parse(
+      readSchemaGraph(document).find((node) => node['@type'] === 'BreadcrumbList')
     );
-    const breadcrumb = schemas.find((result) => result.success)?.data;
-    if (!breadcrumb) {
-      throw new Error('Expected BreadcrumbList JSON-LD');
-    }
     expect(breadcrumb.itemListElement).toEqual(
       visible.map(([name, href], index) => {
         const url = new URL(href ?? path, request.url).toString();

@@ -65,11 +65,13 @@ describe('reviews schema', () => {
     });
 
     expect(
-      schema.map((item) => ({
-        name: item.name,
-        datePublished: item.datePublished,
-        url: item.url
-      }))
+      schema
+        .filter((item) => item['@type'] === 'ItemPage' || item['@type'] === 'Review')
+        .map((item) => ({
+          name: item.name,
+          datePublished: item.datePublished,
+          url: item.url
+        }))
     ).toMatchInlineSnapshot(`
       [
         {
@@ -104,7 +106,9 @@ describe('reviews schema', () => {
     });
 
     const [collection, list] = schema;
-    const [page, ...ratings] = reviewPageSchema({ review, description: review.title });
+    const [page, ...entities] = reviewPageSchema({ review, description: review.title });
+    const ratings = entities.filter((item) => item['@type'] === 'Review');
+    expect(ratings).toHaveLength(2);
     expect(page?.['@id']).toBe(review.canonical);
     expect(collection?.hasPart).toEqual([{ '@id': review.canonical }]);
     expect(list?.itemListElement).toMatchObject([{ item: { '@id': review.canonical } }]);
@@ -241,7 +245,11 @@ describe('reviews schema', () => {
       review: { ...review, aspects: [] },
       description: review.title
     });
-    expect(schema).toMatchObject([{ '@type': 'ItemPage', '@id': review.canonical }]);
+    expect(schema).toMatchObject([
+      { '@type': 'ItemPage', '@id': review.canonical },
+      { '@type': 'WebSite' },
+      { '@type': 'Organization' }
+    ]);
     expect(schema[0]?.mainEntity).toBeUndefined();
   });
 

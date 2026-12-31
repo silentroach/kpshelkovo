@@ -25,9 +25,6 @@ export const SHELKOVO_SITE_ALTERNATE_NAMES = [
   'Shelkovo Eco Club'
 ] as const;
 
-export type SchemaDoc = Record<string, unknown>;
-export type SchemaInput = SchemaDoc | readonly SchemaDoc[] | undefined;
-
 type KeywordInput = string | readonly string[] | undefined;
 
 export function collectKeywords(...groups: KeywordInput[]): string[] {
@@ -71,7 +68,5 @@ export function imageMimeType(url: string): string | undefined {
   return undefined;
 }
 
-export function serializeSchema(schema: SchemaInput): readonly string[] {
-  const docs = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
-  return docs.map((item) => JSON.stringify(item).replace(/</g, '\\u003c'));
-}
+export const serializeSchema = (schema: Readonly<Record<string, unknown>>): string =>
+  JSON.stringify(schema).replace(/</g, '\\u003c');

@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { newsArticleSchema } from '../seo';
+import { newsArticleSchema, techArticleSchema } from '../seo';
 
 const article = { url: '/news/2026/01/gallery/', name: 'Gallery', description: 'Photos' };
+
+it('leaves the JSON-LD context to the page graph for both article types', () => {
+  for (const node of [...newsArticleSchema(article), ...techArticleSchema(article)]) {
+    expect(node).not.toHaveProperty('@context');
+  }
+});
 
 describe('NewsArticle gallery', () => {
   it('describes each original once in gallery order and strips caption markup', () => {

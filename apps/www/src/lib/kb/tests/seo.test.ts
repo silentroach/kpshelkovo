@@ -46,6 +46,8 @@ describe('kb schema', () => {
       [
         "CollectionPage",
         "BreadcrumbList",
+        "WebSite",
+        "Organization",
       ]
     `);
     expect(schema[0]?.mainEntity).toBeUndefined();

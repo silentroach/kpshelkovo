@@ -11,7 +11,7 @@ import {
   serializeSchema,
 } from '@shelkovo/seo';
 import Fonts from '@shelkovo/ui/Fonts.astro';
-import type { SchemaDoc } from '@shelkovo/seo';
+import { assembleGraph, type GraphEntity } from '@jdevalk/seo-graph-core';
 import SiteFooter from '@shelkovo/ui/SiteFooter.astro';
 import SearchDialog from '@/components/search/SearchDialog.svelte';
 import SiteHeader from '@/components/site/SiteHeader.astro';
@@ -33,7 +33,7 @@ interface Props {
   readonly imageWidth?: number;
   readonly imageHeight?: number;
   type?: string;
-  schema?: SchemaDoc | readonly SchemaDoc[];
+  schema?: readonly GraphEntity[];
   preconnectYandexMaps?: boolean;
   bodyClass?: string;
   markdownAlternate?: string | false;
@@ -55,7 +55,7 @@ const {
   imageWidth,
   imageHeight,
   type = 'website',
-  schema,
+  schema = [],
   preconnectYandexMaps = false,
   bodyClass,
   markdownAlternate: markdownAlternatePath,
@@ -79,7 +79,6 @@ const keywordContent = collectKeywords(keywords, BRAND_KEYWORDS).join(', ');
 const social = image ? absoluteUrl(image) : undefined;
 const socialAlt = social ? (imageAlt ?? title) : undefined;
 const socialMime = social ? imageMimeType(social) : undefined;
-const docs = serializeSchema(schema);
 const prod = import.meta.env.PROD;
 const disableAnalytics =
   import.meta.env.LIGHTHOUSE_DISABLE_ANALYTICS === 'true';
@@ -194,9 +193,12 @@ const hasTelegramEmbed = pageContent?.includes('<div class="telegram-embed"');
       color={browserColor.mask}
     />
     <title>{title}</title>
-    {docs.map((item) => (
-      <script type="application/ld+json" set:html={item} />
-    ))}
+    {schema.length > 0 && (
+      <script
+        type="application/ld+json"
+        set:html={serializeSchema(assembleGraph(schema))}
+      />
+    )}
     <script src="../scripts/local-history.ts"></script>
     <ClientRouter />
     <script src="../scripts/site-runtime.ts"></script>

@@ -1,8 +1,7 @@
-import type { IdFactory } from '@jdevalk/seo-graph-core';
+import type { GraphEntity } from '@jdevalk/seo-graph-core';
 import { extractMarkdownText } from '@shelkovo/markdown';
-import type { SchemaDoc } from '@shelkovo/seo';
 
-import { pageSchema, siteSchema } from '@/lib/json-ld';
+import { ids, pageSchema } from '@/lib/json-ld';
 import type { BreadcrumbLink, PageEntity, PageInput } from '@/lib/json-ld-types';
 import type { EntityMentionType } from '@/lib/mentions';
 import { absoluteUrl } from '@/lib/site';
@@ -22,8 +21,8 @@ import {
   sortReviewAspects
 } from './view';
 
-const CONTEXT = 'https://schema.org';
 const LANG = 'ru-RU';
+const publisher = { '@id': ids.organization('publisher') };
 
 interface ReviewsCollectionPageInput extends PageInput {
   readonly items: readonly Review[];
@@ -37,7 +36,7 @@ interface ReviewPageInput {
 
 const placeId = (): string => `${absoluteUrl('/815/compare/settlements/shelkovo/')}#place`;
 
-const shelkovoPlaceSchema = (): SchemaDoc => ({
+const shelkovoPlaceSchema = (): GraphEntity => ({
   '@type': 'Place',
   '@id': placeId(),
   name: 'КП Шелково',
@@ -46,13 +45,13 @@ const shelkovoPlaceSchema = (): SchemaDoc => ({
   address: 'Московская область, городской округ Ступино'
 });
 
-const reviewLocationSchema = (review: Review): SchemaDoc => ({
+const reviewLocationSchema = (review: Review): GraphEntity => ({
   '@type': 'Place',
   name: formatReviewArea(review.area),
   containedInPlace: { '@id': placeId() }
 });
 
-const reviewAuthorSchema = (review: Review): SchemaDoc => ({
+const reviewAuthorSchema = (review: Review): GraphEntity => ({
   '@type': 'Person',
   name: review.author ?? REVIEW_AUTHOR_FALLBACK
 });
@@ -62,7 +61,7 @@ const REVIEW_MENTION_SCHEMA_TYPES = {
   place: 'Place'
 } as const satisfies Readonly<Record<EntityMentionType, 'Person' | 'Place'>>;
 
-const reviewMentionsSchema = (review: Review): readonly SchemaDoc[] =>
+const reviewMentionsSchema = (review: Review): readonly GraphEntity[] =>
   review.mentions.map((mention) => ({
     '@type': REVIEW_MENTION_SCHEMA_TYPES[mention.type],
     name: mention.label,
@@ -71,15 +70,12 @@ const reviewMentionsSchema = (review: Review): readonly SchemaDoc[] =>
 
 const countWords = (text: string): number => text.split(/\s+/u).length;
 
-const reviewedOrganizationSchema = (type: ReviewOrganizationAspectType): SchemaDoc => ({
+const reviewedOrganizationSchema = (type: ReviewOrganizationAspectType): GraphEntity => ({
   '@type': 'Organization',
   name: REVIEW_ASPECT_ORGANIZATIONS[type].name
 });
 
-const reviewEntitySchemas = (
-  review: Review,
-  { ids, publisher }: ReturnType<typeof siteSchema>
-): readonly PageEntity[] => {
+const reviewEntitySchemas = (review: Review): readonly PageEntity[] => {
   const url = review.canonical;
   return sortReviewAspects(review.aspects).flatMap((aspect) => {
     if (aspect.type === 'place' || !aspect.rating) {
@@ -90,7 +86,6 @@ const reviewEntitySchemas = (
 
     return [
       {
-        '@context': CONTEXT,
         '@type': 'Review',
         '@id': `${url}#review-${aspect.type}`,
         identifier: `${review.id}-${aspect.type}`,
@@ -120,8 +115,7 @@ const reviewEntitySchemas = (
   });
 };
 
-const itemListSchema = (url: string, reviews: readonly Review[], ids: IdFactory) => ({
-  '@context': CONTEXT,
+const itemListSchema = (url: string, reviews: readonly Review[]) => ({
   '@type': 'ItemList',
   '@id': `${url}#items`,
   url,
@@ -143,16 +137,14 @@ const itemListSchema = (url: string, reviews: readonly Review[], ids: IdFactory)
 
 export const reviewsCollectionPageSchema = (
   input: ReviewsCollectionPageInput
-): readonly SchemaDoc[] => {
+): readonly GraphEntity[] => {
   const url = absoluteUrl(input.url);
-  const { website, publisher, ids } = siteSchema();
-  const list = input.items.length ? itemListSchema(url, input.items, ids) : undefined;
+  const list = input.items.length ? itemListSchema(url, input.items) : undefined;
   const rulesUrl = absoluteUrl(reviewsRulesUrl());
   return pageSchema(
     'CollectionPage',
     input,
     {
-      isPartOf: website,
       isAccessibleForFree: true,
       publisher,
       about: shelkovoPlaceSchema(),
@@ -165,11 +157,10 @@ export const reviewsCollectionPageSchema = (
   );
 };
 
-export const reviewPageSchema = (input: ReviewPageInput): readonly SchemaDoc[] => {
+export const reviewPageSchema = (input: ReviewPageInput): readonly GraphEntity[] => {
   const { review } = input;
   const url = review.canonical;
-  const site = siteSchema();
-  const reviewEntities = reviewEntitySchemas(review, site);
+  const reviewEntities = reviewEntitySchemas(review);
   const reviewBody = extractMarkdownText(review.body);
   const mentions = reviewMentionsSchema(review);
   return pageSchema(
@@ -186,8 +177,7 @@ export const reviewPageSchema = (input: ReviewPageInput): readonly SchemaDoc[] =
       datePublished: review.publishedIso,
       author: reviewAuthorSchema(review),
       isAccessibleForFree: true,
-      isPartOf: site.website,
-      publisher: site.publisher,
+      publisher,
       about: shelkovoPlaceSchema(),
       contentLocation: reviewLocationSchema(review),
       text: reviewBody,

@@ -1,4 +1,4 @@
-import type { SchemaDoc } from '@shelkovo/seo';
+import type { GraphEntity } from '@jdevalk/seo-graph-core';
 
 import type { BreadcrumbItem } from '@/lib/breadcrumbs';
 import { collectionPageSchema } from '@/lib/json-ld';
@@ -64,7 +64,7 @@ export const kbPageSchema = (input: {
   readonly page: KbPage;
   readonly breadcrumbs: readonly BreadcrumbItem[];
   readonly description: string;
-}): readonly SchemaDoc[] => {
+}): readonly GraphEntity[] => {
   const breadcrumbs = breadcrumbLinks(input.breadcrumbs, input.page.url);
 
   if (!input.page.routeSlug) {

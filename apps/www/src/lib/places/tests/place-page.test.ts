@@ -19,6 +19,7 @@ import type {
   PlaceOpeningHours
 } from '@/lib/places/types';
 import type { StatusIncident } from '@/lib/status/types';
+import { readSchemaGraph } from '@/lib/tests/schema-graph';
 import { createAstroContainer } from '@/test/astro-container';
 
 import { testPlace } from './place.test-helper';
@@ -250,9 +251,9 @@ describe('/map/[slug]/', () => {
     fixture.place.coordinates = coordinates;
     fixture.place.mapUrl = mapUrl;
     const document = await renderPage();
-    const schema = JSON.parse(
-      document.querySelector('script[type="application/ld+json"]')!.textContent!
-    );
+    const graph = readSchemaGraph(document);
+    expect(graph).toMatchObject([{ '@type': 'Place' }]);
+    const [schema] = graph;
     const preview = JSON.parse(
       document.querySelector('map-preview')!.getAttribute('data-preview')!
     );
@@ -266,10 +267,10 @@ describe('/map/[slug]/', () => {
 
     expect({
       preview: preview.coordinates,
-      geo: schema.geo,
+      geo: schema?.geo,
       json: buildPlaceMapPublicPayload([fixture.place]).places[0]?.coordinates,
       markdown: toPlaceMarkdownPublic(fixture.place).map.coordinates,
-      sameAs: schema.sameAs,
+      sameAs: schema?.sameAs,
       source: coordinates
     }).toMatchInlineSnapshot(`
       {

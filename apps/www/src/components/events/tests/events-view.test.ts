@@ -9,6 +9,7 @@ import { mapRawEvent } from '@/lib/events/mapper';
 import { RawEventSchema } from '@/lib/events/raw-schema';
 import type { RawEventInput } from '@/lib/events/raw-schema';
 import { buildEventMonthCells } from '@/lib/events/view';
+import { readSchemaGraph } from '@/lib/tests/schema-graph';
 // @ts-expect-error Astro components are resolved by Astro/Vitest.
 import EventEntryPage from '@/pages/events/[year]/[month]/[entry].astro';
 import { createAstroContainer } from '@/test/astro-container';
@@ -578,7 +579,7 @@ describe('event calendar pages', () => {
           endDate: z.string().optional(),
           eventStatus: z.string().optional()
         })
-        .parse(JSON.parse(detail.querySelector('script[type="application/ld+json"]')!.textContent));
+        .parse(readSchemaGraph(detail).find((node) => node['@type'] === 'Event'));
       expect(schema['@id']).toBe(`https://kpshelkovo.online${record.url}`);
       expect(schema.startDate).toBe(record.startsIso);
       expect(schema.endDate).toBe(

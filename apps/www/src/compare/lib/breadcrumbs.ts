@@ -1,4 +1,4 @@
-import type { SchemaDoc } from '@shelkovo/seo';
+import type { GraphEntity } from '@jdevalk/seo-graph-core';
 
 import type { BreadcrumbItem } from '@/lib/breadcrumbs';
 import { breadcrumbListSchema } from '@/lib/json-ld';
@@ -17,5 +17,5 @@ export const comparePageBreadcrumbs = (label: string, path: string) =>
 export const settlementBreadcrumbs = (name: string, slug: string) =>
   comparePageBreadcrumbs(name, `/settlements/${slug}/`);
 
-export const compareBreadcrumbSchema = (items: readonly Required<BreadcrumbItem>[]): SchemaDoc =>
+export const compareBreadcrumbSchema = (items: readonly Required<BreadcrumbItem>[]): GraphEntity =>
   breadcrumbListSchema(tariffSchemaBreadcrumbs(items));

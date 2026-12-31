@@ -1,5 +1,5 @@
 import {
-  assembleGraph,
+  type GraphEntity,
   buildBreadcrumbList,
   buildSiteNavigationElement,
   buildWebPage,
@@ -7,7 +7,7 @@ import {
   makeIds,
   type WebPageType
 } from '@jdevalk/seo-graph-core';
-import { SHELKOVO_SITE_ALTERNATE_NAMES, SHELKOVO_SITE_NAME, type SchemaDoc } from '@shelkovo/seo';
+import { SHELKOVO_SITE_ALTERNATE_NAMES, SHELKOVO_SITE_NAME } from '@shelkovo/seo';
 
 import { absoluteUrl } from '@/lib/site';
 import { siteNavigation, siteNavigationLabel } from '@/lib/site-navigation';
@@ -20,12 +20,11 @@ import type {
   PageInput
 } from './json-ld-types';
 
-const CONTEXT = 'https://schema.org';
 const LANG = 'ru-RU';
 const siteUrl = absoluteUrl('/');
 export const ids = makeIds({ siteUrl });
 
-export const siteSchema = () => {
+const siteSchema = () => {
   const publisher = {
     '@type': 'Organization',
     '@id': ids.organization('publisher'),
@@ -42,10 +41,10 @@ export const siteSchema = () => {
     },
     ids
   );
-  return { website, publisher, ids };
+  return { website, publisher };
 };
 
-export const homeSchema = () => {
+export const homeSchema = (): readonly GraphEntity[] => {
   const { website, publisher } = siteSchema();
   const navigation = buildSiteNavigationElement(
     {
@@ -60,11 +59,7 @@ export const homeSchema = () => {
     },
     ids
   );
-  return assembleGraph([
-    website,
-    { ...publisher, alternateName: SHELKOVO_SITE_ALTERNATE_NAMES },
-    navigation
-  ]);
+  return [website, { ...publisher, alternateName: SHELKOVO_SITE_ALTERNATE_NAMES }, navigation];
 };
 
 export const breadcrumbListSchema = (links: readonly BreadcrumbLink[]) => {
@@ -74,14 +69,10 @@ export const breadcrumbListSchema = (links: readonly BreadcrumbLink[]) => {
     throw new Error('Breadcrumbs must include the current page');
   }
 
-  return {
-    '@context': CONTEXT,
-    ...buildBreadcrumbList({ url: page.url, items }, ids)
-  };
+  return buildBreadcrumbList({ url: page.url, items }, ids);
 };
 
 const itemListSchema = (url: string, items: readonly ListEntry[]) => ({
-  '@context': CONTEXT,
   '@type': 'ItemList',
   '@id': `${url}#items`,
   url,
@@ -97,9 +88,9 @@ const itemListSchema = (url: string, items: readonly ListEntry[]) => ({
 export const pageSchema = (
   type: WebPageType,
   input: PageInput,
-  fields: SchemaDoc = {},
+  fields: Readonly<Record<string, unknown>> = {},
   entity?: PageEntity | readonly PageEntity[]
-): readonly SchemaDoc[] => {
+): readonly GraphEntity[] => {
   const url = absoluteUrl(input.url);
   const breadcrumb = input.breadcrumbs?.length
     ? breadcrumbListSchema(input.breadcrumbs)
@@ -119,14 +110,15 @@ export const pageSchema = (
     ids,
     type
   );
-  const docs: SchemaDoc[] = [{ '@context': CONTEXT, ...page, ...fields }, ...entities];
+  const { website, publisher } = siteSchema();
+  const docs: GraphEntity[] = [{ ...page, ...fields }, ...entities];
   if (breadcrumb) {
     docs.push(breadcrumb);
   }
-  return docs;
+  return [...docs, website, publisher];
 };
 
-export const collectionPageSchema = (input: CollectionPageInput): readonly SchemaDoc[] => {
+export const collectionPageSchema = (input: CollectionPageInput): readonly GraphEntity[] => {
   const list = input.items?.length
     ? itemListSchema(absoluteUrl(input.url), input.items)
     : undefined;

@@ -1,4 +1,4 @@
-import type { SchemaDoc } from '@shelkovo/seo';
+import type { GraphEntity } from '@jdevalk/seo-graph-core';
 
 export interface PageLink {
   readonly name: string;
@@ -7,12 +7,12 @@ export interface PageLink {
 
 export type BreadcrumbLink = PageLink;
 
-export type PageEntity = SchemaDoc & { readonly '@id': string };
+export type PageEntity = GraphEntity & { readonly '@id': string };
 
 export type ListEntry =
   | { readonly name: string; readonly url?: string; readonly entity?: never }
   | {
-      readonly entity: SchemaDoc & { readonly '@type': string };
+      readonly entity: GraphEntity;
       readonly name?: never;
       readonly url?: never;
     };

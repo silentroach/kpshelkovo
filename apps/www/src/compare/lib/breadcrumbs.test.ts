@@ -1,4 +1,3 @@
-import { serializeSchema } from '@shelkovo/seo';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import type { BreadcrumbItem } from '@/lib/breadcrumbs';
@@ -23,39 +22,17 @@ beforeAll(async () => {
 
 const assertPageContract = (breadcrumbs: readonly Required<BreadcrumbItem>[]) => {
   const schema = compareBreadcrumbSchema(breadcrumbs);
-  const [serialized] = serializeSchema(schema);
-
-  if (!serialized) {
-    throw new Error('Breadcrumb schema must be serializable');
-  }
-
-  const parsed = JSON.parse(serialized) as Record<string, unknown>;
-  const items = parsed.itemListElement;
-
-  if (!Array.isArray(items)) {
-    throw new Error('Breadcrumb schema must include itemListElement');
-  }
-
-  expect(serialized).toBe(JSON.stringify(parsed));
-  expect(parsed).toMatchObject({
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList'
-  });
-  expect(items).toHaveLength(breadcrumbs.length);
-
-  items.forEach((item: Record<string, unknown>, index) => {
-    const breadcrumb = breadcrumbs[index];
-
-    if (!breadcrumb) {
-      throw new Error(`Missing visible breadcrumb at position ${index + 1}`);
-    }
-
-    const url = new URL(breadcrumb.href, SITE).toString();
-    expect(item).toMatchObject({
-      name: breadcrumb.label,
-      item: index === breadcrumbs.length - 1 ? { '@id': url } : url,
-      position: index + 1
-    });
+  expect(schema).not.toHaveProperty('@context');
+  expect(schema).toMatchObject({
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map((breadcrumb, index) => {
+      const url = new URL(breadcrumb.href, SITE).toString();
+      return {
+        name: breadcrumb.label,
+        item: index === breadcrumbs.length - 1 ? { '@id': url } : url,
+        position: index + 1
+      };
+    })
   });
 };
 
@@ -107,7 +84,7 @@ describe('compare breadcrumbs', () => {
     ['index', () => compareBreadcrumbs()],
     ['rating', () => comparePageBreadcrumbs(FIXTURE_LABEL, '/fixture-rating/')],
     ['settlement', () => settlementBreadcrumbs(FIXTURE_LABEL, 'fixture-settlement')]
-  ])('keeps visible and serialized breadcrumbs aligned on the %s route', (_, breadcrumbs) => {
+  ])('keeps visible and structured breadcrumbs aligned on the %s route', (_, breadcrumbs) => {
     assertPageContract(breadcrumbs());
   });
 });

@@ -3,7 +3,6 @@
 exports[`reviews schema > connects the collection, item list, and review entities 1`] = `
 [
   {
-    "@context": "https://schema.org",
     "@id": "https://example.com/reviews/",
     "@type": "CollectionPage",
     "about": {
@@ -31,19 +30,6 @@ exports[`reviews schema > connects the collection, item list, and review entitie
     "isAccessibleForFree": true,
     "isPartOf": {
       "@id": "https://example.com/#/schema.org/WebSite",
-      "@type": "WebSite",
-      "alternateName": [
-        "Шелково Онлайн",
-        "КП Шелково",
-        "Шелково Эко Клаб",
-        "Shelkovo Eco Club",
-      ],
-      "inLanguage": "ru-RU",
-      "name": "Шелково Онлайн",
-      "publisher": {
-        "@id": "https://example.com/#/schema.org/Organization/publisher",
-      },
-      "url": "https://example.com/",
     },
     "mainEntity": {
       "@id": "https://example.com/reviews/#items",
@@ -59,16 +45,12 @@ exports[`reviews schema > connects the collection, item list, and review entitie
     ],
     "publisher": {
       "@id": "https://example.com/#/schema.org/Organization/publisher",
-      "@type": "Organization",
-      "name": "Шелково Онлайн",
-      "url": "https://example.com/",
     },
     "publishingPrinciples": "https://example.com/reviews/rules/",
     "significantLink": "https://example.com/reviews/rules/",
     "url": "https://example.com/reviews/",
   },
   {
-    "@context": "https://schema.org",
     "@id": "https://example.com/reviews/#items",
     "@type": "ItemList",
     "itemListElement": [
@@ -90,7 +72,6 @@ exports[`reviews schema > connects the collection, item list, and review entitie
     "url": "https://example.com/reviews/",
   },
   {
-    "@context": "https://schema.org",
     "@id": "https://example.com/reviews/#breadcrumb",
     "@type": "BreadcrumbList",
     "itemListElement": [
@@ -110,13 +91,34 @@ exports[`reviews schema > connects the collection, item list, and review entitie
       },
     ],
   },
+  {
+    "@id": "https://example.com/#/schema.org/WebSite",
+    "@type": "WebSite",
+    "alternateName": [
+      "Шелково Онлайн",
+      "КП Шелково",
+      "Шелково Эко Клаб",
+      "Shelkovo Eco Club",
+    ],
+    "inLanguage": "ru-RU",
+    "name": "Шелково Онлайн",
+    "publisher": {
+      "@id": "https://example.com/#/schema.org/Organization/publisher",
+    },
+    "url": "https://example.com/",
+  },
+  {
+    "@id": "https://example.com/#/schema.org/Organization/publisher",
+    "@type": "Organization",
+    "name": "Шелково Онлайн",
+    "url": "https://example.com/",
+  },
 ]
 `;
 
 exports[`reviews schema > publishes the page and full review without AggregateRating 1`] = `
 [
   {
-    "@context": "https://schema.org",
     "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
     "@type": "ItemPage",
     "about": {
@@ -151,19 +153,6 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
     "isAccessibleForFree": true,
     "isPartOf": {
       "@id": "https://example.com/#/schema.org/WebSite",
-      "@type": "WebSite",
-      "alternateName": [
-        "Шелково Онлайн",
-        "КП Шелково",
-        "Шелково Эко Клаб",
-        "Shelkovo Eco Club",
-      ],
-      "inLanguage": "ru-RU",
-      "name": "Шелково Онлайн",
-      "publisher": {
-        "@id": "https://example.com/#/schema.org/Organization/publisher",
-      },
-      "url": "https://example.com/",
     },
     "mainEntity": [
       {
@@ -185,9 +174,6 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
     ],
     "publisher": {
       "@id": "https://example.com/#/schema.org/Organization/publisher",
-      "@type": "Organization",
-      "name": "Шелково Онлайн",
-      "url": "https://example.com/",
     },
     "relatedLink": "https://example.com/reviews/rules/",
     "text": "Основной текст отзыва. Второй абзац.",
@@ -195,7 +181,6 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
     "wordCount": 5,
   },
   {
-    "@context": "https://schema.org",
     "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/#review-developer",
     "@type": "Review",
     "author": {
@@ -226,9 +211,6 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
     "name": "Год жизни в Шелково. Застройщик",
     "publisher": {
       "@id": "https://example.com/#/schema.org/Organization/publisher",
-      "@type": "Organization",
-      "name": "Шелково Онлайн",
-      "url": "https://example.com/",
     },
     "publishingPrinciples": "https://example.com/reviews/rules/",
     "reviewAspect": "Застройщик",
@@ -243,7 +225,6 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
     "wordCount": 3,
   },
   {
-    "@context": "https://schema.org",
     "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/#review-management",
     "@type": "Review",
     "author": {
@@ -274,9 +255,6 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
     "name": "Год жизни в Шелково. Обслуживание",
     "publisher": {
       "@id": "https://example.com/#/schema.org/Organization/publisher",
-      "@type": "Organization",
-      "name": "Шелково Онлайн",
-      "url": "https://example.com/",
     },
     "publishingPrinciples": "https://example.com/reviews/rules/",
     "reviewAspect": "Обслуживание",
@@ -291,7 +269,6 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
     "wordCount": undefined,
   },
   {
-    "@context": "https://schema.org",
     "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/#breadcrumb",
     "@type": "BreadcrumbList",
     "itemListElement": [
@@ -316,6 +293,28 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
         "position": 3,
       },
     ],
+  },
+  {
+    "@id": "https://example.com/#/schema.org/WebSite",
+    "@type": "WebSite",
+    "alternateName": [
+      "Шелково Онлайн",
+      "КП Шелково",
+      "Шелково Эко Клаб",
+      "Shelkovo Eco Club",
+    ],
+    "inLanguage": "ru-RU",
+    "name": "Шелково Онлайн",
+    "publisher": {
+      "@id": "https://example.com/#/schema.org/Organization/publisher",
+    },
+    "url": "https://example.com/",
+  },
+  {
+    "@id": "https://example.com/#/schema.org/Organization/publisher",
+    "@type": "Organization",
+    "name": "Шелково Онлайн",
+    "url": "https://example.com/",
   },
 ]
 `;

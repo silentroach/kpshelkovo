@@ -6,6 +6,7 @@ import { z } from 'zod';
 
 import { loadStatusData } from '@/lib/status/load';
 import { statusCalendarYearUrl, statusHistoryUrl } from '@/lib/status/routes';
+import { readSchemaGraph } from '@/lib/tests/schema-graph';
 // @ts-expect-error Astro page modules are resolved by Astro/Vitest at test time.
 import StatusServicePage from '@/pages/status/[service]/index.astro';
 // @ts-expect-error Astro page modules are resolved by Astro/Vitest at test time.
@@ -175,9 +176,7 @@ const expectItemListMatchesHistory = (
   const titles = [...document.querySelectorAll('[data-status-history] article h3')].map((heading) =>
     heading.textContent.replace(/\s+/gu, ' ').trim()
   );
-  const schemas = [...document.querySelectorAll('script[type="application/ld+json"]')].map(
-    (script) => JSON.parse(script.textContent) as Record<string, unknown>
-  );
+  const schemas = readSchemaGraph(document);
   const itemList = schemas.find((schema) => schema['@type'] === 'ItemList');
 
   if (!itemList || !Array.isArray(itemList.itemListElement)) {
@@ -442,7 +441,7 @@ describe('/status/incidents/[year]/[month]/[entry]/', () => {
         dateModified: z.string(),
         url: z.url()
       })
-      .parse(JSON.parse(document.querySelector('script[type="application/ld+json"]')!.textContent));
+      .parse(readSchemaGraph(document).find((node) => node['@type'] === 'TechArticle'));
     expect({
       documentTitle: document.title,
       heading: document.querySelector('h1')?.textContent.trim().replaceAll('\u00a0', '·'),
