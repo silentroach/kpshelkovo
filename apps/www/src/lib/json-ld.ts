@@ -1,4 +1,5 @@
 import {
+  assembleGraph,
   buildBreadcrumbList,
   buildWebPage,
   buildWebSite,
@@ -36,12 +37,9 @@ export const siteSchema = () => {
   return { website, publisher, ids };
 };
 
-export const homeSchema = (): readonly SchemaDoc[] => {
+export const homeSchema = () => {
   const { website, publisher } = siteSchema();
-  return [
-    { '@context': CONTEXT, ...website },
-    { '@context': CONTEXT, ...publisher, alternateName: SHELKOVO_SITE_ALTERNATE_NAMES }
-  ];
+  return assembleGraph([website, { ...publisher, alternateName: SHELKOVO_SITE_ALTERNATE_NAMES }]);
 };
 
 export const breadcrumbListSchema = (links: readonly BreadcrumbLink[]) => {
