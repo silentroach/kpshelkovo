@@ -29,9 +29,9 @@ describe('shared JSON-LD schemas', () => {
 
     expect(serializeSchema(schema)).toMatchInlineSnapshot(`
       [
-        "{\"@context\":\"https://schema.org\",\"@type\":\"CollectionPage\",\"name\":\"Раздел\",\"description\":\"Описание раздела.\",\"url\":\"https://example.com/section/\",\"inLanguage\":\"ru-RU\",\"mainEntity\":{\"@id\":\"https://example.com/section/#items\"}}",
-        "{\"@context\":\"https://schema.org\",\"@type\":\"ItemList\",\"@id\":\"https://example.com/section/#items\",\"url\":\"https://example.com/section/\",\"numberOfItems\":2,\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Первый\",\"item\":\"https://example.com/section/first/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Второй\"}]}",
-        "{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Главная\",\"item\":\"https://example.com/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Раздел\",\"item\":\"https://example.com/section/\"}]}",
+        "{"@context":"https://schema.org","@type":"CollectionPage","name":"Раздел","description":"Описание раздела.","url":"https://example.com/section/","inLanguage":"ru-RU","mainEntity":{"@id":"https://example.com/section/#items"}}",
+        "{"@context":"https://schema.org","@type":"ItemList","@id":"https://example.com/section/#items","url":"https://example.com/section/","numberOfItems":2,"itemListElement":[{"@type":"ListItem","position":1,"name":"Первый","item":"https://example.com/section/first/"},{"@type":"ListItem","position":2,"name":"Второй"}]}",
+        "{"@context":"https://schema.org","@type":"BreadcrumbList","@id":"https://example.com/section/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://example.com/"},{"@type":"ListItem","position":2,"name":"Раздел","item":{"@id":"https://example.com/section/"}}]}",
       ]
     `);
   });

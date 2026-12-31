@@ -1,3 +1,4 @@
+import { buildBreadcrumbList, makeIds } from '@jdevalk/seo-graph-core';
 import type { SchemaDoc } from '@shelkovo/seo';
 
 import { absoluteUrl } from '@/lib/site';
@@ -7,16 +8,18 @@ import type { BreadcrumbLink, CollectionPageInput, ListEntry } from './json-ld-t
 const CONTEXT = 'https://schema.org';
 const LANG = 'ru-RU';
 
-export const breadcrumbListSchema = (items: readonly BreadcrumbLink[]): SchemaDoc => ({
-  '@context': CONTEXT,
-  '@type': 'BreadcrumbList',
-  itemListElement: items.map((item, index) => ({
-    '@type': 'ListItem',
-    position: index + 1,
-    name: item.name,
-    item: absoluteUrl(item.url)
-  }))
-});
+export const breadcrumbListSchema = (links: readonly BreadcrumbLink[]): SchemaDoc => {
+  const items = links.map(({ name, url }) => ({ name, url: absoluteUrl(url) }));
+  const page = items.at(-1);
+  if (!page) {
+    throw new Error('Breadcrumbs must include the current page');
+  }
+
+  return {
+    '@context': CONTEXT,
+    ...buildBreadcrumbList({ url: page.url, items }, makeIds({ siteUrl: absoluteUrl('/') }))
+  };
+};
 
 const itemListSchema = (url: string, items: readonly ListEntry[]): SchemaDoc => ({
   '@context': CONTEXT,

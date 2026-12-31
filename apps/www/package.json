@@ -60,6 +60,7 @@
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
     "@astrojs/svelte": "^9.1.7",
+    "@jdevalk/seo-graph-core": "0.7.0",
     "@shelkovo/api-contracts": "workspace:*",
     "@shelkovo/data": "workspace:*",
     "@shelkovo/format": "workspace:*",

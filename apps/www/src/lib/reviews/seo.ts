@@ -1,6 +1,8 @@
 import { extractMarkdownText } from '@shelkovo/markdown';
 import type { SchemaDoc } from '@shelkovo/seo';
 
+import { breadcrumbListSchema } from '@/lib/json-ld';
+import type { BreadcrumbLink } from '@/lib/json-ld-types';
 import type { EntityMentionType } from '@/lib/mentions';
 import { absoluteUrl } from '@/lib/site';
 
@@ -29,11 +31,6 @@ interface ReviewsCollectionPageInput {
   readonly url: string;
   readonly items: readonly Review[];
   readonly breadcrumbs?: readonly BreadcrumbLink[];
-}
-
-interface BreadcrumbLink {
-  readonly name: string;
-  readonly url: string;
 }
 
 interface ReviewPageInput {
@@ -72,18 +69,6 @@ const reviewLocationSchema = (review: Review): SchemaDoc => ({
   '@type': 'Place',
   name: formatReviewArea(review.area),
   containedInPlace: { '@id': placeId() }
-});
-
-const breadcrumbSchema = (url: string, items: readonly BreadcrumbLink[]): SchemaDoc => ({
-  '@context': CONTEXT,
-  '@type': 'BreadcrumbList',
-  '@id': `${url}#breadcrumb`,
-  itemListElement: items.map((item, index) => ({
-    '@type': 'ListItem',
-    position: index + 1,
-    name: item.name,
-    item: absoluteUrl(item.url)
-  }))
 });
 
 const reviewAuthorSchema = (review: Review): SchemaDoc => ({
@@ -178,7 +163,7 @@ export const reviewsCollectionPageSchema = (
   const pageId = `${url}#webpage`;
   const list = input.items.length ? itemListSchema(url, input.items) : undefined;
   const breadcrumb = input.breadcrumbs?.length
-    ? breadcrumbSchema(url, input.breadcrumbs)
+    ? breadcrumbListSchema(input.breadcrumbs)
     : undefined;
   const rulesUrl = absoluteUrl(reviewsRulesUrl());
   const docs: SchemaDoc[] = [
@@ -223,7 +208,7 @@ export const reviewPageSchema = (input: ReviewPageInput): readonly SchemaDoc[] =
   const reviewBody = extractMarkdownText(review.body);
   const mentions = reviewMentionsSchema(review);
   const breadcrumb = input.breadcrumbs?.length
-    ? breadcrumbSchema(url, input.breadcrumbs)
+    ? breadcrumbListSchema(input.breadcrumbs)
     : undefined;
   const docs: SchemaDoc[] = [
     {
