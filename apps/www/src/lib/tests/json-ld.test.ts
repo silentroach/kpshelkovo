@@ -1,9 +1,10 @@
-import { serializeSchema } from '@shelkovo/seo';
+import { serializeSchema, SHELKOVO_SITE_ALTERNATE_NAMES, SHELKOVO_SITE_NAME } from '@shelkovo/seo';
 import { beforeAll, describe, expect, expectTypeOf, it } from 'vitest';
 
 import type { ListEntry } from '@/lib/json-ld-types';
 
 let collectionPageSchema: typeof import('../json-ld').collectionPageSchema;
+let homeSchema: typeof import('../json-ld').homeSchema;
 
 beforeAll(async () => {
   Object.assign(import.meta.env, {
@@ -11,10 +12,22 @@ beforeAll(async () => {
     BASE_URL: '/'
   });
 
-  ({ collectionPageSchema } = await import('../json-ld'));
+  ({ collectionPageSchema, homeSchema } = await import('../json-ld'));
 });
 
 describe('shared JSON-LD schemas', () => {
+  it('links the website to its publisher in one homepage graph', () => {
+    const names = { name: SHELKOVO_SITE_NAME, alternateName: SHELKOVO_SITE_ALTERNATE_NAMES };
+    const publisher = { '@id': 'https://example.com/#organization' };
+    expect(homeSchema()).toMatchObject({
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@type': 'WebSite', ...names, publisher },
+        { '@type': 'Organization', ...names, ...publisher }
+      ]
+    });
+  });
+
   it('builds the ordered collection graph with absolute URLs', () => {
     const schema = collectionPageSchema({
       name: 'Раздел',
