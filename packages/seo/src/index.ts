@@ -16,8 +16,10 @@ export const BRAND_KEYWORDS = [
   'Shelkovo Village'
 ] as const;
 
+export const SHELKOVO_SITE_NAME = 'Шелково Онлайн';
+
 export const SHELKOVO_SITE_ALTERNATE_NAMES = [
-  'Шелково Онлайн',
+  SHELKOVO_SITE_NAME,
   'КП Шелково',
   'Шелково Эко Клаб',
   'Shelkovo Eco Club'

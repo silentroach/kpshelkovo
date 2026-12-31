@@ -5,6 +5,7 @@ import '@/styles/print.css';
 import { ClientRouter } from 'astro:transitions';
 import {
   BRAND_KEYWORDS,
+  SHELKOVO_SITE_NAME,
   collectKeywords,
   imageMimeType,
   serializeSchema,
@@ -44,7 +45,7 @@ interface Props {
 }
 
 const {
-  title = 'Шелково Онлайн',
+  title = SHELKOVO_SITE_NAME,
   description = 'Новости, статус сервисов и справочная информация о поселке Шелково и связанных проектах.',
   keywords,
   robots,
@@ -124,7 +125,7 @@ const hasTelegramEmbed = pageContent?.includes('<div class="telegram-embed"');
     <meta name="description" content={description} />
     {keywordContent && <meta name="keywords" content={keywordContent} />}
     <meta name="generator" content={Astro.generator} />
-    <meta name="application-name" content="Шелково Онлайн" />
+    <meta name="application-name" content={SHELKOVO_SITE_NAME} />
     <meta name="apple-mobile-web-app-title" content="Шелково" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="msapplication-TileColor" content={browserColor.tile} />
@@ -145,7 +146,7 @@ const hasTelegramEmbed = pageContent?.includes('<div class="telegram-embed"');
     <meta property="og:locale" content="ru_RU" />
     <meta property="og:url" content={canonical} />
     <meta property="og:type" content={type} />
-    <meta property="og:site_name" content="Шелково Онлайн" />
+    <meta property="og:site_name" content={SHELKOVO_SITE_NAME} />
     {social && <meta property="og:image" content={social} />}
     {socialAlt && <meta property="og:image:alt" content={socialAlt} />}
     {socialMime && <meta property="og:image:type" content={socialMime} />}

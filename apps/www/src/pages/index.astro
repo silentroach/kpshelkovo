@@ -1,7 +1,6 @@
 ---
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-import { SHELKOVO_SITE_ALTERNATE_NAMES, type SchemaDoc } from '@shelkovo/seo';
 import winterSocialCover from '@/assets/home/home-social-winter.jpg';
 import socialCover from '@/assets/home/home-social.jpg';
 import HomeNewsArticle from '@/components/home/HomeNewsArticle.astro';
@@ -11,12 +10,11 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getHomeHeroMode } from '@/lib/home/hero';
 import { selectHomeNews } from '@/lib/home/news';
 import { homePanoramas } from '@/lib/home/panoramas';
+import { homeSchema } from '@/lib/json-ld';
 import { loadNewsArticles } from '@/lib/news/load';
-import { canon } from '@/lib/site';
 import { isWinterSeason } from '@/lib/site-season';
 import { loadStatusIncidents } from '@/lib/status/load';
 
-const title = 'Шелково Онлайн';
 const description =
   'Главный сайт поселка Шелково: новости, статус сервисов, сравнение тарифов и справочная информация по связанным проектам.';
 const keywords = [
@@ -28,30 +26,6 @@ const keywords = [
   'новости Шелково',
   'статус КП Шелково',
 ];
-const siteUrl = canon('/');
-const organizationId = `${siteUrl}#organization`;
-const schema = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    '@id': `${siteUrl}#website`,
-    name: title,
-    alternateName: SHELKOVO_SITE_ALTERNATE_NAMES,
-    url: siteUrl,
-    inLanguage: 'ru-RU',
-    publisher: {
-      '@id': organizationId,
-    },
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    '@id': organizationId,
-    name: title,
-    alternateName: SHELKOVO_SITE_ALTERNATE_NAMES,
-    url: siteUrl,
-  },
-] satisfies readonly SchemaDoc[];
 
 const [news, incidents] = await Promise.all([
   loadNewsArticles(),
@@ -100,10 +74,9 @@ const heroImage = heroMode === 'day' ? dayHeroImage : nightHeroImage;
 ---
 
 <BaseLayout
-  title={title}
   description={description}
   keywords={keywords}
-  schema={schema}
+  schema={homeSchema()}
   image={images.cover.src}
   imageAlt={images.coverAlt}
   imageWidth={images.cover.width}

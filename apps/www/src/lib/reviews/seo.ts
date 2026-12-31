@@ -1,7 +1,7 @@
 import { extractMarkdownText } from '@shelkovo/markdown';
 import type { SchemaDoc } from '@shelkovo/seo';
 
-import { breadcrumbListSchema } from '@/lib/json-ld';
+import { breadcrumbListSchema, siteSchema } from '@/lib/json-ld';
 import type { BreadcrumbLink } from '@/lib/json-ld-types';
 import type { EntityMentionType } from '@/lib/mentions';
 import { absoluteUrl } from '@/lib/site';
@@ -23,7 +23,6 @@ import {
 
 const CONTEXT = 'https://schema.org';
 const LANG = 'ru-RU';
-const SITE_NAME = 'Шелково Онлайн';
 
 interface ReviewsCollectionPageInput {
   readonly name: string;
@@ -38,21 +37,6 @@ interface ReviewPageInput {
   readonly description: string;
   readonly breadcrumbs?: readonly BreadcrumbLink[];
 }
-
-const organizationSchema = (): SchemaDoc => ({
-  '@type': 'Organization',
-  '@id': `${absoluteUrl('/')}#organization`,
-  name: SITE_NAME,
-  url: absoluteUrl('/')
-});
-
-const websiteSchema = (): SchemaDoc => ({
-  '@type': 'WebSite',
-  '@id': `${absoluteUrl('/')}#website`,
-  name: SITE_NAME,
-  url: absoluteUrl('/'),
-  inLanguage: LANG
-});
 
 const placeId = (): string => `${absoluteUrl('/815/compare/settlements/shelkovo/')}#place`;
 
@@ -95,7 +79,7 @@ const reviewedOrganizationSchema = (type: ReviewOrganizationAspectType): SchemaD
   name: REVIEW_ASPECT_ORGANIZATIONS[type].name
 });
 
-const reviewEntitySchemas = (review: Review): readonly SchemaDoc[] => {
+const reviewEntitySchemas = (review: Review, publisher: SchemaDoc): readonly SchemaDoc[] => {
   const url = absoluteUrl(review.url);
   return sortReviewAspects(review.aspects).flatMap((aspect) => {
     if (aspect.type === 'place' || !aspect.rating) {
@@ -111,7 +95,7 @@ const reviewEntitySchemas = (review: Review): readonly SchemaDoc[] => {
         identifier: `${review.id}-${aspect.type}`,
         name: `${formatReviewTitle(review)}. ${formatReviewAspectLabel(aspect.type)}`,
         author: reviewAuthorSchema(review),
-        publisher: organizationSchema(),
+        publisher,
         datePublished: review.publishedIso,
         url,
         mainEntityOfPage: { '@id': `${url}#webpage` },
@@ -160,6 +144,7 @@ export const reviewsCollectionPageSchema = (
   input: ReviewsCollectionPageInput
 ): readonly SchemaDoc[] => {
   const url = absoluteUrl(input.url);
+  const { website, publisher } = siteSchema();
   const pageId = `${url}#webpage`;
   const list = input.items.length ? itemListSchema(url, input.items) : undefined;
   const breadcrumb = input.breadcrumbs?.length
@@ -176,8 +161,8 @@ export const reviewsCollectionPageSchema = (
       url,
       inLanguage: LANG,
       isAccessibleForFree: true,
-      isPartOf: websiteSchema(),
-      publisher: organizationSchema(),
+      isPartOf: website,
+      publisher,
       about: shelkovoPlaceSchema(),
       publishingPrinciples: rulesUrl,
       significantLink: url !== rulesUrl ? rulesUrl : undefined,
@@ -204,7 +189,8 @@ export const reviewPageSchema = (input: ReviewPageInput): readonly SchemaDoc[] =
   const { review } = input;
   const url = absoluteUrl(review.url);
   const pageId = `${url}#webpage`;
-  const reviewEntities = reviewEntitySchemas(review);
+  const { website, publisher } = siteSchema();
+  const reviewEntities = reviewEntitySchemas(review, publisher);
   const reviewBody = extractMarkdownText(review.body);
   const mentions = reviewMentionsSchema(review);
   const breadcrumb = input.breadcrumbs?.length
@@ -223,8 +209,8 @@ export const reviewPageSchema = (input: ReviewPageInput): readonly SchemaDoc[] =
       author: reviewAuthorSchema(review),
       inLanguage: LANG,
       isAccessibleForFree: true,
-      isPartOf: websiteSchema(),
-      publisher: organizationSchema(),
+      isPartOf: website,
+      publisher,
       about: shelkovoPlaceSchema(),
       contentLocation: reviewLocationSchema(review),
       text: reviewBody,

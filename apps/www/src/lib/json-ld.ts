@@ -1,5 +1,5 @@
-import { buildBreadcrumbList, makeIds } from '@jdevalk/seo-graph-core';
-import type { SchemaDoc } from '@shelkovo/seo';
+import { buildBreadcrumbList, buildWebSite, makeIds } from '@jdevalk/seo-graph-core';
+import { SHELKOVO_SITE_ALTERNATE_NAMES, SHELKOVO_SITE_NAME, type SchemaDoc } from '@shelkovo/seo';
 
 import { absoluteUrl } from '@/lib/site';
 
@@ -7,6 +7,36 @@ import type { BreadcrumbLink, CollectionPageInput, ListEntry } from './json-ld-t
 
 const CONTEXT = 'https://schema.org';
 const LANG = 'ru-RU';
+
+export const siteSchema = () => {
+  const url = absoluteUrl('/');
+  const publisher = {
+    '@type': 'Organization',
+    '@id': `${url}#organization`,
+    name: SHELKOVO_SITE_NAME,
+    url
+  };
+  const website = buildWebSite(
+    {
+      '@id': `${url}#website`,
+      name: SHELKOVO_SITE_NAME,
+      alternateName: SHELKOVO_SITE_ALTERNATE_NAMES,
+      url,
+      inLanguage: LANG,
+      publisher: { '@id': publisher['@id'] }
+    },
+    makeIds({ siteUrl: url })
+  );
+  return { website, publisher };
+};
+
+export const homeSchema = (): readonly SchemaDoc[] => {
+  const { website, publisher } = siteSchema();
+  return [
+    { '@context': CONTEXT, ...website },
+    { '@context': CONTEXT, ...publisher, alternateName: SHELKOVO_SITE_ALTERNATE_NAMES }
+  ];
+};
 
 export const breadcrumbListSchema = (links: readonly BreadcrumbLink[]): SchemaDoc => {
   const items = links.map(({ name, url }) => ({ name, url: absoluteUrl(url) }));
