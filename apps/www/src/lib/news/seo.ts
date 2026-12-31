@@ -1,11 +1,13 @@
+import { buildImageObject } from '@jdevalk/seo-graph-core';
+import { extractMarkdownText } from '@shelkovo/markdown';
 import type { SchemaDoc } from '@shelkovo/seo';
 
 import { buildEventJsonLd } from '@/lib/events/seo';
-import { breadcrumbListSchema } from '@/lib/json-ld';
+import { breadcrumbListSchema, ids } from '@/lib/json-ld';
 import type { PageInput } from '@/lib/json-ld-types';
 
 import { absoluteUrl } from '../site';
-import type { NewsEvent } from './types';
+import type { NewsEvent, NewsPhoto } from './types';
 
 const CONTEXT = 'https://schema.org';
 const LANG = 'ru-RU';
@@ -16,32 +18,30 @@ interface ArticleInput extends PageInput {
   readonly type: 'NewsArticle' | 'TechArticle';
   readonly datePublished?: string;
   readonly dateModified?: string;
-  readonly image?: string | readonly string[];
   readonly author?: AuthorInput;
 }
 
 export interface NewsArticleInput extends Omit<ArticleInput, 'type'> {
+  readonly photos?: readonly NewsPhoto[];
   readonly events?: readonly NewsEvent[];
 }
 
 export interface TechArticleInput extends Omit<ArticleInput, 'type'> {}
 
-const imageValue = (
-  image: string | readonly string[] | undefined
-): string | readonly string[] | undefined => {
-  if (!image) {
-    return undefined;
+const galleryImages = (photos: readonly NewsPhoto[]) => {
+  const images = new Map<string, SchemaDoc>();
+  for (const { url, width, height, caption: markdown } of photos) {
+    if (images.has(url)) {
+      continue;
+    }
+    const caption = markdown ? extractMarkdownText(markdown) : undefined;
+    images.set(url, buildImageObject({ id: url, url, width, height, caption }, ids));
   }
-  if (typeof image !== 'string') {
-    return image.map((item) => absoluteUrl(item));
-  }
-
-  return absoluteUrl(image);
+  return [...images.values()];
 };
 
-const articleSchema = (input: ArticleInput): readonly SchemaDoc[] => {
+const articleSchema = (input: ArticleInput, image?: readonly SchemaDoc[]): readonly SchemaDoc[] => {
   const url = absoluteUrl(input.url);
-  const image = imageValue(input.image);
   const docs: SchemaDoc[] = [
     {
       '@context': CONTEXT,
@@ -69,7 +69,8 @@ const articleSchema = (input: ArticleInput): readonly SchemaDoc[] => {
 export const newsArticleSchema = (input: NewsArticleInput): readonly SchemaDoc[] => {
   const events = (input.events ?? []).map((event) => buildEventJsonLd(event, absoluteUrl('/')));
 
-  return [...articleSchema({ ...input, type: 'NewsArticle' }), ...events];
+  const image = input.photos?.length ? galleryImages(input.photos) : undefined;
+  return [...articleSchema({ ...input, type: 'NewsArticle' }, image), ...events];
 };
 
 export const techArticleSchema = (input: TechArticleInput): readonly SchemaDoc[] =>

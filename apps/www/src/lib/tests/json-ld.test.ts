@@ -16,14 +16,18 @@ beforeAll(async () => {
 });
 
 describe('shared JSON-LD schemas', () => {
-  it('links the website to its publisher in one homepage graph', () => {
+  it('links the website, publisher and navigation in one homepage graph', () => {
     const names = { name: SHELKOVO_SITE_NAME, alternateName: SHELKOVO_SITE_ALTERNATE_NAMES };
     const publisher = { '@id': 'https://example.com/#/schema.org/Organization/publisher' };
     expect(homeSchema()).toMatchObject({
       '@context': 'https://schema.org',
       '@graph': [
         { '@type': 'WebSite', ...names, publisher },
-        { '@type': 'Organization', ...names, ...publisher }
+        { '@type': 'Organization', ...names, ...publisher },
+        {
+          '@type': 'SiteNavigationElement',
+          isPartOf: { '@id': 'https://example.com/#/schema.org/WebSite' }
+        }
       ]
     });
   });

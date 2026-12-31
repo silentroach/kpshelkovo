@@ -2,6 +2,7 @@
 import AccountTrigger from '@/components/account/AccountTrigger.astro';
 import SearchTrigger from '@/components/search/SearchTrigger.astro';
 import { accountEnabled } from '@/config/account';
+import { siteNavigation, siteNavigationLabel } from '@/lib/site-navigation';
 import type { StatusServiceState } from '@/lib/status/schema';
 
 type SiteNavVariant = 'header' | 'mobile';
@@ -17,12 +18,11 @@ const {
   variant = 'header',
   statusState,
   statusAriaLabel,
-  ariaLabel = 'Главное меню',
+  ariaLabel = siteNavigationLabel,
 } = Astro.props;
 
 const isMobile = variant === 'mobile';
-const tariffMenuId = 'site-header-tariff-menu';
-const directoryMenuId = 'site-header-directory-menu';
+const linkClass = isMobile ? 'site-nav-mobile-link' : 'site-nav-link';
 const pathname = Astro.url.pathname;
 const currentPathname =
   pathname === '/' ? pathname : `${pathname.replace(/\/+$/, '')}/`;
@@ -31,296 +31,104 @@ const getCurrent = (href: string): 'page' | 'location' | undefined => {
     return 'page';
   }
 
+  if (href === '/news/' && currentPathname.startsWith('/stories/')) {
+    return 'location';
+  }
   return currentPathname.startsWith(href) ? 'location' : undefined;
 };
-const newsCurrent = currentPathname.startsWith('/stories/')
-  ? 'location'
-  : getCurrent('/news/');
-// Temporarily hidden until the events section is ready for the main menu.
-// const eventsCurrent = getCurrent('/events/');
-const placesCurrent = getCurrent('/map/');
-const buyCurrent = getCurrent('/buy/');
-const tldrCurrent = getCurrent('/815/tldr/');
-const compareCurrent = getCurrent('/815/compare/');
-const regulationCurrent = getCurrent('/815/regulation/');
-const kbCurrent = getCurrent('/kb/');
-const sarafanCurrent = getCurrent('/sarafan/');
-const inventoryCurrent = getCurrent('/ukogo/');
-const reviewsCurrent = getCurrent('/reviews/');
-const statusCurrent = getCurrent('/status/');
-const isTariffCurrent = Boolean(
-  tldrCurrent || compareCurrent || regulationCurrent,
-);
-const isDirectoryCurrent = Boolean(
-  placesCurrent ||
-  buyCurrent ||
-  kbCurrent ||
-  sarafanCurrent ||
-  inventoryCurrent,
-);
 ---
 
-{isMobile ? (
-  <nav aria-label={ariaLabel} class="site-nav site-nav-mobile">
-    <a href="/news/" aria-current={newsCurrent} class="site-nav-mobile-link">
-      Новости
-    </a>
-    {/* <a
-        href="/events/"
-        aria-current={eventsCurrent}
-        class="site-nav-mobile-link"
-      >
-        События
-      </a> */}
-    <div
-      class="site-nav-mobile-group"
-      data-current-section={isTariffCurrent ? '' : undefined}
-    >
-      <p class="site-nav-mobile-label">
-        Тариф 815
-        {isTariffCurrent && (
-          <span class="ui-visually-hidden">, текущий раздел</span>
-        )}
-      </p>
+<nav aria-label={ariaLabel} class={`site-nav site-nav-${variant}`}>
+  {siteNavigation.map((item) => {
+    if (item.kind === 'link') {
+      return (
+        <a
+          href={item.href}
+          aria-current={getCurrent(item.href)}
+          class={linkClass}
+        >
+          {item.name}
+        </a>
+      );
+    }
+    if (item.kind === 'status') {
+      return (
+        <a
+          href={item.href}
+          aria-current={getCurrent(item.href)}
+          aria-label={statusAriaLabel}
+          class:list={[
+            linkClass,
+            isMobile ? 'site-nav-mobile-status-link' : 'site-nav-status-link',
+          ]}
+          data-home-status-link
+          data-home-status-state={statusState}
+        >
+          <span>{item.name}</span>
+          <span
+            aria-hidden="true"
+            data-home-status-dot
+            class="site-nav-status-dot"
+          />
+        </a>
+      );
+    }
+    const current = item.links.some(({ href }) => getCurrent(href));
+    const links = item.links.map(({ href, name }) => (
       <a
-        href="/815/tldr/"
-        aria-current={tldrCurrent}
-        class="site-nav-mobile-link site-nav-mobile-nested"
+        href={href}
+        aria-current={getCurrent(href)}
+        class={
+          isMobile
+            ? 'site-nav-mobile-link site-nav-mobile-nested'
+            : 'site-nav-submenu-link'
+        }
       >
-        Вкратце
+        {name}
       </a>
-      <a
-        href="/815/compare/"
-        aria-current={compareCurrent}
-        class="site-nav-mobile-link site-nav-mobile-nested"
-      >
-        Сравнение тарифов
-      </a>
-      <a
-        href="/815/regulation/"
-        aria-current={regulationCurrent}
-        class="site-nav-mobile-link site-nav-mobile-nested"
-      >
-        Регламент
-      </a>
-    </div>
-
-    <div
-      class="site-nav-mobile-group"
-      data-current-section={isDirectoryCurrent ? '' : undefined}
-    >
-      <p class="site-nav-mobile-label">
-        Справочник
-        {isDirectoryCurrent && (
-          <span class="ui-visually-hidden">, текущий раздел</span>
-        )}
-      </p>
-      <a
-        href="/map/"
-        aria-current={placesCurrent}
-        class="site-nav-mobile-link site-nav-mobile-nested"
-      >
-        Карта
-      </a>
-      <a
-        href="/buy/"
-        aria-current={buyCurrent}
-        class="site-nav-mobile-link site-nav-mobile-nested"
-      >
-        Участки в продаже
-      </a>
-      <a
-        href="/kb/"
-        aria-current={kbCurrent}
-        class="site-nav-mobile-link site-nav-mobile-nested"
-      >
-        База знаний
-      </a>
-      <a
-        href="/sarafan/"
-        aria-current={sarafanCurrent}
-        class="site-nav-mobile-link site-nav-mobile-nested"
-      >
-        Сарафан
-      </a>
-      <a
-        href="/ukogo/"
-        aria-current={inventoryCurrent}
-        class="site-nav-mobile-link site-nav-mobile-nested"
-      >
-        У кого есть
-      </a>
-    </div>
-    <a
-      href="/reviews/"
-      aria-current={reviewsCurrent}
-      class="site-nav-mobile-link"
-    >
-      Отзывы
-    </a>
-    <a
-      href="/status/"
-      aria-current={statusCurrent}
-      aria-label={statusAriaLabel}
-      class="site-nav-mobile-link site-nav-mobile-status-link"
-      data-home-status-link
-      data-home-status-state={statusState}
-    >
-      <span>Статус</span>
-      <span
-        aria-hidden="true"
-        data-home-status-dot
-        class="site-nav-status-dot"
-      />
-    </a>
-  </nav>
-) : (
-  <nav aria-label={ariaLabel} class="site-nav site-nav-header">
-    <a href="/news/" aria-current={newsCurrent} class="site-nav-link">
-      Новости
-    </a>
-    {/* <a href="/events/" aria-current={eventsCurrent} class="site-nav-link">
-        События
-      </a> */}
-    <div
-      class="site-nav-dropdown"
-      data-site-nav-dropdown
-      data-current-section={isTariffCurrent ? '' : undefined}
-    >
-      <button
-        type="button"
-        aria-haspopup="true"
-        aria-expanded="false"
-        aria-controls={tariffMenuId}
-        data-site-nav-dropdown-button
-        class="site-nav-link site-nav-dropdown-button"
-      >
-        <span>Тариф 815</span>
-        {isTariffCurrent && (
-          <span class="ui-visually-hidden">, текущий раздел</span>
-        )}
-        <span
-          aria-hidden="true"
-          data-site-nav-dropdown-icon
-          class="site-nav-dropdown-icon"
-        />
-      </button>
+    ));
+    return isMobile ? (
       <div
-        id={tariffMenuId}
-        data-site-nav-dropdown-menu
-        class="site-nav-submenu"
+        class="site-nav-mobile-group"
+        data-current-section={current ? '' : undefined}
       >
-        <div class="site-nav-glass-panel">
-          <a
-            href="/815/tldr/"
-            aria-current={tldrCurrent}
-            class="site-nav-submenu-link"
-          >
-            Вкратце
-          </a>
-          <a
-            href="/815/compare/"
-            aria-current={compareCurrent}
-            class="site-nav-submenu-link"
-          >
-            Сравнение тарифов
-          </a>
-          <a
-            href="/815/regulation/"
-            aria-current={regulationCurrent}
-            class="site-nav-submenu-link"
-          >
-            Регламент
-          </a>
+        <p class="site-nav-mobile-label">
+          {item.name}
+          {current && <span class="ui-visually-hidden">, текущий раздел</span>}
+        </p>
+        {links}
+      </div>
+    ) : (
+      <div
+        class="site-nav-dropdown"
+        data-site-nav-dropdown
+        data-current-section={current ? '' : undefined}
+      >
+        <button
+          type="button"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls={item.id}
+          data-site-nav-dropdown-button
+          class="site-nav-link site-nav-dropdown-button"
+        >
+          <span>{item.name}</span>
+          {current && <span class="ui-visually-hidden">, текущий раздел</span>}
+          <span
+            aria-hidden="true"
+            data-site-nav-dropdown-icon
+            class="site-nav-dropdown-icon"
+          />
+        </button>
+        <div id={item.id} data-site-nav-dropdown-menu class="site-nav-submenu">
+          <div class="site-nav-glass-panel">{links}</div>
         </div>
       </div>
-    </div>
-
-    <div
-      class="site-nav-dropdown"
-      data-site-nav-dropdown
-      data-current-section={isDirectoryCurrent ? '' : undefined}
-    >
-      <button
-        type="button"
-        aria-haspopup="true"
-        aria-expanded="false"
-        aria-controls={directoryMenuId}
-        data-site-nav-dropdown-button
-        class="site-nav-link site-nav-dropdown-button"
-      >
-        <span>Справочник</span>
-        {isDirectoryCurrent && (
-          <span class="ui-visually-hidden">, текущий раздел</span>
-        )}
-        <span
-          aria-hidden="true"
-          data-site-nav-dropdown-icon
-          class="site-nav-dropdown-icon"
-        />
-      </button>
-      <div
-        id={directoryMenuId}
-        data-site-nav-dropdown-menu
-        class="site-nav-submenu"
-      >
-        <div class="site-nav-glass-panel">
-          <a
-            href="/map/"
-            aria-current={placesCurrent}
-            class="site-nav-submenu-link"
-          >
-            Карта
-          </a>
-          <a
-            href="/buy/"
-            aria-current={buyCurrent}
-            class="site-nav-submenu-link"
-          >
-            Участки в продаже
-          </a>
-          <a href="/kb/" aria-current={kbCurrent} class="site-nav-submenu-link">
-            База знаний
-          </a>
-          <a
-            href="/sarafan/"
-            aria-current={sarafanCurrent}
-            class="site-nav-submenu-link"
-          >
-            Сарафан
-          </a>
-          <a
-            href="/ukogo/"
-            aria-current={inventoryCurrent}
-            class="site-nav-submenu-link"
-          >
-            У кого есть
-          </a>
-        </div>
-      </div>
-    </div>
-    <a href="/reviews/" aria-current={reviewsCurrent} class="site-nav-link">
-      Отзывы
-    </a>
-    <a
-      href="/status/"
-      aria-current={statusCurrent}
-      aria-label={statusAriaLabel}
-      class="site-nav-link site-nav-status-link"
-      data-home-status-link
-      data-home-status-state={statusState}
-    >
-      <span>Статус</span>
-      <span
-        aria-hidden="true"
-        data-home-status-dot
-        class="site-nav-status-dot"
-      />
-    </a>
-    <SearchTrigger variant="header" />
-    {accountEnabled && <AccountTrigger />}
-  </nav>
-)}
+    );
+  })}
+  {!isMobile && <SearchTrigger variant="header" />}
+  {!isMobile && accountEnabled && <AccountTrigger />}
+</nav>
 
 <style>
   .site-nav-header {

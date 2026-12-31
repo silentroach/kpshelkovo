@@ -94,7 +94,6 @@ const author =
         name: article.author.name,
         url: article.author.url,
       };
-const images = [...new Set(article.photos.map((photo) => photo.url))];
 const schema = newsArticleSchema({
   name: article.title,
   description,
@@ -106,7 +105,7 @@ const schema = newsArticleSchema({
     { name: article.title, url: articleUrl(article) },
   ]),
   datePublished: article.publishedIso,
-  image: images.length > 0 ? images : undefined,
+  photos: article.photos,
   author,
   events: hasEvents ? article.events : undefined,
 });

@@ -1,6 +1,7 @@
 import {
   assembleGraph,
   buildBreadcrumbList,
+  buildSiteNavigationElement,
   buildWebPage,
   buildWebSite,
   makeIds,
@@ -9,6 +10,7 @@ import {
 import { SHELKOVO_SITE_ALTERNATE_NAMES, SHELKOVO_SITE_NAME, type SchemaDoc } from '@shelkovo/seo';
 
 import { absoluteUrl } from '@/lib/site';
+import { siteNavigation, siteNavigationLabel } from '@/lib/site-navigation';
 
 import type {
   BreadcrumbLink,
@@ -45,7 +47,24 @@ export const siteSchema = () => {
 
 export const homeSchema = () => {
   const { website, publisher } = siteSchema();
-  return assembleGraph([website, { ...publisher, alternateName: SHELKOVO_SITE_ALTERNATE_NAMES }]);
+  const navigation = buildSiteNavigationElement(
+    {
+      name: siteNavigationLabel,
+      isPartOf: { '@id': ids.website },
+      items: siteNavigation.flatMap((item) =>
+        (item.kind === 'group' ? item.links : [item]).map(({ name, href }) => ({
+          name,
+          url: absoluteUrl(href)
+        }))
+      )
+    },
+    ids
+  );
+  return assembleGraph([
+    website,
+    { ...publisher, alternateName: SHELKOVO_SITE_ALTERNATE_NAMES },
+    navigation
+  ]);
 };
 
 export const breadcrumbListSchema = (links: readonly BreadcrumbLink[]) => {
