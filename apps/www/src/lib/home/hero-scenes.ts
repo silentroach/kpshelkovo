@@ -1,8 +1,27 @@
+export const isNewYear = (now: Date): boolean => {
+  const date = now.toLocaleDateString('en-GB', {
+    timeZone: 'Europe/Moscow',
+    day: '2-digit',
+    month: '2-digit'
+  });
+  return date === '31/12' || date === '01/01';
+};
+
 export const pickHeroScene = (
   weights: readonly number[],
   staticChance: number,
-  roll: number
+  roll: number,
+  newYearFireworkIndex = -1
 ): number => {
+  if (newYearFireworkIndex >= 0) {
+    if (roll < 0.5) {
+      return newYearFireworkIndex;
+    }
+    // Удваиваем долю снимка в оставшейся половине, чтобы сохранить общие 30%.
+    const remaining = weights.map((weight, i) => (i === newYearFireworkIndex ? 0 : weight));
+    return pickHeroScene(remaining, staticChance * 2, roll * 2 - 1);
+  }
+
   if (roll < staticChance) {
     return -1;
   }
@@ -87,7 +106,15 @@ const hydrate = async (): Promise<void> => {
     ...host.querySelectorAll<HTMLTemplateElement>('template[data-home-hero-scene]')
   ];
   const weights = templates.map((template) => Number(template.dataset.weight));
-  const index = pickHeroScene(weights, Number(host.dataset.homeHeroScenes), Math.random());
+  const fireworkIndex = isNewYear(new Date())
+    ? templates.findIndex((template) => template.dataset.homeHeroScene === 'firework')
+    : -1;
+  const index = pickHeroScene(
+    weights,
+    Number(host.dataset.homeHeroScenes),
+    Math.random(),
+    fireworkIndex
+  );
   const template = templates[index];
   if (!template) {
     return;
