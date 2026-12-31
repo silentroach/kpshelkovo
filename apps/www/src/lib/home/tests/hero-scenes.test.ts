@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { installHomeHeroScenes, pickHeroScene } from '../hero-scenes';
+import { installHomeHeroScenes, isNewYear, pickHeroScene } from '../hero-scenes';
 
 it('handles later Astro page loads once after repeated installation', () => {
   const document = Object.assign(new EventTarget(), { querySelector: vi.fn() });
@@ -19,6 +19,15 @@ it('handles later Astro page loads once after repeated installation', () => {
 });
 
 describe('home hero scene choice', () => {
+  it.each([
+    ['2026-12-30T20:59:59Z', false],
+    ['2026-12-30T21:00:00Z', true],
+    ['2027-01-01T20:59:59Z', true],
+    ['2027-01-01T21:00:00Z', false]
+  ])('uses the Moscow New Year window at %s', (instant, expected) => {
+    expect(isNewYear(new Date(instant))).toBe(expected);
+  });
+
   it.each([
     [0, -1],
     [0.699999, -1],

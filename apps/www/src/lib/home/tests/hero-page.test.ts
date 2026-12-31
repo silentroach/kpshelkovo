@@ -131,16 +131,19 @@ describe('home hero markup', () => {
 
   it('selects the seasonal scenes in half-percent intervals and reserves the last percent for the UFO', async () => {
     const container = await createAstroContainer();
-    const distribution = async (panorama: ImageMetadata) => {
+    const distribution = async (panorama: ImageMetadata, newYear = false) => {
       const html = await container.renderToString(HomeHeroScenes, {
         props: { panorama }
       });
       const staticChance = Number(html.match(/data-home-hero-scenes="([^"]+)"/u)?.[1]);
       const scenes = [...html.matchAll(/data-home-hero-scene="([^"]+)" data-weight="([^"]+)"/gu)];
       const weights = scenes.map((scene) => Number(scene[2]));
+      const firework = newYear ? scenes.findIndex((scene) => scene[1] === 'firework') : -1;
       const pick = (roll: number) =>
-        scenes[pickHeroScene(weights, staticChance, roll)]?.[1] ?? 'static';
-      expect(pick(0.99)).toBe('ufo');
+        scenes[pickHeroScene(weights, staticChance, roll, firework)]?.[1] ?? 'static';
+      if (!newYear) {
+        expect(pick(0.99)).toBe('ufo');
+      }
       const percentages: Record<string, number> = {};
       for (let i = 0; i < 200; i++) {
         const scene = pick((i + 0.5) / 200);
@@ -149,6 +152,7 @@ describe('home hero markup', () => {
       return percentages;
     };
 
+    expect(await distribution(winterNight, true)).toMatchObject({ firework: 50, static: 30 });
     expect(await distribution(winterNight)).toMatchInlineSnapshot(`
       {
         "aurora": 5,
