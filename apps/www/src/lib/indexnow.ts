@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { submitToIndexNow, validateIndexNowKey } from '@jdevalk/seo-graph-core';
+import { getIndexNowKeyFileContent, submitToIndexNow } from '@jdevalk/seo-graph-core';
 import { z } from 'zod';
 
 const INDEXNOW_ENDPOINT = 'https://api.indexnow.org/indexnow';
@@ -12,14 +12,11 @@ const INDEXNOW_URL_MANIFEST_SCHEMA = z.array(z.string().url()).min(1);
 // This deploy sends local files to the remote host; rsync marks them with "<".
 const RSYNC_NEW_FILE_CHANGE = '<f+++++++++';
 
-const assertSiteKey = (key: string): void => {
-  if (!validateIndexNowKey(key)) {
-    throw new Error('INDEXNOW_KEY must contain 8-128 ASCII letters, numbers, or dashes');
-  }
-
+const siteKeyFileContent = (key: string): string => {
   if (INDEXNOW_RESERVED_KEYS.has(key)) {
     throw new Error('INDEXNOW_KEY must not match a generated root text route');
   }
+  return getIndexNowKeyFileContent(key);
 };
 
 const canonicalSiteUrl = (value: string): string => {
@@ -81,8 +78,8 @@ const newIndexableUrls = async (
 };
 
 export const writeIndexNowKeyFile = async (siteRoot: string, key: string): Promise<void> => {
-  assertSiteKey(key);
-  await writeFile(join(siteRoot, `${key}.txt`), key, {
+  const content = siteKeyFileContent(key);
+  await writeFile(join(siteRoot, `${key}.txt`), content, {
     encoding: 'utf8',
     flag: 'wx'
   });
@@ -94,13 +91,13 @@ export const submitNewIndexNowPages = async (
   key: string,
   request: typeof fetch = fetch
 ) => {
-  assertSiteKey(key);
+  const expectedContent = siteKeyFileContent(key);
   const urls = await newIndexableUrls(urlManifestPath, changesPath);
   const keyLocation = new URL(`/${key}.txt`, INDEXNOW_SITE).href;
   const send: typeof fetch = (url, init) =>
     request(url, { ...init, redirect: 'error', signal: AbortSignal.timeout(INDEXNOW_TIMEOUT_MS) });
   const response = await send(keyLocation, { cache: 'no-store' });
-  if (!response.ok || (await response.text()) !== key) {
+  if (!response.ok || (await response.text()) !== expectedContent) {
     throw new Error('deployed IndexNow key file could not be verified');
   }
 

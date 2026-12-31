@@ -103,7 +103,37 @@ describe('reviews schema', () => {
       ]
     });
 
+    const [collection, list] = schema;
+    const [page, ...ratings] = reviewPageSchema({ review, description: review.title });
+    expect(page?.['@id']).toBe(review.canonical);
+    expect(collection?.hasPart).toEqual([{ '@id': review.canonical }]);
+    expect(list?.itemListElement).toMatchObject([{ item: { '@id': review.canonical } }]);
+    for (const rating of ratings) {
+      expect(rating).toMatchObject({
+        mainEntityOfPage: { '@id': review.canonical },
+        isPartOf: { '@id': collection?.['@id'] }
+      });
+    }
     expect(schema).toMatchSnapshot();
+  });
+
+  it('links an empty collection to the site and its current breadcrumb', () => {
+    const url = '/reviews/rules/';
+    const canonical = 'https://example.com/reviews/rules/';
+    const [page, crumbs] = reviewsCollectionPageSchema({
+      name: 'Правила',
+      description: 'Правила публикации',
+      url,
+      items: [],
+      breadcrumbs: [{ name: 'Правила', url }]
+    });
+    expect(page).toMatchObject({
+      '@id': canonical,
+      isPartOf: { '@id': 'https://example.com/#website' },
+      potentialAction: [{ '@type': 'ReadAction', target: [canonical] }]
+    });
+    expect(crumbs?.itemListElement).toMatchObject([{ item: { '@id': canonical } }]);
+    expect(page?.mainEntity).toBeUndefined();
   });
 
   it('publishes the page and full review without AggregateRating', () => {

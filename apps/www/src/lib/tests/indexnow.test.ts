@@ -41,7 +41,7 @@ describe('writeIndexNowKeyFile', () => {
     await expect(
       writeIndexNowKeyFile(siteRoot, '../../not-a-key')
     ).rejects.toThrowErrorMatchingInlineSnapshot(
-      `[Error: INDEXNOW_KEY must contain 8-128 ASCII letters, numbers, or dashes]`
+      `[Error: IndexNow key must be 8–128 characters from [A-Za-z0-9-].]`
     );
   });
 

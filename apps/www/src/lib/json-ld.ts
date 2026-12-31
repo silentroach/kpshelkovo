@@ -10,6 +10,7 @@ const LANG = 'ru-RU';
 
 export const siteSchema = () => {
   const url = absoluteUrl('/');
+  const ids = makeIds({ siteUrl: url });
   const publisher = {
     '@type': 'Organization',
     '@id': `${url}#organization`,
@@ -18,16 +19,15 @@ export const siteSchema = () => {
   };
   const website = buildWebSite(
     {
-      '@id': `${url}#website`,
       name: SHELKOVO_SITE_NAME,
       alternateName: SHELKOVO_SITE_ALTERNATE_NAMES,
       url,
       inLanguage: LANG,
       publisher: { '@id': publisher['@id'] }
     },
-    makeIds({ siteUrl: url })
+    ids
   );
-  return { website, publisher };
+  return { website: { ...website, '@id': `${url}#website` }, publisher, ids };
 };
 
 export const homeSchema = (): readonly SchemaDoc[] => {

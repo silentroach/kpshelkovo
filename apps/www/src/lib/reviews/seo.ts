@@ -1,3 +1,4 @@
+import { buildWebPage, type IdFactory } from '@jdevalk/seo-graph-core';
 import { extractMarkdownText } from '@shelkovo/markdown';
 import type { SchemaDoc } from '@shelkovo/seo';
 
@@ -79,8 +80,11 @@ const reviewedOrganizationSchema = (type: ReviewOrganizationAspectType): SchemaD
   name: REVIEW_ASPECT_ORGANIZATIONS[type].name
 });
 
-const reviewEntitySchemas = (review: Review, publisher: SchemaDoc): readonly SchemaDoc[] => {
-  const url = absoluteUrl(review.url);
+const reviewEntitySchemas = (
+  review: Review,
+  { ids, publisher }: ReturnType<typeof siteSchema>
+): readonly SchemaDoc[] => {
+  const url = review.canonical;
   return sortReviewAspects(review.aspects).flatMap((aspect) => {
     if (aspect.type === 'place' || !aspect.rating) {
       return [];
@@ -98,8 +102,8 @@ const reviewEntitySchemas = (review: Review, publisher: SchemaDoc): readonly Sch
         publisher,
         datePublished: review.publishedIso,
         url,
-        mainEntityOfPage: { '@id': `${url}#webpage` },
-        isPartOf: { '@id': `${absoluteUrl(reviewsUrl())}#webpage` },
+        mainEntityOfPage: { '@id': ids.webPage(url) },
+        isPartOf: { '@id': ids.webPage(absoluteUrl(reviewsUrl())) },
         inLanguage: LANG,
         isAccessibleForFree: true,
         publishingPrinciples: absoluteUrl(reviewsRulesUrl()),
@@ -119,7 +123,7 @@ const reviewEntitySchemas = (review: Review, publisher: SchemaDoc): readonly Sch
   });
 };
 
-const itemListSchema = (url: string, reviews: readonly Review[]): SchemaDoc => ({
+const itemListSchema = (url: string, reviews: readonly Review[], ids: IdFactory) => ({
   '@context': CONTEXT,
   '@type': 'ItemList',
   '@id': `${url}#items`,
@@ -130,12 +134,12 @@ const itemListSchema = (url: string, reviews: readonly Review[]): SchemaDoc => (
     '@type': 'ListItem',
     position: index + 1,
     name: formatReviewTitle(review),
-    url: absoluteUrl(review.url),
+    url: review.canonical,
     item: {
       '@type': 'ItemPage',
-      '@id': `${absoluteUrl(review.url)}#webpage`,
+      '@id': ids.webPage(review.canonical),
       name: formatReviewTitle(review),
-      url: absoluteUrl(review.url)
+      url: review.canonical
     }
   }))
 });
@@ -144,9 +148,8 @@ export const reviewsCollectionPageSchema = (
   input: ReviewsCollectionPageInput
 ): readonly SchemaDoc[] => {
   const url = absoluteUrl(input.url);
-  const { website, publisher } = siteSchema();
-  const pageId = `${url}#webpage`;
-  const list = input.items.length ? itemListSchema(url, input.items) : undefined;
+  const { website, publisher, ids } = siteSchema();
+  const list = input.items.length ? itemListSchema(url, input.items, ids) : undefined;
   const breadcrumb = input.breadcrumbs?.length
     ? breadcrumbListSchema(input.breadcrumbs)
     : undefined;
@@ -154,23 +157,25 @@ export const reviewsCollectionPageSchema = (
   const docs: SchemaDoc[] = [
     {
       '@context': CONTEXT,
-      '@type': 'CollectionPage',
-      '@id': pageId,
-      name: input.name,
-      description: input.description,
-      url,
-      inLanguage: LANG,
-      isAccessibleForFree: true,
-      isPartOf: website,
+      ...buildWebPage(
+        {
+          name: input.name,
+          description: input.description,
+          url,
+          inLanguage: LANG,
+          isAccessibleForFree: true,
+          isPartOf: website
+        },
+        ids,
+        'CollectionPage'
+      ),
       publisher,
       about: shelkovoPlaceSchema(),
       publishingPrinciples: rulesUrl,
       significantLink: url !== rulesUrl ? rulesUrl : undefined,
       dateModified: input.items[0]?.publishedIso,
       mainEntity: list ? { '@id': list['@id'] } : undefined,
-      hasPart: list
-        ? input.items.map((review) => ({ '@id': `${absoluteUrl(review.url)}#webpage` }))
-        : undefined,
+      hasPart: list?.itemListElement.map(({ item }) => ({ '@id': item['@id'] })),
       breadcrumb: breadcrumb ? { '@id': breadcrumb['@id'] } : undefined
     }
   ];
@@ -187,10 +192,9 @@ export const reviewsCollectionPageSchema = (
 
 export const reviewPageSchema = (input: ReviewPageInput): readonly SchemaDoc[] => {
   const { review } = input;
-  const url = absoluteUrl(review.url);
-  const pageId = `${url}#webpage`;
-  const { website, publisher } = siteSchema();
-  const reviewEntities = reviewEntitySchemas(review, publisher);
+  const url = review.canonical;
+  const site = siteSchema();
+  const reviewEntities = reviewEntitySchemas(review, site);
   const reviewBody = extractMarkdownText(review.body);
   const mentions = reviewMentionsSchema(review);
   const breadcrumb = input.breadcrumbs?.length
@@ -200,7 +204,8 @@ export const reviewPageSchema = (input: ReviewPageInput): readonly SchemaDoc[] =
     {
       '@context': CONTEXT,
       '@type': 'ItemPage',
-      '@id': pageId,
+      '@id': site.ids.webPage(url),
+      potentialAction: [{ '@type': 'ReadAction', target: [url] }],
       name: formatReviewTitle(review),
       description: input.description,
       url,
@@ -209,8 +214,8 @@ export const reviewPageSchema = (input: ReviewPageInput): readonly SchemaDoc[] =
       author: reviewAuthorSchema(review),
       inLanguage: LANG,
       isAccessibleForFree: true,
-      isPartOf: website,
-      publisher,
+      isPartOf: site.website,
+      publisher: site.publisher,
       about: shelkovoPlaceSchema(),
       contentLocation: reviewLocationSchema(review),
       text: reviewBody,
