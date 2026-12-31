@@ -4,7 +4,6 @@ import { join } from 'node:path';
 import { getIndexNowKeyFileContent, submitToIndexNow } from '@jdevalk/seo-graph-core';
 import { z } from 'zod';
 
-const INDEXNOW_ENDPOINT = 'https://api.indexnow.org/indexnow';
 const INDEXNOW_RESERVED_KEYS: ReadonlySet<string> = new Set(['llms-full']);
 const INDEXNOW_SITE = new URL('https://kpshelkovo.online');
 const INDEXNOW_TIMEOUT_MS = 15_000;
@@ -103,7 +102,6 @@ export const submitNewIndexNowPages = async (
 
   const results = await submitToIndexNow({
     host: INDEXNOW_SITE.hostname,
-    endpoint: INDEXNOW_ENDPOINT,
     key,
     keyLocation,
     urls,

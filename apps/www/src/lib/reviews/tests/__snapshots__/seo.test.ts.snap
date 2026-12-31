@@ -30,7 +30,7 @@ exports[`reviews schema > connects the collection, item list, and review entitie
     "inLanguage": "ru-RU",
     "isAccessibleForFree": true,
     "isPartOf": {
-      "@id": "https://example.com/#website",
+      "@id": "https://example.com/#/schema.org/WebSite",
       "@type": "WebSite",
       "alternateName": [
         "Шелково Онлайн",
@@ -150,7 +150,7 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
     "inLanguage": "ru-RU",
     "isAccessibleForFree": true,
     "isPartOf": {
-      "@id": "https://example.com/#website",
+      "@id": "https://example.com/#/schema.org/WebSite",
       "@type": "WebSite",
       "alternateName": [
         "Шелково Онлайн",
