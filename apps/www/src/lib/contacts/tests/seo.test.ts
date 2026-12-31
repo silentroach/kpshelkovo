@@ -35,6 +35,16 @@ const contact = {
 } satisfies Contact;
 
 describe('contactPageSchema', () => {
+  it('links the page and its breadcrumb in both directions', () => {
+    const [page, , crumbs] = contactPageSchema({
+      contact,
+      description: contact.summary,
+      breadcrumbs: [{ name: contact.title, url: contact.url }]
+    });
+    expect(page?.breadcrumb).toEqual({ '@id': `${contact.canonical}#breadcrumb` });
+    expect(crumbs?.itemListElement).toMatchObject([{ item: { '@id': contact.canonical } }]);
+  });
+
   it('publishes a ContactPage with a ContactPoint without ratings or review claims', () => {
     const schema = contactPageSchema({
       contact,
@@ -46,6 +56,7 @@ describe('contactPageSchema', () => {
       [
         {
           "@context": "https://schema.org",
+          "@id": "https://example.com/sarafan/fence/ivan-petrov-fence/",
           "@type": "ContactPage",
           "about": {
             "@id": "https://example.com/sarafan/fence/ivan-petrov-fence/#contact",
@@ -53,10 +64,21 @@ describe('contactPageSchema', () => {
           "dateModified": "2026-07-06",
           "description": "Контакт из раздела «Сарафан»: Забор.",
           "inLanguage": "ru-RU",
+          "isPartOf": {
+            "@id": "https://example.com/#/schema.org/WebSite",
+          },
           "mainEntity": {
             "@id": "https://example.com/sarafan/fence/ivan-petrov-fence/#contact",
           },
           "name": "Иван Петров",
+          "potentialAction": [
+            {
+              "@type": "ReadAction",
+              "target": [
+                "https://example.com/sarafan/fence/ivan-petrov-fence/",
+              ],
+            },
+          ],
           "url": "https://example.com/sarafan/fence/ivan-petrov-fence/",
         },
         {
@@ -70,6 +92,7 @@ describe('contactPageSchema', () => {
           "availableLanguage": "ru-RU",
           "contactType": "Забор",
           "description": "Установка заборов.",
+          "email": undefined,
           "name": "Иван Петров",
           "sameAs": [
             "https://t.me/example",

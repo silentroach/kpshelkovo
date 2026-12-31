@@ -10,25 +10,31 @@ import { SHELKOVO_SITE_ALTERNATE_NAMES, SHELKOVO_SITE_NAME, type SchemaDoc } fro
 
 import { absoluteUrl } from '@/lib/site';
 
-import type { BreadcrumbLink, CollectionPageInput, ListEntry, PageInput } from './json-ld-types';
+import type {
+  BreadcrumbLink,
+  CollectionPageInput,
+  ListEntry,
+  PageEntity,
+  PageInput
+} from './json-ld-types';
 
 const CONTEXT = 'https://schema.org';
 const LANG = 'ru-RU';
+const siteUrl = absoluteUrl('/');
+const ids = makeIds({ siteUrl });
 
 export const siteSchema = () => {
-  const url = absoluteUrl('/');
-  const ids = makeIds({ siteUrl: url });
   const publisher = {
     '@type': 'Organization',
-    '@id': `${url}#organization`,
+    '@id': ids.organization('publisher'),
     name: SHELKOVO_SITE_NAME,
-    url
+    url: siteUrl
   };
   const website = buildWebSite(
     {
       name: SHELKOVO_SITE_NAME,
       alternateName: SHELKOVO_SITE_ALTERNATE_NAMES,
-      url,
+      url: siteUrl,
       inLanguage: LANG,
       publisher: { '@id': publisher['@id'] }
     },
@@ -51,7 +57,7 @@ export const breadcrumbListSchema = (links: readonly BreadcrumbLink[]) => {
 
   return {
     '@context': CONTEXT,
-    ...buildBreadcrumbList({ url: page.url, items }, makeIds({ siteUrl: absoluteUrl('/') }))
+    ...buildBreadcrumbList({ url: page.url, items }, ids)
   };
 };
 
@@ -73,13 +79,14 @@ export const pageSchema = (
   type: WebPageType,
   input: PageInput,
   fields: SchemaDoc = {},
-  entity?: SchemaDoc & { readonly '@id': string }
+  entity?: PageEntity | readonly PageEntity[]
 ): readonly SchemaDoc[] => {
   const url = absoluteUrl(input.url);
-  const ids = makeIds({ siteUrl: absoluteUrl('/') });
   const breadcrumb = input.breadcrumbs?.length
     ? breadcrumbListSchema(input.breadcrumbs)
     : undefined;
+  const entities: readonly PageEntity[] = !entity ? [] : Array.isArray(entity) ? entity : [entity];
+  const references = entities.map((item) => ({ '@id': item['@id'] }));
   const page = buildWebPage(
     {
       name: input.name,
@@ -88,15 +95,12 @@ export const pageSchema = (
       inLanguage: LANG,
       isPartOf: { '@id': ids.website },
       breadcrumb: breadcrumb?.['@id'] ? { '@id': breadcrumb['@id'] } : undefined,
-      mainEntity: entity ? { '@id': entity['@id'] } : undefined
+      mainEntity: Array.isArray(entity) && references.length ? references : references[0]
     },
     ids,
     type
   );
-  const docs: SchemaDoc[] = [{ '@context': CONTEXT, ...page, ...fields }];
-  if (entity) {
-    docs.push(entity);
-  }
+  const docs: SchemaDoc[] = [{ '@context': CONTEXT, ...page, ...fields }, ...entities];
   if (breadcrumb) {
     docs.push(breadcrumb);
   }

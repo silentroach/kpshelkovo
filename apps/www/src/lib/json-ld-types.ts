@@ -7,6 +7,8 @@ export interface PageLink {
 
 export type BreadcrumbLink = PageLink;
 
+export type PageEntity = SchemaDoc & { readonly '@id': string };
+
 export type ListEntry =
   | { readonly name: string; readonly url?: string; readonly entity?: never }
   | {

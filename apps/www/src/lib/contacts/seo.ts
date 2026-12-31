@@ -1,7 +1,7 @@
 import type { SchemaDoc } from '@shelkovo/seo';
 
 import { normalizeContactPhone } from '@/lib/contact-methods/phone';
-import { breadcrumbListSchema } from '@/lib/json-ld';
+import { pageSchema } from '@/lib/json-ld';
 import type { BreadcrumbLink } from '@/lib/json-ld-types';
 import { absoluteUrl } from '@/lib/site';
 
@@ -22,10 +22,10 @@ const externalContactUrls = (contact: Contact): readonly string[] =>
     (url): url is string => Boolean(url)
   );
 
-const contactPointSchema = (contact: Contact, url: string): SchemaDoc => {
+const contactPointSchema = (contact: Contact, url: string) => {
   const sameAs = externalContactUrls(contact);
 
-  const schema: SchemaDoc = {
+  return {
     '@context': CONTEXT,
     '@type': 'ContactPoint',
     '@id': `${url}#contact`,
@@ -37,52 +37,25 @@ const contactPointSchema = (contact: Contact, url: string): SchemaDoc => {
       name: 'Шелково'
     },
     availableLanguage: LANG,
-    url
+    url,
+    telephone: contact.contacts.phone ? normalizeContactPhone(contact.contacts.phone) : undefined,
+    email: contact.contacts.email || undefined,
+    sameAs: sameAs.length ? sameAs : undefined
   };
-
-  const phone = contact.contacts.phone ? normalizeContactPhone(contact.contacts.phone) : undefined;
-
-  if (phone) {
-    schema.telephone = phone;
-  }
-
-  if (contact.contacts.email) {
-    schema.email = contact.contacts.email;
-  }
-
-  if (sameAs.length > 0) {
-    schema.sameAs = sameAs;
-  }
-
-  return schema;
 };
 
 export const contactPageSchema = (input: ContactPageInput): readonly SchemaDoc[] => {
   const { contact } = input;
   const url = absoluteUrl(contact.url);
   const contactPoint = contactPointSchema(contact, url);
-  const docs: SchemaDoc[] = [
+  return pageSchema(
+    'WebPage',
+    { name: contact.title, description: input.description, url, breadcrumbs: input.breadcrumbs },
     {
-      '@context': CONTEXT,
       '@type': 'ContactPage',
-      name: contact.title,
-      description: input.description,
-      url,
-      inLanguage: LANG,
-      mainEntity: {
-        '@id': contactPoint['@id']
-      },
-      about: {
-        '@id': contactPoint['@id']
-      },
+      about: { '@id': contactPoint['@id'] },
       dateModified: contact.updatedIso
     },
     contactPoint
-  ];
-
-  if (input.breadcrumbs?.length) {
-    docs.push(breadcrumbListSchema(input.breadcrumbs));
-  }
-
-  return docs;
+  );
 };
