@@ -251,7 +251,9 @@ describe('/map/[slug]/', () => {
     fixture.place.coordinates = coordinates;
     fixture.place.mapUrl = mapUrl;
     const document = await renderPage();
-    const [schema] = readSchemaGraph(document);
+    const graph = readSchemaGraph(document);
+    expect(graph).toMatchObject([{ '@type': 'Place' }]);
+    const [schema] = graph;
     const preview = JSON.parse(
       document.querySelector('map-preview')!.getAttribute('data-preview')!
     );
