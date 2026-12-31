@@ -1,5 +1,5 @@
 ---
-title: 'Александр'
+title: 'Александр, сетки'
 slug: 'alexander-mosquito-screens'
 category: 'construction'
 summary: 'Москитные сетки с установкой'

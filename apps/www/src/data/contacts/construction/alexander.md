@@ -1,5 +1,5 @@
 ---
-title: Александр
+title: Александр, стройка
 slug: alexander
 category: construction
 updated_at: 2026-10-07

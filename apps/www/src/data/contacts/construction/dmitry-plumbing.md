@@ -1,5 +1,5 @@
 ---
-title: Дмитрий
+title: Дмитрий, сантехник
 slug: dmitry-plumbing
 category: construction
 updated_at: 2026-10-28
