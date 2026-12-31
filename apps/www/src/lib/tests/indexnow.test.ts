@@ -119,7 +119,7 @@ describe('submitNewIndexNowPages', () => {
             ],
           },
           "method": "POST",
-          "url": "https://api.indexnow.org/indexnow",
+          "url": "https://api.indexnow.org/IndexNow",
         },
       ]
     `);

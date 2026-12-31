@@ -27,7 +27,7 @@ export const siteSchema = () => {
     },
     ids
   );
-  return { website: { ...website, '@id': `${url}#website` }, publisher, ids };
+  return { website: { '@id': ids.website, ...website }, publisher, ids };
 };
 
 export const homeSchema = (): readonly SchemaDoc[] => {

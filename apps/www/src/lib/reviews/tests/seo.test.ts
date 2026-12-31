@@ -129,7 +129,7 @@ describe('reviews schema', () => {
     });
     expect(page).toMatchObject({
       '@id': canonical,
-      isPartOf: { '@id': 'https://example.com/#website' },
+      isPartOf: { '@id': 'https://example.com/#/schema.org/WebSite' },
       potentialAction: [{ '@type': 'ReadAction', target: [canonical] }]
     });
     expect(crumbs?.itemListElement).toMatchObject([{ item: { '@id': canonical } }]);
