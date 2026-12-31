@@ -1,16 +1,16 @@
+import type { GraphEntity } from '@jdevalk/seo-graph-core';
 import { extractMarkdownText } from '@shelkovo/markdown';
-import type { SchemaDoc } from '@shelkovo/seo';
 
 import { eventExportEnd } from './end';
 import { toPublicEventCoordinates } from './public-coordinates';
 import type { EventParticipant, EventRecord } from './types';
 
-const participantSchema = (person: EventParticipant): SchemaDoc => ({
+const participantSchema = (person: EventParticipant): GraphEntity => ({
   '@type': person.type === 'person' ? 'Person' : 'Organization',
   name: person.name
 });
 
-export const buildEventJsonLd = (event: EventRecord, siteUrl: string): SchemaDoc => {
+export const buildEventJsonLd = (event: EventRecord, siteUrl: string): GraphEntity => {
   const url = new URL(event.url, siteUrl).href;
   const coordinates = toPublicEventCoordinates(event.coordinates);
   const state =
@@ -20,7 +20,6 @@ export const buildEventJsonLd = (event: EventRecord, siteUrl: string): SchemaDoc
         ? 'При наборе группы. '
         : '';
   return {
-    '@context': 'https://schema.org',
     '@type': 'Event',
     '@id': url,
     url,

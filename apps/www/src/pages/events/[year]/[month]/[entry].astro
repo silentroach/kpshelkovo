@@ -88,7 +88,7 @@ const breadcrumbs = withHomeBreadcrumbs([
   title={title}
   description={description}
   canonical={event?.url ?? day!.url}
-  schema={event ? buildEventJsonLd(event, absoluteUrl('/')) : undefined}
+  schema={event ? [buildEventJsonLd(event, absoluteUrl('/'))] : []}
   search={
     event && isEventSearchable(event)
       ? {

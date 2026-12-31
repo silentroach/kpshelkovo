@@ -49,7 +49,7 @@ const values = (field: 'rate' | 'difference') =>
   description={description}
   canonical={canonical}
   markdownAlternate={reglamentScenariosMarkdownPath()}
-  schema={breadcrumbListSchema(tariffSchemaBreadcrumbs(breadcrumbs))}
+  schema={[breadcrumbListSchema(tariffSchemaBreadcrumbs(breadcrumbs))]}
   search={{
     scope: 'manual',
     title,

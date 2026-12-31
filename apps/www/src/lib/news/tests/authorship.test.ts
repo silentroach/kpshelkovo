@@ -7,6 +7,7 @@ import { z } from 'zod';
 
 // @ts-expect-error Astro components are resolved by Astro/Vitest.
 import NewsCard from '@/components/news/NewsCard.astro';
+import { readSchemaGraph } from '@/lib/tests/schema-graph';
 // @ts-expect-error Astro pages are resolved by Astro/Vitest.
 import NewsPage from '@/pages/news/[year]/[month]/[entry]/index.astro';
 import { GET as getArticles } from '@/pages/news/data/articles.json';
@@ -77,9 +78,7 @@ const renderPage = async () => {
     request: new Request('https://example.com/news/2026/10/authorship/')
   });
   window.document.write(html);
-  const schema = [...window.document.querySelectorAll('script[type="application/ld+json"]')]
-    .map((script) => z.record(z.string(), z.unknown()).parse(JSON.parse(script.textContent)))
-    .find((item) => item['@type'] === 'NewsArticle');
+  const schema = readSchemaGraph(window.document).find((item) => item['@type'] === 'NewsArticle');
   if (!schema) {
     throw new Error('NewsArticle schema missing');
   }

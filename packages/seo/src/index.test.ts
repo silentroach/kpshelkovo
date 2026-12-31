@@ -46,12 +46,9 @@ describe('seo package', () => {
     `);
   });
 
-  it('serializes schema docs and escapes html-breaking less-than signs', () => {
-    expect(serializeSchema([{ name: '<script>' }, { name: 'safe' }])).toMatchInlineSnapshot(`
-        [
-          "{\"name\":\"\\u003cscript>\"}",
-          "{\"name\":\"safe\"}",
-        ]
-      `);
+  it('escapes closing script tags inside the graph', () => {
+    expect(serializeSchema({ '@graph': [{ name: '</script>' }] })).toBe(
+      '{"@graph":[{"name":"\\u003c/script>"}]}'
+    );
   });
 });

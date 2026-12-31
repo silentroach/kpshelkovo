@@ -72,9 +72,7 @@ describe('SiteNav', () => {
   describe.each(['header', 'mobile'] as const)('%s groups', (variant) => {
     it('matches the homepage graph in link order, names and URLs', async () => {
       const element = await renderNavElement('/', variant);
-      const navigation = homeSchema()['@graph'].find(
-        (node) => node['@type'] === 'SiteNavigationElement'
-      );
+      const navigation = homeSchema().find((node) => node['@type'] === 'SiteNavigationElement');
       expect(navigation?.hasPart).toEqual(
         Array.from(element.querySelectorAll('nav a'), (link) => ({
           '@type': 'SiteNavigationElement',

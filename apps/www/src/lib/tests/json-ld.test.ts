@@ -1,4 +1,4 @@
-import { serializeSchema, SHELKOVO_SITE_ALTERNATE_NAMES, SHELKOVO_SITE_NAME } from '@shelkovo/seo';
+import { SHELKOVO_SITE_ALTERNATE_NAMES, SHELKOVO_SITE_NAME } from '@shelkovo/seo';
 import { beforeAll, describe, expect, expectTypeOf, it } from 'vitest';
 
 import type { ListEntry } from '@/lib/json-ld-types';
@@ -19,17 +19,14 @@ describe('shared JSON-LD schemas', () => {
   it('links the website, publisher and navigation in one homepage graph', () => {
     const names = { name: SHELKOVO_SITE_NAME, alternateName: SHELKOVO_SITE_ALTERNATE_NAMES };
     const publisher = { '@id': 'https://example.com/#/schema.org/Organization/publisher' };
-    expect(homeSchema()).toMatchObject({
-      '@context': 'https://schema.org',
-      '@graph': [
-        { '@type': 'WebSite', ...names, publisher },
-        { '@type': 'Organization', ...names, ...publisher },
-        {
-          '@type': 'SiteNavigationElement',
-          isPartOf: { '@id': 'https://example.com/#/schema.org/WebSite' }
-        }
-      ]
-    });
+    expect(homeSchema()).toMatchObject([
+      { '@type': 'WebSite', ...names, publisher },
+      { '@type': 'Organization', ...names, ...publisher },
+      {
+        '@type': 'SiteNavigationElement',
+        isPartOf: { '@id': 'https://example.com/#/schema.org/WebSite' }
+      }
+    ]);
   });
 
   it('builds the ordered collection graph with absolute URLs', () => {
@@ -44,13 +41,33 @@ describe('shared JSON-LD schemas', () => {
       ]
     });
 
-    expect(serializeSchema(schema)).toMatchInlineSnapshot(`
-      [
-        "{"@context":"https://schema.org","@type":"CollectionPage","@id":"https://example.com/section/","url":"https://example.com/section/","name":"Раздел","isPartOf":{"@id":"https://example.com/#/schema.org/WebSite"},"potentialAction":[{"@type":"ReadAction","target":["https://example.com/section/"]}],"breadcrumb":{"@id":"https://example.com/section/#breadcrumb"},"description":"Описание раздела.","inLanguage":"ru-RU","mainEntity":{"@id":"https://example.com/section/#items"}}",
-        "{"@context":"https://schema.org","@type":"ItemList","@id":"https://example.com/section/#items","url":"https://example.com/section/","numberOfItems":2,"itemListElement":[{"@type":"ListItem","position":1,"name":"Первый","item":"https://example.com/section/first/"},{"@type":"ListItem","position":2,"name":"Второй"}]}",
-        "{"@context":"https://schema.org","@type":"BreadcrumbList","@id":"https://example.com/section/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://example.com/"},{"@type":"ListItem","position":2,"name":"Раздел","item":{"@id":"https://example.com/section/"}}]}",
-      ]
-    `);
+    const url = 'https://example.com/section/';
+    const site = { '@id': 'https://example.com/#/schema.org/WebSite' };
+    const publisher = { '@id': 'https://example.com/#/schema.org/Organization/publisher' };
+    expect(schema).toMatchObject([
+      {
+        '@type': 'CollectionPage',
+        '@id': url,
+        url,
+        isPartOf: site,
+        mainEntity: { '@id': `${url}#items` },
+        breadcrumb: { '@id': `${url}#breadcrumb` },
+        potentialAction: [{ '@type': 'ReadAction', target: [url] }],
+        inLanguage: 'ru-RU'
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${url}#items`,
+        numberOfItems: 2,
+        itemListElement: [
+          { position: 1, item: `${url}first/` },
+          { position: 2, name: 'Второй' }
+        ]
+      },
+      { '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb` },
+      { '@type': 'WebSite', ...site, publisher },
+      { '@type': 'Organization', ...publisher }
+    ]);
   });
 
   it('embeds an entity in the list when it has no page of its own', () => {
@@ -69,18 +86,18 @@ describe('shared JSON-LD schemas', () => {
     expectTypeOf<{ readonly name: string }>().toMatchTypeOf<ListEntry>();
 
     expect(
-      serializeSchema(
-        collectionPageSchema({
-          name: 'Пустой раздел',
-          description: 'Пока без элементов.',
-          url: '/empty/',
-          items: [],
-          breadcrumbs: []
-        })
-      )
+      collectionPageSchema({
+        name: 'Пустой раздел',
+        description: 'Пока без элементов.',
+        url: '/empty/',
+        items: [],
+        breadcrumbs: []
+      }).map((node) => node['@type'])
     ).toMatchInlineSnapshot(`
       [
-        "{"@context":"https://schema.org","@type":"CollectionPage","@id":"https://example.com/empty/","url":"https://example.com/empty/","name":"Пустой раздел","isPartOf":{"@id":"https://example.com/#/schema.org/WebSite"},"potentialAction":[{"@type":"ReadAction","target":["https://example.com/empty/"]}],"description":"Пока без элементов.","inLanguage":"ru-RU"}",
+        "CollectionPage",
+        "WebSite",
+        "Organization",
       ]
     `);
   });

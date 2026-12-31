@@ -339,6 +339,10 @@ describe('shared Event JSON-LD', () => {
     expect(doc.description).toContain('Нужна группа от пяти человек.');
   });
 
+  it('leaves the JSON-LD context to the page graph', () => {
+    expect(buildEventJsonLd(event('date', '01.01.2027'), site)).not.toHaveProperty('@context');
+  });
+
   it('omits the end when only a single date is known', () => {
     expect(buildEventJsonLd(event('date', '01.01.2027'), site)).toMatchObject({
       startDate: '2027-01-01',

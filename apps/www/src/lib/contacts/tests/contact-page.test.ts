@@ -2,9 +2,9 @@
 
 import { Window } from 'happy-dom';
 import { describe, expect, it, vi } from 'vitest';
-import { z } from 'zod';
 
 import { visibleWhitespace } from '@/lib/test/visible-whitespace';
+import { readSchemaGraph } from '@/lib/tests/schema-graph';
 import { createAstroContainer } from '@/test/astro-container';
 
 import type { Contact } from '../types';
@@ -162,15 +162,7 @@ describe('/sarafan/[category]/[slug]/', () => {
       })
     );
     const expectedDescription = seo?.description ?? fixture.contact.summary;
-    const schema = Array.from(page.querySelectorAll('script[type="application/ld+json"]')).map(
-      (script) =>
-        z
-          .object({
-            '@type': z.string(),
-            description: z.string().optional()
-          })
-          .parse(JSON.parse(script.textContent))
-    );
+    const schema = readSchemaGraph(page);
     const searchRoot = page.querySelector('[data-search-description]');
 
     expect({

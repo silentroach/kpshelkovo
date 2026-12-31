@@ -7,6 +7,7 @@ import { Window } from 'happy-dom';
 import { expect, test } from 'vitest';
 import { parse } from 'yaml';
 
+import { readSchemaGraph } from '@/lib/tests/schema-graph';
 // @ts-expect-error Astro page modules are resolved by Astro/Vitest at test time.
 import Page from '@/pages/815/compare/settlements/[slug]/index.astro';
 import { createAstroContainer } from '@/test/astro-container';
@@ -172,13 +173,7 @@ test.each([
     try {
       window.document.write(html);
       const preview = window.document.querySelector('map-preview');
-      const place = Array.from(
-        window.document.querySelectorAll('script[type="application/ld+json"]')
-      )
-        .map(
-          (script) => JSON.parse(script.textContent ?? '{}') as { '@type'?: string; geo?: unknown }
-        )
-        .find((schema) => schema['@type'] === 'Place');
+      const place = readSchemaGraph(window.document).find((schema) => schema['@type'] === 'Place');
 
       expect({
         preview: JSON.parse(preview?.getAttribute('data-preview') ?? '{}'),

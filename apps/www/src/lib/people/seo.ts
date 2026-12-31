@@ -1,5 +1,4 @@
-import { buildImageObject } from '@jdevalk/seo-graph-core';
-import type { SchemaDoc } from '@shelkovo/seo';
+import { buildImageObject, type GraphEntity } from '@jdevalk/seo-graph-core';
 
 import { ids, pageSchema } from '@/lib/json-ld';
 import type { PageInput } from '@/lib/json-ld-types';
@@ -14,7 +13,7 @@ interface PersonProfilePageInput extends PageInput {
   readonly contacts: readonly PersonContact[];
 }
 
-export const personProfilePageSchema = (input: PersonProfilePageInput): readonly SchemaDoc[] => {
+export const personProfilePageSchema = (input: PersonProfilePageInput): readonly GraphEntity[] => {
   const { photo } = input;
   const url = absoluteUrl(input.url);
   const portrait = photo
@@ -32,7 +31,6 @@ export const personProfilePageSchema = (input: PersonProfilePageInput): readonly
     .map((contact) => absoluteUrl(contact.href));
 
   const person = {
-    '@context': 'https://schema.org',
     '@type': 'Person',
     '@id': `${url}#person`,
     name: input.name,
@@ -52,5 +50,5 @@ export const personProfilePageSchema = (input: PersonProfilePageInput): readonly
     sameAs: sameAs.length > 0 ? sameAs : undefined
   };
   const docs = pageSchema('ProfilePage', input, { primaryImageOfPage: image }, person);
-  return portrait ? [...docs, { '@context': 'https://schema.org', ...portrait }] : docs;
+  return portrait ? [...docs, portrait] : docs;
 };
