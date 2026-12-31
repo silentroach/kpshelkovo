@@ -3,6 +3,7 @@
 import { Window } from 'happy-dom';
 import { afterAll, describe, expect, it } from 'vitest';
 
+import { homeSchema } from '@/lib/json-ld';
 import { createAstroContainer } from '@/test/astro-container';
 
 // @ts-expect-error Astro component modules are resolved by Astro/Vitest at test time.
@@ -69,6 +70,27 @@ describe('SiteNav', () => {
   );
 
   describe.each(['header', 'mobile'] as const)('%s groups', (variant) => {
+    it('matches the homepage graph in link order, names and URLs', async () => {
+      const element = await renderNavElement('/', variant);
+      const navigation = homeSchema()['@graph'].find(
+        (node) => node['@type'] === 'SiteNavigationElement'
+      );
+      expect(navigation?.hasPart).toEqual(
+        Array.from(element.querySelectorAll('nav a'), (link) => ({
+          '@type': 'SiteNavigationElement',
+          name: link.textContent.trim(),
+          url: new URL(link.getAttribute('href') ?? '', import.meta.env.SITE).href
+        }))
+      );
+    });
+
+    it('marks news as the current section for stories', async () => {
+      const element = await renderNavElement('/stories/example/', variant);
+      expect(element.querySelector('[aria-current="location"]')?.getAttribute('href')).toBe(
+        '/news/'
+      );
+    });
+
     it('keeps the top-level order and each destination in its group only', async () => {
       const element = await renderNavElement('/', variant);
       const groups = element.querySelectorAll('[data-site-nav-dropdown], .site-nav-mobile-group');
