@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { submitIndexNowUrls, submitNewIndexNowPages, writeIndexNowKeyFile } from '../indexnow';
+import { submitNewIndexNowPages, writeIndexNowKeyFile } from '../indexnow';
 
 const TEST_KEY = 'indexnow-test-key';
 const temporaryDirectories: string[] = [];
@@ -88,12 +88,12 @@ describe('submitNewIndexNowPages', () => {
 
     await expect(submitNewIndexNowPages(urlManifestPath, changesPath, TEST_KEY, request)).resolves
       .toMatchInlineSnapshot(`
-      [
-        [
+      {
+        "requestCount": 1,
+        "urls": [
           "https://kpshelkovo.online/news/new/",
         ],
-        1,
-      ]
+      }
     `);
 
     expect(
@@ -124,20 +124,30 @@ describe('submitNewIndexNowPages', () => {
       ]
     `);
   });
-});
 
-describe('submitIndexNowUrls', () => {
-  it('keeps each POST at the 10,000 URL protocol limit', async () => {
-    const urls = Array.from(
-      { length: 10_001 },
-      (_, index) => `https://kpshelkovo.online/page-${index}/`
+  it('logs a rejected batch without reporting success or retrying it', async () => {
+    using warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const siteRoot = await createTemporaryDirectory();
+    const manifest = join(siteRoot, 'indexnow-urls.json');
+    const changes = join(siteRoot, 'rsync-changes.txt');
+    const pages = Array.from({ length: 10_001 }, (_, index) => `page-${index}`);
+    await writeUrlManifest(
+      manifest,
+      pages.map((page) => `https://kpshelkovo.online/${page}/`)
     );
-    const request = vi.fn<typeof fetch>().mockResolvedValue(new Response('', { status: 200 }));
+    await writeFile(changes, pages.map((page) => `<f+++++++++|${page}/index.html`).join('\n'));
+    const request = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(TEST_KEY))
+      .mockResolvedValueOnce(new Response('', { status: 429 }))
+      .mockResolvedValueOnce(new Response('', { status: 200 }));
 
-    await expect(submitIndexNowUrls(TEST_KEY, urls, request)).resolves.toBe(2);
-
+    await expect(
+      submitNewIndexNowPages(manifest, changes, TEST_KEY, request)
+    ).resolves.toBeUndefined();
+    expect(warn).toHaveBeenCalledWith('IndexNow submission failed:', 'HTTP 429');
     expect(
-      request.mock.calls.map(([, init]) => JSON.parse(String(init?.body)).urlList.length)
+      request.mock.calls.slice(1).map(([, init]) => JSON.parse(String(init?.body)).urlList.length)
     ).toEqual([10_000, 1]);
   });
 });

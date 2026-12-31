@@ -219,16 +219,23 @@ jobs:
       DEPLOY_USER: ${{ secrets.DEPLOY_USER || 'deploy' }}
       DEPLOY_WWW_PATH: ${{ secrets.DEPLOY_WWW_PATH }}
       DEPLOY_MEDIA_PATH: /var/www/media-kpshelkovo-online
-      INDEXNOW_PENDING_PATH: .cache/kpshelkovo/indexnow-rsync-changes.txt
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        id: pnpm
+        continue-on-error: true
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        id: node
+        if: steps.pnpm.outcome == 'success'
+        continue-on-error: true
         with:
           node-version: '^26.15.1'
           cache: pnpm
 
       - name: Install IndexNow dependencies
+        id: indexnow_deps
+        if: steps.node.outcome == 'success'
+        continue-on-error: true
         run: pnpm --filter shelkovo-workspace install --frozen-lockfile --ignore-scripts
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -236,6 +243,9 @@ jobs:
           name: static-sites
 
       - name: Prepare IndexNow ownership file
+        id: indexnow
+        if: steps.indexnow_deps.outcome == 'success'
+        continue-on-error: true
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
         run: node scripts/indexnow.ts prepare dist/www
@@ -341,8 +351,6 @@ jobs:
           rsync_opts=(-azc --no-t --delete --mkpath '--chmod=D755,F644' -e "ssh ${ssh_opts[*]}")
           pagefind_manifest=$(mktemp)
           static_manifest=$(mktemp)
-          indexnow_deploy_manifest=$(mktemp)
-          indexnow_manifest="$RUNNER_TEMP/indexnow-rsync-changes.txt"
           pagefind_retention_minutes=$((7 * 24 * 60))
           static_retention_minutes=$((30 * 24 * 60))
           static_current_manifest_path='.cache/kpshelkovo/static-current-files.manifest'
@@ -354,7 +362,7 @@ jobs:
             --filter='protect /search/fragment/*.pf_fragment'
             --filter='protect /static/***'
           )
-          trap 'rm -f "$pagefind_manifest" "$static_manifest" "$indexnow_deploy_manifest"' EXIT
+          trap 'rm -f "$pagefind_manifest" "$static_manifest"' EXIT
 
           find dist/www/search -type f \
             \( -name 'pagefind.*.pf_meta' -o -name '*.pf_index' -o -name '*.pf_filter' -o -name '*.pf_fragment' \) \
@@ -363,21 +371,6 @@ jobs:
 
           find dist/www/static -type f -printf '%P\0' > "$static_manifest"
           test -s "$static_manifest"
-
-          # IndexNow submits only canonical HTML files added by this deployment.
-          rsync "${rsync_opts[@]}" --dry-run --itemize-changes --out-format='%i|%n' \
-            "${rsync_filters[@]}" \
-            dist/www/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_WWW_PATH/" \
-            > "$indexnow_deploy_manifest"
-
-          # Keep unacknowledged changes outside the web root so a retry can submit them.
-          "${remote[@]}" "
-            set -eu
-            mkdir -p '.cache/kpshelkovo'
-            cat >> '$INDEXNOW_PENDING_PATH'
-          " < "$indexnow_deploy_manifest"
-          "${remote[@]}" \
-            "cat '$INDEXNOW_PENDING_PATH'" > "$indexnow_manifest"
 
           # Give files leaving the active generation a fresh retention window.
           "${remote[@]}" "
@@ -405,9 +398,10 @@ jobs:
 
           # Active clients may still request files from earlier search and static generations.
           # Sync Pagefind text assets together with their post-build .br/.gz variants.
-          rsync "${rsync_opts[@]}" \
+          rsync "${rsync_opts[@]}" --itemize-changes --out-format='%i|%n' \
             "${rsync_filters[@]}" \
-            dist/www/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_WWW_PATH/"
+            dist/www/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_WWW_PATH/" \
+            > "$RUNNER_TEMP/indexnow-rsync-changes.txt"
 
           # Keep current chunks and prune generations outside the client activity window.
           "${remote[@]}" "
@@ -433,12 +427,11 @@ jobs:
             dist/media/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_MEDIA_PATH/"
 
       - name: Submit new URLs to IndexNow
+        if: steps.indexnow.outcome == 'success'
+        continue-on-error: true
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
-        run: |
-          remote=(ssh -p "$DEPLOY_PORT" -o ControlMaster=auto -o ControlPersist=600 -o "ControlPath=$HOME/.ssh/cm-%C" "$DEPLOY_USER@$DEPLOY_HOST")
-          node scripts/indexnow.ts submit apps/www/dist/indexnow-urls.json "$RUNNER_TEMP/indexnow-rsync-changes.txt"
-          "${remote[@]}" "rm -f '$INDEXNOW_PENDING_PATH'"
+        run: node scripts/indexnow.ts submit apps/www/dist/indexnow-urls.json "$RUNNER_TEMP/indexnow-rsync-changes.txt"
 
       - name: Publish deployed URLs
         run: |
