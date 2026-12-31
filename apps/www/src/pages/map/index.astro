@@ -4,6 +4,7 @@ import PageHeading from '@/components/PageHeading.astro';
 import PlaceMap from '@/components/places/PlaceMap.svelte';
 import { getPlaceBounds } from '@/components/places/place-map-geometry';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { collectionPageSchema } from '@/lib/json-ld';
 import { loadPlaces } from '@/lib/places/load';
 import { isPlaceLayerVisible } from '@/lib/places/map-layers';
 import { selectMapPlaces } from '@/lib/places/map-selection';
@@ -20,24 +21,12 @@ const fallbackPlace = firstPlace
 const title = 'Карта — Шелково Онлайн';
 const description =
   'Места и границы участков Шелково на общей карте. Найдите участок по номеру застройщика или откройте карточку места.';
-const schema = {
-  '@context': 'https://schema.org',
-  '@type': 'CollectionPage',
+const schema = collectionPageSchema({
   name: title,
   description,
   url: placesUrl(),
-  inLanguage: 'ru-RU',
-  mainEntity: {
-    '@type': 'ItemList',
-    numberOfItems: places.length,
-    itemListElement: places.map((place, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name: place.name,
-      item: place.canonical,
-    })),
-  },
-};
+  items: places.map((place) => ({ name: place.name, url: place.canonical })),
+});
 ---
 
 <BaseLayout

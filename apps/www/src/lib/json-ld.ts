@@ -1,9 +1,15 @@
-import { buildBreadcrumbList, buildWebSite, makeIds } from '@jdevalk/seo-graph-core';
+import {
+  buildBreadcrumbList,
+  buildWebPage,
+  buildWebSite,
+  makeIds,
+  type WebPageType
+} from '@jdevalk/seo-graph-core';
 import { SHELKOVO_SITE_ALTERNATE_NAMES, SHELKOVO_SITE_NAME, type SchemaDoc } from '@shelkovo/seo';
 
 import { absoluteUrl } from '@/lib/site';
 
-import type { BreadcrumbLink, CollectionPageInput, ListEntry } from './json-ld-types';
+import type { BreadcrumbLink, CollectionPageInput, ListEntry, PageInput } from './json-ld-types';
 
 const CONTEXT = 'https://schema.org';
 const LANG = 'ru-RU';
@@ -27,7 +33,7 @@ export const siteSchema = () => {
     },
     ids
   );
-  return { website: { '@id': ids.website, ...website }, publisher, ids };
+  return { website, publisher, ids };
 };
 
 export const homeSchema = (): readonly SchemaDoc[] => {
@@ -38,7 +44,7 @@ export const homeSchema = (): readonly SchemaDoc[] => {
   ];
 };
 
-export const breadcrumbListSchema = (links: readonly BreadcrumbLink[]): SchemaDoc => {
+export const breadcrumbListSchema = (links: readonly BreadcrumbLink[]) => {
   const items = links.map(({ name, url }) => ({ name, url: absoluteUrl(url) }));
   const page = items.at(-1);
   if (!page) {
@@ -51,7 +57,7 @@ export const breadcrumbListSchema = (links: readonly BreadcrumbLink[]): SchemaDo
   };
 };
 
-const itemListSchema = (url: string, items: readonly ListEntry[]): SchemaDoc => ({
+const itemListSchema = (url: string, items: readonly ListEntry[]) => ({
   '@context': CONTEXT,
   '@type': 'ItemList',
   '@id': `${url}#items`,
@@ -65,28 +71,43 @@ const itemListSchema = (url: string, items: readonly ListEntry[]): SchemaDoc => 
   }))
 });
 
-export const collectionPageSchema = (input: CollectionPageInput): readonly SchemaDoc[] => {
+export const pageSchema = (
+  type: WebPageType,
+  input: PageInput,
+  fields: SchemaDoc = {},
+  entity?: SchemaDoc & { readonly '@id': string }
+): readonly SchemaDoc[] => {
   const url = absoluteUrl(input.url);
-  const list = input.items?.length ? itemListSchema(url, input.items) : undefined;
-  const docs: SchemaDoc[] = [
+  const ids = makeIds({ siteUrl: absoluteUrl('/') });
+  const breadcrumb = input.breadcrumbs?.length
+    ? breadcrumbListSchema(input.breadcrumbs)
+    : undefined;
+  const page = buildWebPage(
     {
-      '@context': CONTEXT,
-      '@type': 'CollectionPage',
       name: input.name,
       description: input.description,
       url,
       inLanguage: LANG,
-      mainEntity: list ? { '@id': list['@id'] } : undefined
-    }
-  ];
-
-  if (list) {
-    docs.push(list);
+      isPartOf: { '@id': ids.website },
+      breadcrumb: breadcrumb?.['@id'] ? { '@id': breadcrumb['@id'] } : undefined,
+      mainEntity: entity ? { '@id': entity['@id'] } : undefined
+    },
+    ids,
+    type
+  );
+  const docs: SchemaDoc[] = [{ '@context': CONTEXT, ...page, ...fields }];
+  if (entity) {
+    docs.push(entity);
   }
-
-  if (input.breadcrumbs?.length) {
-    docs.push(breadcrumbListSchema(input.breadcrumbs));
+  if (breadcrumb) {
+    docs.push(breadcrumb);
   }
-
   return docs;
+};
+
+export const collectionPageSchema = (input: CollectionPageInput): readonly SchemaDoc[] => {
+  const list = input.items?.length
+    ? itemListSchema(absoluteUrl(input.url), input.items)
+    : undefined;
+  return pageSchema('CollectionPage', input, {}, list);
 };

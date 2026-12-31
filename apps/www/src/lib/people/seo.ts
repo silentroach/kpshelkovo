@@ -1,26 +1,19 @@
 import type { SchemaDoc } from '@shelkovo/seo';
 
-import { breadcrumbListSchema } from '@/lib/json-ld';
-import type { BreadcrumbLink } from '@/lib/json-ld-types';
+import { pageSchema } from '@/lib/json-ld';
+import type { PageInput } from '@/lib/json-ld-types';
 
 import { absoluteUrl } from '../site';
 import type { PersonContact } from './types';
 
-const CONTEXT = 'https://schema.org';
-const LANG = 'ru-RU';
-
-interface PersonProfilePageInput {
-  readonly name: string;
-  readonly description: string;
+interface PersonProfilePageInput extends PageInput {
   readonly company?: string;
   readonly position?: string;
   readonly image?: string;
-  readonly url: string;
   readonly contacts: readonly PersonContact[];
-  readonly breadcrumbs?: readonly BreadcrumbLink[];
 }
 
-const personEntity = (input: PersonProfilePageInput): SchemaDoc => {
+const personEntity = (input: PersonProfilePageInput) => {
   const url = absoluteUrl(input.url);
   const telephones = input.contacts
     .filter((contact) => contact.type === 'phone')
@@ -30,7 +23,7 @@ const personEntity = (input: PersonProfilePageInput): SchemaDoc => {
     .map((contact) => absoluteUrl(contact.href));
 
   return {
-    '@context': CONTEXT,
+    '@context': 'https://schema.org',
     '@type': 'Person',
     '@id': `${url}#person`,
     name: input.name,
@@ -51,27 +44,5 @@ const personEntity = (input: PersonProfilePageInput): SchemaDoc => {
   };
 };
 
-export const personProfilePageSchema = (input: PersonProfilePageInput): readonly SchemaDoc[] => {
-  const url = absoluteUrl(input.url);
-
-  const docs: SchemaDoc[] = [
-    {
-      '@context': CONTEXT,
-      '@type': 'ProfilePage',
-      name: input.name,
-      description: input.description,
-      url,
-      inLanguage: LANG,
-      mainEntity: {
-        '@id': `${url}#person`
-      }
-    },
-    personEntity(input)
-  ];
-
-  if (input.breadcrumbs?.length) {
-    docs.push(breadcrumbListSchema(input.breadcrumbs));
-  }
-
-  return docs;
-};
+export const personProfilePageSchema = (input: PersonProfilePageInput): readonly SchemaDoc[] =>
+  pageSchema('ProfilePage', input, {}, personEntity(input));

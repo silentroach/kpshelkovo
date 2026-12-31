@@ -1,7 +1,7 @@
 import type { SchemaDoc } from '@shelkovo/seo';
 
 import { normalizeContactPhone } from '@/lib/contact-methods/phone';
-import { breadcrumbListSchema, collectionPageSchema } from '@/lib/json-ld';
+import { breadcrumbListSchema } from '@/lib/json-ld';
 import type { BreadcrumbLink } from '@/lib/json-ld-types';
 import { absoluteUrl } from '@/lib/site';
 
@@ -10,19 +10,6 @@ import { formatContactCategory } from './view';
 
 const CONTEXT = 'https://schema.org';
 const LANG = 'ru-RU';
-
-interface ContactListEntry {
-  readonly name: string;
-  readonly url: string;
-}
-
-interface ContactsCollectionPageInput {
-  readonly name: string;
-  readonly description: string;
-  readonly url: string;
-  readonly items: readonly ContactListEntry[];
-  readonly breadcrumbs?: readonly BreadcrumbLink[];
-}
 
 interface ContactPageInput {
   readonly contact: Contact;
@@ -69,10 +56,6 @@ const contactPointSchema = (contact: Contact, url: string): SchemaDoc => {
 
   return schema;
 };
-
-export const contactsCollectionPageSchema = (
-  input: ContactsCollectionPageInput
-): readonly SchemaDoc[] => collectionPageSchema(input);
 
 export const contactPageSchema = (input: ContactPageInput): readonly SchemaDoc[] => {
   const { contact } = input;

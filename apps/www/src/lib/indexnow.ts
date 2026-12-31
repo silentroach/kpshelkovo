@@ -103,7 +103,6 @@ export const submitNewIndexNowPages = async (
   const results = await submitToIndexNow({
     host: INDEXNOW_SITE.hostname,
     key,
-    keyLocation,
     urls,
     fetch: send
   });

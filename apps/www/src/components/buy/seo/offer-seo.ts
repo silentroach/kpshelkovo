@@ -1,7 +1,7 @@
 import type { BuySummary } from '@/components/buy/data/types';
 import { numberLabel } from '@/components/buy/format';
 import { withHomeSchemaBreadcrumbs } from '@/lib/breadcrumbs';
-import { breadcrumbListSchema } from '@/lib/json-ld';
+import { pageSchema } from '@/lib/json-ld';
 import { offerPath } from '@/lib/parcels/offer-path';
 import { areaCatalogs, buyPath } from '@/lib/parcels/public-surface';
 import type { Place } from '@/lib/places/types';
@@ -31,19 +31,11 @@ export function offerPage(row: BuySummary, places: ReadonlyMap<string, Pick<Plac
   ];
   const description = parcelDescription(row, places, row.offer);
   const image = `${canonical}og.png`;
-  const schema = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'WebPage',
-      name,
-      description,
-      url: absoluteUrl(canonical),
-      inLanguage: 'ru-RU',
-      image: absoluteUrl(image),
-      mainEntity: offer
-    },
-    breadcrumbListSchema(withHomeSchemaBreadcrumbs(crumbs))
-  ];
+  const schema = pageSchema(
+    'WebPage',
+    { name, description, url: canonical, breadcrumbs: withHomeSchemaBreadcrumbs(crumbs) },
+    { image: absoluteUrl(image), mainEntity: offer }
+  );
   return {
     crumbs,
     meta: {

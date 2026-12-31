@@ -168,7 +168,11 @@ it('uses the current primary code for the canonical page and preview even with a
   );
   const page = offerPage(active, places).meta;
   const [entry] = buyListEntries([active]);
-  expect(page.schema[0]).toMatchObject({ mainEntity: entry!.entity, url: entry!.entity.url });
+  expect(page.schema[0]).toMatchObject({
+    mainEntity: entry!.entity,
+    url: entry!.entity.url,
+    image: `${entry!.entity.url}og.png`
+  });
   expect([page.canonical, page.image]).toEqual(['/buy/village/a1/', '/buy/village/a1/og.png']);
 });
 

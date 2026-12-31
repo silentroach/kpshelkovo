@@ -97,9 +97,21 @@ describe('people photos', () => {
       )
     );
     const person = z
-      .array(z.object({ '@type': z.string(), image: z.string().optional() }))
+      .array(
+        z.object({
+          '@type': z.string(),
+          '@id': z.string(),
+          image: z.string().optional(),
+          telephone: z.string().optional()
+        })
+      )
       .parse(entities)
       .find((entity) => entity['@type'] === 'Person');
+    expect(entities[0]).toMatchObject({
+      '@type': 'ProfilePage',
+      mainEntity: { '@id': person?.['@id'] }
+    });
+    expect(person?.telephone).toBe(profile.contacts[0]?.value);
     expect(person?.image).toBe(photo?.src);
     if (!photo) {
       expect(person).not.toHaveProperty('image');

@@ -2,7 +2,7 @@ import type { SchemaDoc } from '@shelkovo/seo';
 
 import { buildEventJsonLd } from '@/lib/events/seo';
 import { breadcrumbListSchema } from '@/lib/json-ld';
-import type { BreadcrumbLink } from '@/lib/json-ld-types';
+import type { PageInput } from '@/lib/json-ld-types';
 
 import { absoluteUrl } from '../site';
 import type { NewsEvent } from './types';
@@ -10,16 +10,9 @@ import type { NewsEvent } from './types';
 const CONTEXT = 'https://schema.org';
 const LANG = 'ru-RU';
 
-interface BasePageInput {
-  readonly name: string;
-  readonly description: string;
-  readonly url: string;
-  readonly breadcrumbs?: readonly BreadcrumbLink[];
-}
-
 type AuthorInput = SchemaDoc | readonly SchemaDoc[] | undefined;
 
-interface ArticleInput extends BasePageInput {
+interface ArticleInput extends PageInput {
   readonly type: 'NewsArticle' | 'TechArticle';
   readonly datePublished?: string;
   readonly dateModified?: string;

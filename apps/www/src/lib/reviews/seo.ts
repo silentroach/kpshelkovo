@@ -1,9 +1,9 @@
-import { buildWebPage, type IdFactory } from '@jdevalk/seo-graph-core';
+import type { IdFactory } from '@jdevalk/seo-graph-core';
 import { extractMarkdownText } from '@shelkovo/markdown';
 import type { SchemaDoc } from '@shelkovo/seo';
 
-import { breadcrumbListSchema, siteSchema } from '@/lib/json-ld';
-import type { BreadcrumbLink } from '@/lib/json-ld-types';
+import { breadcrumbListSchema, pageSchema, siteSchema } from '@/lib/json-ld';
+import type { BreadcrumbLink, PageInput } from '@/lib/json-ld-types';
 import type { EntityMentionType } from '@/lib/mentions';
 import { absoluteUrl } from '@/lib/site';
 
@@ -25,12 +25,8 @@ import {
 const CONTEXT = 'https://schema.org';
 const LANG = 'ru-RU';
 
-interface ReviewsCollectionPageInput {
-  readonly name: string;
-  readonly description: string;
-  readonly url: string;
+interface ReviewsCollectionPageInput extends PageInput {
   readonly items: readonly Review[];
-  readonly breadcrumbs?: readonly BreadcrumbLink[];
 }
 
 interface ReviewPageInput {
@@ -150,44 +146,22 @@ export const reviewsCollectionPageSchema = (
   const url = absoluteUrl(input.url);
   const { website, publisher, ids } = siteSchema();
   const list = input.items.length ? itemListSchema(url, input.items, ids) : undefined;
-  const breadcrumb = input.breadcrumbs?.length
-    ? breadcrumbListSchema(input.breadcrumbs)
-    : undefined;
   const rulesUrl = absoluteUrl(reviewsRulesUrl());
-  const docs: SchemaDoc[] = [
+  return pageSchema(
+    'CollectionPage',
+    input,
     {
-      '@context': CONTEXT,
-      ...buildWebPage(
-        {
-          name: input.name,
-          description: input.description,
-          url,
-          inLanguage: LANG,
-          isAccessibleForFree: true,
-          isPartOf: website
-        },
-        ids,
-        'CollectionPage'
-      ),
+      isPartOf: website,
+      isAccessibleForFree: true,
       publisher,
       about: shelkovoPlaceSchema(),
       publishingPrinciples: rulesUrl,
       significantLink: url !== rulesUrl ? rulesUrl : undefined,
       dateModified: input.items[0]?.publishedIso,
-      mainEntity: list ? { '@id': list['@id'] } : undefined,
-      hasPart: list?.itemListElement.map(({ item }) => ({ '@id': item['@id'] })),
-      breadcrumb: breadcrumb ? { '@id': breadcrumb['@id'] } : undefined
-    }
-  ];
-
-  if (list) {
-    docs.push(list);
-  }
-  if (breadcrumb) {
-    docs.push(breadcrumb);
-  }
-
-  return docs;
+      hasPart: list?.itemListElement.map(({ item }) => ({ '@id': item['@id'] }))
+    },
+    list
+  );
 };
 
 export const reviewPageSchema = (input: ReviewPageInput): readonly SchemaDoc[] => {

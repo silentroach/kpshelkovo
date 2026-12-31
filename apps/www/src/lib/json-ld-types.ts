@@ -1,9 +1,11 @@
 import type { SchemaDoc } from '@shelkovo/seo';
 
-export interface BreadcrumbLink {
+export interface PageLink {
   readonly name: string;
   readonly url: string;
 }
+
+export type BreadcrumbLink = PageLink;
 
 export type ListEntry =
   | { readonly name: string; readonly url?: string; readonly entity?: never }
@@ -13,10 +15,13 @@ export type ListEntry =
       readonly url?: never;
     };
 
-export interface CollectionPageInput {
+export interface PageInput {
   readonly name: string;
   readonly description: string;
   readonly url: string;
-  readonly items?: readonly ListEntry[];
   readonly breadcrumbs?: readonly BreadcrumbLink[];
+}
+
+export interface CollectionPageInput extends PageInput {
+  readonly items?: readonly ListEntry[];
 }

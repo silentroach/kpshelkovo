@@ -1,9 +1,10 @@
 import { beforeAll, describe, expect, expectTypeOf, it } from 'vitest';
 
+import type { PageLink } from '@/lib/json-ld-types';
+
 import type { Contact } from '../types';
 
 let contactPageSchema: typeof import('../seo').contactPageSchema;
-let contactsCollectionPageSchema: typeof import('../seo').contactsCollectionPageSchema;
 
 beforeAll(async () => {
   Object.assign(import.meta.env, {
@@ -11,7 +12,7 @@ beforeAll(async () => {
     BASE_URL: '/'
   });
 
-  ({ contactPageSchema, contactsCollectionPageSchema } = await import('../seo'));
+  ({ contactPageSchema } = await import('../seo'));
 });
 
 const contact = {
@@ -82,11 +83,9 @@ describe('contactPageSchema', () => {
   });
 });
 
-describe('contactsCollectionPageSchema', () => {
+describe('contact lists', () => {
   it('keeps URLs required for contact list entries', () => {
-    type ContactListEntry = Parameters<typeof contactsCollectionPageSchema>[0]['items'][number];
-
-    expectTypeOf<ContactListEntry>().toEqualTypeOf<{
+    expectTypeOf<PageLink>().toEqualTypeOf<{
       readonly name: string;
       readonly url: string;
     }>();
