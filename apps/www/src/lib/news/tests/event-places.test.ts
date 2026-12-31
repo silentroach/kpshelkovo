@@ -134,7 +134,8 @@ describe('event place references', () => {
         url: article.url,
         events: article.events
       });
-      expect(JSON.parse(JSON.stringify(schemas[1])).location).toEqual({
+      const eventSchema = schemas.find((item) => item['@type'] === 'Event');
+      expect(JSON.parse(JSON.stringify(eventSchema)).location).toEqual({
         '@type': 'Place',
         name: place.name,
         url: place.canonical,
@@ -174,7 +175,7 @@ describe('event place references', () => {
         description: article.summary,
         url: article.url,
         events: article.events
-      })[1]
+      }).find((item) => item['@type'] === 'Event')
     ).toHaveProperty('location', undefined);
   });
 
@@ -200,7 +201,7 @@ describe('event place references', () => {
           description: article.summary,
           url: article.url,
           events: article.events
-        })[1]!
+        }).find((item) => item['@type'] === 'Event')!
       };
     });
     const [oldResult, newResult] = results;
