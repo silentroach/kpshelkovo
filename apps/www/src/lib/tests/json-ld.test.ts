@@ -18,7 +18,7 @@ beforeAll(async () => {
 describe('shared JSON-LD schemas', () => {
   it('links the website to its publisher in one homepage graph', () => {
     const names = { name: SHELKOVO_SITE_NAME, alternateName: SHELKOVO_SITE_ALTERNATE_NAMES };
-    const publisher = { '@id': 'https://example.com/#organization' };
+    const publisher = { '@id': 'https://example.com/#/schema.org/Organization/publisher' };
     expect(homeSchema()).toMatchObject({
       '@context': 'https://schema.org',
       '@graph': [

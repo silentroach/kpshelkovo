@@ -41,7 +41,7 @@ exports[`reviews schema > connects the collection, item list, and review entitie
       "inLanguage": "ru-RU",
       "name": "Шелково Онлайн",
       "publisher": {
-        "@id": "https://example.com/#organization",
+        "@id": "https://example.com/#/schema.org/Organization/publisher",
       },
       "url": "https://example.com/",
     },
@@ -58,7 +58,7 @@ exports[`reviews schema > connects the collection, item list, and review entitie
       },
     ],
     "publisher": {
-      "@id": "https://example.com/#organization",
+      "@id": "https://example.com/#/schema.org/Organization/publisher",
       "@type": "Organization",
       "name": "Шелково Онлайн",
       "url": "https://example.com/",
@@ -161,7 +161,7 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
       "inLanguage": "ru-RU",
       "name": "Шелково Онлайн",
       "publisher": {
-        "@id": "https://example.com/#organization",
+        "@id": "https://example.com/#/schema.org/Organization/publisher",
       },
       "url": "https://example.com/",
     },
@@ -184,7 +184,7 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
       },
     ],
     "publisher": {
-      "@id": "https://example.com/#organization",
+      "@id": "https://example.com/#/schema.org/Organization/publisher",
       "@type": "Organization",
       "name": "Шелково Онлайн",
       "url": "https://example.com/",
@@ -225,7 +225,7 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
     },
     "name": "Год жизни в Шелково. Застройщик",
     "publisher": {
-      "@id": "https://example.com/#organization",
+      "@id": "https://example.com/#/schema.org/Organization/publisher",
       "@type": "Organization",
       "name": "Шелково Онлайн",
       "url": "https://example.com/",
@@ -273,7 +273,7 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
     },
     "name": "Год жизни в Шелково. Обслуживание",
     "publisher": {
-      "@id": "https://example.com/#organization",
+      "@id": "https://example.com/#/schema.org/Organization/publisher",
       "@type": "Organization",
       "name": "Шелково Онлайн",
       "url": "https://example.com/",

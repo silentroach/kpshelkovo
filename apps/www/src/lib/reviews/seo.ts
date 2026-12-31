@@ -2,8 +2,8 @@ import type { IdFactory } from '@jdevalk/seo-graph-core';
 import { extractMarkdownText } from '@shelkovo/markdown';
 import type { SchemaDoc } from '@shelkovo/seo';
 
-import { breadcrumbListSchema, pageSchema, siteSchema } from '@/lib/json-ld';
-import type { BreadcrumbLink, PageInput } from '@/lib/json-ld-types';
+import { pageSchema, siteSchema } from '@/lib/json-ld';
+import type { BreadcrumbLink, PageEntity, PageInput } from '@/lib/json-ld-types';
 import type { EntityMentionType } from '@/lib/mentions';
 import { absoluteUrl } from '@/lib/site';
 
@@ -79,7 +79,7 @@ const reviewedOrganizationSchema = (type: ReviewOrganizationAspectType): SchemaD
 const reviewEntitySchemas = (
   review: Review,
   { ids, publisher }: ReturnType<typeof siteSchema>
-): readonly SchemaDoc[] => {
+): readonly PageEntity[] => {
   const url = review.canonical;
   return sortReviewAspects(review.aspects).flatMap((aspect) => {
     if (aspect.type === 'place' || !aspect.rating) {
@@ -90,6 +90,7 @@ const reviewEntitySchemas = (
 
     return [
       {
+        '@context': CONTEXT,
         '@type': 'Review',
         '@id': `${url}#review-${aspect.type}`,
         identifier: `${review.id}-${aspect.type}`,
@@ -171,22 +172,19 @@ export const reviewPageSchema = (input: ReviewPageInput): readonly SchemaDoc[] =
   const reviewEntities = reviewEntitySchemas(review, site);
   const reviewBody = extractMarkdownText(review.body);
   const mentions = reviewMentionsSchema(review);
-  const breadcrumb = input.breadcrumbs?.length
-    ? breadcrumbListSchema(input.breadcrumbs)
-    : undefined;
-  const docs: SchemaDoc[] = [
+  return pageSchema(
+    'WebPage',
     {
-      '@context': CONTEXT,
-      '@type': 'ItemPage',
-      '@id': site.ids.webPage(url),
-      potentialAction: [{ '@type': 'ReadAction', target: [url] }],
       name: formatReviewTitle(review),
       description: input.description,
       url,
+      breadcrumbs: input.breadcrumbs
+    },
+    {
+      '@type': 'ItemPage',
       identifier: review.id,
       datePublished: review.publishedIso,
       author: reviewAuthorSchema(review),
-      inLanguage: LANG,
       isAccessibleForFree: true,
       isPartOf: site.website,
       publisher: site.publisher,
@@ -194,22 +192,9 @@ export const reviewPageSchema = (input: ReviewPageInput): readonly SchemaDoc[] =
       contentLocation: reviewLocationSchema(review),
       text: reviewBody,
       wordCount: reviewBody ? countWords(reviewBody) : undefined,
-      mainEntity: reviewEntities.length
-        ? reviewEntities.map((entity) => ({ '@id': entity['@id'] }))
-        : undefined,
       mentions: mentions.length ? mentions : undefined,
-      relatedLink: absoluteUrl(reviewsRulesUrl()),
-      breadcrumb: breadcrumb ? { '@id': breadcrumb['@id'] } : undefined
+      relatedLink: absoluteUrl(reviewsRulesUrl())
     },
-    ...reviewEntities.map((entity) => ({
-      '@context': CONTEXT,
-      ...entity
-    }))
-  ];
-
-  if (breadcrumb) {
-    docs.push(breadcrumb);
-  }
-
-  return docs;
+    reviewEntities
+  );
 };

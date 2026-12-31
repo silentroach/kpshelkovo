@@ -129,6 +129,7 @@ describe('reviews schema', () => {
     });
     expect(page).toMatchObject({
       '@id': canonical,
+      publisher: { '@id': 'https://example.com/#/schema.org/Organization/publisher' },
       isPartOf: { '@id': 'https://example.com/#/schema.org/WebSite' },
       potentialAction: [{ '@type': 'ReadAction', target: [canonical] }]
     });
@@ -235,6 +236,15 @@ describe('reviews schema', () => {
     `);
   });
 
+  it('keeps an unrated review as a standalone item page', () => {
+    const schema = reviewPageSchema({
+      review: { ...review, aspects: [] },
+      description: review.title
+    });
+    expect(schema).toMatchObject([{ '@type': 'ItemPage', '@id': review.canonical }]);
+    expect(schema[0]?.mainEntity).toBeUndefined();
+  });
+
   it('does not publish Review markup for an organization without a rating', () => {
     const schema = reviewPageSchema({
       review: {
@@ -247,6 +257,7 @@ describe('reviews schema', () => {
       description: 'Отзыв Алексея о жизни в Шелково.'
     });
 
+    expect(schema[0]?.mainEntity).toEqual([{ '@id': schema[1]?.['@id'] }]);
     expect(schema.filter((item) => item['@type'] === 'Review').map((item) => item['@id']))
       .toMatchInlineSnapshot(`
       [
