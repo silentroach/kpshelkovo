@@ -101,7 +101,7 @@ describe('people photos', () => {
         z.looseObject({
           '@type': z.string(),
           '@id': z.string(),
-          image: z.object({ '@id': z.url() }).optional(),
+          image: z.strictObject({ '@id': z.url() }).optional(),
           telephone: z.string().optional()
         })
       )
