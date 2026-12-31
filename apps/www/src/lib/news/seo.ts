@@ -2,13 +2,11 @@ import { buildImageObject, deduplicateByGraphId, type GraphEntity } from '@jdeva
 import { extractMarkdownText } from '@shelkovo/markdown';
 
 import { buildEventJsonLd } from '@/lib/events/seo';
-import { breadcrumbListSchema, ids } from '@/lib/json-ld';
+import { ids, pageSchema, publisherRef, schemaLanguage } from '@/lib/json-ld';
 import type { PageInput } from '@/lib/json-ld-types';
 
 import { absoluteUrl } from '../site';
 import type { NewsEvent, NewsPhoto } from './types';
-
-const LANG = 'ru-RU';
 
 type AuthorInput = GraphEntity | readonly GraphEntity[] | undefined;
 
@@ -39,27 +37,24 @@ const articleSchema = (
   image?: readonly GraphEntity[]
 ): readonly GraphEntity[] => {
   const url = absoluteUrl(input.url);
-  const docs: GraphEntity[] = [
-    {
-      '@type': input.type,
-      headline: input.name,
-      name: input.name,
-      description: input.description,
-      url,
-      mainEntityOfPage: url,
-      inLanguage: LANG,
-      datePublished: input.datePublished || undefined,
-      dateModified: input.dateModified || undefined,
-      image,
-      author: input.author
-    }
-  ];
-
-  if (input.breadcrumbs?.length) {
-    docs.push(breadcrumbListSchema(input.breadcrumbs));
-  }
-
-  return docs;
+  const page = { '@id': ids.webPage(url) };
+  const article = {
+    '@type': input.type,
+    '@id': ids.article(url),
+    headline: input.name,
+    name: input.name,
+    description: input.description,
+    url,
+    mainEntityOfPage: page,
+    isPartOf: page,
+    publisher: publisherRef,
+    inLanguage: schemaLanguage,
+    datePublished: input.datePublished || undefined,
+    dateModified: input.dateModified || undefined,
+    image,
+    author: input.author
+  };
+  return pageSchema('WebPage', input, {}, article);
 };
 
 export const newsArticleSchema = (input: NewsArticleInput): readonly GraphEntity[] => {

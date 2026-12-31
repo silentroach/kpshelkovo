@@ -146,7 +146,7 @@ describe('shared events in news', () => {
         description: article.summary,
         url: article.url,
         events: article.events
-      })[1]!.location as { geo: unknown };
+      }).find((item) => item['@type'] === 'Event')?.location as { geo: unknown };
       expect({
         source: record.coordinates,
         eventJson: toEventPublic(record, 'https://example.com').coordinates,

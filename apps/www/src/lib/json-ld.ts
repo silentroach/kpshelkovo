@@ -20,14 +20,15 @@ import type {
   PageInput
 } from './json-ld-types';
 
-const LANG = 'ru-RU';
+export const schemaLanguage = 'ru-RU';
 const siteUrl = absoluteUrl('/');
 export const ids = makeIds({ siteUrl });
+export const publisherRef = { '@id': ids.organization('publisher') };
 
 const siteSchema = () => {
   const publisher = {
     '@type': 'Organization',
-    '@id': ids.organization('publisher'),
+    '@id': publisherRef['@id'],
     name: SHELKOVO_SITE_NAME,
     url: siteUrl
   };
@@ -36,8 +37,8 @@ const siteSchema = () => {
       name: SHELKOVO_SITE_NAME,
       alternateName: SHELKOVO_SITE_ALTERNATE_NAMES,
       url: siteUrl,
-      inLanguage: LANG,
-      publisher: { '@id': publisher['@id'] }
+      inLanguage: schemaLanguage,
+      publisher: publisherRef
     },
     ids
   );
@@ -102,7 +103,7 @@ export const pageSchema = (
       name: input.name,
       description: input.description,
       url,
-      inLanguage: LANG,
+      inLanguage: schemaLanguage,
       isPartOf: { '@id': ids.website },
       breadcrumb: breadcrumb?.['@id'] ? { '@id': breadcrumb['@id'] } : undefined,
       mainEntity: Array.isArray(entity) && references.length ? references : references[0]

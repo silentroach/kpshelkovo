@@ -1,7 +1,7 @@
 import type { GraphEntity } from '@jdevalk/seo-graph-core';
 import { extractMarkdownText } from '@shelkovo/markdown';
 
-import { ids, pageSchema } from '@/lib/json-ld';
+import { ids, pageSchema, publisherRef, schemaLanguage } from '@/lib/json-ld';
 import type { BreadcrumbLink, PageEntity, PageInput } from '@/lib/json-ld-types';
 import type { EntityMentionType } from '@/lib/mentions';
 import { absoluteUrl } from '@/lib/site';
@@ -20,9 +20,6 @@ import {
   formatReviewTitle,
   sortReviewAspects
 } from './view';
-
-const LANG = 'ru-RU';
-const publisher = { '@id': ids.organization('publisher') };
 
 interface ReviewsCollectionPageInput extends PageInput {
   readonly items: readonly Review[];
@@ -91,12 +88,12 @@ const reviewEntitySchemas = (review: Review): readonly PageEntity[] => {
         identifier: `${review.id}-${aspect.type}`,
         name: `${formatReviewTitle(review)}. ${formatReviewAspectLabel(aspect.type)}`,
         author: reviewAuthorSchema(review),
-        publisher,
+        publisher: publisherRef,
         datePublished: review.publishedIso,
         url,
         mainEntityOfPage: { '@id': ids.webPage(url) },
         isPartOf: { '@id': ids.webPage(absoluteUrl(reviewsUrl())) },
-        inLanguage: LANG,
+        inLanguage: schemaLanguage,
         isAccessibleForFree: true,
         publishingPrinciples: absoluteUrl(reviewsRulesUrl()),
         itemReviewed: reviewedOrganizationSchema(aspect.type),
@@ -146,7 +143,7 @@ export const reviewsCollectionPageSchema = (
     input,
     {
       isAccessibleForFree: true,
-      publisher,
+      publisher: publisherRef,
       about: shelkovoPlaceSchema(),
       publishingPrinciples: rulesUrl,
       significantLink: url !== rulesUrl ? rulesUrl : undefined,
@@ -177,7 +174,7 @@ export const reviewPageSchema = (input: ReviewPageInput): readonly GraphEntity[]
       datePublished: review.publishedIso,
       author: reviewAuthorSchema(review),
       isAccessibleForFree: true,
-      publisher,
+      publisher: publisherRef,
       about: shelkovoPlaceSchema(),
       contentLocation: reviewLocationSchema(review),
       text: reviewBody,
