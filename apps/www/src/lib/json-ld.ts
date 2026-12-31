@@ -21,7 +21,7 @@ import type {
 const CONTEXT = 'https://schema.org';
 const LANG = 'ru-RU';
 const siteUrl = absoluteUrl('/');
-const ids = makeIds({ siteUrl });
+export const ids = makeIds({ siteUrl });
 
 export const siteSchema = () => {
   const publisher = {

@@ -92,29 +92,44 @@ describe('people photos', () => {
           description: 'Описание человека.',
           url: profile.url,
           contacts: profile.contacts,
-          image: profile.photo?.src
+          photo: profile.photo
         })
       )
     );
-    const person = z
+    const nodes = z
       .array(
-        z.object({
+        z.looseObject({
           '@type': z.string(),
           '@id': z.string(),
-          image: z.string().optional(),
+          image: z.object({ '@id': z.url() }).optional(),
           telephone: z.string().optional()
         })
       )
-      .parse(entities)
-      .find((entity) => entity['@type'] === 'Person');
+      .parse(entities);
+    const person = nodes.find((entity) => entity['@type'] === 'Person');
     expect(entities[0]).toMatchObject({
       '@type': 'ProfilePage',
       mainEntity: { '@id': person?.['@id'] }
     });
     expect(person?.telephone).toBe(profile.contacts[0]?.value);
-    expect(person?.image).toBe(photo?.src);
-    if (!photo) {
+    const portraits = nodes.filter((entity) => entity['@type'] === 'ImageObject');
+    if (photo) {
+      const image = { '@id': 'https://example.com/people/test-person/#primaryimage' };
+      expect(person?.image).toEqual(image);
+      expect(entities[0].primaryImageOfPage).toEqual(image);
+      expect(portraits).toMatchObject([
+        {
+          ...image,
+          url: photo.src,
+          contentUrl: photo.src,
+          width: photo.width,
+          height: photo.height
+        }
+      ]);
+    } else {
       expect(person).not.toHaveProperty('image');
+      expect(entities[0]).not.toHaveProperty('primaryImageOfPage');
+      expect(portraits).toHaveLength(0);
     }
   });
 

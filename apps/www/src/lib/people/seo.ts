@@ -1,20 +1,29 @@
+import { buildImageObject } from '@jdevalk/seo-graph-core';
 import type { SchemaDoc } from '@shelkovo/seo';
 
-import { pageSchema } from '@/lib/json-ld';
+import { ids, pageSchema } from '@/lib/json-ld';
 import type { PageInput } from '@/lib/json-ld-types';
 
 import { absoluteUrl } from '../site';
-import type { PersonContact } from './types';
+import type { PersonContact, PersonPhoto } from './types';
 
 interface PersonProfilePageInput extends PageInput {
   readonly company?: string;
   readonly position?: string;
-  readonly image?: string;
+  readonly photo?: PersonPhoto;
   readonly contacts: readonly PersonContact[];
 }
 
-const personEntity = (input: PersonProfilePageInput) => {
+export const personProfilePageSchema = (input: PersonProfilePageInput): readonly SchemaDoc[] => {
+  const { photo } = input;
   const url = absoluteUrl(input.url);
+  const portrait = photo
+    ? buildImageObject(
+        { pageUrl: url, url: photo.src, width: photo.width, height: photo.height },
+        ids
+      )
+    : undefined;
+  const image = portrait ? { '@id': portrait['@id'] } : undefined;
   const telephones = input.contacts
     .filter((contact) => contact.type === 'phone')
     .map((contact) => contact.value);
@@ -22,7 +31,7 @@ const personEntity = (input: PersonProfilePageInput) => {
     .filter((contact) => contact.type === 'telegram')
     .map((contact) => absoluteUrl(contact.href));
 
-  return {
+  const person = {
     '@context': 'https://schema.org',
     '@type': 'Person',
     '@id': `${url}#person`,
@@ -30,7 +39,7 @@ const personEntity = (input: PersonProfilePageInput) => {
     description: input.description,
     url,
     mainEntityOfPage: url,
-    image: input.image,
+    image,
     jobTitle: input.position || undefined,
     worksFor: input.company
       ? {
@@ -42,7 +51,6 @@ const personEntity = (input: PersonProfilePageInput) => {
       telephones.length === 1 ? telephones[0] : telephones.length > 1 ? telephones : undefined,
     sameAs: sameAs.length > 0 ? sameAs : undefined
   };
+  const docs = pageSchema('ProfilePage', input, { primaryImageOfPage: image }, person);
+  return portrait ? [...docs, { '@context': 'https://schema.org', ...portrait }] : docs;
 };
-
-export const personProfilePageSchema = (input: PersonProfilePageInput): readonly SchemaDoc[] =>
-  pageSchema('ProfilePage', input, {}, personEntity(input));

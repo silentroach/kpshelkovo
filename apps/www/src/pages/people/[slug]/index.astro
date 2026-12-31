@@ -74,7 +74,7 @@ const schema = personProfilePageSchema({
   description,
   company: profile.company,
   position: profile.position,
-  image: profile.photo?.src,
+  photo: profile.photo,
   url: profile.url,
   contacts: profile.contacts,
   breadcrumbs: withHomeSchemaBreadcrumbs([
