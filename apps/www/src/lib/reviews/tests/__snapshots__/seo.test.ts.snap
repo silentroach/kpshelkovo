@@ -32,8 +32,17 @@ exports[`reviews schema > connects the collection, item list, and review entitie
     "isPartOf": {
       "@id": "https://example.com/#website",
       "@type": "WebSite",
+      "alternateName": [
+        "Шелково Онлайн",
+        "КП Шелково",
+        "Шелково Эко Клаб",
+        "Shelkovo Eco Club",
+      ],
       "inLanguage": "ru-RU",
       "name": "Шелково Онлайн",
+      "publisher": {
+        "@id": "https://example.com/#organization",
+      },
       "url": "https://example.com/",
     },
     "mainEntity": {
@@ -135,8 +144,17 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
     "isPartOf": {
       "@id": "https://example.com/#website",
       "@type": "WebSite",
+      "alternateName": [
+        "Шелково Онлайн",
+        "КП Шелково",
+        "Шелково Эко Клаб",
+        "Shelkovo Eco Club",
+      ],
       "inLanguage": "ru-RU",
       "name": "Шелково Онлайн",
+      "publisher": {
+        "@id": "https://example.com/#organization",
+      },
       "url": "https://example.com/",
     },
     "mainEntity": [
