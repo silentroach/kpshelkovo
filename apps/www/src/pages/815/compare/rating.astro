@@ -8,10 +8,9 @@ import {
   formatPercentage,
   pluralize,
 } from '@shelkovo/format';
-import {
-  comparePageBreadcrumbs,
-  compareBreadcrumbSchema,
-} from '@/compare/lib/breadcrumbs';
+import { comparePageBreadcrumbs } from '@/compare/lib/breadcrumbs';
+import { pageSchema } from '@/lib/json-ld';
+import { tariffSchemaBreadcrumbs } from '@/lib/tariff-tldr/breadcrumbs';
 import { RATING_METHODOLOGY } from '@/compare/lib/rating';
 import { compareRatingMeta } from '@/compare/lib/seo';
 import { canon } from '@/compare/lib/site';
@@ -21,15 +20,12 @@ const pageMeta = compareRatingMeta();
 const pageUrl = canon('/rating/');
 const breadcrumbLabel = 'Как считается уровень';
 const breadcrumbs = comparePageBreadcrumbs(breadcrumbLabel, '/rating/');
-const schema = {
-  '@context': 'https://schema.org',
-  '@type': 'WebPage',
+const schema = pageSchema('WebPage', {
   name: pageMeta.title,
   description: pageMeta.description,
   url: pageUrl,
-  inLanguage: 'ru-RU',
-};
-const breadcrumb = compareBreadcrumbSchema(breadcrumbs);
+  breadcrumbs: tariffSchemaBreadcrumbs(breadcrumbs),
+});
 
 const nav = [
   ['summary', 'Что это вообще такое'],
@@ -99,7 +95,7 @@ const distanceFloor = `После ${formatNumberUnitRu(lastDistancePoint.ringKm,
   title={pageMeta.title}
   description={pageMeta.description}
   keywords={pageMeta.keywords}
-  schema={[schema, breadcrumb]}
+  schema={schema}
 >
   <main class="ui-page rating-page">
     <section class="ui-page-header">

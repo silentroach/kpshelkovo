@@ -14,7 +14,8 @@ import {
   loadContactCategory,
 } from '@/lib/contacts/load';
 import { contactsUrl } from '@/lib/contacts/routes';
-import { contactsCollectionPageSchema } from '@/lib/contacts/seo';
+import { collectionPageSchema } from '@/lib/json-ld';
+import type { PageLink } from '@/lib/json-ld-types';
 import { formatContactCategory } from '@/lib/contacts/view';
 
 export const getStaticPaths = (async () => {
@@ -44,7 +45,7 @@ const breadcrumbs = withHomeBreadcrumbs([
   { label: 'Сарафан', href: contactsUrl() },
   { label },
 ]);
-const schema = contactsCollectionPageSchema({
+const schema = collectionPageSchema({
   name: title,
   description,
   url: category.url,
@@ -52,7 +53,7 @@ const schema = contactsCollectionPageSchema({
     { name: 'Сарафан', url: contactsUrl() },
     { name: label, url: category.url },
   ]),
-  items: category.contacts.map((contact) => ({
+  items: category.contacts.map<PageLink>((contact) => ({
     name: contact.title,
     url: contact.url,
   })),

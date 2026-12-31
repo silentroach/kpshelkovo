@@ -4,10 +4,9 @@ import Hero from '@/compare/components/Hero.astro';
 import KPIStats from '@/compare/components/KPIStats.svelte';
 import SettlementsExplorer from '@/compare/components/SettlementsExplorer.svelte';
 import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
-import {
-  compareBreadcrumbs,
-  compareBreadcrumbSchema,
-} from '@/compare/lib/breadcrumbs';
+import { compareBreadcrumbs } from '@/compare/lib/breadcrumbs';
+import { collectionPageSchema } from '@/lib/json-ld';
+import { tariffSchemaBreadcrumbs } from '@/lib/tariff-tldr/breadcrumbs';
 import { loadExplorerSnapshot } from '@/compare/lib/explorer-snapshot';
 import { compareHomeMeta } from '@/compare/lib/seo';
 import { canon } from '@/compare/lib/site';
@@ -31,32 +30,23 @@ const cards = [...list].sort((a, b) => {
 const pageMeta = compareHomeMeta(stats.totalSettlements);
 const pageUrl = canon('/');
 const breadcrumbs = compareBreadcrumbs();
-const breadcrumb = compareBreadcrumbSchema(breadcrumbs);
-const schema = {
-  '@context': 'https://schema.org',
-  '@type': 'CollectionPage',
+const schema = collectionPageSchema({
   name: pageMeta.title,
   description: pageMeta.description,
   url: pageUrl,
-  inLanguage: 'ru-RU',
-  mainEntity: {
-    '@type': 'ItemList',
-    numberOfItems: cards.length,
-    itemListElement: cards.map((item, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name: item.name,
-      item: canon(`/settlements/${item.slug}/`),
-    })),
-  },
-};
+  breadcrumbs: tariffSchemaBreadcrumbs(breadcrumbs),
+  items: cards.map((item) => ({
+    name: item.name,
+    url: canon(`/settlements/${item.slug}/`),
+  })),
+});
 ---
 
 <BaseLayout
   title={pageMeta.title}
   description={pageMeta.description}
   keywords={pageMeta.keywords}
-  schema={[schema, breadcrumb]}
+  schema={schema}
 >
   <main class="ui-page compare-page">
     <section class="ui-page-header">

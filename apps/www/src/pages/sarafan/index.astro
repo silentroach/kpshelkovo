@@ -12,7 +12,8 @@ import {
 } from '@/lib/breadcrumbs';
 import { loadContactsData } from '@/lib/contacts/load';
 import { contactsUrl } from '@/lib/contacts/routes';
-import { contactsCollectionPageSchema } from '@/lib/contacts/seo';
+import { collectionPageSchema } from '@/lib/json-ld';
+import type { PageLink } from '@/lib/json-ld-types';
 import {
   CONTACTS_CHAT_LABEL,
   CONTACTS_CHAT_URL,
@@ -32,14 +33,14 @@ const title = 'Сарафан — Шелково Онлайн';
 const description =
   'Контакты из чатов Шелково и соседних посёлков. Сайт публикует контекст и способы связи, но не гарантирует качество работ.';
 const breadcrumbs = withHomeBreadcrumbs([{ label: 'Сарафан' }]);
-const schema = contactsCollectionPageSchema({
+const schema = collectionPageSchema({
   name: title,
   description,
   url: contactsUrl(),
   breadcrumbs: withHomeSchemaBreadcrumbs([
     { name: 'Сарафан', url: contactsUrl() },
   ]),
-  items: data.categories.map((category) => ({
+  items: data.categories.map<PageLink>((category) => ({
     name: formatContactCategory(category.category),
     url: category.url,
   })),

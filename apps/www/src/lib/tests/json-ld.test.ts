@@ -29,7 +29,7 @@ describe('shared JSON-LD schemas', () => {
 
     expect(serializeSchema(schema)).toMatchInlineSnapshot(`
       [
-        "{"@context":"https://schema.org","@type":"CollectionPage","name":"Раздел","description":"Описание раздела.","url":"https://example.com/section/","inLanguage":"ru-RU","mainEntity":{"@id":"https://example.com/section/#items"}}",
+        "{"@context":"https://schema.org","@type":"CollectionPage","@id":"https://example.com/section/","url":"https://example.com/section/","name":"Раздел","isPartOf":{"@id":"https://example.com/#/schema.org/WebSite"},"potentialAction":[{"@type":"ReadAction","target":["https://example.com/section/"]}],"breadcrumb":{"@id":"https://example.com/section/#breadcrumb"},"description":"Описание раздела.","inLanguage":"ru-RU","mainEntity":{"@id":"https://example.com/section/#items"}}",
         "{"@context":"https://schema.org","@type":"ItemList","@id":"https://example.com/section/#items","url":"https://example.com/section/","numberOfItems":2,"itemListElement":[{"@type":"ListItem","position":1,"name":"Первый","item":"https://example.com/section/first/"},{"@type":"ListItem","position":2,"name":"Второй"}]}",
         "{"@context":"https://schema.org","@type":"BreadcrumbList","@id":"https://example.com/section/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://example.com/"},{"@type":"ListItem","position":2,"name":"Раздел","item":{"@id":"https://example.com/section/"}}]}",
       ]
@@ -63,7 +63,7 @@ describe('shared JSON-LD schemas', () => {
       )
     ).toMatchInlineSnapshot(`
       [
-        "{\"@context\":\"https://schema.org\",\"@type\":\"CollectionPage\",\"name\":\"Пустой раздел\",\"description\":\"Пока без элементов.\",\"url\":\"https://example.com/empty/\",\"inLanguage\":\"ru-RU\"}",
+        "{"@context":"https://schema.org","@type":"CollectionPage","@id":"https://example.com/empty/","url":"https://example.com/empty/","name":"Пустой раздел","isPartOf":{"@id":"https://example.com/#/schema.org/WebSite"},"potentialAction":[{"@type":"ReadAction","target":["https://example.com/empty/"]}],"description":"Пока без элементов.","inLanguage":"ru-RU"}",
       ]
     `);
   });
