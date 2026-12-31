@@ -4,7 +4,7 @@ exports[`reviews schema > connects the collection, item list, and review entitie
 [
   {
     "@context": "https://schema.org",
-    "@id": "https://example.com/reviews/#webpage",
+    "@id": "https://example.com/reviews/",
     "@type": "CollectionPage",
     "about": {
       "@id": "https://example.com/815/compare/settlements/shelkovo/#place",
@@ -24,7 +24,7 @@ exports[`reviews schema > connects the collection, item list, and review entitie
     "description": "Отзывы текущих собственников.",
     "hasPart": [
       {
-        "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/#webpage",
+        "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
       },
     ],
     "inLanguage": "ru-RU",
@@ -49,6 +49,14 @@ exports[`reviews schema > connects the collection, item list, and review entitie
       "@id": "https://example.com/reviews/#items",
     },
     "name": "Отзывы собственников",
+    "potentialAction": [
+      {
+        "@type": "ReadAction",
+        "target": [
+          "https://example.com/reviews/",
+        ],
+      },
+    ],
     "publisher": {
       "@id": "https://example.com/#organization",
       "@type": "Organization",
@@ -67,7 +75,7 @@ exports[`reviews schema > connects the collection, item list, and review entitie
       {
         "@type": "ListItem",
         "item": {
-          "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/#webpage",
+          "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
           "@type": "ItemPage",
           "name": "Год жизни в Шелково",
           "url": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
@@ -109,7 +117,7 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
 [
   {
     "@context": "https://schema.org",
-    "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/#webpage",
+    "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
     "@type": "ItemPage",
     "about": {
       "@id": "https://example.com/815/compare/settlements/shelkovo/#place",
@@ -167,6 +175,14 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
     ],
     "mentions": undefined,
     "name": "Год жизни в Шелково",
+    "potentialAction": [
+      {
+        "@type": "ReadAction",
+        "target": [
+          "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
+        ],
+      },
+    ],
     "publisher": {
       "@id": "https://example.com/#organization",
       "@type": "Organization",
@@ -198,14 +214,14 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
     "inLanguage": "ru-RU",
     "isAccessibleForFree": true,
     "isPartOf": {
-      "@id": "https://example.com/reviews/#webpage",
+      "@id": "https://example.com/reviews/",
     },
     "itemReviewed": {
       "@type": "Organization",
       "name": "Земля МО",
     },
     "mainEntityOfPage": {
-      "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/#webpage",
+      "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
     },
     "name": "Год жизни в Шелково. Застройщик",
     "publisher": {
@@ -246,14 +262,14 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
     "inLanguage": "ru-RU",
     "isAccessibleForFree": true,
     "isPartOf": {
-      "@id": "https://example.com/reviews/#webpage",
+      "@id": "https://example.com/reviews/",
     },
     "itemReviewed": {
       "@type": "Organization",
       "name": "ОК Комфорт",
     },
     "mainEntityOfPage": {
-      "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/#webpage",
+      "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
     },
     "name": "Год жизни в Шелково. Обслуживание",
     "publisher": {
