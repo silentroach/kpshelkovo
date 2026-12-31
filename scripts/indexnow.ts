@@ -49,7 +49,11 @@ switch (command) {
       throw new Error('usage: indexnow submit <url-manifest> <rsync-changes>');
     }
 
-    const [urls, requestCount] = await submitNewIndexNowPages(targetPath, changesPath, key);
+    const summary = await submitNewIndexNowPages(targetPath, changesPath, key);
+    if (!summary) {
+      break;
+    }
+    const { urls, requestCount } = summary;
 
     console.log(
       urls.length === 0

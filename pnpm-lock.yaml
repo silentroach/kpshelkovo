@@ -195,6 +195,9 @@ importers:
       '@fission-ai/openspec':
         specifier: 2.4.2
         version: 2.4.2(@types/node@26.6.12)
+      '@jdevalk/seo-graph-core':
+        specifier: 0.7.0
+        version: 0.7.0
       '@lhci/cli':
         specifier: ^0.18.0
         version: 0.18.0(@types/node@26.6.12)(supports-color@7.2.0)(yauzl@2.10.0)

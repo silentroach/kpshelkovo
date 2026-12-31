@@ -1,11 +1,10 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { submitToIndexNow, validateIndexNowKey } from '@jdevalk/seo-graph-core';
 import { z } from 'zod';
 
 const INDEXNOW_ENDPOINT = 'https://api.indexnow.org/indexnow';
-const INDEXNOW_KEY_PATTERN = /^[A-Za-z0-9-]{8,128}$/u;
-const INDEXNOW_MAX_URLS = 10_000;
 const INDEXNOW_RESERVED_KEYS: ReadonlySet<string> = new Set(['llms-full']);
 const INDEXNOW_SITE = new URL('https://kpshelkovo.online');
 const INDEXNOW_TIMEOUT_MS = 15_000;
@@ -13,8 +12,8 @@ const INDEXNOW_URL_MANIFEST_SCHEMA = z.array(z.string().url()).min(1);
 // This deploy sends local files to the remote host; rsync marks them with "<".
 const RSYNC_NEW_FILE_CHANGE = '<f+++++++++';
 
-const validateIndexNowKey = (key: string): void => {
-  if (!INDEXNOW_KEY_PATTERN.test(key)) {
+const assertSiteKey = (key: string): void => {
+  if (!validateIndexNowKey(key)) {
     throw new Error('INDEXNOW_KEY must contain 8-128 ASCII letters, numbers, or dashes');
   }
 
@@ -81,64 +80,12 @@ const newIndexableUrls = async (
   return [...urls].sort();
 };
 
-const indexNowKeyLocation = (key: string): string =>
-  new URL(`/${key}.txt`, INDEXNOW_SITE).toString();
-
-const verifyIndexNowKey = async (key: string, request: typeof fetch): Promise<void> => {
-  const response = await request(indexNowKeyLocation(key), {
-    cache: 'no-store',
-    redirect: 'error',
-    signal: AbortSignal.timeout(INDEXNOW_TIMEOUT_MS)
-  });
-
-  if (!response.ok || (await response.text()) !== key) {
-    throw new Error('deployed IndexNow key file could not be verified');
-  }
-};
-
 export const writeIndexNowKeyFile = async (siteRoot: string, key: string): Promise<void> => {
-  validateIndexNowKey(key);
+  assertSiteKey(key);
   await writeFile(join(siteRoot, `${key}.txt`), key, {
     encoding: 'utf8',
     flag: 'wx'
   });
-};
-
-export const submitIndexNowUrls = async (
-  key: string,
-  urls: readonly string[],
-  request: typeof fetch = fetch
-): Promise<number> => {
-  validateIndexNowKey(key);
-
-  const uniqueUrls = [...new Set(urls.map(canonicalSiteUrl))].sort();
-  let requestCount = 0;
-
-  for (let start = 0; start < uniqueUrls.length; start += INDEXNOW_MAX_URLS) {
-    const urlList = uniqueUrls.slice(start, start + INDEXNOW_MAX_URLS);
-    const response = await request(INDEXNOW_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json; charset=utf-8'
-      },
-      body: JSON.stringify({
-        host: INDEXNOW_SITE.hostname,
-        key,
-        keyLocation: indexNowKeyLocation(key),
-        urlList
-      }),
-      redirect: 'error',
-      signal: AbortSignal.timeout(INDEXNOW_TIMEOUT_MS)
-    });
-
-    if (response.status !== 200 && response.status !== 202) {
-      throw new Error(`IndexNow rejected URL submission with HTTP ${response.status}`);
-    }
-
-    requestCount += 1;
-  }
-
-  return requestCount;
 };
 
 export const submitNewIndexNowPages = async (
@@ -146,11 +93,33 @@ export const submitNewIndexNowPages = async (
   changesPath: string,
   key: string,
   request: typeof fetch = fetch
-): Promise<readonly [submittedUrls: readonly string[], requestCount: number]> => {
-  validateIndexNowKey(key);
+) => {
+  assertSiteKey(key);
   const urls = await newIndexableUrls(urlManifestPath, changesPath);
+  const keyLocation = new URL(`/${key}.txt`, INDEXNOW_SITE).href;
+  const send: typeof fetch = (url, init) =>
+    request(url, { ...init, redirect: 'error', signal: AbortSignal.timeout(INDEXNOW_TIMEOUT_MS) });
+  const response = await send(keyLocation, { cache: 'no-store' });
+  if (!response.ok || (await response.text()) !== key) {
+    throw new Error('deployed IndexNow key file could not be verified');
+  }
 
-  await verifyIndexNowKey(key, request);
+  const results = await submitToIndexNow({
+    host: INDEXNOW_SITE.hostname,
+    endpoint: INDEXNOW_ENDPOINT,
+    key,
+    keyLocation,
+    urls,
+    fetch: send
+  });
+  const failure = results.find((result) => !result.ok);
+  if (failure) {
+    console.warn(
+      'IndexNow submission failed:',
+      failure.status ? `HTTP ${failure.status}` : failure.message
+    );
+    return;
+  }
 
-  return [urls, await submitIndexNowUrls(key, urls, request)];
+  return { urls, requestCount: results.length };
 };
