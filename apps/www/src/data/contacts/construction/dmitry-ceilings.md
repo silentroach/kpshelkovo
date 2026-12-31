@@ -1,5 +1,5 @@
 ---
-title: Дмитрий
+title: Дмитрий, потолки
 slug: dmitry-ceilings
 category: construction
 updated_at: 2026-09-05
