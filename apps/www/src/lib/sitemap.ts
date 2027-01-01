@@ -2,6 +2,8 @@ import { ChangeFreqEnum, type SitemapItem } from '@astrojs/sitemap';
 import { compareRuText, dateTimeFromISO, padNumber } from '@shelkovo/format';
 import { pagePath } from '@shelkovo/url';
 
+import { isServicePage } from './service-page';
+
 export interface SitemapMetadata {
   readonly lastmod?: string;
   readonly changefreq?: SitemapItem['changefreq'];
@@ -87,7 +89,7 @@ export const sitemapPathKey = (url: string): string => {
 export const shouldIncludeSitemapPage = (url: string): boolean => {
   const path = sitemapPathKey(url);
 
-  if (path === '/auth/callback' || path === '/profile' || path.startsWith('/profile/')) {
+  if (isServicePage(path)) {
     return false;
   }
 

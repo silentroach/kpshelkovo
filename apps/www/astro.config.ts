@@ -5,7 +5,6 @@ import { constants } from 'node:zlib';
 import type { SitemapItem } from '@astrojs/sitemap';
 import sitemap from '@astrojs/sitemap';
 import svelte from '@astrojs/svelte';
-import seoGraph from '@jdevalk/astro-seo-graph/integration';
 import { wwwFonts } from '@shelkovo/ui/fonts';
 import { pagePath } from '@shelkovo/url';
 import compressor, { defaultFileExtensions, defaultFileFilter } from 'astro-compressor';
@@ -15,6 +14,7 @@ import { clientAssetName, clientScriptName } from './src/integrations/client-ass
 import { clientBundleAnalysis } from './src/integrations/client-bundle-analysis';
 import { indexNowUrlManifest } from './src/integrations/indexnow-url-manifest';
 import { pagefindDevSnapshot } from './src/integrations/pagefind-dev-snapshot';
+import { staticHtmlChecks } from './src/integrations/static-html-checks';
 import { statusCalendarAlternateValidation } from './src/integrations/status-calendar-alternate-validation';
 import { createAstroMarkdownProcessor } from './src/lib/markdown/astro-processor';
 import { applySitemapMetadata, shouldIncludeSitemapPage } from './src/lib/sitemap';
@@ -145,13 +145,7 @@ export default defineConfig({
     }),
     statusCalendarAlternateValidation(new URL(site)),
     indexNowUrlManifest(indexNowUrls),
-    seoGraph({
-      validateInternalLinks: true,
-      validateImageAlt: true,
-      validateH1: false,
-      validateMetadataLength: false,
-      validateUniqueMetadata: false
-    }),
+    staticHtmlChecks(site),
     compressor({
       gzip: {
         level: 9
