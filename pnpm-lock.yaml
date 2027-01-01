@@ -462,8 +462,8 @@ importers:
         specifier: ^3.2.1
         version: 3.2.1
       diff:
-        specifier: ^9.0.0
-        version: 9.0.0
+        specifier: ^10.0.1
+        version: 10.0.1
       fontkitten:
         specifier: 1.0.3
         version: 1.0.3
@@ -3540,6 +3540,9 @@ packages:
 
   devtools-protocol@0.0.1774225:
     resolution: {integrity: sha512-X9D9Ybd8RllQV7V4xiCr8zFTIZ9whUGBMLY1W9BzuYyXutuega2dItwDu3ArxMz6h7yyiOVh3FIQVPEDJ32DSw==}
+
+  diff@10.0.1:
+    resolution: {integrity: sha512-fWUzbsVHDNoW/++dd0s3nrRiidk2uU12VJYV+km5D1KrDmYeBytG2aNcdHQqB/M2dHGBtrKAV2/sFVCvk1392w==}
 
   diff@9.0.0:
     resolution: {integrity: sha512-svtcdpS8CgJyqAjEQIXdb3OjhFVVYjzGAPO8WGCmRbrml64SPw/jJD4GoE98aR7r25A0XcgrK3F02yw9R/vhQw==}
@@ -8086,6 +8089,8 @@ snapshots:
   devtools-protocol@0.0.1756183: {}
 
   devtools-protocol@0.0.1774225: {}
+
+  diff@10.0.1: {}
 
   diff@9.0.0: {}
 
