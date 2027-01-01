@@ -10,7 +10,6 @@ on:
       - '.opencode/**'
       - 'openspec/**'
       - 'scripts/openspec.mjs'
-      - 'scripts/skills.mjs'
       - 'scripts/agent-tooling.test.mjs'
       - 'package.json'
       - 'skills-lock.json'
@@ -30,7 +29,6 @@ on:
       - '.opencode/**'
       - 'openspec/**'
       - 'scripts/openspec.mjs'
-      - 'scripts/skills.mjs'
       - 'scripts/agent-tooling.test.mjs'
       - 'package.json'
       - 'skills-lock.json'
@@ -60,5 +58,4 @@ jobs:
       - run: pnpm openspec:validate
       - run: pnpm test:agent-tooling
       - run: pnpm skills:install
-      - run: pnpm skills:check
       - run: test -z "$(git status --porcelain --untracked-files=all)"

@@ -2,7 +2,7 @@
 
 ## 1. Установка
 
-- [ ] 1.1 Удалить скрипт и `skills:check`, оставить прямой вызов CLI. Обновить [тесты](/scripts/agent-tooling.test.mjs), CI и [инструкцию](/docs/development.md).
+- [x] 1.1 Удалить скрипт и `skills:check`, оставить прямой вызов CLI. Обновить [тесты](/scripts/agent-tooling.test.mjs), CI и [инструкцию](/docs/development.md).
 
 ## 2. Приёмка
 
