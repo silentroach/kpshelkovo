@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { extname, join, relative as relativePath, sep } from 'node:path';
+import { dirname, extname, join, relative as relativePath, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { mediaFonts, wwwFonts } from '@shelkovo/ui/fonts';
@@ -78,8 +78,8 @@ describe('font budget', () => {
     ).toMatchInlineSnapshot(`
       [
         [
-          "Fira Sans: 400/600 latin/cyrillic/latin-ext (--font-fira-sans; system-ui)",
-          "PT Serif: 700 latin/cyrillic/latin-ext (--font-pt-serif; Georgia, serif)",
+          "Fira Sans: 400/600 latin-ext/cyrillic/latin (--font-fira-sans; system-ui)",
+          "PT Serif: 700 latin-ext/cyrillic/latin (--font-pt-serif; Georgia, serif)",
         ],
         [
           "Fira Sans: 600 cyrillic (--font-fira-sans; system-ui)",
@@ -105,14 +105,9 @@ describe('font budget', () => {
             continue;
           }
           expect(readFileSync(variant.src[0]).subarray(0, 4).toString()).toBe('wOF2');
-          const ranges = variant.unicodeRange.join(',');
-          expect(ranges).toContain(
-            subset === 'cyrillic'
-              ? 'U+0400-045F'
-              : subset === 'latin'
-                ? 'U+0000-00FF'
-                : 'U+0100-02BA'
-          );
+          const packageRoot = dirname(dirname(variant.src[0]));
+          const css = readFileSync(join(packageRoot, `${subset}-${weight}.css`), 'utf8');
+          expect(css).toContain(`unicode-range: ${variant.unicodeRange.join(', ')};`);
         }
       }
     }

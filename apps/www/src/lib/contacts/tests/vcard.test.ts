@@ -48,7 +48,7 @@ describe('contact vCard', () => {
     expect(buildContactVcard(contact).replaceAll('\r\n', '\n')).toMatchInlineSnapshot(`
         "BEGIN:VCARD
         VERSION:3.0
-        PRODID:-//vcard-creator//vcard-creator 1.1.0//EN
+        PRODID:-//vcard-creator//vcard-creator 1.1.1//EN
         FN;CHARSET=UTF-8:Александр Ерёмин
         N;CHARSET=UTF-8:Ерёмин;Александр;;;
         TEL;TYPE=CELL,VOICE:+79000000000
@@ -100,7 +100,7 @@ describe('contact vCard', () => {
     expect(buildContactVcard(organization).replaceAll('\r\n', '\n')).toMatchInlineSnapshot(`
         "BEGIN:VCARD
         VERSION:3.0
-        PRODID:-//vcard-creator//vcard-creator 1.1.0//EN
+        PRODID:-//vcard-creator//vcard-creator 1.1.1//EN
         FN;CHARSET=UTF-8:Золото Сибири
         N;CHARSET=UTF-8:;;;;
         TEL;TYPE=CELL,VOICE:+79917375556

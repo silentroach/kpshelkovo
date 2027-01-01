@@ -1,11 +1,14 @@
 import type { AstroUserConfig } from 'astro';
 
+// Later faces win for shared characters (spaces and accents) in Fontsource 6.
+const subsets: [string, ...string[]] = ['latin-ext', 'cyrillic', 'latin'];
+
 const firaSans = {
   name: 'Fira Sans',
   cssVariable: '--font-fira-sans' as const,
   weights: [400, 600],
   styles: ['normal'],
-  subsets: ['latin', 'cyrillic', 'latin-ext'],
+  subsets,
   formats: ['woff2'],
   display: 'swap',
   optimizedFallbacks: true,
@@ -17,7 +20,7 @@ const ptSerif = {
   cssVariable: '--font-pt-serif' as const,
   weights: [700],
   styles: ['normal'],
-  subsets: ['latin', 'cyrillic', 'latin-ext'],
+  subsets,
   formats: ['woff2'],
   display: 'swap',
   optimizedFallbacks: true,
