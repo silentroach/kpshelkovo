@@ -57,7 +57,7 @@ describe('required font faces', () => {
       } else if (failure === 'missing subset') {
         faces.shift();
       } else {
-        faces[0] = faces[1]!;
+        faces.push(faces[0]!);
       }
 
       expect(() => assertFontData(data, wwwFontFamilies)).toThrowErrorMatchingInlineSnapshot(
