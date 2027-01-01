@@ -1,6 +1,6 @@
 /// <reference types="astro/client" />
 import { Window } from 'happy-dom';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, expect, it, vi } from 'vitest';
 
 // @ts-expect-error Astro component modules are resolved by Astro/Vitest at test time.
 import StatusServiceTimeline from '@/components/status/StatusServiceTimeline.astro';
@@ -12,6 +12,12 @@ import { closeStatusTimelineDay, openStatusTimelineDay } from '../timeline.dom';
 import { bindStatusTimelineLazyHydration } from '../timeline.lazy';
 import type { StatusTimelineBalloonModule, StatusTimelineIncidentInput } from '../timeline.types';
 
+// status/view captures the current year at import time.
+vi.hoisted(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-05-10T00:00:00+03:00') });
+});
+afterAll(() => vi.useRealTimers());
+
 afterEach(() => {
   closeStatusTimelineDay();
   vi.restoreAllMocks();
@@ -19,7 +25,6 @@ afterEach(() => {
 });
 
 const setup = async (incidents: readonly StatusTimelineIncidentInput[]) => {
-  vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-05-10T00:00:00+03:00'));
   const container = await createAstroContainer();
   const html = await container.renderToString(StatusServiceTimeline, {
     props: { service: 'water', timelineDays: 90, incidents }
@@ -286,7 +291,7 @@ it('keeps both SSR windows readable, encodes titles once and opens all records w
     expect(doc.querySelector('img')).toBeNull();
     const control = doc.querySelector<HTMLInputElement>('[data-timeline-control]')!;
     expect(control.hidden).toBe(true); // no inert SSR control
-    const nowMs = Date.parse('2026-05-10T00:00:00+03:00');
+    const nowMs = Date.now();
     const records = buildStatusTimelineRecords(incidents, nowMs, 90);
     const snapshot = { nowMs, records, days: buildStatusTimelineDays(records, nowMs, 90) };
     control.hidden = false;
