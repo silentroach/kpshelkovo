@@ -81,7 +81,7 @@ describe('root api catalog', () => {
         )
       )
     ).toBe(true);
-    expect(JSON.stringify(payload)).not.toContain('/meetings/:slug/');
+    expect(JSON.stringify(payload)).not.toContain('/meetings/:slug');
   });
 
   it('keeps base-prefixed site links valid in non-root deployments', () => {
@@ -105,10 +105,10 @@ describe('root api catalog', () => {
     );
 
     const peopleEntry = payload.linkset.find(
-      (entry) => entry.anchor === 'https://example.com/sub/people/index.md'
+      (entry) => entry.anchor === 'https://example.com/sub/people.md'
     );
     const reglamentEntry = payload.linkset.find(
-      (entry) => entry.anchor === 'https://example.com/sub/815/regulation/'
+      (entry) => entry.anchor === 'https://example.com/sub/815/regulation'
     );
 
     expect(peopleEntry?.item).toEqual(
@@ -124,14 +124,14 @@ describe('root api catalog', () => {
     expect(peopleEntry?.item).not.toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          href: 'https://example.com/sub/people/index.md'
+          href: 'https://example.com/sub/people.md'
         })
       ])
     );
     expect(payload.linkset).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          anchor: 'https://example.com/sub/meetings/index.md'
+          anchor: 'https://example.com/sub/meetings.md'
         })
       ])
     );

@@ -115,7 +115,7 @@ describe('people photos', () => {
     expect(person?.telephone).toBe(profile.contacts[0]?.value);
     const portraits = nodes.filter((entity) => entity['@type'] === 'ImageObject');
     if (photo) {
-      const image = { '@id': 'https://example.com/people/test-person/#primaryimage' };
+      const image = { '@id': 'https://example.com/people/test-person#primaryimage' };
       expect(person?.image).toEqual(image);
       expect(entities[0].primaryImageOfPage).toEqual(image);
       expect(portraits).toMatchObject([

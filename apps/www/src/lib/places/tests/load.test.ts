@@ -55,7 +55,7 @@ describe('buildPlacesDataset', () => {
       ...rawPlace({ contact: undefined }),
       closures: [
         { started_at: '09.12.2026 10:00', ended_at: '09.12.2026 14:00' },
-        { started_at: '08.12.2026', ended_at: '08.12.2026', source_url: '/news/closure/' },
+        { started_at: '08.12.2026', ended_at: '08.12.2026', source_url: '/news/closure' },
         { started_at: '07.12.2026', ended_at: '07.12.2026' },
         { started_at: '08.12.2026 00:00', source_url: 'https://example.com/closure' }
       ]
@@ -75,7 +75,7 @@ describe('buildPlacesDataset', () => {
         {
           "end": 1796763600000,
           "endIso": "2026-12-08",
-          "sourceUrl": "/news/closure/",
+          "sourceUrl": "/news/closure",
           "start": 1796677200000,
           "startIso": "2026-12-08",
         },
@@ -307,7 +307,7 @@ describe('buildPlacesDataset', () => {
   });
   it('maps a Markdown entry and resolves its optional contact', () => {
     const data = buildPlacesDataset([entry()], {
-      contactUrls: new Map([['food/burzhuyka', '/sarafan/food/burzhuyka/']])
+      contactUrls: new Map([['food/burzhuyka', '/sarafan/food/burzhuyka']])
     });
     const place = data.places[0];
 
@@ -316,13 +316,13 @@ describe('buildPlacesDataset', () => {
         "address": "Шелково Форест, Берёзовая улица, 21А",
         "availability": undefined,
         "body": "Описание **места**.",
-        "canonical": "https://kpshelkovo.online/map/burzhuyka/",
+        "canonical": "https://kpshelkovo.online/map/burzhuyka",
         "category": "food",
         "closureSnapshot": undefined,
         "closures": undefined,
         "contact": {
           "id": "food/burzhuyka",
-          "url": "/sarafan/food/burzhuyka/",
+          "url": "/sarafan/food/burzhuyka",
         },
         "coordinates": {
           "lat": 55.060526,
@@ -333,7 +333,7 @@ describe('buildPlacesDataset', () => {
         "mapLayer": undefined,
         "mapPreview": undefined,
         "mapUrl": "https://yandex.ru/navi/-/CTfgq-5r",
-        "markdownUrl": "/map/burzhuyka/index.md",
+        "markdownUrl": "/map/burzhuyka.md",
         "marker": "foodtruck",
         "mentions": [],
         "name": "Буржуйка",
@@ -365,7 +365,7 @@ describe('buildPlacesDataset', () => {
         "slug": "burzhuyka",
         "status": "existing",
         "summary": "Фудтрак в Шелково Форест",
-        "url": "/map/burzhuyka/",
+        "url": "/map/burzhuyka",
       }
     `);
     expect(data.bySlug.get('burzhuyka')).toBe(place);
@@ -379,7 +379,7 @@ describe('buildPlacesDataset', () => {
 
   it('joins optional geometry by the canonical place slug', () => {
     const data = buildPlacesDataset([entry()], {
-      contactUrls: new Map([['food/burzhuyka', '/sarafan/food/burzhuyka/']]),
+      contactUrls: new Map([['food/burzhuyka', '/sarafan/food/burzhuyka']]),
       geometries: new Map([['burzhuyka', geometry]])
     });
 
@@ -465,24 +465,24 @@ describe('buildPlacesDataset', () => {
       })
     ]);
     const data = buildPlacesDataset([entry({ body: 'Можно дойти от @apple-garden:gen.' })], {
-      contactUrls: new Map([['food/burzhuyka', '/sarafan/food/burzhuyka/']]),
+      contactUrls: new Map([['food/burzhuyka', '/sarafan/food/burzhuyka']]),
       mentionRegistry
     });
 
-    expect(data.places[0]?.body).toBe('Можно дойти от [Яблоневого сада](/map/apple-garden/).');
+    expect(data.places[0]?.body).toBe('Можно дойти от [Яблоневого сада](/map/apple-garden).');
   });
 
   it('projects site graph refs targeting a place onto the detail dataset', () => {
     const places = buildPlacesDataset([entry()], {
-      contactUrls: new Map([['food/burzhuyka', '/sarafan/food/burzhuyka/']])
+      contactUrls: new Map([['food/burzhuyka', '/sarafan/food/burzhuyka']])
     });
     const graph = createEntityMentionGraph([
       {
         target: { type: 'place', slug: 'burzhuyka' },
         source: { section: 'news', kind: 'article', id: '2026/07/food-truck' },
         title: 'В Шелково открылся фудтрак',
-        htmlUrl: '/news/2026/07/food-truck/',
-        markdownUrl: '/news/2026/07/food-truck/index.md'
+        htmlUrl: '/news/2026/07/food-truck',
+        markdownUrl: '/news/2026/07/food-truck.md'
       }
     ]);
     const enriched = buildPlacesGraphDataset(places, graph);
@@ -492,9 +492,9 @@ describe('buildPlacesDataset', () => {
       [
         {
           "excerpt": undefined,
-          "htmlUrl": "/news/2026/07/food-truck/",
+          "htmlUrl": "/news/2026/07/food-truck",
           "kind": "article",
-          "markdownUrl": "/news/2026/07/food-truck/index.md",
+          "markdownUrl": "/news/2026/07/food-truck.md",
           "mentionedAt": undefined,
           "section": "news",
           "sortKey": undefined,
@@ -512,7 +512,7 @@ describe('buildPlacesDataset', () => {
 
     expect(() =>
       buildPlacesDataset([entry({ body: 'Описание @burzhuyka.' })], {
-        contactUrls: new Map([['food/burzhuyka', '/sarafan/food/burzhuyka/']]),
+        contactUrls: new Map([['food/burzhuyka', '/sarafan/food/burzhuyka']]),
         mentionRegistry
       })
     ).toThrowErrorMatchingInlineSnapshot(

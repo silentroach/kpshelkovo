@@ -45,7 +45,7 @@ const infrastructure: PlaceMapItem = {
   name: 'КТП №16',
   mapLayer: 'infra',
   coordinates: { lat: 55.067389, lng: 37.744332 },
-  url: '/map/ktp-16/'
+  url: '/map/ktp-16'
 };
 const forest = { ...parcel, code: 'SHF-M1', aliases: [], part: 'shf' };
 const definition: MapSelectionSetPublicDto = {
@@ -71,7 +71,7 @@ describe('PlaceMap initial layers from URL', () => {
 
   it('restores base map labels only after the last parcel part is disabled', async () => {
     vi.stubGlobal('fetch', fetchParts());
-    window.history.replaceState({}, '', '/map/?l=shf,shr');
+    window.history.replaceState({}, '', '/map?l=shf,shr');
     render(PlaceMap, { props: { places: [place] } });
     await ready();
     expect(mapProps[0]).toMatchObject({ mode: 'auto' });
@@ -100,7 +100,7 @@ describe('PlaceMap initial layers from URL', () => {
       'fetch',
       vi.fn(async () => Response.json(items))
     );
-    window.history.replaceState({}, '', '/map/?l=shr,unknown&l=shr');
+    window.history.replaceState({}, '', '/map?l=shr,unknown&l=shr');
     render(PlaceMap, { props: { places: [place] } });
     await ready();
     await waitFor(() => expect(areaFeatures).toHaveLength(2));
@@ -123,7 +123,7 @@ describe('PlaceMap initial layers from URL', () => {
       'fetch',
       vi.fn(() => pending.promise)
     );
-    window.history.replaceState({}, '', '/map/?l=shr');
+    window.history.replaceState({}, '', '/map?l=shr');
     render(PlaceMap, { props: { places: [place] } });
     await ready();
     await fireEvent.pointerDown(mapElements[0]!);
@@ -198,7 +198,7 @@ describe('PlaceMap initial layers from URL', () => {
         : pending.promise
     );
     vi.stubGlobal('fetch', fetch);
-    window.history.replaceState({}, '', '/map/?l=infra');
+    window.history.replaceState({}, '', '/map?l=infra');
     render(PlaceMap, {
       props: { dataUrl: baseLayerUrl, initialBounds: getPlaceBounds([place]) }
     });
@@ -259,7 +259,7 @@ describe('PlaceMap initial layers from URL', () => {
   it('keeps an explicitly requested part after an unknown p without duplicate requests', async () => {
     const fetch = vi.fn(async () => Response.json([parcel]));
     vi.stubGlobal('fetch', fetch);
-    window.history.replaceState({}, '', '/map/?l=shr&p=SHR-L99');
+    window.history.replaceState({}, '', '/map?l=shr&p=SHR-L99');
     render(PlaceMap, { props: { places: [place] } });
     await ready();
     await waitFor(() => expect(areaFeatures).toHaveLength(1));
@@ -275,7 +275,7 @@ describe('PlaceMap initial layers from URL', () => {
       vi.fn(async () => Response.json([forest]))
     );
     const timeout = vi.spyOn(window, 'setTimeout');
-    window.history.replaceState({}, '', '/map/?l=shf&h=ktp-16');
+    window.history.replaceState({}, '', '/map?l=shf&h=ktp-16');
     render(PlaceMap, { props: { places: [place, infrastructure] } });
     await ready();
     expect(checkbox('Форест').checked && checkbox('Инфраструктура').checked).toBe(true);
@@ -300,7 +300,7 @@ describe('PlaceMap initial layers from URL', () => {
         Response.json(url === setUrl ? definition : url.endsWith('shf.json') ? [forest] : [parcel])
       );
       vi.stubGlobal('fetch', fetch);
-      window.history.replaceState({}, '', `/map/?l=infra,shf&set=test-set${target}`);
+      window.history.replaceState({}, '', `/map?l=infra,shf&set=test-set${target}`);
       render(PlaceMap, { props: { places: [place, infrastructure] } });
       await ready();
       await waitFor(() => expect(areaFeatures).toHaveLength(2));
@@ -352,7 +352,7 @@ describe('PlaceMap initial layers from URL', () => {
         url === setUrl ? pending.promise : Promise.resolve(Response.json([parcel]))
       )
     );
-    window.history.replaceState({}, '', '/map/?l=shr,infra&set=test-set');
+    window.history.replaceState({}, '', '/map?l=shr,infra&set=test-set');
     render(PlaceMap, { props: { places: [place, infrastructure] } });
     await ready();
     await waitFor(() => expect(areaFeatures).toHaveLength(1));
@@ -368,7 +368,7 @@ describe('PlaceMap initial layers from URL', () => {
   });
 
   it('reapplies the original URL after remount instead of persisting manual state', async () => {
-    window.history.replaceState({}, '', '/map/?l=infra');
+    window.history.replaceState({}, '', '/map?l=infra');
     const first = render(PlaceMap, { props: { places: [place, infrastructure] } });
     await ready();
     await fireEvent.click(checkbox('Инфраструктура'));
@@ -385,7 +385,7 @@ describe('PlaceMap initial layers from URL', () => {
     const fetch = vi.fn(async () => new Response(undefined, { status: 503 }));
     vi.stubGlobal('fetch', fetch);
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    window.history.replaceState({}, '', '/map/?l=shr');
+    window.history.replaceState({}, '', '/map?l=shr');
     render(PlaceMap, { props: { places: [place] } });
     await ready();
     await screen.findByRole('alert');

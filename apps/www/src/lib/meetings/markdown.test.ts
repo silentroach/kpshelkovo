@@ -70,8 +70,8 @@ const meeting = (note?: MeetingTranscriptNote): Meeting => {
     context:
       'Встреча управляющей компании с жителями о сезонных работах, тарифе и финансовых вопросах.',
     sourceUrls: ['https://example.com/source-1', 'https://example.com/source-2'],
-    url: '/meetings/2026-06-13-ok-comfort/',
-    canonical: 'https://example.com/meetings/2026-06-13-ok-comfort/',
+    url: '/meetings/2026-06-13-ok-comfort',
+    canonical: 'https://example.com/meetings/2026-06-13-ok-comfort',
     transcript: {
       speakers: [speaker],
       parts: [
@@ -108,17 +108,17 @@ describe('meetings markdown', () => {
 
       Компактный Markdown-индекс встреч для автоматического чтения. Полные транскрипты не встраиваются в этот файл: открывайте описание нужной встречи и затем файлы транскрипта по частям.
 
-      Публичного HTML-индекса \\\`/meetings/\\\` нет; канонические страницы встреч доступны по прямым ссылкам из новостей, документов и обсуждений.
+      Публичного HTML-индекса \\\`/meetings\\\` нет; канонические страницы встреч доступны по прямым ссылкам из новостей, документов и обсуждений.
 
       ## Сводка
 
       - Опубликовано 1 встреча.
       - В архиве сейчас 3 фрагмента транскрипта.
-      - Этот индекс: <https://example.com/meetings/index.md>; описание одной встречи: \`/meetings/[slug]/index.md\`; полный текст: \`/meetings/[slug]/transcript/[part].md\`.
+      - Этот индекс: <https://example.com/meetings.md>; описание одной встречи: \`/meetings/[slug].md\`; полный текст: \`/meetings/[slug]/transcript/[part].md\`.
 
       ## Встречи
 
-      - [Встреча ОК Комфорт с жителями КП Шелково](https://example.com/meetings/2026-06-13-ok-comfort/index.md) — 13 июня 2026, 16:00; 2 части, 3 фрагмента транскрипта.
+      - [Встреча ОК Комфорт с жителями КП Шелково](https://example.com/meetings/2026-06-13-ok-comfort.md) — 13 июня 2026, 16:00; 2 части, 3 фрагмента транскрипта.
 
         Встреча управляющей компании с жителями о сезонных работах, тарифе и финансовых вопросах.
       "
@@ -136,8 +136,8 @@ describe('meetings markdown', () => {
 
       ## Ссылки
 
-      - [HTML-страница встречи](https://example.com/meetings/2026-06-13-ok-comfort/).
-      - [Индекс архива встреч](https://example.com/meetings/index.md).
+      - [HTML-страница встречи](https://example.com/meetings/2026-06-13-ok-comfort).
+      - [Индекс архива встреч](https://example.com/meetings.md).
       - [Источник записи 1](https://example.com/source-1).
       - [Источник записи 2](https://example.com/source-2).
 
@@ -172,14 +172,14 @@ describe('meetings markdown', () => {
 
       ## Навигация
 
-      - [HTML-страница встречи](https://example.com/meetings/2026-06-13-ok-comfort/).
-      - [Описание встречи](https://example.com/meetings/2026-06-13-ok-comfort/index.md).
+      - [HTML-страница встречи](https://example.com/meetings/2026-06-13-ok-comfort).
+      - [Описание встречи](https://example.com/meetings/2026-06-13-ok-comfort.md).
       - [Следующая часть: Часть 2](https://example.com/meetings/2026-06-13-ok-comfort/transcript/2.md).
 
       ## Транскрипт
 
-      - [00:00:00](https://example.com/meetings/2026-06-13-ok-comfort/#t-00-00-00) — Модератор: Добрый день. Начинаем встречу.
-      - [00:00:15](https://example.com/meetings/2026-06-13-ok-comfort/#t-00-00-15) — Модератор: Полный текст второй реплики хранится только в файле части.
+      - [00:00:00](https://example.com/meetings/2026-06-13-ok-comfort#t-00-00-00) — Модератор: Добрый день. Начинаем встречу.
+      - [00:00:15](https://example.com/meetings/2026-06-13-ok-comfort#t-00-00-15) — Модератор: Полный текст второй реплики хранится только в файле части.
       "
     `);
   });
@@ -194,9 +194,9 @@ describe('meetings markdown', () => {
 
     expect(markdown.split('## Транскрипт\n\n')[1]).toMatchInlineSnapshot(`
       "- *До начала обсуждения*
-      - [00:00:00](https://example.com/meetings/2026-06-13-ok-comfort/#t-00-00-00) — Модератор: Добрый день. Начинаем встречу.
+      - [00:00:00](https://example.com/meetings/2026-06-13-ok-comfort#t-00-00-00) — Модератор: Добрый день. Начинаем встречу.
       - *Пауза: \\*шум\\*, \\[метка]\\(/notes), \\\`код\\\`, \\<i>, https\\://example.com.*
-      - [00:00:15](https://example.com/meetings/2026-06-13-ok-comfort/#t-00-00-15) — Модератор: Полный текст второй реплики хранится только в файле части.
+      - [00:00:15](https://example.com/meetings/2026-06-13-ok-comfort#t-00-00-15) — Модератор: Полный текст второй реплики хранится только в файле части.
       "
     `);
     expect(buildMeetingMarkdown(item)).toBe(buildMeetingMarkdown(plain));

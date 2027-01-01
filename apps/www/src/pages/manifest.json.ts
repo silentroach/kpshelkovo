@@ -29,8 +29,8 @@ export const GET: APIRoute = () =>
       }
     ],
     shortcuts: [
-      { name: 'Новости', url: '/news/' },
-      { name: 'Статус', url: '/status/' },
-      { name: 'База знаний', url: '/kb/' }
+      { name: 'Новости', url: '/news' },
+      { name: 'Статус', url: '/status' },
+      { name: 'База знаний', url: '/kb' }
     ]
   });

@@ -62,9 +62,9 @@ const fixtures = vi.hoisted(() => {
       : {
           ...base,
           hasPage: true as const,
-          url: `/status/incidents/2026/08/${slug}/`,
-          markdownUrl: `/status/incidents/2026/08/${slug}/index.md`,
-          canonical: `https://example.com/status/incidents/2026/08/${slug}/`
+          url: `/status/incidents/2026/08/${slug}`,
+          markdownUrl: `/status/incidents/2026/08/${slug}.md`,
+          canonical: `https://example.com/status/incidents/2026/08/${slug}`
         };
   });
   const maintenanceStarted = new Date('2026-08-20T10:00:00+03:00');
@@ -193,10 +193,10 @@ const expectItemListMatchesHistory = (
   return items;
 };
 
-describe('/status/', () => {
+describe('/status', () => {
   it.each([
-    { page: StatusPage, path: '/status/', params: {} },
-    { page: StatusServicePage, path: '/status/electricity/', params: { service: 'electricity' } }
+    { page: StatusPage, path: '/status', params: {} },
+    { page: StatusServicePage, path: '/status/electricity', params: { service: 'electricity' } }
   ])('indexes $path without its visible history', async ({ page, path, params }) => {
     const container = await createAstroContainer();
     const document = parseHtml(
@@ -308,7 +308,7 @@ describe('/status/', () => {
       {
         "accessibleName": "Проблемы и плановые работы за 2026 год",
         "decorativeIcon": "true",
-        "href": "/status/calendar/2026/",
+        "href": "/status/calendar/2026",
         "title": "Проблемы и плановые работы за 2026 год",
       }
     `);
@@ -345,7 +345,7 @@ describe('/status/', () => {
   });
 });
 
-describe('/status/history/', () => {
+describe('/status/history', () => {
   it('renders every incident without client-side loading', async () => {
     const data = await loadStatusData();
     const container = await createAstroContainer();
@@ -396,7 +396,7 @@ describe('/status/incidents/[year]/[month]/[entry]/', () => {
 
       try {
         const container = await createAstroContainer();
-        const path = '/status/incidents/2026/08/incident-2/';
+        const path = '/status/incidents/2026/08/incident-2';
         const document = parseHtml(
           await container.renderToString(StatusIncidentPage, {
             params: { year: '2026', month: '08', entry: 'incident-2' },
@@ -450,7 +450,7 @@ describe('/status/incidents/[year]/[month]/[entry]/', () => {
       dateModified: articleSchema.dateModified
     }).toMatchInlineSnapshot(`
       {
-        "canonical": "https://kpshelkovo.online/status/incidents/2026/08/incident-2/",
+        "canonical": "https://kpshelkovo.online/status/incidents/2026/08/incident-2",
         "dateModified": "2026-08-02T13:00:00+03:00",
         "datePublished": "2026-08-02T12:00:00+03:00",
         "documentTitle": "Тестовая запись 2, 2 августа — Шелково Онлайн",

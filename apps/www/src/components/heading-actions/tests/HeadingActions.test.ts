@@ -52,12 +52,12 @@ describe('heading action wrappers', () => {
     {
       name: 'site map',
       component: HeadingActionSiteMap,
-      props: { href: '/map/?h=club' } satisfies HeadingActionLinkProps
+      props: { href: '/map?h=club' } satisfies HeadingActionLinkProps
     },
     {
       name: 'contact reviews',
       component: HeadingActionContactReviews,
-      props: { href: '/sarafan/food/example/' } satisfies HeadingActionLinkProps
+      props: { href: '/sarafan/food/example' } satisfies HeadingActionLinkProps
     },
     {
       name: 'ICS',
@@ -126,7 +126,7 @@ describe('heading action wrappers', () => {
         {
           "decorative": "true",
           "hook": true,
-          "href": "/status/calendar/2026/",
+          "href": "/status/calendar/2026",
           "interactiveElements": 1,
           "label": "Проблемы и плановые работы за 2026 год",
           "tooltip": "Проблемы и плановые работы за 2026 год",
@@ -134,7 +134,7 @@ describe('heading action wrappers', () => {
         {
           "decorative": "true",
           "hook": true,
-          "href": "/status/calendar/2027/",
+          "href": "/status/calendar/2027",
           "interactiveElements": 1,
           "label": "Проблемы и плановые работы за 2027 год",
           "tooltip": "Проблемы и плановые работы за 2027 год",

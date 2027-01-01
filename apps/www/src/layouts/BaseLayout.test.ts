@@ -30,7 +30,7 @@ const searchDocument = (scope: SearchScope, description?: string): SearchDocumen
 
 describe('BaseLayout site header', () => {
   it('shows the common site header on tariff pages', async () => {
-    const html = await renderLayout('/815/compare/');
+    const html = await renderLayout('/815/compare');
 
     expect(html).toContain('<header class="site-header');
   });
@@ -119,19 +119,19 @@ describe('BaseLayout social metadata', () => {
 
 describe('BaseLayout markdown discovery', () => {
   it.each([
-    ['/news/', '/news/llms.txt'],
-    ['/news/2026/05/example/', '/news/llms.txt'],
-    ['/status/history/', '/status/llms.txt'],
-    ['/status/electricity/', '/status/llms.txt'],
-    ['/status/incidents/2026/05/example/', '/status/llms.txt'],
-    ['/people/example/', '/people/llms.txt'],
-    ['/815/compare/settlements/example/', '/815/compare/llms.txt'],
-    ['/815/regulation/bullshit/', '/815/regulation/llms.txt'],
-    ['/kb/example/', '/llms.txt'],
-    ['/map/example/', '/llms.txt'],
-    ['/meetings/example/', '/llms.txt'],
-    ['/reviews/example/', '/llms.txt'],
-    ['/sarafan/construction/example/', '/llms.txt'],
+    ['/news', '/news/llms.txt'],
+    ['/news/2026/05/example', '/news/llms.txt'],
+    ['/status/history', '/status/llms.txt'],
+    ['/status/electricity', '/status/llms.txt'],
+    ['/status/incidents/2026/05/example', '/status/llms.txt'],
+    ['/people/example', '/people/llms.txt'],
+    ['/815/compare/settlements/example', '/815/compare/llms.txt'],
+    ['/815/regulation/bullshit', '/815/regulation/llms.txt'],
+    ['/kb/example', '/llms.txt'],
+    ['/map/example', '/llms.txt'],
+    ['/meetings/example', '/llms.txt'],
+    ['/reviews/example', '/llms.txt'],
+    ['/sarafan/construction/example', '/llms.txt'],
     ['/newsletter/', '/llms.txt']
   ])('advertises the most specific guide for %s', async (pathname, guide) => {
     const html = await renderLayout(pathname);
@@ -142,22 +142,22 @@ describe('BaseLayout markdown discovery', () => {
   });
 
   it('advertises the markdown companion in HTML', async () => {
-    const html = await renderLayout('/815/compare/');
+    const html = await renderLayout('/815/compare');
 
     expect(html).toContain(
-      '<link rel="alternate" type="text/markdown" href="https://kpshelkovo.online/815/compare/index.md">'
+      '<link rel="alternate" type="text/markdown" href="https://kpshelkovo.online/815/compare.md">'
     );
   });
 
   it('keeps the canonical URL of an HTML-only catalog without advertising Markdown', async () => {
     const container = await createAstroContainer();
     const html = await container.renderToString(BaseLayout, {
-      request: new Request('https://example.com/buy/?area=10'),
+      request: new Request('https://example.com/buy?area=10'),
       props: { markdownAlternate: false }
     });
 
-    expect(html).toContain('<link rel="canonical" href="https://kpshelkovo.online/buy/">');
-    expect(html).not.toContain('/buy/index.md');
+    expect(html).toContain('<link rel="canonical" href="https://kpshelkovo.online/buy">');
+    expect(html).not.toContain('/buy.md');
   });
 
   it('does not advertise a nonexistent companion for an error page', async () => {
@@ -175,7 +175,7 @@ describe('BaseLayout search contract', () => {
   it('renders one inert search shell outside the indexed content', async () => {
     const container = await createAstroContainer();
     const html = await container.renderToString(BaseLayout, {
-      request: new Request('https://example.com/news/'),
+      request: new Request('https://example.com/news'),
       props: { search: searchDocument('page') }
     });
 
@@ -187,7 +187,7 @@ describe('BaseLayout search contract', () => {
   });
 
   it('does not opt a page into Pagefind by default', async () => {
-    const html = await renderLayout('/news/');
+    const html = await renderLayout('/news');
 
     expect(html).not.toContain('data-pagefind-root');
     expect(html).not.toContain('data-pagefind-body');
@@ -196,7 +196,7 @@ describe('BaseLayout search contract', () => {
   it('publishes clean metadata and marks the page scope as searchable', async () => {
     const container = await createAstroContainer();
     const html = await container.renderToString(BaseLayout, {
-      request: new Request('https://example.com/news/2026/08/example/'),
+      request: new Request('https://example.com/news/2026/08/example'),
       props: {
         title: 'Чистый заголовок — Новости — Шелково Онлайн',
         search: searchDocument('page', 'Описание для поиска')

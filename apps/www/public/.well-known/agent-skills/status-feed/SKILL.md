@@ -7,12 +7,12 @@ description: Используй для ответа о доступности э
 
 ## Выберите источник
 
-- [Сводка и полный архив в Markdown](https://kpshelkovo.online/status/index.md): все записи и ссылки на отдельные сервисы. История на странице сервиса и ее Markdown-версии ограничена десятью записями; за более ранними событиями возвращайтесь в полный архив.
+- [Сводка и полный архив в Markdown](https://kpshelkovo.online/status.md): все записи и ссылки на отдельные сервисы. История на странице сервиса и ее Markdown-версии ограничена десятью записями; за более ранними событиями возвращайтесь в полный архив.
 - [Полная JSON-лента](https://kpshelkovo.online/status/data/status.json): для фильтрации, анализа периодов и связей событий со сводками сервисов.
-- [HTML-архив](https://kpshelkovo.online/status/history/): полная история и вход в календарь по годам и месяцам. Его текстовое представление — [общий Markdown-архив](https://kpshelkovo.online/status/index.md), отдельного `/status/history/index.md` нет.
+- [HTML-архив](https://kpshelkovo.online/status/history): полная история и вход в календарь по годам и месяцам. Его текстовое представление — [общий Markdown-архив](https://kpshelkovo.online/status.md), отдельного `/status/history.md` нет.
 - [Каталог API статуса](https://kpshelkovo.online/status/.well-known/api-catalog): JSON Schema и OpenAPI. [Путеводитель](https://kpshelkovo.online/status/llms.txt): входные документы раздела.
 
-Для дня используйте опубликованный календарь и ISO-якорь вида `/status/calendar/YYYY/MM/#YYYY-MM-DD`. Отдельного календарного JSON нет: исходные записи лежат в общей ленте.
+Для дня используйте опубликованный календарь и ISO-якорь вида `/status/calendar/YYYY/MM#YYYY-MM-DD`. Отдельного календарного JSON нет: исходные записи лежат в общей ленте.
 
 ## Сервис и отдельное событие
 

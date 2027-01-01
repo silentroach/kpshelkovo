@@ -58,7 +58,7 @@ const { bySlug: places } = await loadPlacesData();
 const { meta, breadcrumbs } = offerPage(row, places);
 const part = parcelPartName(code);
 const number = numberLabel(row);
-const areaPath = `/buy/${Astro.params.area}/`;
+const areaPath = `/buy/${Astro.params.area}`;
 const { picks, total, moreExpensive } = recommendations(row, rows);
 const areaText = (m2: number) =>
   formatNumberUnitRu(m2 / 100, 'сот.', { maximumFractionDigits: 2 });
@@ -94,7 +94,7 @@ const source =
       >
         <Fragment slot="actions">
           <div class="actions">
-            <HeadingActionSiteMap href={`/map/?p=${code}`} />
+            <HeadingActionSiteMap href={`/map?p=${code}`} />
             <HeadingAction
               hidden
               icon={StarIcon}
@@ -105,7 +105,7 @@ const source =
           </div>
         </Fragment>
       </PageHeading>
-      <a hidden class="ui-link" data-comparison href="/buy/">
+      <a hidden class="ui-link" data-comparison href="/buy">
         Открыть сравнение
       </a>
       <p role="status" data-selection-notice></p>
@@ -225,7 +225,7 @@ const source =
             ))}
           </ul>
           <div class="links">
-            <a hidden class="ui-link" data-comparison href="/buy/">
+            <a hidden class="ui-link" data-comparison href="/buy">
               Открыть сравнение
             </a>
             {total > 0 && (

@@ -56,7 +56,7 @@
       <p role="alert">Не удалось загрузить подробности.</p>
       <button class="ui-btn ui-btn-sm" onclick={reset}>Повторить</button>
       <a class="ui-link" href={offerPath(row.parcel.code)}>Карточка участка</a>
-      <a class="ui-link" href={`/map/?p=${row.parcel.code}`}>На карте</a>
+      <a class="ui-link" href={`/map?p=${row.parcel.code}`}>На карте</a>
       {#if row.offer.source === 'private'}
         <a class="ui-link" href={row.offer.url}>Частное объявление</a>
       {/if}

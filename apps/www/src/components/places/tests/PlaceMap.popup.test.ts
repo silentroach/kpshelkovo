@@ -135,7 +135,7 @@ describe('PlaceMap', () => {
       await waitFor(() => expect(screen.getByText(/12.000.000\s*₽/)).toBeDefined());
       expect(screen.getByText(/10,51 сот\./)).toBeDefined();
       expect(screen.getByRole('link', { name: /SHR-L43/ }).getAttribute('href')).toBe(
-        '/buy/river/l43/'
+        '/buy/river/l43'
       );
       expect(screen.queryByTitle('Забронирован')).toBeNull();
       expect(window.location.search).toBe('?p=SHR-L43');
@@ -148,11 +148,11 @@ describe('PlaceMap', () => {
       await waitFor(() => expect(screen.getByText('Нет данных о цене')).toBeDefined());
       expect(screen.getByTitle('Забронирован').getAttribute('aria-label')).toBe('Забронирован');
       expect(screen.getByRole('link', { name: /SHR-L45/ }).getAttribute('href')).toBe(
-        '/buy/river/l45/'
+        '/buy/river/l45'
       );
       areaFeatures[2]?.props.onClick?.(new MouseEvent('click'), {} as never);
       const link = await screen.findByRole('link', { name: /SHR-L46/ });
-      expect(link.getAttribute('href')).toBe('/map/river/l46/');
+      expect(link.getAttribute('href')).toBe('/map/river/l46');
       expect(screen.queryByText('Нет данных о цене')).toBeNull();
       expect(window.location.search).toBe('?p=SHR-L46');
       expect(fetch).toHaveBeenCalledTimes(3);
@@ -164,14 +164,14 @@ describe('PlaceMap', () => {
     async (status) => {
       const fetch = vi.fn(async () => Response.json([{ ...parcel, status, area: 945 }]));
       vi.stubGlobal('fetch', fetch);
-      window.history.replaceState({}, '', '/map/?p=SHR-L44');
+      window.history.replaceState({}, '', '/map?p=SHR-L44');
       render(PlaceMap, { props: { places: [place] } });
 
       const popup = await screen.findByRole('group', { name: 'Участок SHR-L43' });
       expect(popup.textContent).toMatch(/L43.*Ривер.*9,45 сот\./s);
       expect(popup.textContent).not.toMatch(/₽|цен|истори/i);
       const link = screen.getByRole('link', { name: 'Карточка участка SHR-L43' });
-      expect(link.getAttribute('href')).toBe('/map/river/l43/');
+      expect(link.getAttribute('href')).toBe('/map/river/l43');
       expect(fetch).toHaveBeenCalledTimes(1);
     }
   );
@@ -185,7 +185,7 @@ describe('PlaceMap', () => {
     vi.stubGlobal('fetch', fetch);
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduced-motion') }));
     const state = { navigation: 'search' };
-    window.history.replaceState(state, '', '/map/?q=a%20b&flag&p=shr-l44#map');
+    window.history.replaceState(state, '', '/map?q=a%20b&flag&p=shr-l44#map');
     const replace = vi.spyOn(window.history, 'replaceState');
     const push = vi.spyOn(window.history, 'pushState');
     const outside = document.createElement('button');
@@ -198,7 +198,7 @@ describe('PlaceMap', () => {
       '/map/data/parcels/shr.json',
       '/map/data/parcels/details/SHR-L43.json'
     ]);
-    expect(replace.mock.lastCall).toEqual([state, '', '/map/?q=a%20b&flag&p=SHR-L43#map']);
+    expect(replace.mock.lastCall).toEqual([state, '', '/map?q=a%20b&flag&p=SHR-L43#map']);
     expect(
       map.update.mock.calls.find(([update]) => update.location?.zoom === 17)?.[0].location?.duration
     ).toBe(0);
@@ -214,11 +214,11 @@ describe('PlaceMap', () => {
       const item = { ...parcel, status, area, listing, house: { areaM2: 125 } };
       const fetch = vi.fn(async () => Response.json([item]));
       vi.stubGlobal('fetch', fetch);
-      window.history.replaceState({}, '', '/map/?p=shr-l44');
+      window.history.replaceState({}, '', '/map?p=shr-l44');
       render(PlaceMap, { props: { places: [place] } });
       const popup = await screen.findByRole('group', { name: 'Участок SHR-L43' });
       expect(screen.getByRole('link', { name: /SHR-L43/ }).getAttribute('href')).toBe(
-        '/buy/river/l43/'
+        '/buy/river/l43'
       );
       expect(window.location.search).toBe('?p=SHR-L43');
       expect(popup.textContent).toContain(area ? '9,45 сот.' : 'Нет данных о площади');
@@ -264,7 +264,7 @@ describe('PlaceMap', () => {
       .mockReturnValueOnce(pending.promise)
       .mockResolvedValueOnce(Response.json(details));
     vi.stubGlobal('fetch', fetch);
-    window.history.replaceState({}, '', '/map/?p=SHR-L43');
+    window.history.replaceState({}, '', '/map?p=SHR-L43');
     render(PlaceMap, { props: { places: [place] } });
     await screen.findByRole('status');
     const house = screen.getByRole('img', { name: 'Дом' });
@@ -573,7 +573,7 @@ describe('PlaceMap', () => {
 
   it('handles body Escape after a direct link without intercepting external controls', async () => {
     vi.stubGlobal('fetch', parcelWithDetails);
-    window.history.replaceState({}, '', '/map/?p=SHR-L43');
+    window.history.replaceState({}, '', '/map?p=SHR-L43');
     render(PlaceMap, { props: { places: [place] } });
     await screen.findByRole('button', { name: 'Закрыть сведения об участке' });
 

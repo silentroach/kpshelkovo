@@ -109,13 +109,13 @@ const newsSlice: PublicSurfaceSlice = {
   owner: {
     id: 'news',
     label: 'Новости',
-    entryPath: '/news/'
+    entryPath: '/news'
   },
   surfaces: [
     {
       id: 'news:index',
       label: 'Новости',
-      path: '/news/',
+      path: '/news',
       mediaType: 'text/html',
       cacheClass: 'html',
       discoveryRoles: ['section-entry'],
@@ -124,7 +124,7 @@ const newsSlice: PublicSurfaceSlice = {
     {
       id: 'news:article',
       label: 'Страница новости',
-      routePattern: '/news/:year/:month/:entry/',
+      routePattern: '/news/:year/:month/:entry',
       mediaType: 'text/html',
       cacheClass: 'html',
       discoveryRoles: ['detail-page'],
@@ -132,7 +132,7 @@ const newsSlice: PublicSurfaceSlice = {
       linkRelations: [
         {
           rel: 'alternate',
-          href: '/news/:year/:month/:entry/index.md',
+          href: '/news/:year/:month/:entry.md',
           mediaType: 'text/markdown'
         }
       ],
@@ -145,7 +145,7 @@ const compareSlice: PublicSurfaceSlice = {
   owner: {
     id: 'compare',
     label: 'Сравнение поселков',
-    entryPath: '/815/compare/'
+    entryPath: '/815/compare'
   },
   surfaces: [
     {
@@ -172,11 +172,11 @@ describe('public surface registry', () => {
     ).toMatchInlineSnapshot(`
       [
         {
-          "path": "/815/tldr/",
+          "path": "/815/tldr",
           "type": "text/html",
         },
         {
-          "path": "/815/tldr/index.md",
+          "path": "/815/tldr.md",
           "type": "text/markdown",
         },
       ]
@@ -246,10 +246,10 @@ describe('public surface registry', () => {
     const [indexSurface, articleSurface, dataSurface] = registry.surfaces;
 
     expect(indexSurface && surfaceHref('https://example.com/base', indexSurface)).toBe(
-      'https://example.com/base/news/'
+      'https://example.com/base/news'
     );
     expect(articleSurface && surfaceHref('https://example.com/base', articleSurface)).toBe(
-      '/news/:year/:month/:entry/'
+      '/news/:year/:month/:entry'
     );
     expect(dataSurface && surfaceToLinksetItem('https://example.com/base', dataSurface)).toEqual({
       href: 'https://example.com/base/815/compare/data/settlements.json',
@@ -319,7 +319,7 @@ describe('public surface registry', () => {
     expect(byId.get('kb:page-markdown')).not.toHaveProperty('catalogRole');
     expect(surfaceIds).not.toEqual(expect.arrayContaining(forbiddenIds));
     expect(rootCatalog.linkset).toEqual(
-      expect.arrayContaining([expect.objectContaining({ anchor: 'https://example.com/sub/kb/' })])
+      expect.arrayContaining([expect.objectContaining({ anchor: 'https://example.com/sub/kb' })])
     );
   });
 
@@ -426,13 +426,13 @@ describe('public surface registry', () => {
       routePattern: statusIncidentPattern()
     });
     expect(byId.get('status:incident')).toMatchObject({
-      routePattern: '/status/incidents/:year/:month/:entry/'
+      routePattern: '/status/incidents/:year/:month/:entry'
     });
     expect(byId.get('status:incident-markdown')).toMatchObject({
       routePattern: statusIncidentMarkdownPattern()
     });
     expect(byId.get('status:incident-markdown')).toMatchObject({
-      routePattern: '/status/incidents/:year/:month/:entry/index.md'
+      routePattern: '/status/incidents/:year/:month/:entry.md'
     });
     expect(byId.get('status:data')).toMatchObject({ path: statusDataPath() });
     expect(byId.get('status:rss')).toMatchObject({ path: statusFeedPath() });
@@ -461,7 +461,7 @@ describe('public surface registry', () => {
       label: 'Архив встреч',
       entryPath: meetingsMarkdownPath()
     });
-    expect(surfaces.some((surface) => 'path' in surface && surface.path === '/meetings/')).toBe(
+    expect(surfaces.some((surface) => 'path' in surface && surface.path === '/meetings')).toBe(
       false
     );
     expect(index).toMatchObject({
@@ -493,7 +493,7 @@ describe('public surface registry', () => {
     expect(detail).not.toHaveProperty('acceptsNegotiation');
     expect(
       publicSurfaceRegistry.surfaces.some(
-        (surface) => 'path' in surface && surface.path === '/meetings/'
+        (surface) => 'path' in surface && surface.path === '/meetings'
       )
     ).toBe(false);
   });
@@ -502,9 +502,7 @@ describe('public surface registry', () => {
     const surfaces = publicSurfaceRegistry.surfacesByOwner('people');
     const byId = new Map(surfaces.map((surface) => [surface.id, surface]));
 
-    expect(surfaces.some((surface) => 'path' in surface && surface.path === '/people/')).toBe(
-      false
-    );
+    expect(surfaces.some((surface) => 'path' in surface && surface.path === '/people')).toBe(false);
     expect(byId.get('people:index-markdown')).toMatchObject({
       path: peopleMarkdownPath(),
       discoveryRoles: ['section-entry', 'markdown-companion']
@@ -563,7 +561,7 @@ describe('public surface registry', () => {
       }[];
     };
     const contactsEntry = rootCatalog.linkset.find(
-      (entry) => entry.anchor === 'https://example.com/sub/sarafan/'
+      (entry) => entry.anchor === 'https://example.com/sub/sarafan'
     );
 
     expect(contacts.map((surface) => surface.id)).toEqual([
@@ -588,7 +586,7 @@ describe('public surface registry', () => {
     ]);
     expect(contactsEntry?.item).toEqual([
       expect.objectContaining({
-        href: 'https://example.com/sub/sarafan/index.md'
+        href: 'https://example.com/sub/sarafan.md'
       })
     ]);
     expect(contacts.some((surface) => surface.discoveryRoles.includes('data-feed'))).toBe(false);
@@ -616,7 +614,7 @@ describe('public surface registry', () => {
       placesPath(),
       placesMarkdownPath(),
       placesDataPath(),
-      '/map/:area/:number/',
+      '/map/:area/:number',
       placePattern(),
       placeMarkdownPattern()
     ]);
@@ -631,7 +629,7 @@ describe('public surface registry', () => {
 
     expect(localSurfaces.length).toBeGreaterThan(0);
     for (const surface of localSurfaces) {
-      expect(surface.path, surface.id).toMatch(/^\/815\/regulation\//);
+      expect(surface.path, surface.id).toMatch(/^\/815\/regulation(?:\/|\.md$|$)/);
     }
     expect(pdfSurfaces).toEqual(
       [reglamentFullSourcePdfUrl(), ...REGLAMENT_SOURCE_PDF_URLS].map((path) =>

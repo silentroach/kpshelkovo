@@ -53,9 +53,9 @@ const place: Place = {
       }
     ]
   },
-  url: '/map/hunting-ponds/',
-  markdownUrl: '/map/hunting-ponds/index.md',
-  canonical: 'https://kpshelkovo.online/map/hunting-ponds/'
+  url: '/map/hunting-ponds',
+  markdownUrl: '/map/hunting-ponds.md',
+  canonical: 'https://kpshelkovo.online/map/hunting-ponds'
 };
 
 describe('place map public DTO', () => {
@@ -97,7 +97,7 @@ describe('place map public DTO', () => {
       const infrastructure: Place = {
         ...place,
         slug: 'ktp-16',
-        markdownUrl: '/map/ktp-16/index.md',
+        markdownUrl: '/map/ktp-16.md',
         mapLayer,
         coordinates: { lat: 0, lng: 0 }
       };
@@ -110,7 +110,7 @@ describe('place map public DTO', () => {
         { slug: infrastructure.slug, mapLayer }
       ]);
       expect(getPlaceBounds(initialPlaces)).toEqual(getPlaceBounds([place]));
-      expect(buildPlacesMarkdown(places)).toContain('/map/ktp-16/');
+      expect(buildPlacesMarkdown(places)).toContain('/map/ktp-16');
       expect(getPlaceBounds([infrastructure].filter((item) => isPlaceLayerVisible(item)))).toEqual(
         getPlaceBounds([])
       );
@@ -236,7 +236,7 @@ describe('place map public DTO', () => {
           37.744987,
           55.05717,
         ],
-        "html_url": "https://kpshelkovo.online/map/hunting-ponds/",
+        "html_url": "https://kpshelkovo.online/map/hunting-ponds",
         "mapLayer": undefined,
         "marker": "fish",
         "name": "Охотничьи пруды",

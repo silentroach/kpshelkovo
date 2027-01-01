@@ -20,8 +20,8 @@ const incident = (): StatusIncident => ({
   month: 5,
   slug: 'overview-tooltip',
   url: '/status/incidents/overview-tooltip',
-  markdownUrl: '/status/incidents/overview-tooltip/index.md',
-  canonical: 'https://kpshelkovo.online/status/incidents/overview-tooltip/',
+  markdownUrl: '/status/incidents/overview-tooltip.md',
+  canonical: 'https://kpshelkovo.online/status/incidents/overview-tooltip',
   started: {
     at: new Date('2026-05-09T00:00:00Z'),
     iso: '2026-05-09T00:00:00Z',
@@ -105,12 +105,12 @@ describe('StatusServiceCard', () => {
     const html = await container.renderToString(StatusServiceCard, {
       props: {
         summary: summary(),
-        serviceHref: '/status/water/'
+        serviceHref: '/status/water'
       }
     });
 
     expect(html.match(/data-timeline-records=/gu)).toHaveLength(1);
-    expect(html).toContain('href="/status/water/"');
+    expect(html).toContain('href="/status/water"');
     expect(html.match(/data-timeline-control/gu)).toHaveLength(1);
   });
 
@@ -119,7 +119,7 @@ describe('StatusServiceCard', () => {
     const html = await container.renderToString(StatusServiceCard, {
       props: {
         summary: summary(),
-        serviceHref: '/status/water/',
+        serviceHref: '/status/water',
         timelineDays: 30
       }
     });

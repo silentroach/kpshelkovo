@@ -37,11 +37,11 @@ describe('compare breadcrumbs', () => {
           "label": "Главная",
         },
         {
-          "href": "/815/tldr/",
+          "href": "/815/tldr",
           "label": "Тариф 815",
         },
         {
-          "href": "/815/compare/",
+          "href": "/815/compare",
           "label": "Сравнение тарифов",
         },
       ]
@@ -51,22 +51,22 @@ describe('compare breadcrumbs', () => {
   it('preserves nested compare routes below the tariff and compare parents', () => {
     expect(
       [
-        comparePageBreadcrumbs(FIXTURE_LABEL, '/fixture-rating/'),
+        comparePageBreadcrumbs(FIXTURE_LABEL, '/fixture-rating'),
         settlementBreadcrumbs(FIXTURE_LABEL, 'fixture-settlement')
       ].map((items) => items.map((item) => `${item.label}: ${item.href}`))
     ).toMatchInlineSnapshot(`
       [
         [
           "Главная: /",
-          "Тариф 815: /815/tldr/",
-          "Сравнение тарифов: /815/compare/",
-          "Fixture: /815/compare/fixture-rating/",
+          "Тариф 815: /815/tldr",
+          "Сравнение тарифов: /815/compare",
+          "Fixture: /815/compare/fixture-rating",
         ],
         [
           "Главная: /",
-          "Тариф 815: /815/tldr/",
-          "Сравнение тарифов: /815/compare/",
-          "Fixture: /815/compare/settlements/fixture-settlement/",
+          "Тариф 815: /815/tldr",
+          "Сравнение тарифов: /815/compare",
+          "Fixture: /815/compare/settlements/fixture-settlement",
         ],
       ]
     `);
@@ -74,7 +74,7 @@ describe('compare breadcrumbs', () => {
 
   it.each([
     ['index', () => compareBreadcrumbs()],
-    ['rating', () => comparePageBreadcrumbs(FIXTURE_LABEL, '/fixture-rating/')],
+    ['rating', () => comparePageBreadcrumbs(FIXTURE_LABEL, '/fixture-rating')],
     ['settlement', () => settlementBreadcrumbs(FIXTURE_LABEL, 'fixture-settlement')]
   ])('keeps visible and structured breadcrumbs aligned on the %s route', (_, breadcrumbs) => {
     assertPageContract(breadcrumbs());

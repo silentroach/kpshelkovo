@@ -31,9 +31,9 @@ const review = {
   area: 'forest',
   publishedAt: new Date('2026-06-25T00:00:00.000Z'),
   publishedIso: '2026-06-25',
-  url: '/reviews/2026-06-25-life-in-shelkovo-forest/',
-  markdownUrl: '/reviews/2026-06-25-life-in-shelkovo-forest/index.md',
-  canonical: 'https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/',
+  url: '/reviews/2026-06-25-life-in-shelkovo-forest',
+  markdownUrl: '/reviews/2026-06-25-life-in-shelkovo-forest.md',
+  canonical: 'https://example.com/reviews/2026-06-25-life-in-shelkovo-forest',
   body: 'Основной текст отзыва.',
   aspects: [
     { type: 'management', body: 'Отвечают не всегда быстро.' },
@@ -50,7 +50,7 @@ describe('reviews markdown companions', () => {
       id: '2026-06-25-anonymous',
       title: 'Другой отзыв',
       author: undefined,
-      markdownUrl: '/reviews/2026-06-25-anonymous/index.md',
+      markdownUrl: '/reviews/2026-06-25-anonymous.md',
       seo: { description: 'Do not use this SEO fallback.' }
     };
     const markdown = buildReviewsHomeMarkdown({
@@ -101,11 +101,11 @@ describe('reviews markdown companions', () => {
 
       Независимые отзывы текущих собственников Шелково. Тексты публикуются без редакторских правок, а авторы проходят ручную проверку перед публикацией.
 
-      [Правила публикации отзывов](https://example.com/reviews/rules/index.md).
+      [Правила публикации отзывов](https://example.com/reviews/rules.md).
 
       ## Отзывы
 
-      Если вы собственник участка или дома в Шелково, [посмотрите, как оставить свой отзыв](https://example.com/reviews/rules/index.md).
+      Если вы собственник участка или дома в Шелково, [посмотрите, как оставить свой отзыв](https://example.com/reviews/rules.md).
       "
     `);
   });

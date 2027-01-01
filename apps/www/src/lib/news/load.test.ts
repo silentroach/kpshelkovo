@@ -184,7 +184,7 @@ describe('buildNewsDataset', () => {
     );
 
     expect(data.articles[0]?.body).toBe(
-      'Основной текст про [Кирилл Щемелинин](/people/kschemelinin/).'
+      'Основной текст про [Кирилл Щемелинин](/people/kschemelinin).'
     );
   });
 
@@ -208,7 +208,7 @@ describe('buildNewsDataset', () => {
     );
 
     expect(data.articles[0]?.body).toBe(
-      'Основной текст после [комментария специалиста](/people/kschemelinin/).'
+      'Основной текст после [комментария специалиста](/people/kschemelinin).'
     );
     expect(data.articles[0]?.mentions.map((item) => item.slug)).toEqual(['kschemelinin']);
   });
@@ -356,12 +356,12 @@ describe('buildNewsDataset', () => {
           { id: '2026', body: 'Главное за год.' },
           {
             id: '2026/05',
-            body: '[Главное за месяц](/news/2026/05/missing/).'
+            body: '[Главное за месяц](/news/2026/05/missing).'
           }
         ]
       )
     ).toThrowErrorMatchingInlineSnapshot(
-      `[Error: news archive summary "2026/05" contains invalid link "/news/2026/05/missing/"; link to an existing news article with a root-relative URL]`
+      `[Error: news archive summary "2026/05" contains invalid link "/news/2026/05/missing"; link to an existing news article with a root-relative URL]`
     );
   });
 
@@ -477,7 +477,7 @@ describe('buildNewsDataset', () => {
       mentions: data.articles[0]?.mentions.map((item) => item.slug)
     }).toMatchInlineSnapshot(`
       {
-        "caption": "Фото предоставил [Кирилл Щемелинин](/people/kschemelinin/).",
+        "caption": "Фото предоставил [Кирилл Щемелинин](/people/kschemelinin).",
         "mentions": [
           "kschemelinin",
         ],
@@ -514,7 +514,7 @@ describe('buildNewsDataset', () => {
     );
 
     expect(data.articles[0]?.body).toBe(
-      'По словам [Кирилла Щемелинина](/people/kschemelinin/ "Исполняющий обязанности директора по эксплуатации, ОК \\"Комфорт\\""), повреждение было редким.'
+      'По словам [Кирилла Щемелинина](/people/kschemelinin "Исполняющий обязанности директора по эксплуатации, ОК \\"Комфорт\\""), повреждение было редким.'
     );
   });
 
@@ -617,7 +617,7 @@ describe('buildNewsDataset', () => {
     const domainArticle = data.articles[0];
 
     expect(domainArticle).toMatchObject({
-      markdownUrl: '/news/2026/05/article-domain/index.md',
+      markdownUrl: '/news/2026/05/article-domain.md',
       publishedIso: '2026-05-04T10:00:00+03:00',
       appliesToAllAreas: true,
       searchAliases: ['как найти новость'],

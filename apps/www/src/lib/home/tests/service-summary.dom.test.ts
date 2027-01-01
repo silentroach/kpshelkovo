@@ -35,7 +35,7 @@ const renderSummary = (payload = PAYLOAD): void => {
       <div data-home-service-list>
         ${SERVICES.map(
           (service) => `
-            <a href="/status/${service}/" data-home-service="${service}"
+            <a href="/status/${service}" data-home-service="${service}"
               data-phase="scheduled" data-kind="maintenance"
               ${service === 'electricity' ? '' : 'hidden'}>
               <span>${service}</span>
@@ -218,7 +218,7 @@ describe('hydrateHomeServiceSummary', () => {
     `);
     for (const link of getLinks()) {
       expect(originalLinks).toContain(link);
-      expect(link.getAttribute('href')).toBe(`/status/${link.dataset.homeService}/`);
+      expect(link.getAttribute('href')).toBe(`/status/${link.dataset.homeService}`);
     }
   });
 

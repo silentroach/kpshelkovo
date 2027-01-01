@@ -92,8 +92,8 @@ describe('mapRawMeeting', () => {
       },
       context: 'Встреча управляющей компании с жителями.',
       sourceUrls: ['https://example.com/source'],
-      url: '/meetings/2026-06-13-ok-comfort/',
-      canonical: 'https://example.com/meetings/2026-06-13-ok-comfort/',
+      url: '/meetings/2026-06-13-ok-comfort',
+      canonical: 'https://example.com/meetings/2026-06-13-ok-comfort',
       transcript: {
         speakers: [
           {
@@ -160,7 +160,7 @@ describe('mapRawMeeting', () => {
       label: 'Юрий Кизилов',
       description: 'Руководитель, ОК "Комфорт"',
       personSlug: 'ykizilov',
-      url: '/people/ykizilov/'
+      url: '/people/ykizilov'
     });
   });
 
@@ -190,7 +190,7 @@ describe('mapRawMeeting', () => {
     });
 
     expect(result.transcript.segments[0]?.textHtml).toContain(
-      '<a href="/people/sminakov/" title="Бывший руководитель, группа компаний «Земля МО»">Сергеем Александровичем Минаковым</a>'
+      '<a href="/people/sminakov" title="Бывший руководитель, группа компаний «Земля МО»">Сергеем Александровичем Минаковым</a>'
     );
   });
 
@@ -251,12 +251,12 @@ describe('mapRawMeeting', () => {
     }).toMatchInlineSnapshot(`
         {
           "text": "Встретимся у @apple-garden:gen.",
-          "textHtml": "<p>Встретимся у <a href=\"/map/apple-garden/\">Яблоневого сада</a>.</p>",
-          "textMarkdown": "Встретимся у [Яблоневого сада](/map/apple-garden/).",
+          "textHtml": "<p>Встретимся у <a href=\"/map/apple-garden\">Яблоневого сада</a>.</p>",
+          "textMarkdown": "Встретимся у [Яблоневого сада](/map/apple-garden).",
         }
       `);
     expect(part ? buildMeetingTranscriptPartMarkdown(result, part) : '').toContain(
-      '[Яблоневого сада](/map/apple-garden/)'
+      '[Яблоневого сада](/map/apple-garden)'
     );
   });
 

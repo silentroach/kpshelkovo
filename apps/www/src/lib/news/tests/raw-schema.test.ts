@@ -213,7 +213,7 @@ describe('RawNewsEventsSchema', () => {
   it.each([
     'meeting',
     'ok-meeting-june-2026',
-    '/events/2026/06/meeting/',
+    '/events/2026/06/meeting',
     '2026/06/meeting/',
     '2026/13/meeting',
     '2026/6/meeting',

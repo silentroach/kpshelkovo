@@ -4,7 +4,7 @@ flags: [noindex]
 seo:
   description: 'Архивная памятка к Хеллоуину в Шелково 31 октября 2026 года. Карты маршрутов красной и синей групп и ссылки для Яндекс Навигатора.'
 sources:
-  - url: /map/?set=2026-halloween-split
+  - url: /map?set=2026-halloween-split
     description: 'Принимающие участки, порядок остановок и маршруты двух групп по расчёту от 31 октября 2026 года.'
 ---
 
@@ -25,7 +25,7 @@ sources:
 
 В группе 18 детей.
 
-```map https://kpshelkovo.online/map/?set=2026-halloween-a
+```map https://kpshelkovo.online/map?set=2026-halloween-a
 {
   "sets": ["2026-halloween-a"],
   "metadata": {
@@ -40,7 +40,7 @@ sources:
 
 В группе 17 детей.
 
-```map https://kpshelkovo.online/map/?set=2026-halloween-b
+```map https://kpshelkovo.online/map?set=2026-halloween-b
 {
   "sets": ["2026-halloween-b"],
   "metadata": {
@@ -51,7 +51,7 @@ sources:
 
 [Маршрут в Яндекс Навигаторе](yandexnavi://build_route_on_map?lat_to=55.062483&lon_to=37.708384&lat_via_0=55.05705601&lon_via_0=37.71887506&lat_via_1=55.06175133&lon_via_1=37.71725805&lat_via_2=55.06269849&lon_via_2=37.71583349&lat_via_3=55.062789&lon_via_3=37.711875&lat_via_4=55.06334206&lon_via_4=37.70816598)
 
-[G84](/map/?p=SHV-G84) и [G38](/map/?p=SHV-G38) посещаем пешком с одной стоянки.
+[G84](/map?p=SHV-G84) и [G38](/map?p=SHV-G38) посещаем пешком с одной стоянки.
 
 ::toc-group
 

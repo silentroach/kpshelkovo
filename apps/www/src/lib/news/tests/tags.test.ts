@@ -78,8 +78,8 @@ describe.each([false, true])('news tag labels (reverse input: %s)', (reverse) =>
           ],
           "count": 2,
           "label": "дорожные работы",
-          "markdownUrl": "/news/tags/дорожные-работы/index.md",
-          "url": "/news/tags/дорожные-работы/",
+          "markdownUrl": "/news/tags/дорожные-работы.md",
+          "url": "/news/tags/дорожные-работы",
         }
       `);
       for (const item of [...data.articles, ...data.home.latest, ...(topic?.latest ?? [])]) {
@@ -88,7 +88,7 @@ describe.each([false, true])('news tag labels (reverse input: %s)', (reverse) =>
             {
               "key": "дорожные-работы",
               "label": "дорожные работы",
-              "url": "/news/tags/дорожные-работы/",
+              "url": "/news/tags/дорожные-работы",
             },
           ]
         `);

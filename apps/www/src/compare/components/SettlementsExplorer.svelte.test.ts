@@ -171,7 +171,7 @@ describe('SettlementsExplorer', () => {
         ? this.options.item(this.selectedIndex)
         : querySelector.call(this, selector);
     });
-    window.history.replaceState({}, '', '/815/compare/');
+    window.history.replaceState({}, '', '/815/compare');
     Object.defineProperty(window, 'ymaps3', {
       value: mockYandexMaps,
       writable: true,
@@ -414,7 +414,7 @@ describe('SettlementsExplorer', () => {
 
   it('restores sorting and filtering from a shared URL', async () => {
     setScreen(false);
-    window.history.replaceState({}, '', '/815/compare/?sort=tariff_asc&price=more_expensive');
+    window.history.replaceState({}, '', '/815/compare?sort=tariff_asc&price=more_expensive');
 
     const { container, getByTestId } = render(SettlementsExplorer, {
       props: { settlements, comparisons, stats }
@@ -455,7 +455,7 @@ describe('SettlementsExplorer', () => {
 
   it('replaces the current URL when controls change', async () => {
     setScreen(false);
-    window.history.replaceState({ astro: 'preserved' }, '', '/815/compare/?from=chat#results');
+    window.history.replaceState({ astro: 'preserved' }, '', '/815/compare?from=chat#results');
     const replaceState = vi.spyOn(window.history, 'replaceState');
     const pushState = vi.spyOn(window.history, 'pushState');
 
@@ -469,12 +469,12 @@ describe('SettlementsExplorer', () => {
     await fireEvent.click(getByTestId('price-cheaper'));
 
     await waitFor(() => {
-      expect(currentPath()).toBe('/815/compare/?from=chat&sort=tariff_asc&price=cheaper#results');
+      expect(currentPath()).toBe('/815/compare?from=chat&sort=tariff_asc&price=cheaper#results');
     });
     expect(replaceState).toHaveBeenLastCalledWith(
       { astro: 'preserved' },
       '',
-      '/815/compare/?from=chat&sort=tariff_asc&price=cheaper#results'
+      '/815/compare?from=chat&sort=tariff_asc&price=cheaper#results'
     );
     expect(pushState).not.toHaveBeenCalled();
   });
@@ -484,7 +484,7 @@ describe('SettlementsExplorer', () => {
     window.history.replaceState(
       {},
       '',
-      '/815/compare/?sort=unknown&price=unknown&from=chat#results'
+      '/815/compare?sort=unknown&price=unknown&from=chat#results'
     );
 
     const { container, getByTestId } = render(SettlementsExplorer, {
@@ -492,7 +492,7 @@ describe('SettlementsExplorer', () => {
     });
 
     await waitFor(() => {
-      expect(currentPath()).toBe('/815/compare/?from=chat#results');
+      expect(currentPath()).toBe('/815/compare?from=chat#results');
       expect(cardNames(container)).toEqual(['Усадьбы', 'Шелково', 'Лесное']);
       expect((getByTestId('price-all') as HTMLInputElement).checked).toBe(true);
     });
@@ -548,7 +548,7 @@ describe('SettlementsExplorer', () => {
       }).toMatchInlineSnapshot(`
         {
           "ariaLabel": "Как считается условный уровень",
-          "href": "/815/compare/rating/",
+          "href": "/815/compare/rating",
           "title": "Как считается условный уровень",
         }
       `);

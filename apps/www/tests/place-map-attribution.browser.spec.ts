@@ -9,7 +9,7 @@ const bounds = (locator: Locator) =>
 for (const width of [320, 390, 512, 1024]) {
   test(`map credits stay at the bottom and remain clickable at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto('/map/');
+    await page.goto('/map');
     const map = page.getByTestId('place-map');
     const button = map.getByRole('button', { name: 'Яндекс Карты' });
     const terms = map.getByRole('link', { name: /^Условия/ });

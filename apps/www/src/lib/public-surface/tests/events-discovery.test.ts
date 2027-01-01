@@ -18,13 +18,13 @@ it('discovers the full events feed and schema through the root catalog and guide
       )
     })
     .parse(catalog('https://example.com'));
-  const events = payload.linkset.find((entry) => entry.anchor === 'https://example.com/events/');
+  const events = payload.linkset.find((entry) => entry.anchor === 'https://example.com/events');
   expect(events).toMatchInlineSnapshot(`
     {
-      "anchor": "https://example.com/events/",
+      "anchor": "https://example.com/events",
       "item": [
         {
-          "href": "https://example.com/events/index.md",
+          "href": "https://example.com/events.md",
           "type": "text/markdown",
         },
         {
@@ -42,8 +42,8 @@ it('discovers the full events feed and schema through the root catalog and guide
   `);
   const guide = build();
   for (const path of [
-    '/events/',
-    '/events/index.md',
+    '/events',
+    '/events.md',
     '/events/events.json',
     '/events/schemas/events.schema.json'
   ]) {
@@ -56,16 +56,16 @@ it('registers all event route families with Markdown negotiation and the root gu
   const surfaces = publicSurfaceRegistry.surfacesByOwner('events');
   expect(surfaces.map((surface) => surface.path ?? surface.routePattern)).toMatchInlineSnapshot(`
     [
-      "/events/",
-      "/events/index.md",
-      "/events/:year/:month/",
-      "/events/:year/:month/index.md",
-      "/events/:year/:month/list/",
-      "/events/:year/:month/list/index.md",
-      "/events/:year/:month/:day/",
-      "/events/:year/:month/:day/index.md",
-      "/events/:year/:month/:slug/",
-      "/events/:year/:month/:slug/index.md",
+      "/events",
+      "/events.md",
+      "/events/:year/:month",
+      "/events/:year/:month.md",
+      "/events/:year/:month/list",
+      "/events/:year/:month/list.md",
+      "/events/:year/:month/:day",
+      "/events/:year/:month/:day.md",
+      "/events/:year/:month/:slug",
+      "/events/:year/:month/:slug.md",
       "/events/events.json",
       "/events/schemas/events.schema.json",
       "/events/calendar/:id.ics",
@@ -75,7 +75,7 @@ it('registers all event route families with Markdown negotiation and the root gu
     const path = surface.path ?? surface.routePattern;
     expect(surface.acceptsNegotiation).toBe('required');
     expect(surface.linkRelations).toEqual([
-      { rel: 'alternate', href: `${path}index.md`, mediaType: 'text/markdown' },
+      { rel: 'alternate', href: `${path}.md`, mediaType: 'text/markdown' },
       { rel: 'describedby', href: llmsPathForPage(path), mediaType: 'text/plain' }
     ]);
   }

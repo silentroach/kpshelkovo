@@ -42,7 +42,7 @@ describe('renderMarkdown', () => {
     expect(
       preprocessSiteMarkdownContent('Работы подтвердил @kschemelinin.\n\n', 'test body', registry)
     ).toEqual({
-      markdown: 'Работы подтвердил [Кирилл Щемелинин](/people/kschemelinin/).',
+      markdown: 'Работы подтвердил [Кирилл Щемелинин](/people/kschemelinin).',
       mentions: [registry.get('kschemelinin')]
     });
   });
@@ -80,7 +80,7 @@ describe('renderMarkdown', () => {
         }
       })
     ).toEqual({
-      markdown: 'Работы подтвердил [Кирилл Щемелинин](/people/kschemelinin/).',
+      markdown: 'Работы подтвердил [Кирилл Щемелинин](/people/kschemelinin).',
       mentions: [registry.get('kschemelinin')]
     });
   });
@@ -103,7 +103,7 @@ describe('renderMarkdown', () => {
         }
       })
     ).toBe(
-      '<p>По\u00A0словам <a href="/people/kschemelinin/">Кирилла Щемелинина</a>, работы идут.</p>'
+      '<p>По\u00A0словам <a href="/people/kschemelinin">Кирилла Щемелинина</a>, работы идут.</p>'
     );
   });
 
@@ -120,7 +120,7 @@ describe('renderMarkdown', () => {
         }
       })
     ).toBe(
-      '<p>По\u00A0словам <a href="/people/kschemelinin/">главного по\u00A0электричеству</a>.</p>'
+      '<p>По\u00A0словам <a href="/people/kschemelinin">главного по\u00A0электричеству</a>.</p>'
     );
   });
 

@@ -21,9 +21,9 @@ const profile: PersonProfile = {
   id: 'test-person',
   slug: 'test-person',
   name: 'Test Person',
-  url: '/people/test-person/',
-  markdownUrl: '/people/test-person/index.md',
-  canonical: 'https://example.com/people/test-person/',
+  url: '/people/test-person',
+  markdownUrl: '/people/test-person.md',
+  canonical: 'https://example.com/people/test-person',
   contacts: [],
   body: 'Profile **details**.',
   mentions: [],
@@ -59,8 +59,8 @@ describe('/people/[slug]/ presentation', () => {
             kind: 'maintenance',
             sourceId: '2026/11/works',
             title: 'Водоснабжение',
-            htmlUrl: '/status/incidents/2026/11/works/',
-            markdownUrl: '/status/incidents/2026/11/works/index.md'
+            htmlUrl: '/status/incidents/2026/11/works',
+            markdownUrl: '/status/incidents/2026/11/works.md'
           }
         ]
       }
@@ -80,7 +80,7 @@ describe('/people/[slug]/ presentation', () => {
         "ignored": "all",
         "kind": "Плановые работы",
         "links": [
-          "/status/incidents/2026/11/works/",
+          "/status/incidents/2026/11/works",
         ],
         "lists": 1,
         "nestedSections": 0,
@@ -95,8 +95,8 @@ describe('/people/[slug]/ presentation', () => {
       kind: 'article',
       sourceId: `news-${index}`,
       title: `News ${index}`,
-      htmlUrl: `/news/item-${index}/`,
-      markdownUrl: `/news/item-${index}/index.md`,
+      htmlUrl: `/news/item-${index}`,
+      markdownUrl: `/news/item-${index}.md`,
       mentionedAt: `2026-10-0${index + 1}T09:00:00+03:00`,
       excerpt: 'Excerpt must not appear in HTML'
     }));
@@ -110,8 +110,8 @@ describe('/people/[slug]/ presentation', () => {
             kind: 'incident',
             sourceId: 'incident',
             title: 'Вода <script>опасный текст</script>',
-            htmlUrl: '/status/incidents/incident/',
-            markdownUrl: '/status/incidents/incident/index.md',
+            htmlUrl: '/status/incidents/incident',
+            markdownUrl: '/status/incidents/incident.md',
             mentionedAt: '2026-11-05T09:00:00+03:00'
           },
           {
@@ -119,8 +119,8 @@ describe('/people/[slug]/ presentation', () => {
             kind: 'maintenance',
             sourceId: 'works',
             title: 'Вода',
-            htmlUrl: '/status/incidents/works/',
-            markdownUrl: '/status/incidents/works/index.md',
+            htmlUrl: '/status/incidents/works',
+            markdownUrl: '/status/incidents/works.md',
             mentionedAt: '2026-11-04T09:00:00+03:00'
           }
         ]
@@ -138,32 +138,32 @@ describe('/people/[slug]/ presentation', () => {
       [
         {
           "date": "2026-11-05T09:00:00+03:00",
-          "href": "/status/incidents/incident/",
+          "href": "/status/incidents/incident",
           "kind": "Инцидент",
         },
         {
           "date": "2026-11-04T09:00:00+03:00",
-          "href": "/status/incidents/works/",
+          "href": "/status/incidents/works",
           "kind": "Плановые работы",
         },
         {
           "date": "2026-10-06T09:00:00+03:00",
-          "href": "/news/item-5/",
+          "href": "/news/item-5",
           "kind": "Новость",
         },
         {
           "date": "2026-10-05T09:00:00+03:00",
-          "href": "/news/item-4/",
+          "href": "/news/item-4",
           "kind": "Новость",
         },
         {
           "date": "2026-10-04T09:00:00+03:00",
-          "href": "/news/item-3/",
+          "href": "/news/item-3",
           "kind": "Новость",
         },
         {
           "date": "2026-10-03T09:00:00+03:00",
-          "href": "/news/item-2/",
+          "href": "/news/item-2",
           "kind": "Новость",
         },
       ]

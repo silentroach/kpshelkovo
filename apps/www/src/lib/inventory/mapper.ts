@@ -50,7 +50,7 @@ export const mapRawInventoryOwner = (
   id: entry.id,
   name: entry.data.name,
   contacts: mapRawContactMethods(entry.data.contacts),
-  parcel: { code: parcelCode, url: withBase(getUrlWithParcel(canon('/map/'), parcelCode)) },
+  parcel: { code: parcelCode, url: withBase(getUrlWithParcel(canon('/map'), parcelCode)) },
   url: inventoryOwnerUrl(entry),
   markdownUrl: inventoryOwnerMarkdownUrl(entry),
   canonical: inventoryOwnerCanonical(entry)

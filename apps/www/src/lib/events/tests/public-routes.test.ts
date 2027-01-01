@@ -1,20 +1,14 @@
 import type { APIContext } from 'astro';
 import { describe, expect, it, vi } from 'vitest';
 
+import { GET as rootGet } from '@/pages/events.md';
+import { GET as monthGet, getStaticPaths as monthPaths } from '@/pages/events/[year]/[month].md';
 import {
   GET as entryGet,
   getStaticPaths as entryPaths
-} from '@/pages/events/[year]/[month]/[entry]/index.md';
-import {
-  GET as monthGet,
-  getStaticPaths as monthPaths
-} from '@/pages/events/[year]/[month]/index.md';
-import {
-  GET as listGet,
-  getStaticPaths as listPaths
-} from '@/pages/events/[year]/[month]/list/index.md';
+} from '@/pages/events/[year]/[month]/[entry].md';
+import { GET as listGet, getStaticPaths as listPaths } from '@/pages/events/[year]/[month]/list.md';
 import { GET as feedGet } from '@/pages/events/events.json';
-import { GET as rootGet } from '@/pages/events/index.md';
 import { GET as schemaGet } from '@/pages/events/schemas/events.schema.json';
 
 import { loadEventsBuildData } from '../build';
@@ -27,7 +21,7 @@ import { RawEventSchema } from '../raw-schema';
 vi.mock('../load', () => ({ loadEventsData: vi.fn() }));
 vi.mock('@/lib/news/load', () => ({
   loadNewsData: async () => ({
-    articles: [{ url: '/news/2026/12/announcement/', events: [{ id: 'period' }] }]
+    articles: [{ url: '/news/2026/12/announcement', events: [{ id: 'period' }] }]
   })
 }));
 
@@ -83,7 +77,7 @@ describe('event public routes', () => {
     expect(await (await rootGet(context())).text()).toContain(firstBuild.startMonth!.id);
     const day = await entryGet(context({ year: '2027', month: '01', entry: '03' }));
     expect(day.headers.get('content-type')).toBe('text/markdown; charset=utf-8');
-    expect(await day.text()).toContain(`${record.url}index.md`);
+    expect(await day.text()).toContain(`${record.url}.md`);
     const detail = await entryGet(context({ year: '2026', month: '12', entry: 'period' }));
     expect(detail.headers.get('content-type')).toBe('text/markdown; charset=utf-8');
     expect(await detail.text()).toContain(record.sourceUrl);
@@ -101,7 +95,7 @@ describe('event public routes', () => {
     const payload = EventsPublicPayloadSchema.parse(JSON.parse(text));
     expect(payload.events).toHaveLength(1);
     expect(payload.events[0]?.newsUrls).toEqual([
-      'https://kpshelkovo.online/news/2026/12/announcement/'
+      'https://kpshelkovo.online/news/2026/12/announcement'
     ]);
     expect(text).toBe(JSON.stringify(JSON.parse(text)));
     expect(feed.headers.get('link')).toContain('/events/schemas/events.schema.json');

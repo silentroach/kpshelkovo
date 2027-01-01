@@ -27,9 +27,9 @@ const article = (input?: {
 > => ({
   id: '2026/05/electricity',
   title: 'Авария на линии',
-  url: '/news/2026/05/electricity/',
-  markdownUrl: '/news/2026/05/electricity/index.md',
-  body: 'Первый абзац про [Кирилл Щемелинин](/people/kschemelinin/).\n\nВторой абзац.',
+  url: '/news/2026/05/electricity',
+  markdownUrl: '/news/2026/05/electricity.md',
+  body: 'Первый абзац про [Кирилл Щемелинин](/people/kschemelinin).\n\nВторой абзац.',
   mentions: input?.mentions ?? [target],
   events: [],
   publishedIso: '2026-05-03T09:00:00+03:00',
@@ -47,8 +47,8 @@ describe('createNewsArticleMentionRefs', () => {
           id: '2026/05/electricity'
         },
         title: 'Авария на линии',
-        htmlUrl: '/news/2026/05/electricity/',
-        markdownUrl: '/news/2026/05/electricity/index.md',
+        htmlUrl: '/news/2026/05/electricity',
+        markdownUrl: '/news/2026/05/electricity.md',
         excerpt: 'Первый абзац про Кирилл Щемелинин.',
         mentionedAt: '2026-05-03T09:00:00+03:00',
         sortKey: new Date('2026-05-03T06:00:00.000Z').valueOf()

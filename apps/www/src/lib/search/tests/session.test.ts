@@ -10,7 +10,7 @@ const batch = (size: number): SearchReadyResponse => ({
   searchQuery: 'вода',
   total: 18,
   results: Array.from({ length: size }, (_, index) => ({
-    url: `/news/${index}/`,
+    url: `/news/${index}`,
     title: String(index),
     section: { id: 'news', label: 'Новости' },
     subResults: []

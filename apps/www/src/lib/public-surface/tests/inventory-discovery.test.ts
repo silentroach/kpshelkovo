@@ -9,11 +9,11 @@ import { ownerEntry, kindEntry, offerEntry, parcels } from '@/lib/inventory/test
 import { build } from '@/lib/llms';
 import { llmsPathForPage, publicSurfaceRegistry } from '@/lib/public-surface';
 import { applySitemapMetadata, shouldIncludeSitemapPage } from '@/lib/sitemap';
-import { GET, getStaticPaths } from '@/pages/ukogo/owners/[owner]/index.md';
+import { GET, getStaticPaths } from '@/pages/ukogo/owners/[owner].md';
 
 const ownerContext = (owner: string): APIContext =>
   createContext({
-    request: new Request(`https://kpshelkovo.online/ukogo/owners/${owner}/index.md`),
+    request: new Request(`https://kpshelkovo.online/ukogo/owners/${owner}.md`),
     params: { owner },
     defaultLocale: 'ru'
   });
@@ -29,19 +29,19 @@ it('discovers the inventory Markdown entry without inventing a feed or section g
       )
     })
     .parse(catalog('https://example.com'));
-  expect(payload.linkset.find((entry) => entry.anchor === 'https://example.com/ukogo/'))
+  expect(payload.linkset.find((entry) => entry.anchor === 'https://example.com/ukogo'))
     .toMatchInlineSnapshot(`
       {
-        "anchor": "https://example.com/ukogo/",
+        "anchor": "https://example.com/ukogo",
         "item": [
           {
-            "href": "https://example.com/ukogo/index.md",
+            "href": "https://example.com/ukogo.md",
             "type": "text/markdown",
           },
         ],
       }
     `);
-  expect(build()).toContain('](https://kpshelkovo.online/ukogo/index.md)');
+  expect(build()).toContain('](https://kpshelkovo.online/ukogo.md)');
   expect(build()).not.toMatch(/\/ukogo\/(?:llms\.txt|.*\.json)|apps\/www|src\/data/);
 });
 
@@ -49,23 +49,23 @@ it('keeps Markdown negotiation and the root guide at every HTML level', () => {
   const surfaces = publicSurfaceRegistry.surfacesByOwner('inventory');
   expect(surfaces.map((surface) => surface.path ?? surface.routePattern)).toMatchInlineSnapshot(`
     [
-      "/ukogo/",
-      "/ukogo/index.md",
-      "/ukogo/:group/",
-      "/ukogo/:group/index.md",
-      "/ukogo/:group/:kind/",
-      "/ukogo/:group/:kind/index.md",
-      "/ukogo/owners/:owner/",
-      "/ukogo/owners/:owner/index.md",
-      "/ukogo/:group/:kind/:offer/",
-      "/ukogo/:group/:kind/:offer/index.md",
+      "/ukogo",
+      "/ukogo.md",
+      "/ukogo/:group",
+      "/ukogo/:group.md",
+      "/ukogo/:group/:kind",
+      "/ukogo/:group/:kind.md",
+      "/ukogo/owners/:owner",
+      "/ukogo/owners/:owner.md",
+      "/ukogo/:group/:kind/:offer",
+      "/ukogo/:group/:kind/:offer.md",
     ]
   `);
   for (const surface of surfaces.filter((item) => item.mediaType === 'text/html')) {
     const path = surface.path ?? surface.routePattern;
     expect(surface.acceptsNegotiation).toBe('required');
     expect(surface.linkRelations).toEqual([
-      { rel: 'alternate', href: `${path}index.md`, mediaType: 'text/markdown' },
+      { rel: 'alternate', href: `${path}.md`, mediaType: 'text/markdown' },
       { rel: 'describedby', href: llmsPathForPage(path), mediaType: 'text/plain' }
     ]);
     expect(shouldIncludeSitemapPage(path)).toBe(
@@ -103,8 +103,8 @@ it('generates companions for populated and empty owners, but not deleted or unkn
     `);
     for (const { params } of paths) {
       const owner = data.byOwner.get(params.owner)!;
-      expect(owner.markdownUrl).toBe(`/ukogo/owners/${params.owner}/index.md`);
-      expect(owner.canonical).toBe(`https://kpshelkovo.online/ukogo/owners/${params.owner}/`);
+      expect(owner.markdownUrl).toBe(`/ukogo/owners/${params.owner}.md`);
+      expect(owner.canonical).toBe(`https://kpshelkovo.online/ukogo/owners/${params.owner}`);
       expect(shouldIncludeSitemapPage(owner.canonical)).toBe(false);
       const response = await GET(ownerContext(params.owner));
       expect(response.headers.get('content-type')).toBe('text/markdown; charset=utf-8');

@@ -45,13 +45,13 @@ describe('event collection loading', () => {
           "ics": "/events/calendar/stable-id.ics",
           "id": "stable-id",
           "uid": "event-stable-id@kpshelkovo.online",
-          "url": "/events/2026/09/meeting/",
+          "url": "/events/2026/09/meeting",
         },
         {
           "ics": "/events/calendar/stable-id.ics",
           "id": "stable-id",
           "uid": "event-stable-id@kpshelkovo.online",
-          "url": "/events/2026/10/meeting/",
+          "url": "/events/2026/10/meeting",
         },
       ]
     `);

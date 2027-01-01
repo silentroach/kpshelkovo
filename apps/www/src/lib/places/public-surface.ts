@@ -45,7 +45,7 @@ export const placesPublicSurfaceSlice = {
     {
       id: 'places:parcel',
       label: 'Информация об участке',
-      routePattern: '/map/:area/:number/',
+      routePattern: '/map/:area/:number',
       mediaType: 'text/html',
       cacheClass: 'html',
       discoveryRoles: [],

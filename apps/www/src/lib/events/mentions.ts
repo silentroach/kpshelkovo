@@ -1,4 +1,5 @@
 import { extractFirstMarkdownText } from '@shelkovo/markdown';
+import { markdownPath } from '@shelkovo/url';
 
 import { createEntityMentionSourceRefs, type EntityMentionSourceRef } from '@/lib/mentions';
 import { createPlaceMentionTarget } from '@/lib/places/mentions';
@@ -20,7 +21,7 @@ export const createEventMentionRefs = (event: EventRecord): readonly EntityMenti
     source: { section: 'events', kind: 'event', id: event.id },
     title: event.title,
     htmlUrl: event.url,
-    markdownUrl: `${event.url}index.md`,
+    markdownUrl: markdownPath(event.url),
     excerpt: extractFirstMarkdownText(event.body),
     mentionedAt: event.startsIso,
     sortKey: Date.parse(event.startsIso)

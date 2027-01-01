@@ -4,7 +4,7 @@ title: Митинг ко Дню Победы в деревне Шелково
 category: celebrations
 starts_at: 09.05.2026 15:00
 ends_at: 09.05.2026 16:00
-source_url: https://kpshelkovo.online/news/2026/05/victory-day-greenwood/
+source_url: https://kpshelkovo.online/news/2026/05/victory-day-greenwood
 place: shelkovo-memorial
 legacy_uid: news-event-2026-05-victory-day-greenwood-shelkovo-memorial@kpshelkovo.online
 ---

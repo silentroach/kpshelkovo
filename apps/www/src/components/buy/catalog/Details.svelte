@@ -53,7 +53,7 @@
         </a>
         <a
           class="ui-link map"
-          href={`/map/?p=${encodeURIComponent(row.parcel.code)}`}
+          href={`/map?p=${encodeURIComponent(row.parcel.code)}`}
           target="_blank"
           rel="noopener"
         >

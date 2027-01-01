@@ -57,8 +57,8 @@ describe('editorial emphasis', () => {
     const refs = createNewsArticleMentionRefs({
       id: '2026/01/test',
       title: 'Материал',
-      url: '/news/2026/01/test/',
-      markdownUrl: '/news/2026/01/test/index.md',
+      url: '/news/2026/01/test',
+      markdownUrl: '/news/2026/01/test.md',
       body: prepared.markdown,
       mentions: prepared.mentions,
       events: [],

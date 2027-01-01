@@ -31,8 +31,8 @@ const baseArticle: NewsListArticle = {
   },
   year: 2026,
   month: 5,
-  url: '/news/2026/05/pinned/',
-  markdownUrl: '/news/2026/05/pinned/index.md',
+  url: '/news/2026/05/pinned',
+  markdownUrl: '/news/2026/05/pinned.md',
   publishedAt: new Date('2026-05-14T09:00:00+03:00'),
   publishedIso: '2026-05-14T09:00:00+03:00',
   tags: [],
@@ -73,7 +73,7 @@ describe('NewsCard', () => {
       {
         "date": "14 мая",
         "datetime": "2026-05-13T22:00:00.123Z",
-        "href": "/news/2026/05/pinned/",
+        "href": "/news/2026/05/pinned",
       }
     `);
   });

@@ -1,7 +1,9 @@
+import { markdownPath } from '@shelkovo/url';
+
 import { canon, withBase } from '../site';
 
-const PEOPLE_ROOT = '/people/';
-const PEOPLE_MARKDOWN = '/people/index.md';
+const PEOPLE_ROOT = '/people';
+const PEOPLE_MARKDOWN = '/people.md';
 const PEOPLE_DATA = '/people/data/people.json';
 const PEOPLE_LLMS = '/people/llms.txt';
 const PEOPLE_API_CATALOG = '/people/.well-known/api-catalog';
@@ -18,13 +20,13 @@ const need = (value: string, name: string): string => {
   return text;
 };
 
-export const personPath = (slug: string): string => `${PEOPLE_ROOT}${need(slug, 'slug')}/`;
+export const personPath = (slug: string): string => `${PEOPLE_ROOT}/${need(slug, 'slug')}`;
 
-export const personMarkdownPath = (slug: string): string => `${personPath(slug)}index.md`;
+export const personMarkdownPath = (slug: string): string => markdownPath(personPath(slug));
 
-export const personPattern = (): string => '/people/:slug/';
+export const personPattern = (): string => '/people/:slug';
 
-export const personMarkdownPattern = (): string => '/people/:slug/index.md';
+export const personMarkdownPattern = (): string => '/people/:slug.md';
 
 export const peoplePath = (): string => PEOPLE_ROOT;
 

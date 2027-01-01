@@ -471,7 +471,7 @@ describe('shared events in news', () => {
       newsArticleSchema({
         name: 'Новость',
         description: 'Описание',
-        url: '/news/',
+        url: '/news',
         events: [linked]
       }).find((item) => item['@type'] === 'Event')?.eventStatus
     ).toBeUndefined();

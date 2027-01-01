@@ -1,9 +1,11 @@
+import { markdownPath } from '@shelkovo/url';
+
 import { canon, withBase } from '@/lib/site';
 
 import { type ContactCategory, isContactCategory, isContactSlug } from './schema';
 
-const CONTACTS_ROOT = '/sarafan/';
-const CONTACTS_MARKDOWN = '/sarafan/index.md';
+const CONTACTS_ROOT = '/sarafan';
+const CONTACTS_MARKDOWN = '/sarafan.md';
 
 export interface ContactCategoryRouteInput {
   readonly category: string;
@@ -45,18 +47,18 @@ export const contactsPath = (): string => CONTACTS_ROOT;
 export const contactsMarkdownPath = (): string => CONTACTS_MARKDOWN;
 
 export const contactCategoryPath = (input: ContactCategoryRouteInput): string =>
-  `${CONTACTS_ROOT}${contactCategory(input.category)}/`;
+  `${CONTACTS_ROOT}/${contactCategory(input.category)}`;
 
 export const contactCategoryMarkdownPath = (input: ContactCategoryRouteInput): string =>
-  `${contactCategoryPath(input)}index.md`;
+  markdownPath(contactCategoryPath(input));
 
 export const contactPath = (input: ContactRouteInput): string =>
-  `${contactCategoryPath(input)}${contactSlug(input.slug)}/`;
+  `${contactCategoryPath(input)}/${contactSlug(input.slug)}`;
 
-export const contactCategoryPattern = (): string => '/sarafan/:category/';
-export const contactCategoryMarkdownPattern = (): string => '/sarafan/:category/index.md';
-export const contactPattern = (): string => '/sarafan/:category/:slug/';
-export const contactMarkdownPattern = (): string => '/sarafan/:category/:slug/index.md';
+export const contactCategoryPattern = (): string => '/sarafan/:category';
+export const contactCategoryMarkdownPattern = (): string => '/sarafan/:category.md';
+export const contactPattern = (): string => '/sarafan/:category/:slug';
+export const contactMarkdownPattern = (): string => '/sarafan/:category/:slug.md';
 export const contactVcfPattern = (): string => '/sarafan/:category/:slug/contact.vcf';
 
 export const contactsUrl = (): string => withBase(contactsPath());
@@ -71,10 +73,10 @@ export const contactCategoryMarkdownUrl = (input: ContactCategoryRouteInput): st
 export const contactUrl = (input: ContactRouteInput): string => withBase(contactPath(input));
 
 export const contactMarkdownUrl = (input: ContactRouteInput): string =>
-  withBase(`${contactPath(input)}index.md`);
+  withBase(markdownPath(contactPath(input)));
 
 export const contactVcfUrl = (input: ContactRouteInput): string =>
-  withBase(`${contactPath(input)}contact.vcf`);
+  withBase(`${contactPath(input)}/contact.vcf`);
 
 export const contactCanonical = (input: ContactRouteInput): string => canon(contactPath(input));
 

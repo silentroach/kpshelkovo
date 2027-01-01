@@ -41,7 +41,7 @@ const renderKind = async () =>
       await createAstroContainer()
     ).renderToString(KindPage, {
       params: { group: 'construction', kind: 'drill' },
-      request: new Request('https://example.com/ukogo/construction/drill/')
+      request: new Request('https://example.com/ukogo/construction/drill')
     })
   );
 const renderOwner = async (owner: string) =>
@@ -50,7 +50,7 @@ const renderOwner = async (owner: string) =>
       await createAstroContainer()
     ).renderToString(OwnerPage, {
       params: { owner },
-      request: new Request(`https://example.com/ukogo/owners/${owner}/`)
+      request: new Request(`https://example.com/ukogo/owners/${owner}`)
     })
   );
 
@@ -131,19 +131,19 @@ describe('inventory HTML pages', () => {
       [
         {
           "id": "offer-free",
-          "parcel": "/map/?p=SHP-A2",
+          "parcel": "/map?p=SHP-A2",
           "price": undefined,
           "title": "Дрель Model 200",
         },
         {
           "id": "offer-negotiable",
-          "parcel": "/map/?p=SHP-A1",
+          "parcel": "/map?p=SHP-A1",
           "price": undefined,
           "title": "Дрель Model 300",
         },
         {
           "id": "offer-paid",
-          "parcel": "/map/?p=SHP-A1",
+          "parcel": "/map?p=SHP-A1",
           "price": "1·200·₽/сутки",
           "title": "Дрель Model 100",
         },
@@ -188,7 +188,7 @@ describe('inventory HTML pages', () => {
         await createAstroContainer()
       ).renderToString(OfferPage, {
         params: { group: 'construction', kind: 'drill', offer: 'paid' },
-        request: new Request('https://example.com/ukogo/construction/drill/paid/')
+        request: new Request('https://example.com/ukogo/construction/drill/paid')
       })
     );
     const bodies = [...page.querySelectorAll('[data-pagefind-body]')];
@@ -198,7 +198,7 @@ describe('inventory HTML pages', () => {
       kindTitle: indexed.includes('Дрели'),
       model: indexed.includes('Model 100'),
       body: indexed.includes('Вернуть чистым'),
-      manualLink: !!listing.querySelector('a[href="/kb/tools/drill/"]'),
+      manualLink: !!listing.querySelector('a[href="/kb/tools/drill"]'),
       contactInSearch: bodies.some(
         (node) => !!node.querySelector('a[href^="tel:"], a[href^="mailto:"]')
       ),
@@ -238,12 +238,12 @@ describe('inventory HTML pages', () => {
     ).toEqual(
       fixture.data?.offers.find((offer) => offer.id === 'paid')?.photos.map((photo) => photo.url)
     );
-    expect(page.querySelector('main nav a[href="/ukogo/construction/drill/"]')).toBeTruthy();
+    expect(page.querySelector('main nav a[href="/ukogo/construction/drill"]')).toBeTruthy();
     expect(
-      page.querySelector('.inventory-detail__terms a[href="/ukogo/owners/boris/"]')?.textContent
+      page.querySelector('.inventory-detail__terms a[href="/ukogo/owners/boris"]')?.textContent
     ).toBe('Борис');
     expect(page.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
-      'https://kpshelkovo.online/ukogo/construction/drill/paid/'
+      'https://kpshelkovo.online/ukogo/construction/drill/paid'
     );
     expect(page.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
       'noindex, follow'
@@ -269,7 +269,7 @@ describe('inventory HTML pages', () => {
       const page = parse(
         await container.renderToString(OfferPage, {
           params: { group: 'construction', kind: 'drill', offer: offerId },
-          request: new Request(`https://example.com/ukogo/construction/drill/${offerId}/`)
+          request: new Request(`https://example.com/ukogo/construction/drill/${offerId}`)
         })
       );
       const main = page.querySelector('main');
@@ -345,7 +345,7 @@ describe('inventory HTML pages', () => {
         models: [...page.querySelectorAll('article h2 > a')].map((link) =>
           link.getAttribute('href')
         ),
-        parcel: page.querySelector('main a[href^="/map/?p="]')?.getAttribute('href'),
+        parcel: page.querySelector('main a[href^="/map?p="]')?.getAttribute('href'),
         contactBlocks: [...page.querySelectorAll('main section[aria-labelledby$="-contacts"]')].map(
           (section) => section.getAttribute('aria-labelledby')
         ),
@@ -354,36 +354,36 @@ describe('inventory HTML pages', () => {
     ).toMatchInlineSnapshot(`
       [
         {
-          "canonical": "https://kpshelkovo.online/ukogo/owners/anna/",
+          "canonical": "https://kpshelkovo.online/ukogo/owners/anna",
           "contactBlocks": [
             "owner-anna-contacts",
           ],
           "kinds": [
-            "/ukogo/garden/mower/",
-            "/ukogo/construction/drill/",
+            "/ukogo/garden/mower",
+            "/ukogo/construction/drill",
           ],
           "models": [
-            "/ukogo/garden/mower/garden/",
-            "/ukogo/construction/drill/free/",
+            "/ukogo/garden/mower/garden",
+            "/ukogo/construction/drill/free",
           ],
           "name": "Анна",
-          "parcel": "/map/?p=SHP-A2",
+          "parcel": "/map?p=SHP-A2",
         },
         {
-          "canonical": "https://kpshelkovo.online/ukogo/owners/boris/",
+          "canonical": "https://kpshelkovo.online/ukogo/owners/boris",
           "contactBlocks": [
             "owner-boris-contacts",
           ],
           "kinds": [
-            "/ukogo/construction/drill/",
-            "/ukogo/construction/drill/",
+            "/ukogo/construction/drill",
+            "/ukogo/construction/drill",
           ],
           "models": [
-            "/ukogo/construction/drill/paid/",
-            "/ukogo/construction/drill/negotiable/",
+            "/ukogo/construction/drill/paid",
+            "/ukogo/construction/drill/negotiable",
           ],
           "name": "Борис",
-          "parcel": "/map/?p=SHP-A1",
+          "parcel": "/map?p=SHP-A1",
         },
       ]
     `);
@@ -426,7 +426,7 @@ describe('inventory HTML pages', () => {
       }
       expect(
         page.querySelectorAll(
-          'article h3, article .inventory-offer__owner, article a[href^="/map/"], article a[href^="tel:"], article a[href^="mailto:"], article a[href^="https://t.me/"], article .ui-prose, article figure'
+          'article h3, article .inventory-offer__owner, article a[href^="/map"], article a[href^="tel:"], article a[href^="mailto:"], article a[href^="https://t.me/"], article .ui-prose, article figure'
         )
       ).toHaveLength(0);
       expect(page.querySelector(`[aria-labelledby="owner-${ownerId}-contacts"] a`)).toBeTruthy();
@@ -450,10 +450,10 @@ describe('inventory HTML pages', () => {
       .toMatchInlineSnapshot(`
       [
         "/",
-        "/ukogo/",
+        "/ukogo",
       ]
     `);
-    expect(anna.querySelector('main a[href="/ukogo/owners/"]')).toBeFalsy();
+    expect(anna.querySelector('main a[href="/ukogo/owners"]')).toBeFalsy();
   });
 
   it('retains an empty owner header and contacts without a duplicate back link', async () => {
@@ -475,23 +475,23 @@ describe('inventory HTML pages', () => {
     const page = await renderOwner('boris');
     expect({
       name: page.querySelector('main h1')?.textContent,
-      parcel: page.querySelector('main a[href^="/map/?p="]')?.getAttribute('href'),
+      parcel: page.querySelector('main a[href^="/map?p="]')?.getAttribute('href'),
       phone: page.querySelector('main a[href^="tel:"]')?.getAttribute('href'),
       empty: page
         .querySelector('main')
         ?.textContent.includes('Сейчас нет предложений этого владельца.'),
       offers: page.querySelectorAll('article').length,
-      backLinks: page.querySelectorAll('main a[href="/ukogo/"]').length,
+      backLinks: page.querySelectorAll('main a[href="/ukogo"]').length,
       canonical: page.querySelector('link[rel="canonical"]')?.getAttribute('href'),
       robots: page.querySelector('meta[name="robots"]')?.getAttribute('content')
     }).toMatchInlineSnapshot(`
       {
         "backLinks": 1,
-        "canonical": "https://kpshelkovo.online/ukogo/owners/boris/",
+        "canonical": "https://kpshelkovo.online/ukogo/owners/boris",
         "empty": true,
         "name": "Борис",
         "offers": 0,
-        "parcel": "/map/?p=SHP-A1",
+        "parcel": "/map?p=SHP-A1",
         "phone": "tel:+79969670018",
         "robots": "noindex, follow",
       }
@@ -538,10 +538,10 @@ describe('inventory HTML pages', () => {
     fixture.data = inventoryPageFixture(true);
     const page = await renderKind();
     expect({
-      manualLink: !!page.querySelector('a[href="/kb/tools/drill/"]'),
+      manualLink: !!page.querySelector('a[href="/kb/tools/drill"]'),
       bodyAnchor: !!page.getElementById('kind-drill-body-выбор'),
       empty: page.body.textContent.includes('Сейчас нет предложений этого вида.'),
-      back: !!page.querySelector('main a[href="/ukogo/"]'),
+      back: !!page.querySelector('main a[href="/ukogo"]'),
       offers: page.querySelectorAll('article').length,
       search: page.querySelectorAll('[data-pagefind-body], [data-search-section-id]').length,
       canonical: page.querySelector('link[rel="canonical"]')?.getAttribute('href'),
@@ -550,7 +550,7 @@ describe('inventory HTML pages', () => {
       {
         "back": true,
         "bodyAnchor": true,
-        "canonical": "https://kpshelkovo.online/ukogo/construction/drill/",
+        "canonical": "https://kpshelkovo.online/ukogo/construction/drill",
         "empty": true,
         "manualLink": true,
         "offers": 0,
@@ -564,13 +564,13 @@ describe('inventory HTML pages', () => {
     const container = await createAstroContainer();
     const root = parse(
       await container.renderToString(RootPage, {
-        request: new Request('https://example.com/ukogo/')
+        request: new Request('https://example.com/ukogo')
       })
     );
     const group = parse(
       await container.renderToString(GroupPage, {
         params: { group: 'construction' },
-        request: new Request('https://example.com/ukogo/construction/')
+        request: new Request('https://example.com/ukogo/construction')
       })
     );
     const invitation = root.querySelector('a[href="https://t.me/silentroach"]');
@@ -607,13 +607,13 @@ describe('inventory HTML pages', () => {
     }).toMatchInlineSnapshot(`
       {
         "canonical": [
-          "https://kpshelkovo.online/ukogo/",
-          "https://kpshelkovo.online/ukogo/construction/",
+          "https://kpshelkovo.online/ukogo",
+          "https://kpshelkovo.online/ukogo/construction",
         ],
         "externallyIndexable": true,
         "groupInvitation": false,
         "groupKinds": [
-          "/ukogo/construction/drill/",
+          "/ukogo/construction/drill",
         ],
         "invitation": {
           "accessibleName": "Написать silentroach в Telegram",
@@ -621,12 +621,12 @@ describe('inventory HTML pages', () => {
           "text": "silentroach",
         },
         "rootGroups": [
-          "/ukogo/construction/",
-          "/ukogo/garden/",
+          "/ukogo/construction",
+          "/ukogo/garden",
         ],
         "rootKinds": [
-          "/ukogo/construction/drill/",
-          "/ukogo/garden/mower/",
+          "/ukogo/construction/drill",
+          "/ukogo/garden/mower",
         ],
         "searchDocuments": 0,
       }
@@ -638,7 +638,7 @@ describe('inventory HTML pages', () => {
     const emptyGroup = parse(
       await container.renderToString(GroupPage, { params: { group: 'home' } })
     );
-    expect(emptyGroup.querySelector('main a[href="/ukogo/"]')).toBeTruthy();
+    expect(emptyGroup.querySelector('main a[href="/ukogo"]')).toBeTruthy();
     const emptyKind = await renderKind();
     expectInventoryGraph(empty, 'CollectionPage');
     expectInventoryGraph(emptyGroup, 'CollectionPage');

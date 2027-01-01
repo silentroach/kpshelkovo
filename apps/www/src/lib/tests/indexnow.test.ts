@@ -64,9 +64,9 @@ describe('submitNewIndexNowPages', () => {
 
     await writeUrlManifest(urlManifestPath, [
       'https://kpshelkovo.online/',
-      'https://kpshelkovo.online/news/new/',
-      'https://kpshelkovo.online/news/received/',
-      'https://kpshelkovo.online/news/tags/%D0%B2%D0%BE%D0%B4%D0%B0/'
+      'https://kpshelkovo.online/news/new',
+      'https://kpshelkovo.online/news/received',
+      'https://kpshelkovo.online/news/tags/%D0%B2%D0%BE%D0%B4%D0%B0'
     ]);
     await writeFile(
       changesPath,
@@ -91,7 +91,7 @@ describe('submitNewIndexNowPages', () => {
       {
         "requestCount": 1,
         "urls": [
-          "https://kpshelkovo.online/news/new/",
+          "https://kpshelkovo.online/news/new",
         ],
       }
     `);
@@ -115,7 +115,7 @@ describe('submitNewIndexNowPages', () => {
             "key": "indexnow-test-key",
             "keyLocation": "https://kpshelkovo.online/indexnow-test-key.txt",
             "urlList": [
-              "https://kpshelkovo.online/news/new/",
+              "https://kpshelkovo.online/news/new",
             ],
           },
           "method": "POST",

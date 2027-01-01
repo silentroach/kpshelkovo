@@ -1,4 +1,5 @@
 import { createMarkdownDocument, md, serializeMarkdownDocument } from '@shelkovo/markdown';
+import { markdownPath } from '@shelkovo/url';
 
 import { parseTelegramCompanionFragment } from '@/lib/markdown/telegram-embeds-companion';
 
@@ -33,18 +34,18 @@ export const buildEventsMonthMarkdown = (month: EventMonth, siteUrl: string): st
       'Опубликованные редакцией события. Каталог не заменяет полный архив каналов-источников.'
     ),
     md.list([
-      linkRow('/events/index.md', 'Начало раздела', siteUrl),
+      linkRow('/events.md', 'Начало раздела', siteUrl),
       linkRow(eventMonthUrl(month.id), 'Календарь месяца', siteUrl),
       linkRow(eventMonthUrl(month.id, 'list'), 'Список месяца', siteUrl)
     ]),
     md.heading(2, 'Дни с событиями'),
-    md.list(month.days.map((day) => linkRow(`${day.url}index.md`, day.date, siteUrl))),
+    md.list(month.days.map((day) => linkRow(markdownPath(day.url), day.date, siteUrl))),
     md.heading(2, 'События месяца'),
     md.list(
       month.events.map((event) =>
         md.listItem([
           md.paragraph([
-            md.link(new URL(`${event.url}index.md`, siteUrl).href, event.title),
+            md.link(new URL(markdownPath(event.url), siteUrl).href, event.title),
             md.text(
               `: ${period(event)}${event.status !== 'announced' ? `; ${EVENT_STATUS_LABELS[event.status]}` : ''}.`
             )
@@ -68,14 +69,14 @@ export const buildEventsDayMarkdown = (day: EventDay, siteUrl: string): string =
   serialize([
     md.heading(1, `События: ${day.date}`),
     md.list([
-      linkRow(`${eventMonthUrl(day.date.slice(0, 7))}index.md`, 'Все дни месяца', siteUrl),
+      linkRow(markdownPath(eventMonthUrl(day.date.slice(0, 7))), 'Все дни месяца', siteUrl),
       linkRow(day.url, 'Страница дня', siteUrl)
     ]),
     md.list(
       day.events.map((event) =>
         md.listItem([
           md.paragraph([
-            md.link(new URL(`${event.url}index.md`, siteUrl).href, event.title),
+            md.link(new URL(markdownPath(event.url), siteUrl).href, event.title),
             md.text(
               `: ${period(event)}. Место: ${event.location ?? (event.coordinates ? 'указано на карте' : 'уточняется')}.${event.price ? ` Цена: ${event.price}.` : ''}${event.audience ? ` Участники: ${event.audience}.` : ''}${event.status !== 'announced' ? ` ${EVENT_STATUS_LABELS[event.status]}.` : ''}`
             )
@@ -93,9 +94,9 @@ export const buildEventMarkdown = (event: EventRecord, siteUrl: string): string 
     md.list([
       md.listItem([md.paragraph([md.text('ID: '), md.inlineCode(event.id)])]),
       linkRow(event.url, 'Страница мероприятия', siteUrl),
-      linkRow(`${eventDayUrl(event.startsDate)}index.md`, 'Все события дня начала', siteUrl),
+      linkRow(markdownPath(eventDayUrl(event.startsDate)), 'Все события дня начала', siteUrl),
       linkRow(
-        `${eventMonthUrl(event.startsDate.slice(0, 7))}index.md`,
+        markdownPath(eventMonthUrl(event.startsDate.slice(0, 7))),
         'Все события месяца начала',
         siteUrl
       ),

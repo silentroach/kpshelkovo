@@ -63,7 +63,7 @@ describe('prepareArticleImages', () => {
   });
 
   it('measures and transforms the same inline and reference image only once', async () => {
-    await prepare(`![](${original}) [![Map][plan]](/map/)\n\n[plan]: ${original}`);
+    await prepare(`![](${original}) [![Map][plan]](/map)\n\n[plan]: ${original}`);
 
     expect(assets.inferRemoteSize).toHaveBeenCalledExactlyOnceWith(original);
     expect(assets.getImage).toHaveBeenCalledExactlyOnceWith(

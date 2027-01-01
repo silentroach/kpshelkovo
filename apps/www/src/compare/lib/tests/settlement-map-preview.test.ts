@@ -41,7 +41,7 @@ test.each([
     const container = await createAstroContainer();
     const html = await container.renderToString(Page, {
       props: { settlement, baseline, distanceFromMkad: 60 },
-      request: new Request(`https://kpshelkovo.online/815/compare/settlements/${slug}/`)
+      request: new Request(`https://kpshelkovo.online/815/compare/settlements/${slug}`)
     });
     const window = new Window();
     try {
@@ -120,7 +120,7 @@ test('keeps the heading and available actions without a map preview or optional 
   const container = await createAstroContainer();
   const html = await container.renderToString(Page, {
     props: { settlement, baseline, distanceFromMkad: 60 },
-    request: new Request('https://kpshelkovo.online/815/compare/settlements/shelkovo/')
+    request: new Request('https://kpshelkovo.online/815/compare/settlements/shelkovo')
   });
   const window = new Window();
   try {
@@ -167,7 +167,7 @@ test.each([
     const container = await createAstroContainer();
     const html = await container.renderToString(Page, {
       props: { settlement, baseline, distanceFromMkad: 60 },
-      request: new Request('https://kpshelkovo.online/815/compare/settlements/shelkovo/')
+      request: new Request('https://kpshelkovo.online/815/compare/settlements/shelkovo')
     });
     const window = new Window();
     try {
@@ -175,8 +175,7 @@ test.each([
       const preview = window.document.querySelector('map-preview');
       const graph = readSchemaGraph(window.document);
       const place = graph.find((schema) => schema['@type'] === 'Place');
-      const url = new URL(`/815/compare/settlements/${settlement.slug}/`, import.meta.env.SITE)
-        .href;
+      const url = new URL(`/815/compare/settlements/${settlement.slug}`, import.meta.env.SITE).href;
       expect(graph.find((node) => node['@type'] === 'WebPage')).toMatchObject({
         '@id': url,
         mainEntity: { '@id': `${url}#place` },

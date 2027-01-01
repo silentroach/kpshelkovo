@@ -37,6 +37,7 @@ export const GET: APIRoute = async (context) => {
   const data = await loadStatusData();
 
   return rss({
+    trailingSlash: false,
     title: 'Статус КП Шелково',
     description:
       'RSS-лента статуса КП Шелково: краткие записи об отключениях, плановых работах и восстановлении.',

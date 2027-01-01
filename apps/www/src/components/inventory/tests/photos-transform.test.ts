@@ -86,7 +86,7 @@ it('generates distinct small preview resources linked to the offer instead of th
     window.document.write(
       await container.renderToString(InventoryPreview, {
         props: {
-          href: '/ukogo/construction/drill/test/',
+          href: '/ukogo/construction/drill/test',
           photo: {
             url: 'https://media.kpshelkovo.online/ukogo/test/kit.jpeg',
             width: 1200,
@@ -105,7 +105,7 @@ it('generates distinct small preview resources linked to the offer instead of th
     expect(sources.length).toBeGreaterThan(1);
     expect(new Set(sources).size).toBe(sources.length);
     expect(window.document.querySelector('a')?.getAttribute('href')).toBe(
-      '/ukogo/construction/drill/test/'
+      '/ukogo/construction/drill/test'
     );
   } finally {
     await window.happyDOM.close();

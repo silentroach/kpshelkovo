@@ -113,7 +113,7 @@ const llmsPaths = publicSurfaceRegistry.surfaces
   .sort((a, b) => b.length - a.length);
 
 export const llmsPathForPage = (pathname: string): string =>
-  llmsPaths.find((path) => pathname.startsWith(path.slice(0, -'llms.txt'.length))) ??
+  llmsPaths.find((path) => `${pathname}/`.startsWith(path.slice(0, -'llms.txt'.length))) ??
   siteLlmsPath();
 
 export { comparePublicSurfaceSlice } from '@/compare/lib/public-surface';

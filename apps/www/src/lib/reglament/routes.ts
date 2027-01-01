@@ -1,10 +1,10 @@
 import { canon, withBase } from '../site';
 import { ESTIMATE_SOURCE_PDFS, type EstimateSourcePdf } from './schema';
 
-const REGLAMENT_ROOT = '/815/regulation/';
+const REGLAMENT_ROOT = '/815/regulation';
 export const TARIFF_ORDER_2026_URL =
   'https://ok-komfort.ru/upload/iblock/2a0/lly2jwa4l4apbs32xcwn7v65p97a7ug2.pdf';
-const REGLAMENT_MARKDOWN = '/815/regulation/index.md';
+const REGLAMENT_MARKDOWN = '/815/regulation.md';
 const REGLAMENT_FULL_MARKDOWN = '/815/regulation/full.md';
 const REGLAMENT_FULL_ASSETS_MARKDOWN = '/815/regulation/full/assets.md';
 const REGLAMENT_FULL_SERVICES_MARKDOWN = '/815/regulation/full/services.md';
@@ -18,11 +18,11 @@ const REGLAMENT_ESTIMATE_DETAILS_CHECKS_MARKDOWN = '/815/regulation/details/chec
 const REGLAMENT_DATA_ESTIMATE_2026 = '/815/regulation/data/estimate-2026.json';
 const REGLAMENT_DATA_ESTIMATE_DETAILS_2026 = '/815/regulation/data/estimate-details-2026.json';
 const REGLAMENT_DATA_FULL_2026 = '/815/regulation/data/full-2026.json';
-const REGLAMENT_ASSETS = '/815/regulation/assets/';
-const REGLAMENT_ASSETS_MARKDOWN = '/815/regulation/assets/index.md';
-const REGLAMENT_SCENARIOS = '/815/regulation/bullshit/';
-const REGLAMENT_SCENARIOS_MARKDOWN = '/815/regulation/bullshit/index.md';
-const REGLAMENT_SERVICES_MARKDOWN = '/815/regulation/services/index.md';
+const REGLAMENT_ASSETS = '/815/regulation/assets';
+const REGLAMENT_ASSETS_MARKDOWN = '/815/regulation/assets.md';
+const REGLAMENT_SCENARIOS = '/815/regulation/bullshit';
+const REGLAMENT_SCENARIOS_MARKDOWN = '/815/regulation/bullshit.md';
+const REGLAMENT_SERVICES_MARKDOWN = '/815/regulation/services.md';
 const REGLAMENT_LLMS = '/815/regulation/llms.txt';
 const REGLAMENT_API_CATALOG = '/815/regulation/.well-known/api-catalog';
 const REGLAMENT_SCHEMA = '/815/regulation/schemas/estimate-2026.schema.json';

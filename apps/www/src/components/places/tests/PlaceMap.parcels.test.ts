@@ -426,7 +426,7 @@ describe('PlaceMap', () => {
     const layers = screen.getByRole('button', { name: 'Слои' });
     const marker = (): HTMLSpanElement | undefined =>
       layers.querySelector<HTMLSpanElement>('span[aria-hidden="true"]') ?? undefined;
-    const catalog = () => document.querySelectorAll('a[href="/buy/"]');
+    const catalog = () => document.querySelectorAll('a[href="/buy"]');
     expect(catalog()).toHaveLength(0);
     expect(marker()).toBeUndefined();
     await fireEvent.click(layers);
@@ -749,7 +749,7 @@ describe('PlaceMap', () => {
       'fetch',
       vi.fn(async () => Response.json([group, parcel]))
     );
-    window.history.replaceState({}, '', '/map/?p=SHR-E35');
+    window.history.replaceState({}, '', '/map?p=SHR-E35');
     render(PlaceMap, { props: { places: [place] } });
     await waitFor(() => expect(mapUpdateHandlers).toHaveLength(1));
     await waitFor(() => expect(areaFeatures).toHaveLength(2));
@@ -818,7 +818,7 @@ describe('PlaceMap', () => {
         'fetch',
         vi.fn(async () => Response.json(groups))
       );
-      window.history.replaceState({}, '', `/map/?p=${alias}`);
+      window.history.replaceState({}, '', `/map?p=${alias}`);
       render(PlaceMap, { props: { places: [place] } });
       await waitFor(() => expect(areaFeatures).toHaveLength(2));
       const selected = areaFeatures.find(({ props }) => props.id === `parcel-${code}`);
@@ -1112,7 +1112,7 @@ describe('PlaceMap', () => {
     vi.stubGlobal('fetch', fetch);
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduced-motion') }));
     const historyState = { navigation: 'parcel' };
-    window.history.replaceState(historyState, '', '/map/?q=a%20b&flag&p=shr-l44&h=burzhuyka#map');
+    window.history.replaceState(historyState, '', '/map?q=a%20b&flag&p=shr-l44&h=burzhuyka#map');
     const replace = vi.spyOn(window.history, 'replaceState');
     render(PlaceMap, { props: { places: [place] } });
 
@@ -1154,7 +1154,7 @@ describe('PlaceMap', () => {
     expect(window.location.search).toBe('?q=a%20b&flag&h=burzhuyka&p=SHR-L43');
     await fireEvent.keyDown(document, { key: 'Escape' });
     await fireEvent.keyDown(document, { key: 'Escape' });
-    expect(replace.mock.lastCall).toEqual([historyState, '', '/map/?q=a%20b&flag&h=burzhuyka#map']);
+    expect(replace.mock.lastCall).toEqual([historyState, '', '/map?q=a%20b&flag&h=burzhuyka#map']);
     document.dispatchEvent(new Event('astro:page-load'));
     expect(map.update.mock.calls.length).toBe(count);
   });
@@ -1169,7 +1169,7 @@ describe('PlaceMap', () => {
         ])
       )
     );
-    window.history.replaceState({}, '', '/map/?p=SHR-L43&flag#map');
+    window.history.replaceState({}, '', '/map?p=SHR-L43&flag#map');
     render(PlaceMap, { props: { places: [place] } });
 
     await waitFor(() => expect(areaFeatures).toHaveLength(2));
@@ -1188,7 +1188,7 @@ describe('PlaceMap', () => {
     await fireEvent.click(label);
 
     expect(`${window.location.pathname}${window.location.search}${window.location.hash}`).toBe(
-      '/map/?flag&p=SHR-L46#map'
+      '/map?flag&p=SHR-L46#map'
     );
   });
 
@@ -1201,7 +1201,7 @@ describe('PlaceMap', () => {
         url.endsWith('shf.json') ? pending.promise : Promise.resolve(Response.json([parcel]))
       )
     );
-    window.history.replaceState({}, '', '/map/?p=SHF-M1&flag');
+    window.history.replaceState({}, '', '/map?p=SHF-M1&flag');
     render(PlaceMap, { props: { places: [place] } });
     await waitFor(() =>
       expect((screen.getByRole('button', { name: 'Слои' }) as HTMLButtonElement).disabled).toBe(
@@ -1225,7 +1225,7 @@ describe('PlaceMap', () => {
     const pending = Promise.withResolvers<Response>();
     const fetch = vi.fn(() => pending.promise);
     vi.stubGlobal('fetch', fetch);
-    window.history.replaceState({}, '', '/map/?p=SHR-L43&flag');
+    window.history.replaceState({}, '', '/map?p=SHR-L43&flag');
     render(PlaceMap, { props: { places: [place] } });
     await waitFor(() => expect(fetch).toHaveBeenCalledWith('/map/data/parcels/shr.json'));
 
@@ -1244,7 +1244,7 @@ describe('PlaceMap', () => {
       'fetch',
       vi.fn(async (url: string) => Response.json(url.endsWith('shf.json') ? [forest] : [parcel]))
     );
-    window.history.replaceState({}, '', '/map/?p=SHF-M1&flag');
+    window.history.replaceState({}, '', '/map?p=SHF-M1&flag');
     render(PlaceMap, { props: { places: [place] } });
     await waitFor(() => expect(areaFeatures[0]?.update).toHaveBeenCalled());
     await fireEvent.click(screen.getByRole('button', { name: 'Слои' }));
@@ -1260,7 +1260,7 @@ describe('PlaceMap', () => {
 
   it('uses the label zoom for a direct link to a small parcel', async () => {
     vi.stubGlobal('fetch', parcelFetch);
-    window.history.replaceState({}, '', '/map/?p=SHR-L43');
+    window.history.replaceState({}, '', '/map?p=SHR-L43');
     render(PlaceMap, { props: { places: [place] } });
     await waitFor(() => expect(areaFeatures).toHaveLength(1));
     expect(map.update.mock.calls.find(([props]) => props.location?.zoom === 17)?.[0]).toMatchObject(
@@ -1275,7 +1275,7 @@ describe('PlaceMap', () => {
       'fetch',
       vi.fn(async (url: string) => Response.json(url.endsWith('shr.json') ? [parcel] : []))
     );
-    window.history.replaceState({}, '', '/map/?p=SHR-L43&other=1');
+    window.history.replaceState({}, '', '/map?p=SHR-L43&other=1');
     render(PlaceMap, { props: { places: [place] } });
     await waitFor(() => expect(areaFeatures[0]?.update).toHaveBeenCalled());
     await fireEvent.click(screen.getByRole('button', { name: 'Слои' }));
@@ -1288,13 +1288,13 @@ describe('PlaceMap', () => {
 
   it('repeats an original parcel link on remount but opens the cleaned URL with no parts', async () => {
     vi.stubGlobal('fetch', parcelFetch);
-    const original = '/map/?q=a%20b&flag&p=SHR-L43#map';
+    const original = '/map?q=a%20b&flag&p=SHR-L43#map';
     window.history.replaceState({}, '', original);
     const first = render(PlaceMap, { props: { places: [place] } });
     await waitFor(() => expect(areaFeatures).toHaveLength(1));
     await fireEvent.keyDown(document, { key: 'Escape' });
     const cleaned = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    expect(cleaned).toBe('/map/?q=a%20b&flag#map');
+    expect(cleaned).toBe('/map?q=a%20b&flag#map');
     first.unmount();
 
     window.history.replaceState({}, '', original);
@@ -1317,7 +1317,7 @@ describe('PlaceMap', () => {
     const park = { ...parcel, code: 'SHP-B42', aliases: ['SHP-B43'], part: 'shp' };
     const fetch = vi.fn(async (_url: string) => Response.json([park]));
     vi.stubGlobal('fetch', fetch);
-    window.history.replaceState({}, '', '/map/?p=shp-b43');
+    window.history.replaceState({}, '', '/map?p=shp-b43');
     const view = render(PlaceMap, { props: { places: [place] } });
     await waitFor(() => expect(areaFeatures).toHaveLength(1));
     expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/map/data/parcels/shp.json']);
@@ -1325,7 +1325,7 @@ describe('PlaceMap', () => {
     view.unmount();
 
     fetch.mockClear();
-    window.history.replaceState({}, '', '/map/?p=SHF-wrong');
+    window.history.replaceState({}, '', '/map?p=SHF-wrong');
     render(PlaceMap, { props: { places: [place] } });
     await waitFor(() => expect(mapUpdateHandlers).toHaveLength(2));
     await waitFor(() => expect(window.location.search).toBe(''));
@@ -1337,7 +1337,7 @@ describe('PlaceMap', () => {
     const pending = Promise.withResolvers<Response>();
     const fetch = vi.fn(() => pending.promise);
     vi.stubGlobal('fetch', fetch);
-    window.history.replaceState({}, '', '/map/?p=SHF-M1&flag#map');
+    window.history.replaceState({}, '', '/map?p=SHF-M1&flag#map');
     render(PlaceMap, { props: { places: [place] } });
     await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
     await fireEvent.click(screen.getByRole('button', { name: 'Слои' }));
@@ -1360,7 +1360,7 @@ describe('PlaceMap', () => {
       'fetch',
       vi.fn(() => pending.promise)
     );
-    window.history.replaceState({}, '', '/map/?p=SHR-L43&flag#map');
+    window.history.replaceState({}, '', '/map?p=SHR-L43&flag#map');
     render(PlaceMap, { props: { places: [place] } });
     await waitFor(() => expect(clustererProps).toHaveLength(1));
     const selected = markerElements[0];
@@ -1380,7 +1380,7 @@ describe('PlaceMap', () => {
       'fetch',
       vi.fn(() => pending.promise)
     );
-    window.history.replaceState({}, '', '/map/?p=SHR-L43&flag#map');
+    window.history.replaceState({}, '', '/map?p=SHR-L43&flag#map');
     render(PlaceMap, { props: { places: [place, titanicPlace] } });
     await waitFor(() => expect(clustererProps).toHaveLength(1));
     const clusterer = clustererProps[0]!;
@@ -1400,14 +1400,14 @@ describe('PlaceMap', () => {
   it('cancels an active URL highlight without a late focus or URL mutation', async () => {
     vi.stubGlobal('fetch', parcelFetch);
     const historyState = { navigation: 'parcel' };
-    window.history.replaceState(historyState, '', '/map/?p=SHR-L43&flag#map');
+    window.history.replaceState(historyState, '', '/map?p=SHR-L43&flag#map');
     const replace = vi.spyOn(window.history, 'replaceState');
     render(PlaceMap, { props: { places: [place] } });
     await waitFor(() => expect(areaFeatures[0]?.update).toHaveBeenCalled());
     await fireEvent.click(screen.getByRole('button', { name: 'Слои' }));
     const river = screen.getByRole('checkbox', { name: 'Ривер' });
     await fireEvent.click(river);
-    expect(replace.mock.lastCall).toEqual([historyState, '', '/map/?flag#map']);
+    expect(replace.mock.lastCall).toEqual([historyState, '', '/map?flag#map']);
     await fireEvent.click(river);
     await waitFor(() => expect(areaFeatures).toHaveLength(2));
     expect(map.update.mock.calls.filter(([update]) => update.location?.zoom === 17)).toHaveLength(
@@ -1418,7 +1418,7 @@ describe('PlaceMap', () => {
 
   it('discards an unknown link after loading geometry without changing layer visibility', async () => {
     vi.stubGlobal('fetch', parcelFetch);
-    window.history.replaceState({}, '', '/map/?p=SHR-L99&flag');
+    window.history.replaceState({}, '', '/map?p=SHR-L99&flag');
     render(PlaceMap, { props: { places: [place] } });
     await waitFor(() => expect(window.location.search).toBe('?flag'));
     expect(parcelFetch.mock.calls.map(([url]) => url)).toEqual(['/map/data/parcels/shr.json']);
@@ -1439,7 +1439,7 @@ describe('PlaceMap', () => {
       .mockImplementation(parcelFetch);
     vi.stubGlobal('fetch', fetch);
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    window.history.replaceState({}, '', '/map/?p=SHR-L44&from=search');
+    window.history.replaceState({}, '', '/map?p=SHR-L44&from=search');
     render(PlaceMap, { props: { places: [place] } });
 
     await screen.findByRole('alert');
@@ -1458,7 +1458,7 @@ describe('PlaceMap', () => {
     const fetch = vi.fn(async () => Response.json([parcel]));
     vi.stubGlobal('fetch', fetch);
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    window.history.replaceState({}, '', '/map/?p=SHR-L44&other=1#map');
+    window.history.replaceState({}, '', '/map?p=SHR-L44&other=1#map');
     map.update.mockImplementationOnce(() => {
       throw new Error('SDK focus unavailable');
     });
@@ -1483,7 +1483,7 @@ describe('PlaceMap', () => {
       url.endsWith('/shr.json') ? pending.promise : Promise.resolve(Response.json([]))
     );
     vi.stubGlobal('fetch', fetch);
-    window.history.replaceState({}, '', '/map/?p=SHR-L99&flag#map');
+    window.history.replaceState({}, '', '/map?p=SHR-L99&flag#map');
     render(PlaceMap, { props: { places: [place] } });
     await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
     await fireEvent.click(screen.getByRole('button', { name: 'Слои' }));
@@ -1509,7 +1509,7 @@ describe('PlaceMap', () => {
       .mockImplementation(parcelFetch);
     vi.stubGlobal('fetch', fetch);
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    window.history.replaceState({}, '', '/map/?p=SHR-L43');
+    window.history.replaceState({}, '', '/map?p=SHR-L43');
     render(PlaceMap, { props: { places: [place] } });
 
     await screen.findByRole('alert');

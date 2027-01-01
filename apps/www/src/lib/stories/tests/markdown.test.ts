@@ -18,9 +18,9 @@ const story: NewsStory = {
   title: 'Вода [Форест]',
   summary: 'Проверка воды и подключение нового источника.',
   status: 'ongoing',
-  body: 'Сводку **уточнил** [Житель](/people/resident/).\n\n[Протокол](https://example.com/report).',
-  url: '/stories/water/',
-  markdownUrl: '/stories/water/index.md'
+  body: 'Сводку **уточнил** [Житель](/people/resident).\n\n[Протокол](https://example.com/report).',
+  url: '/stories/water',
+  markdownUrl: '/stories/water.md'
 };
 
 const completed: NewsStory = {
@@ -28,8 +28,8 @@ const completed: NewsStory = {
   id: 'meeting',
   title: 'Встреча',
   status: 'completed',
-  url: '/stories/meeting/',
-  markdownUrl: '/stories/meeting/index.md'
+  url: '/stories/meeting',
+  markdownUrl: '/stories/meeting.md'
 };
 
 const entries = Array.from({ length: NEWS_LATEST_LIMIT + 2 }, (_, index) =>
@@ -69,9 +69,9 @@ describe('story Markdown companions', () => {
     expect(frontmatter).toMatchInlineSnapshot(`
       {
         "id": "water",
-        "markdownUrl": "https://kpshelkovo.online/stories/water/index.md",
+        "markdownUrl": "https://kpshelkovo.online/stories/water.md",
         "status": "ongoing",
-        "url": "https://kpshelkovo.online/stories/water/",
+        "url": "https://kpshelkovo.online/stories/water",
       }
     `);
     expect(markdown).toContain(story.body);
@@ -90,8 +90,8 @@ describe('story Markdown companions', () => {
       expect(markdown).toContain(article.summary);
       expect(markdown).toContain(`мая 2024, ${article.time}`);
     }
-    expect(markdown).toContain(`(${absoluteUrl('/stories/index.md')})`);
-    expect(markdown).toContain(`(${absoluteUrl('/news/index.md')})`);
+    expect(markdown).toContain(`(${absoluteUrl('/stories.md')})`);
+    expect(markdown).toContain(`(${absoluteUrl('/news.md')})`);
     expect(markdown).not.toMatch(/apps\/www|src\/data|@resident/u);
   });
 
@@ -130,6 +130,6 @@ describe('story Markdown companions', () => {
     expect(markdown).toContain('Продолжается');
     expect(markdown).toContain('Завершена');
     expect(markdown).toContain(article.body);
-    expect(buildNewsArticleMarkdown({ ...article, stories: [] })).not.toContain('/stories/');
+    expect(buildNewsArticleMarkdown({ ...article, stories: [] })).not.toContain('/stories');
   });
 });

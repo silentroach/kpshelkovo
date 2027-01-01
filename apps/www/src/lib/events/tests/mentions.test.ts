@@ -17,15 +17,15 @@ const registry = createSiteMentionRegistry([
     slug: 'host',
     label: 'Host',
     labelCases: { gen: 'Host genitive' },
-    htmlUrl: '/people/host/',
-    markdownUrl: '/people/host/index.md'
+    htmlUrl: '/people/host',
+    markdownUrl: '/people/host.md'
   },
   {
     type: 'place',
     slug: 'venue',
     label: 'Venue',
-    htmlUrl: '/map/venue/',
-    markdownUrl: '/map/venue/index.md'
+    htmlUrl: '/map/venue',
+    markdownUrl: '/map/venue.md'
   }
 ]);
 
@@ -66,7 +66,7 @@ describe('event mentions', () => {
 
     expect(data.calendar.days).toHaveLength(5);
     expect(data.events[0]?.body).toMatchInlineSnapshot(
-      `"[Host](/people/host/), [Host genitive](/people/host/) and [the host](/people/host/) at [Venue](/map/venue/)."`
+      `"[Host](/people/host), [Host genitive](/people/host) and [the host](/people/host) at [Venue](/map/venue)."`
     );
     expect(
       refs.map((ref) => ({
@@ -78,8 +78,8 @@ describe('event mentions', () => {
     ).toMatchInlineSnapshot(`
       [
         {
-          "htmlUrl": "/events/2026/12/winter-exhibition/",
-          "markdownUrl": "/events/2026/12/winter-exhibition/index.md",
+          "htmlUrl": "/events/2026/12/winter-exhibition",
+          "markdownUrl": "/events/2026/12/winter-exhibition.md",
           "source": {
             "id": "exhibition",
             "kind": "event",
@@ -91,8 +91,8 @@ describe('event mentions', () => {
           },
         },
         {
-          "htmlUrl": "/events/2026/12/winter-exhibition/",
-          "markdownUrl": "/events/2026/12/winter-exhibition/index.md",
+          "htmlUrl": "/events/2026/12/winter-exhibition",
+          "markdownUrl": "/events/2026/12/winter-exhibition.md",
           "source": {
             "id": "exhibition",
             "kind": "event",

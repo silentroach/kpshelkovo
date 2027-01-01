@@ -53,7 +53,7 @@ describe('reviews data', () => {
     { body: 'До. Точная\u00a0цитата. После.', excerpt: 'Точная\nцитата.' },
     { body: 'До. Точная цитата. После.', excerpt: 'Точная\u00a0цитата.' },
     {
-      body: 'До. [Точная](/kb/) **цитата**. После.',
+      body: 'До. [Точная](/kb) **цитата**. После.',
       excerpt: 'Точная цитата.'
     }
   ])('maps a verbatim readable excerpt: $body', ({ body, excerpt }) => {
@@ -200,9 +200,9 @@ describe('reviews data', () => {
       title: 'Год жизни в Шелково',
       area: 'forest',
       publishedIso: '2026-06-25',
-      url: '/reviews/2026-06-25-life-in-shelkovo-forest/',
-      markdownUrl: '/reviews/2026-06-25-life-in-shelkovo-forest/index.md',
-      canonical: 'https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/',
+      url: '/reviews/2026-06-25-life-in-shelkovo-forest',
+      markdownUrl: '/reviews/2026-06-25-life-in-shelkovo-forest.md',
+      canonical: 'https://example.com/reviews/2026-06-25-life-in-shelkovo-forest',
       aspects: [
         { type: 'place', rating: 5, body: 'Лес, пруды и тишина.' },
         { type: 'management', rating: 2 }
@@ -247,12 +247,12 @@ describe('reviews data', () => {
       {
         "aspects": [
           {
-            "body": "Рядом [яблоневый сад](/map/apple-garden/), его рекомендовал [Кирилл Щемелинин](/people/kschemelinin/).",
+            "body": "Рядом [яблоневый сад](/map/apple-garden), его рекомендовал [Кирилл Щемелинин](/people/kschemelinin).",
             "rating": 5,
             "type": "place",
           },
         ],
-        "body": "Основной текст отзыва с [Кирилл Щемелинин](/people/kschemelinin/).",
+        "body": "Основной текст отзыва с [Кирилл Щемелинин](/people/kschemelinin).",
         "refs": [
           {
             "slug": "kschemelinin",

@@ -11,4 +11,4 @@ source_url: https://okkomfort.domyland.app/news?targetId=119896&entityName=news&
 
 **С 15 ноября 2026 года [КПП Вилладжа](@village-checkpoint) временно закроют.** Для въезда и выезда ОК Комфорт предлагает использовать [КПП Фореста](@forest-checkpoint) или [КПП Ривера](@river-checkpoint).
 
-С **16 ноября** закроют и технический въезд через [КПП Парка](@park-checkpoint). Это связано с [открытием проезда через Ривер](/news/2026/11/dam-reconstruction-complete/).
+С **16 ноября** закроют и технический въезд через [КПП Парка](@park-checkpoint). Это связано с [открытием проезда через Ривер](/news/2026/11/dam-reconstruction-complete).

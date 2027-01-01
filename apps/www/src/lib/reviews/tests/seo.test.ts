@@ -29,9 +29,9 @@ const review = {
   area: 'forest',
   publishedAt: new Date('2026-06-25T00:00:00.000Z'),
   publishedIso: '2026-06-25',
-  url: '/reviews/2026-06-25-life-in-shelkovo-forest/',
-  markdownUrl: '/reviews/2026-06-25-life-in-shelkovo-forest/index.md',
-  canonical: 'https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/',
+  url: '/reviews/2026-06-25-life-in-shelkovo-forest',
+  markdownUrl: '/reviews/2026-06-25-life-in-shelkovo-forest.md',
+  canonical: 'https://example.com/reviews/2026-06-25-life-in-shelkovo-forest',
   body: 'Основной **текст** отзыва.\n\nВторой абзац.',
   aspects: [
     { type: 'management', rating: 2 },
@@ -44,10 +44,10 @@ const review = {
 describe('reviews schema', () => {
   it('resolves references within each review graph', () => {
     const description = review.title;
-    const collection = { name: 'Отзывы', description, url: '/reviews/' };
+    const collection = { name: 'Отзывы', description, url: '/reviews' };
     const graphs = [
       reviewsCollectionPageSchema({ ...collection, items: [review] }),
-      reviewsCollectionPageSchema({ ...collection, url: '/reviews/rules/', items: [] }),
+      reviewsCollectionPageSchema({ ...collection, url: '/reviews/rules', items: [] }),
       reviewPageSchema({ review, description }),
       reviewPageSchema({ review: { ...review, aspects: [] }, description })
     ];
@@ -64,7 +64,7 @@ describe('reviews schema', () => {
     const collectionInput = {
       name: 'Отзывы собственников',
       description,
-      url: '/reviews/'
+      url: '/reviews'
     };
 
     expect(reviewPageSchema({ review: selected, description })).toEqual(
@@ -94,17 +94,17 @@ describe('reviews schema', () => {
         {
           "datePublished": "2026-06-25",
           "name": "Отзыв собственника от 25 июня",
-          "url": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
+          "url": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest",
         },
         {
           "datePublished": "2026-06-25",
           "name": "Отзыв собственника от 25 июня. Застройщик",
-          "url": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
+          "url": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest",
         },
         {
           "datePublished": "2026-06-25",
           "name": "Отзыв собственника от 25 июня. Обслуживание",
-          "url": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
+          "url": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest",
         },
       ]
     `);
@@ -114,7 +114,7 @@ describe('reviews schema', () => {
     const schema = reviewsCollectionPageSchema({
       name: 'Отзывы собственников',
       description: 'Отзывы текущих собственников.',
-      url: '/reviews/',
+      url: '/reviews',
       items: [review],
       breadcrumbs: [{ label: 'Главная', href: '/' }, { label: 'Отзывы' }]
     });
@@ -136,14 +136,14 @@ describe('reviews schema', () => {
   });
 
   it('links an empty collection to the site and its current breadcrumb', () => {
-    const url = '/reviews/rules/';
-    const canonical = 'https://example.com/reviews/rules/';
+    const url = '/reviews/rules';
+    const canonical = 'https://example.com/reviews/rules';
     const [page, crumbs] = reviewsCollectionPageSchema({
       name: 'Правила',
       description: 'Правила публикации',
       url,
       items: [],
-      breadcrumbs: [{ label: 'Отзывы', href: '/reviews/' }, { label: 'Правила' }]
+      breadcrumbs: [{ label: 'Отзывы', href: '/reviews' }, { label: 'Правила' }]
     });
     expect(page).toMatchObject({
       '@id': canonical,
@@ -164,7 +164,7 @@ describe('reviews schema', () => {
       description: 'Отзыв Алексея о жизни в Шелково.',
       breadcrumbs: [
         { label: 'Главная', href: '/' },
-        { label: 'Отзывы', href: '/reviews/' },
+        { label: 'Отзывы', href: '/reviews' },
         { label: review.title }
       ]
     });
@@ -181,15 +181,15 @@ describe('reviews schema', () => {
             type: 'person',
             slug: 'kschemelinin',
             label: 'Кирилл Щемелинин',
-            htmlUrl: '/people/kschemelinin/',
-            markdownUrl: '/people/kschemelinin/index.md'
+            htmlUrl: '/people/kschemelinin',
+            markdownUrl: '/people/kschemelinin.md'
           },
           {
             type: 'place',
             slug: 'apple-garden',
             label: 'Яблоневый сад',
-            htmlUrl: '/map/apple-garden/',
-            markdownUrl: '/map/apple-garden/index.md'
+            htmlUrl: '/map/apple-garden',
+            markdownUrl: '/map/apple-garden.md'
           }
         ]
       },
@@ -201,12 +201,12 @@ describe('reviews schema', () => {
         {
           "@type": "Person",
           "name": "Кирилл Щемелинин",
-          "url": "https://example.com/people/kschemelinin/",
+          "url": "https://example.com/people/kschemelinin",
         },
         {
           "@type": "Place",
           "name": "Яблоневый сад",
-          "url": "https://example.com/map/apple-garden/",
+          "url": "https://example.com/map/apple-garden",
         },
       ]
     `);
@@ -228,7 +228,7 @@ describe('reviews schema', () => {
     ).toMatchInlineSnapshot(`
       [
         {
-          "id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/#review-developer",
+          "id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest#review-developer",
           "itemReviewed": {
             "@type": "Organization",
             "name": "Земля МО",
@@ -241,7 +241,7 @@ describe('reviews schema', () => {
           },
         },
         {
-          "id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/#review-management",
+          "id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest#review-management",
           "itemReviewed": {
             "@type": "Organization",
             "name": "ОК Комфорт",
@@ -287,7 +287,7 @@ describe('reviews schema', () => {
     expect(schema.filter((item) => item['@type'] === 'Review').map((item) => item['@id']))
       .toMatchInlineSnapshot(`
       [
-        "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/#review-management",
+        "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest#review-management",
       ]
     `);
   });

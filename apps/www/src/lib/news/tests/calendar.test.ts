@@ -25,9 +25,9 @@ const article: NewsArticle = {
   month: 4,
   day: 29,
   entry: 'ok-meeting-regulation',
-  url: '/news/2026/04/ok-meeting-regulation/',
-  markdownUrl: '/news/2026/04/ok-meeting-regulation/index.md',
-  canonical: 'https://example.com/news/2026/04/ok-meeting-regulation/',
+  url: '/news/2026/04/ok-meeting-regulation',
+  markdownUrl: '/news/2026/04/ok-meeting-regulation.md',
+  canonical: 'https://example.com/news/2026/04/ok-meeting-regulation',
   publishedAt: new Date('2026-04-29T00:00:00+03:00'),
   publishedIso: '2026-04-29T00:00:00+03:00',
   appliesToAllAreas: true,
@@ -55,7 +55,7 @@ describe('buildArticleEventIcs', () => {
           "UID:news-event-2026-04-ok-meeting-regulation-event@example.com",
           "DTSTAMP:20260428T210000Z",
           "SUMMARY:Встреча по регламенту",
-          "URL:https://example.com/news/2026/04/ok-meeting-regulation/",
+          "URL:https://example.com/news/2026/04/ok-meeting-regulation",
         ]
       `);
   });

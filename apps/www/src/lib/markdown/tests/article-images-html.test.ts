@@ -47,7 +47,7 @@ describe('article image HTML', () => {
           "eager",
         ],
         [
-          "/people/kschemelinin/",
+          "/people/kschemelinin",
           undefined,
           undefined,
         ],

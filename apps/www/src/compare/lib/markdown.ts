@@ -229,8 +229,8 @@ function nav(page: 'home' | 'rating'): readonly MarkdownNode[] {
     md.list(
       [
         page === 'home'
-          ? row('Методика рейтинга', [linkTo(abs('/rating/index.md'))])
-          : row('Главная в Markdown', [linkTo(abs('/index.md'))]),
+          ? row('Методика рейтинга', [linkTo(abs('/rating.md'))])
+          : row('Главная в Markdown', [linkTo(`${abs('/')}.md`)]),
         row('Полный JSON-файл', [linkTo(abs('/data/settlements.json'))]),
         row('JSON для списка и карты', [linkTo(abs('/data/explorer.json'))])
       ].filter((item): item is MarkdownListItem => item !== undefined)
@@ -250,7 +250,7 @@ const settlementLine = (item: {
 }): MarkdownListItem =>
   md.listItem([
     md.paragraph([
-      md.link(abs(`/settlements/${item.slug}/index.md`), item.name),
+      md.link(abs(`/settlements/${item.slug}.md`), item.name),
       md.text(
         ` — тариф ${formatTariffAuto(item.tariff)}; рейтинг ${formatRating(item.rating)}; ${item.location.district}`
       )
@@ -258,7 +258,7 @@ const settlementLine = (item: {
   ]);
 
 function baselineRow(base: Pick<Settlement, 'name' | 'slug'>): MarkdownListItem {
-  const url = abs(`/settlements/${base.slug}/`);
+  const url = abs(`/settlements/${base.slug}`);
   return md.listItem([
     md.paragraph([md.text(`Базовый поселок: ${base.name} (`), linkTo(url), md.text(')')])
   ]);
@@ -353,10 +353,10 @@ export async function buildHomeMd(): Promise<string> {
     md.heading(2, 'Markdown-доступ'),
     md.list([
       md.listItem(
-        `HTML-маршруты ${withBase('/')}, ${withBase('/rating/')} и страницы поселков ${withBase('/settlements/SLUG/')} поддерживают заголовок Accept: text/markdown.`
+        `HTML-маршруты ${withBase('/')}, ${withBase('/rating')} и страницы поселков ${withBase('/settlements/SLUG')} поддерживают заголовок Accept: text/markdown.`
       ),
       md.listItem(
-        `Прямые Markdown-адреса: ${withBase('/index.md')}, ${withBase('/rating/index.md')}, ${withBase('/settlements/SLUG/index.md')}.`
+        `Прямые Markdown-адреса: ${withBase('/')}.md, ${withBase('/rating.md')}, ${withBase('/settlements/SLUG.md')}.`
       )
     ]),
     md.heading(2, 'Ограничения данных'),
@@ -485,8 +485,8 @@ interface Page {
 }
 
 export function buildSettlementMd({ settlement, comparison, baseline, rating }: Page): string {
-  const html = abs(`/settlements/${settlement.slug}/`);
-  const markdownUrl = abs(`/settlements/${settlement.slug}/index.md`);
+  const html = abs(`/settlements/${settlement.slug}`);
+  const markdownUrl = abs(`/settlements/${settlement.slug}.md`);
   const tg = settlement.telegram ? telegram(settlement.telegram) : undefined;
   const isBaseline = settlement.slug === baseline.slug;
   const dist = !isBaseline

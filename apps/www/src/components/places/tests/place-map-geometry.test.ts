@@ -17,7 +17,7 @@ const place = (slug: string, lng: number, lat: number): PlaceMapItem => ({
   name: slug,
   status: 'existing',
   coordinates: { lng, lat },
-  url: `/map/${slug}/`
+  url: `/map/${slug}`
 });
 
 it('frames set geometry together with its main marker, not just its label point', () => {

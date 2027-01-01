@@ -48,9 +48,9 @@ const contact = {
     address: 'Пионерская ул., 21, пгт Малино',
     coordinates: { lat: 55.116326, lng: 38.16951 }
   },
-  url: '/sarafan/fence/ivan-petrov-fence/',
-  markdownUrl: '/sarafan/fence/ivan-petrov-fence/index.md',
-  canonical: 'https://example.com/sarafan/fence/ivan-petrov-fence/',
+  url: '/sarafan/fence/ivan-petrov-fence',
+  markdownUrl: '/sarafan/fence/ivan-petrov-fence.md',
+  canonical: 'https://example.com/sarafan/fence/ivan-petrov-fence',
   vcf: {
     kind: 'person',
     downloadUrl: '/sarafan/fence/ivan-petrov-fence/contact.vcf',
@@ -72,9 +72,9 @@ const blankBodyContact = {
     phone: '+7(985) 774-75-04'
   },
   reviews: [],
-  url: '/sarafan/fence/sergey/',
-  markdownUrl: '/sarafan/fence/sergey/index.md',
-  canonical: 'https://example.com/sarafan/fence/sergey/',
+  url: '/sarafan/fence/sergey',
+  markdownUrl: '/sarafan/fence/sergey.md',
+  canonical: 'https://example.com/sarafan/fence/sergey',
   body: '',
   mentions: []
 } satisfies Contact;
@@ -82,8 +82,8 @@ const blankBodyContact = {
 const category = {
   category: 'fence',
   contacts: [contact, blankBodyContact],
-  url: '/sarafan/fence/',
-  markdownUrl: '/sarafan/fence/index.md'
+  url: '/sarafan/fence',
+  markdownUrl: '/sarafan/fence.md'
 } satisfies ContactCategoryPage;
 
 describe('contacts markdown companions', () => {
@@ -159,10 +159,10 @@ describe('contacts markdown companions', () => {
     });
     const listPages = [homeMarkdown, buildContactsCategoryMarkdown(category)];
 
-    expect(homeMarkdown).toContain('[Забор](https://example.com/sarafan/fence/index.md)');
+    expect(homeMarkdown).toContain('[Забор](https://example.com/sarafan/fence.md)');
 
     for (const markdown of listPages) {
-      expect(markdown).toContain('[Сергей](https://example.com/sarafan/fence/sergey/index.md)');
+      expect(markdown).toContain('[Сергей](https://example.com/sarafan/fence/sergey.md)');
       expect(markdown).not.toMatch(
         /\+7 900 000-00-00|t\.me\/example|yandex\.ru\/maps|contact\.vcf/u
       );

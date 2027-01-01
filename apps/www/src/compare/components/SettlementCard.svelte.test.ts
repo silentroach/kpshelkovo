@@ -163,7 +163,7 @@ describe('SettlementCard', () => {
     });
 
     expect(getByRole('link', { name: 'Тестово' }).getAttribute('href')).toBe(
-      '/815/compare/settlements/testovo/'
+      '/815/compare/settlements/testovo'
     );
 
     await rerender({
@@ -179,7 +179,7 @@ describe('SettlementCard', () => {
     });
 
     expect(getByRole('link', { name: 'Новое Тестово' }).getAttribute('href')).toBe(
-      '/815/compare/settlements/novoe-testovo/'
+      '/815/compare/settlements/novoe-testovo'
     );
   });
 

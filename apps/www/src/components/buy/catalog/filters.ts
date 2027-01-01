@@ -190,7 +190,7 @@ export const writeFilters = (
   return params;
 };
 
-export const catalogLink = (params: URLSearchParams) => (params.size ? `/buy/?${params}` : '/buy/');
+export const catalogLink = (params: URLSearchParams) => (params.size ? `/buy?${params}` : '/buy');
 
 export const sortMetric = (sort: Sort) =>
   (['change', 'median', 'checkpoint', 'neighbors'] as const).find(

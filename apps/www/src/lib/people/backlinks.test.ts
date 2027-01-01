@@ -8,8 +8,8 @@ const refs: readonly EntityMentionSourceRef[] = [
     target: { type: 'person', slug: 'kschemelinin' },
     source: { section: 'news', kind: 'article', id: '2026/05/power-outage' },
     title: 'Повреждение линии 10 кВ',
-    htmlUrl: '/news/2026/05/power-outage/',
-    markdownUrl: '/news/2026/05/power-outage/index.md',
+    htmlUrl: '/news/2026/05/power-outage',
+    markdownUrl: '/news/2026/05/power-outage.md',
     mentionedAt: '2026-05-03T08:00:00.000+03:00',
     sortKey: 1777770000000
   },
@@ -17,8 +17,8 @@ const refs: readonly EntityMentionSourceRef[] = [
     target: { type: 'person', slug: 'kschemelinin' },
     source: { section: 'reviews', kind: 'review', id: '2026-06-25-test' },
     title: 'Отзыв собственника от 25 июня 2026',
-    htmlUrl: '/reviews/2026-06-25-test/',
-    markdownUrl: '/reviews/2026-06-25-test/index.md',
+    htmlUrl: '/reviews/2026-06-25-test',
+    markdownUrl: '/reviews/2026-06-25-test.md',
     mentionedAt: '2026-06-25T00:00:00.000Z',
     sortKey: 1782345600000
   },
@@ -26,8 +26,8 @@ const refs: readonly EntityMentionSourceRef[] = [
     target: { type: 'person', slug: 'kschemelinin' },
     source: { section: 'contacts', kind: 'contact', id: 'fence/ivan' },
     title: 'Иван Петров',
-    htmlUrl: '/sarafan/fence/ivan/',
-    markdownUrl: '/sarafan/fence/ivan/index.md',
+    htmlUrl: '/sarafan/fence/ivan',
+    markdownUrl: '/sarafan/fence/ivan.md',
     mentionedAt: '2026-07-06T00:00:00.000Z',
     sortKey: 1783296000000
   },
@@ -35,8 +35,8 @@ const refs: readonly EntityMentionSourceRef[] = [
     target: { type: 'person', slug: 'kschemelinin' },
     source: { section: 'places', kind: 'place', id: 'titanic' },
     title: 'Детская площадка «Титаник»',
-    htmlUrl: '/map/titanic/',
-    markdownUrl: '/map/titanic/index.md',
+    htmlUrl: '/map/titanic',
+    markdownUrl: '/map/titanic.md',
     mentionedAt: '2026-08-19T00:00:00.000Z',
     sortKey: 1787097600000
   }
@@ -53,9 +53,9 @@ describe('createPeopleBacklinksFromGraph', () => {
         "contacts": [
           {
             "excerpt": undefined,
-            "htmlUrl": "/sarafan/fence/ivan/",
+            "htmlUrl": "/sarafan/fence/ivan",
             "kind": "contact",
-            "markdownUrl": "/sarafan/fence/ivan/index.md",
+            "markdownUrl": "/sarafan/fence/ivan.md",
             "mentionedAt": "2026-07-06T00:00:00.000Z",
             "section": "contacts",
             "sortKey": 1783296000000,
@@ -67,9 +67,9 @@ describe('createPeopleBacklinksFromGraph', () => {
         "news": [
           {
             "excerpt": undefined,
-            "htmlUrl": "/news/2026/05/power-outage/",
+            "htmlUrl": "/news/2026/05/power-outage",
             "kind": "article",
-            "markdownUrl": "/news/2026/05/power-outage/index.md",
+            "markdownUrl": "/news/2026/05/power-outage.md",
             "mentionedAt": "2026-05-03T08:00:00.000+03:00",
             "section": "news",
             "sortKey": 1777770000000,
@@ -81,9 +81,9 @@ describe('createPeopleBacklinksFromGraph', () => {
         "places": [
           {
             "excerpt": undefined,
-            "htmlUrl": "/map/titanic/",
+            "htmlUrl": "/map/titanic",
             "kind": "place",
-            "markdownUrl": "/map/titanic/index.md",
+            "markdownUrl": "/map/titanic.md",
             "mentionedAt": "2026-08-19T00:00:00.000Z",
             "section": "places",
             "sortKey": 1787097600000,
@@ -94,9 +94,9 @@ describe('createPeopleBacklinksFromGraph', () => {
         "reviews": [
           {
             "excerpt": undefined,
-            "htmlUrl": "/reviews/2026-06-25-test/",
+            "htmlUrl": "/reviews/2026-06-25-test",
             "kind": "review",
-            "markdownUrl": "/reviews/2026-06-25-test/index.md",
+            "markdownUrl": "/reviews/2026-06-25-test.md",
             "mentionedAt": "2026-06-25T00:00:00.000Z",
             "section": "reviews",
             "sortKey": 1782345600000,

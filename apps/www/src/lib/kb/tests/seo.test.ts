@@ -17,8 +17,8 @@ beforeAll(async () => {
 const rootPage: KbPage = {
   title: 'База знаний',
   flags: [],
-  url: '/kb/',
-  canonical: 'https://example.com/kb/',
+  url: '/kb',
+  canonical: 'https://example.com/kb',
   body: '',
   mentions: []
 };

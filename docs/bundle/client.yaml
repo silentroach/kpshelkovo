@@ -51,7 +51,7 @@ CopyButton-663b6608.js:
 Details-93c69865.js:
   apps/www/src/components/buy/catalog/Details.svelte?svelte&type=style&lang.css: 0
 Details.js:
-  apps/www/src/components/buy/catalog/Details.svelte: 8253
+  apps/www/src/components/buy/catalog/Details.svelte: 8252
   apps/www/src/components/buy/offer/PriceHistory.svelte: 7554
   apps/www/src/components/buy/offer/price-chart.ts: 1178
   apps/www/src/components/buy/parcel/Access.svelte: 8414
@@ -86,7 +86,7 @@ ParcelOverview.js:
   apps/www/src/components/buy/parcel/ParcelOverview.astro?astro&type=script&index=0&lang.ts: 0
 PlaceMap.js:
   apps/www/src/components/places/ParcelMapPopup.svelte: 14013
-  apps/www/src/components/places/PlaceMap.svelte: 42347
+  apps/www/src/components/places/PlaceMap.svelte: 42346
   apps/www/src/components/places/marker-images.ts: 470
   apps/www/src/components/places/parcel-card.ts: 405
   apps/www/src/components/places/place-map-camera.ts: 1568
@@ -96,7 +96,7 @@ PlaceMap.js:
   apps/www/src/components/places/place-map-url.ts: 1725
   apps/www/src/lib/parcels/parcel-url.ts: 931
   apps/www/src/lib/places/map-layers.ts: 203
-  apps/www/src/lib/places/routes.ts: 324
+  apps/www/src/lib/places/routes.ts: 323
   apps/www/src/lib/places/schema.ts: 212
   apps/www/src/lib/roads/osm.ts: 84
   apps/www/src/lib/site.ts: 95
@@ -170,14 +170,14 @@ buy-area-number.js:
   apps/www/src/pages/buy/[area]/[number].astro?astro&type=script&index=0&lang.ts: 0
 buy.js:
   apps/www/src/components/CopyButton.svelte: 1420
-  apps/www/src/components/buy/catalog/Catalog.svelte: 22602
-  apps/www/src/components/buy/catalog/DetailLoader.svelte: 3631
+  apps/www/src/components/buy/catalog/Catalog.svelte: 22600
+  apps/www/src/components/buy/catalog/DetailLoader.svelte: 3630
   apps/www/src/components/buy/catalog/Filters.svelte: 32571
-  apps/www/src/components/buy/catalog/MapAction.svelte: 803
+  apps/www/src/components/buy/catalog/MapAction.svelte: 801
   apps/www/src/components/buy/catalog/Median.svelte: 4080
-  apps/www/src/components/buy/catalog/Offers.svelte: 14460
+  apps/www/src/components/buy/catalog/Offers.svelte: 14459
   apps/www/src/components/buy/catalog/catalog-history.ts: 1613
-  apps/www/src/components/buy/catalog/filters.ts: 8963
+  apps/www/src/components/buy/catalog/filters.ts: 8961
   apps/www/src/components/buy/catalog/hydrate.ts: 1602
   apps/www/src/components/buy/catalog/overview.ts: 3040
   apps/www/src/components/buy/data/decode-snapshot.ts: 1889
@@ -186,7 +186,7 @@ buy.js:
   apps/www/src/components/buy/parcel/maintenance.ts: 240
   apps/www/src/components/buy/parcel/scheme.ts: 7956
   apps/www/src/components/buy/selection/Compare.svelte: 12035
-  apps/www/src/components/buy/selection/CompareTable.svelte: 10305
+  apps/www/src/components/buy/selection/CompareTable.svelte: 10304
   apps/www/src/components/buy/selection/SelectionButtons.svelte: 1696
   apps/www/src/components/field-error.ts: 302
   apps/www/src/components/multi-select-element.ts: 2926
@@ -198,7 +198,7 @@ buy.js:
   packages/data/src/areas.ts: 215
 client.js:
   apps/www/src/lib/parcels/designation.ts: 591
-  apps/www/src/lib/search/client.ts: 14122
+  apps/www/src/lib/search/client.ts: 14124
   apps/www/src/lib/search/result-load-error.ts: 208
 copy-button.js:
   apps/www/src/components/copy-button.ts: 1187
@@ -215,12 +215,12 @@ events.js:
   node_modules/.pnpm/svelte@5.63.0/node_modules/svelte/src/events/index.js: 0
 explorer-component.js:
   apps/www/src/compare/client/explorer-component.ts: 254
-  apps/www/src/compare/components/SettlementCard.svelte: 4305
-  apps/www/src/compare/components/SettlementMap.svelte: 16264
-  apps/www/src/compare/components/SettlementsExplorer.svelte: 15596
+  apps/www/src/compare/components/SettlementCard.svelte: 4304
+  apps/www/src/compare/components/SettlementMap.svelte: 16263
+  apps/www/src/compare/components/SettlementsExplorer.svelte: 15595
   apps/www/src/compare/lib/format.ts: 526
   apps/www/src/compare/lib/rating.ts: 770
-  apps/www/src/compare/lib/url.ts: 1281
+  apps/www/src/compare/lib/url.ts: 1310
   node_modules/.pnpm/@turf+distance@7.5.1/node_modules/@turf/distance/dist/esm/index.js: 663
   node_modules/.pnpm/@turf+helpers@7.5.1/node_modules/@turf/helpers/dist/esm/index.js: 1099
   node_modules/.pnpm/@turf+invariant@7.5.1/node_modules/@turf/invariant/dist/esm/index.js: 600
@@ -251,7 +251,7 @@ number.js:
   packages/format/src/number.ts: 857
 offer-path.js:
   apps/www/src/lib/parcels/areas.ts: 112
-  apps/www/src/lib/parcels/offer-path.ts: 281
+  apps/www/src/lib/parcels/offer-path.ts: 280
 opening-hours.js:
   apps/www/src/lib/places/opening-hours.ts: 1766
 ownership.js:
@@ -302,7 +302,7 @@ search-lazy.js:
   apps/www/src/components/search/search-dialog.events.ts: 100
   apps/www/src/lib/search/session.svelte.ts: 3021
 selection.js:
-  apps/www/src/components/buy/selection/selection.ts: 2159
+  apps/www/src/components/buy/selection/selection.ts: 2158
 session.js:
   apps/www/src/scripts/account/session.ts: 498
 status-calendar-year-month.js:

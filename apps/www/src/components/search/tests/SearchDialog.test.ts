@@ -29,7 +29,7 @@ const deferred = <T>(): Deferred<T> => {
 };
 
 const resultAt = (index: number): SearchResult => ({
-  url: `/news/result-${index}/`,
+  url: `/news/result-${index}`,
   title: `Результат ${index}`,
   section: {
     id: 'news',
@@ -290,9 +290,7 @@ describe('SearchDialog', () => {
       await requestOpen(opener);
     }
     await enterDebouncedQuery(input, action === 'reopen' ? 'старый' : 'новый');
-    await waitFor(() =>
-      expect(view.getByRole('link').getAttribute('href')).toBe('/news/result-2/')
-    );
+    await waitFor(() => expect(view.getByRole('link').getAttribute('href')).toBe('/news/result-2'));
     input.focus();
     if (settlement === 'reject') {
       pending.reject(error);
@@ -300,7 +298,7 @@ describe('SearchDialog', () => {
       pending.resolve(readyResponse('старый', [resultAt(1)]));
     }
     await pending.promise.catch(() => {});
-    expect(view.getByRole('link').getAttribute('href')).toBe('/news/result-2/');
+    expect(view.getByRole('link').getAttribute('href')).toBe('/news/result-2');
     expect(view.queryByRole('button', { name: 'Повторить' })).toBeNull();
     expect(document.activeElement).toBe(input);
   });
@@ -325,10 +323,10 @@ describe('SearchDialog', () => {
             results: [
               {
                 data: async () => ({
-                  url: '/news/fragment/',
+                  url: '/news/fragment',
                   meta: { title: 'Страница', sectionId: 'news', sectionLabel: 'Новости' },
                   excerpt: `${cutStart ? marker : ''}${html}${cutEnd ? marker : ''}`,
-                  sub_results: [{ url: '/news/fragment/#details', title: 'Начало', excerpt: html }]
+                  sub_results: [{ url: '/news/fragment#details', title: 'Начало', excerpt: html }]
                 })
               }
             ]
@@ -346,7 +344,7 @@ describe('SearchDialog', () => {
         context: link.querySelector('.result-context')?.textContent,
         highlights: [...link.querySelectorAll('mark')].map((mark) => mark.textContent)
       }).toEqual({
-        href: '/news/fragment/#details',
+        href: '/news/fragment#details',
         text,
         context: undefined,
         highlights: ['Начало', 'текст']
@@ -357,7 +355,7 @@ describe('SearchDialog', () => {
 
   it('keeps authored ellipses and escaped literal markers as safe text alongside confirmed cuts', async () => {
     const result: SearchResult = {
-      url: '/news/fragment/',
+      url: '/news/fragment',
       title: 'Страница',
       section: { id: 'news', label: 'Новости' },
       excerptHtml:
@@ -400,7 +398,7 @@ describe('SearchDialog', () => {
           results: metadata.map((meta, index) => ({
             id: `date-${index}`,
             data: async () => ({
-              url: `/news/result-${index}/`,
+              url: `/news/result-${index}`,
               meta: {
                 title: `Результат ${index}`,
                 sectionId: 'news',
@@ -444,7 +442,7 @@ describe('SearchDialog', () => {
     vi.setSystemTime(new Date('2026-12-31T20:59:59.999Z'));
     const data = ['2026-07-01', '2026-12-31T21:00:00Z'].map((publishedAt, index) =>
       vi.fn(async () => ({
-        url: `/news/result-${index}/`,
+        url: `/news/result-${index}`,
         meta: {
           title: `Результат ${index}`,
           sectionId: 'news',
@@ -543,7 +541,7 @@ describe('SearchDialog', () => {
     );
     const textData = Array.from({ length: 9 }, (_, index) =>
       vi.fn(async () => ({
-        url: `/news/result-${index + 1}/`,
+        url: `/news/result-${index + 1}`,
         meta: { title: `Результат ${index + 1}`, sectionId: 'news', sectionLabel: 'Новости' }
       }))
     );
@@ -556,7 +554,7 @@ describe('SearchDialog', () => {
             ...(['SHF-L43', 'SHR-L43'] as const).map((code) => ({
               id: code,
               data: async () => ({
-                raw_url: `/map/?p=${code}`,
+                raw_url: `/map?p=${code}`,
                 meta: {
                   title: code,
                   part: code === 'SHR-L43' ? 'shr' : 'shf',
@@ -597,8 +595,8 @@ describe('SearchDialog', () => {
         .map((link) => link.getAttribute('href'))
     ).toMatchInlineSnapshot(`
       [
-        "/map/?p=SHF-L43",
-        "/map/?p=SHR-L43",
+        "/map?p=SHF-L43",
+        "/map?p=SHR-L43",
       ]
     `);
     expect(searchCalls).toBe(1);
@@ -608,7 +606,7 @@ describe('SearchDialog', () => {
     await waitFor(() => expect(view.getAllByRole('link')).toHaveLength(11));
     expect(textData.filter((load) => load.mock.calls.length)).toHaveLength(9);
     expect(
-      view.getAllByRole('link').filter((link) => link.getAttribute('href')?.startsWith('/map/?p='))
+      view.getAllByRole('link').filter((link) => link.getAttribute('href')?.startsWith('/map?p='))
     ).toHaveLength(2);
 
     const first = view.getAllByRole('link')[0];
@@ -629,7 +627,7 @@ describe('SearchDialog', () => {
     await requestOpen(opener);
     await enterDebouncedQuery(view.getByRole('searchbox'), 'L43');
     await waitFor(() =>
-      expect(view.getAllByRole('link')[0]?.getAttribute('href')).toBe('/map/?p=SHF-L43')
+      expect(view.getAllByRole('link')[0]?.getAttribute('href')).toBe('/map?p=SHF-L43')
     );
     expect(searchCalls).toBe(4);
   });
@@ -640,7 +638,7 @@ describe('SearchDialog', () => {
       .fn<SearchClient['search']>()
       .mockImplementationOnce(() => old.promise)
       .mockImplementation(async () =>
-        readyResponse('L43', [{ ...resultAt(2), url: '/map/?p=SHR-L43' }])
+        readyResponse('L43', [{ ...resultAt(2), url: '/map?p=SHR-L43' }])
       );
     const opener = addOpener('Поиск');
     const view = render(SearchDialog, { props: { client: { search } } });
@@ -651,12 +649,10 @@ describe('SearchDialog', () => {
     await fireEvent.click(view.getByRole('button', { name: 'Закрыть' }));
     await requestOpen(opener);
     await enterDebouncedQuery(view.getByRole('searchbox'), 'L43');
-    await waitFor(() =>
-      expect(view.getByRole('link').getAttribute('href')).toBe('/map/?p=SHR-L43')
-    );
+    await waitFor(() => expect(view.getByRole('link').getAttribute('href')).toBe('/map?p=SHR-L43'));
     old.resolve(readyResponse('L43', [resultAt(1)]));
     await waitFor(() => expect(search).toHaveBeenCalledTimes(2));
-    expect(view.getByRole('link').getAttribute('href')).toBe('/map/?p=SHR-L43');
+    expect(view.getByRole('link').getAttribute('href')).toBe('/map?p=SHR-L43');
   });
 
   it.each(['resolve', 'reject'] as const)(
@@ -668,7 +664,7 @@ describe('SearchDialog', () => {
           {
             id: 'shared',
             data: async () => ({
-              url: '/news/result-1/',
+              url: '/news/result-1',
               meta: { title: 'Результат', sectionId: 'news', sectionLabel: 'Новости' }
             })
           }
@@ -949,7 +945,7 @@ describe('SearchDialog', () => {
 
       await waitFor(() => expect(view.getAllByRole('link')).toHaveLength(8));
       const firstResult = view.getAllByRole('link')[0];
-      expect(firstResult?.getAttribute('href')).toBe('/news/result-1/');
+      expect(firstResult?.getAttribute('href')).toBe('/news/result-1');
       expect(firstResult?.querySelector('time')?.dateTime).toBe('2026-08-14');
       expect(firstResult?.querySelector('mark')?.textContent).toBe('слово');
       expect(firstResult?.querySelector('script')).toBeNull();
@@ -1074,7 +1070,7 @@ describe('SearchDialog', () => {
 
     expect(dialog.dataset.searchState).toBe('results');
     expect(resultsRegion.getAttribute('aria-busy')).toBe('true');
-    expect(view.getByRole('link').getAttribute('href')).toBe('/news/result-1/');
+    expect(view.getByRole('link').getAttribute('href')).toBe('/news/result-1');
     expect(view.queryByText('Ищем…')).toBeNull();
 
     const staleResultActivation = vi.fn((event: Event) => event.preventDefault());
@@ -1086,12 +1082,10 @@ describe('SearchDialog', () => {
     vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
     vi.useRealTimers();
     expect(search).toHaveBeenLastCalledWith('вода горячая', 8);
-    expect(view.getByRole('link').getAttribute('href')).toBe('/news/result-1/');
+    expect(view.getByRole('link').getAttribute('href')).toBe('/news/result-1');
 
     refinedSearch.resolve(readyResponse('вода горячая', [resultAt(2)]));
-    await waitFor(() =>
-      expect(view.getByRole('link').getAttribute('href')).toBe('/news/result-2/')
-    );
+    await waitFor(() => expect(view.getByRole('link').getAttribute('href')).toBe('/news/result-2'));
     expect(resultsRegion.getAttribute('aria-busy')).toBe('false');
   });
 
@@ -1158,32 +1152,32 @@ describe('SearchDialog', () => {
 
   it('keeps page titles while using sub-result and tag context excerpts', async () => {
     const anchoredResult: SearchResult = {
-      url: '/news/long-page/',
+      url: '/news/long-page',
       title: 'Основная страница',
       section: { id: 'news', label: 'Новости' },
       excerptHtml: 'Якорный <mark>фрагмент</mark>',
       subResults: [
         {
-          url: '/news/long-page/#',
+          url: '/news/long-page#',
           title: 'Пустой якорь',
           excerptHtml: 'Этот фрагмент не подходит'
         },
         {
-          url: '/news/long-page/#details',
+          url: '/news/long-page#details',
           title: 'Юрий Кизилов в 00:26:20',
           excerptHtml: 'Якорный <mark>фрагмент</mark>'
         }
       ]
     };
     const describedResult: SearchResult = {
-      url: '/status/water/',
+      url: '/status/water',
       title: 'Статус воды',
       description: 'Описание <strong>остается текстом</strong>',
       section: { id: 'status', label: 'Статус' },
       subResults: []
     };
     const taggedResult: SearchResult = {
-      url: '/news/tagged/',
+      url: '/news/tagged',
       title: 'Новость с тегами',
       description: 'Это описание не должно заменить контекст тегов',
       matchContext: 'Темы новости: благоустройство, дороги.',
@@ -1203,7 +1197,7 @@ describe('SearchDialog', () => {
     await waitFor(() => expect(view.getAllByRole('link')).toHaveLength(3));
 
     const [anchoredLink, taggedLink, describedLink] = view.getAllByRole('link');
-    expect(anchoredLink?.getAttribute('href')).toBe('/news/long-page/#details');
+    expect(anchoredLink?.getAttribute('href')).toBe('/news/long-page#details');
     expect(anchoredLink?.getAttribute('data-astro-prefetch')).toBe('false');
     expect(anchoredLink?.querySelector('h3')?.textContent?.trim()).toBe('Основная страница');
     expect({
@@ -1298,7 +1292,7 @@ describe('SearchDialog', () => {
     { name: 'no sub-results', excerpts: [], targets: [], anchored: false }
   ])('preserves the primary excerpt with $name', async ({ excerpts, targets, anchored }) => {
     const primaryExcerpt = 'Текст с <mark>совпадением</mark> и &lt;script&gt;';
-    const url = '/news/long-page/?h=совпадение';
+    const url = '/news/long-page?h=совпадение';
     const result: SearchResult = {
       url,
       title: 'Основная страница',
@@ -1383,9 +1377,9 @@ describe('SearchDialog', () => {
   ])(
     'separates heading context without rewriting the $name',
     async ({ title, excerptHtml, text, context }) => {
-      const url = '/news/fragment/?h=текст#details';
+      const url = '/news/fragment?h=текст#details';
       const result: SearchResult = {
-        url: '/news/fragment/?h=текст',
+        url: '/news/fragment?h=текст',
         title: 'Основная страница',
         section: { id: 'news', label: 'Новости' },
         excerptHtml,
@@ -1414,11 +1408,11 @@ describe('SearchDialog', () => {
   it('preserves highlights while separating context', async () => {
     const excerptHtml = '<mark>площадке.</mark>&nbsp;<mark>Ограждение</mark> &amp; текст';
     const result: SearchResult = {
-      url: '/news/fragment/',
+      url: '/news/fragment',
       title: 'Основная страница',
       section: { id: 'news', label: 'Новости' },
       excerptHtml,
-      subResults: [{ url: '/news/fragment/#details', title: 'Контекст секции', excerptHtml }]
+      subResults: [{ url: '/news/fragment#details', title: 'Контекст секции', excerptHtml }]
     };
     const client: SearchClient = { search: async (query) => readyResponse(query, [result]) };
     const opener = addOpener('Поиск');
@@ -1461,14 +1455,14 @@ describe('SearchDialog', () => {
     'does not replace an absent primary excerpt (%j)',
     async (excerptHtml) => {
       const result: SearchResult = {
-        url: '/news/long-page/',
+        url: '/news/long-page',
         title: 'Основная страница',
         section: { id: 'news', label: 'Новости' },
         description: 'Описание страницы',
         excerptHtml,
         subResults: [
           {
-            url: '/news/long-page/#details',
+            url: '/news/long-page#details',
             title: 'Чужая секция',
             excerptHtml: 'Чужой <mark>фрагмент</mark>'
           }
@@ -1544,11 +1538,11 @@ describe('SearchDialog', () => {
     await enterDebouncedQuery(input, 'старый');
     await enterDebouncedQuery(input, 'новый');
     await waitFor(() => expect(dialog.dataset.searchState).toBe('results'));
-    expect(view.getByRole('link').getAttribute('href')).toBe('/news/result-20/');
+    expect(view.getByRole('link').getAttribute('href')).toBe('/news/result-20');
 
     staleRequest.reject(new Error('Old Pagefind failure'));
     await waitFor(() => expect(dialog.dataset.searchState).toBe('results'));
-    expect(view.getByRole('link').getAttribute('href')).toBe('/news/result-20/');
+    expect(view.getByRole('link').getAttribute('href')).toBe('/news/result-20');
   });
 
   it('cleans up a pending search without focusing the opener on unmount', async () => {

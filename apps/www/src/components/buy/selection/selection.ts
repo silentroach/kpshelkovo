@@ -69,7 +69,7 @@ export function updateFavorites(
 }
 
 export const comparisonLink = (origin: string, codes: readonly string[]) =>
-  `${origin}/buy/?compare=${codes.map(encodeURIComponent).join(',')}`;
+  `${origin}/buy?compare=${codes.map(encodeURIComponent).join(',')}`;
 
 export function replaceComparison(codes: readonly string[]) {
   const url = new URL(location.href);

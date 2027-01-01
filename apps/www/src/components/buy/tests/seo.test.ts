@@ -171,9 +171,9 @@ it('uses the current primary code for the canonical page and preview even with a
   expect(page.schema[0]).toMatchObject({
     mainEntity: entry!.entity,
     url: entry!.entity.url,
-    image: `${entry!.entity.url}og.png`
+    image: `${entry!.entity.url}/og.png`
   });
-  expect([page.canonical, page.image]).toEqual(['/buy/village/a1/', '/buy/village/a1/og.png']);
+  expect([page.canonical, page.image]).toEqual(['/buy/village/a1', '/buy/village/a1/og.png']);
 });
 
 it('keeps only local offers in the list and excludes reserved prices from metadata', () => {
@@ -226,7 +226,7 @@ it('orders matching numbers by full price and marks only the reserved offer', ()
         "name": "Участок A1, Шелково Парк",
         "price": 3800000,
         "priceCurrency": "RUB",
-        "url": "https://kpshelkovo.online/buy/park/a1/",
+        "url": "https://kpshelkovo.online/buy/park/a1",
       },
       {
         "@type": "Offer",
@@ -235,7 +235,7 @@ it('orders matching numbers by full price and marks only the reserved offer', ()
         "name": "Участок A1 с домом, Шелково Вилладж",
         "price": 9000000,
         "priceCurrency": "RUB",
-        "url": "https://kpshelkovo.online/buy/village/a1/",
+        "url": "https://kpshelkovo.online/buy/village/a1",
       },
     ]
   `);
@@ -259,7 +259,7 @@ it('keeps a private offer without publishing its source URL or asserting availab
         "name": "Участок A1 с домом, Шелково Вилладж",
         "price": 5000000,
         "priceCurrency": "RUB",
-        "url": "https://kpshelkovo.online/buy/village/a1/",
+        "url": "https://kpshelkovo.online/buy/village/a1",
       },
     ]
   `);
@@ -276,7 +276,7 @@ it('publishes the full price without an area or prior price changes', () => {
         "name": "Участок A1, Шелково Вилладж",
         "price": 4000000,
         "priceCurrency": "RUB",
-        "url": "https://kpshelkovo.online/buy/village/a1/",
+        "url": "https://kpshelkovo.online/buy/village/a1",
       },
     ]
   `);

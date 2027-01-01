@@ -25,6 +25,7 @@ const canonicalSiteUrl = (value: string): string => {
     throw new Error(`IndexNow URL must use ${INDEXNOW_SITE.origin}`);
   }
 
+  url.pathname = url.pathname.replace(/\/$/u, '');
   return url.toString();
 };
 
@@ -45,7 +46,8 @@ const htmlFileUrl = (file: string): string | undefined => {
     return;
   }
 
-  const pathname = `/${normalized.slice(0, -'index.html'.length)}`;
+  const pathname =
+    normalized === 'index.html' ? '/' : `/${normalized.slice(0, -'/index.html'.length)}`;
 
   return new URL(pathname, INDEXNOW_SITE).toString();
 };

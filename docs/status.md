@@ -8,9 +8,9 @@
 
 ## Routing Model
 
-- home: `/status/`
-- service page: `/status/[service]/`
-- incident page: `/status/incidents/YYYY/MM/[entry]/`
+- home: `/status`
+- service page: `/status/[service]`
+- incident page: `/status/incidents/YYYY/MM/[entry]`
 - main feed: `/status/data/status.json`
 
 ## Source File Rules

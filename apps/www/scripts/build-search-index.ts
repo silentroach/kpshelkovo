@@ -63,7 +63,7 @@ try {
       filters.parcelCaption = [caption];
     }
     const record = await index.addCustomRecord({
-      url: `/map/?p=${parcel.code}`,
+      url: `/map?p=${parcel.code}`,
       content: [parcel.code, ...aliases].flatMap((code) => [code, parcelNumber(code)]).join(' '),
       language: 'ru',
       filters,

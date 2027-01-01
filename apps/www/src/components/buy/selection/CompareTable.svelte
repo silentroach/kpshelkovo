@@ -190,7 +190,7 @@
         <th scope="row">На карте</th>
         {#each rows as row (row.parcel.code)}
           <td>
-            <a class="ui-link" href={`/map/?p=${row.parcel.code}`} target="_blank" rel="noopener">
+            <a class="ui-link" href={`/map?p=${row.parcel.code}`} target="_blank" rel="noopener">
               Показать {numberLabel(row)}
             </a>
           </td>

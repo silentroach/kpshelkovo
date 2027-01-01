@@ -42,8 +42,8 @@ describe('event public representations', () => {
       event('night', '01.01.2027 21:00', { ends_at: '02.01.2027 02:00' })
     ];
     const links = buildEventNewsLinks([
-      { url: '/news/2026/12/announcement/', eventIds: ['period', 'period', 'date'] },
-      { url: '/news/2026/12/cancellation/', eventIds: ['period'] }
+      { url: '/news/2026/12/announcement', eventIds: ['period', 'period', 'date'] },
+      { url: '/news/2026/12/cancellation', eventIds: ['period'] }
     ]);
     const payload = EventsPublicPayloadSchema.parse(
       JSON.parse(JSON.stringify(buildEventsPublicPayload(records, site, links)))
@@ -65,8 +65,8 @@ describe('event public representations', () => {
           "ics": "https://kpshelkovo.online/events/calendar/period.ics",
           "id": "period",
           "news": [
-            "https://kpshelkovo.online/news/2026/12/announcement/",
-            "https://kpshelkovo.online/news/2026/12/cancellation/",
+            "https://kpshelkovo.online/news/2026/12/announcement",
+            "https://kpshelkovo.online/news/2026/12/cancellation",
           ],
           "precision": "date",
           "start": "2026-12-30",
@@ -77,7 +77,7 @@ describe('event public representations', () => {
           "ics": undefined,
           "id": "date",
           "news": [
-            "https://kpshelkovo.online/news/2026/12/announcement/",
+            "https://kpshelkovo.online/news/2026/12/announcement",
           ],
           "precision": "date",
           "start": "2027-01-01",
@@ -175,8 +175,8 @@ describe('event public representations', () => {
     const markdown = buildEventsMonthMarkdown(month, site);
     expect(buildEventsRootMarkdown(month, site)).toBe(markdown);
     for (const path of [
-      '2027/01/01/index.md',
-      '2027/01/03/index.md',
+      '2027/01/01.md',
+      '2027/01/03.md',
       'events.json',
       'schemas/events.schema.json'
     ]) {
@@ -191,12 +191,10 @@ describe('event public representations', () => {
     const calendar = buildEventCalendar([period]);
     for (const month of calendar.months) {
       const markdown = buildEventsMonthMarkdown(month, site);
-      expect(markdown).toContain(`[period](${site}/events/2026/12/period/index.md)`);
-      expect(buildEventsDayMarkdown(month.days[0]!, site)).toContain(
-        `${site}${period.url}index.md`
-      );
+      expect(markdown).toContain(`[period](${site}/events/2026/12/period.md)`);
+      expect(buildEventsDayMarkdown(month.days[0]!, site)).toContain(`${site}${period.url}.md`);
     }
-    expect(toEventPublic(period, site).url).toBe(`${site}/events/2026/12/period/`);
+    expect(toEventPublic(period, site).url).toBe(`${site}/events/2026/12/period`);
   });
 
   it('keeps days brief and moves full body, period, state and source to detail without cancelled ICS', () => {
@@ -217,7 +215,7 @@ describe('event public representations', () => {
     expect(markdown).not.toContain('.ics');
     for (const day of calendar.days) {
       const summary = buildEventsDayMarkdown(day, site);
-      expect(summary).toContain(`${site}${period.url}index.md`);
+      expect(summary).toContain(`${site}${period.url}.md`);
       expect(summary).toContain('Отменено');
       expect(summary).not.toContain('Нужна группа');
       expect(summary).not.toContain(period.sourceUrl);
@@ -286,7 +284,7 @@ describe('shared Event JSON-LD', () => {
       audience: '12+'
     });
     const body = preprocessSiteMarkdown(
-      '**Мастер-класс** с [организатором](/people/organizer/).\n\n' +
+      '**Мастер-класс** с [организатором](/people/organizer).\n\n' +
         'Запись: [+7 999 123-45-67](tel:+79991234567).\n\n' +
         '- Нужна группа от *пяти* человек.\n- Принесите `фартук`.'
     ).markdown;
@@ -311,11 +309,11 @@ describe('shared Event JSON-LD', () => {
     }).toMatchInlineSnapshot(`
       {
         "end": "2027-01-03",
-        "id": "https://kpshelkovo.online/events/2026/12/period/#event",
-        "page": "https://kpshelkovo.online/events/2026/12/period/",
+        "id": "https://kpshelkovo.online/events/2026/12/period#event",
+        "page": "https://kpshelkovo.online/events/2026/12/period",
         "start": "2026-12-30",
         "status": "https://schema.org/EventCancelled",
-        "url": "https://kpshelkovo.online/events/2026/12/period/",
+        "url": "https://kpshelkovo.online/events/2026/12/period",
       }
     `);
   });

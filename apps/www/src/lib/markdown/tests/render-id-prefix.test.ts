@@ -45,7 +45,7 @@ describe('site Markdown ID prefix', () => {
           true
         );
       }
-      expect(body.querySelector('a[href="/people/kschemelinin/"]')?.textContent).toBe(
+      expect(body.querySelector('a[href="/people/kschemelinin"]')?.textContent).toBe(
         'Кирилл Щемелинин'
       );
     }

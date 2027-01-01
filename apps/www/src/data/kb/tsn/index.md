@@ -9,4 +9,4 @@ seo:
 
 ## Материалы
 
-- [ТСН без страшилок](/kb/tsn/manipulations/)
+- [ТСН без страшилок](/kb/tsn/manipulations)

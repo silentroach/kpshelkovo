@@ -25,7 +25,7 @@
   <div class="settlement-header">
     <div class="settlement-identity">
       <h3 class="ui-card-title settlement-title">
-        <a href={withBase(`settlements/${settlement.slug}/`)} class="ui-title-link">
+        <a href={withBase(`settlements/${settlement.slug}`)} class="ui-title-link">
           {settlement.shortName}
         </a>
       </h3>

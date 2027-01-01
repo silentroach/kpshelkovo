@@ -69,7 +69,7 @@ test('loads only the runtime panorama after an Astro navigation', async ({ page 
   const buildMode = await getBuildMode(page);
   const runtimeMode = getOppositeMode(buildMode);
   await page.clock.setFixedTime(fixedTimeByMode[runtimeMode]);
-  await page.goto('/reviews/rules/', { waitUntil: 'networkidle' });
+  await page.goto('/reviews/rules', { waitUntil: 'networkidle' });
   await page.evaluate(() => {
     Reflect.set(window, Symbol.for('home-hero-transition-test'), true);
   });

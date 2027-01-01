@@ -13,7 +13,7 @@ export const newsStoryEntry = (
     summary: 'Ход ремонта и сроки работ.',
     status
   }),
-  body: 'Работы продолжаются. [Первое сообщение](/news/2026/05/road/).'
+  body: 'Работы продолжаются. [Первое сообщение](/news/2026/05/road).'
 });
 
 export const newsStory = (id = 'road-works', status: NewsStoryStatus = 'ongoing'): NewsStory =>

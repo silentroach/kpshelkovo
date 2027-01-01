@@ -186,7 +186,7 @@ export const buildMeetingsIndexMarkdown = (meetings: readonly Meeting[]): string
       'Компактный Markdown-индекс встреч для автоматического чтения. Полные транскрипты не встраиваются в этот файл: открывайте описание нужной встречи и затем файлы транскрипта по частям.'
     ),
     md.paragraph(
-      'Публичного HTML-индекса `/meetings/` нет; канонические страницы встреч доступны по прямым ссылкам из новостей, документов и обсуждений.'
+      'Публичного HTML-индекса `/meetings` нет; канонические страницы встреч доступны по прямым ссылкам из новостей, документов и обсуждений.'
     ),
     md.heading(2, 'Сводка'),
     md.list([
@@ -199,7 +199,7 @@ export const buildMeetingsIndexMarkdown = (meetings: readonly Meeting[]): string
           md.text('Этот индекс: '),
           md.link(abs(meetingsMarkdownPath()), abs(meetingsMarkdownPath())),
           md.text('; описание одной встречи: '),
-          md.inlineCode('/meetings/[slug]/index.md'),
+          md.inlineCode('/meetings/[slug].md'),
           md.text('; полный текст: '),
           md.inlineCode('/meetings/[slug]/transcript/[part].md'),
           md.text('.')

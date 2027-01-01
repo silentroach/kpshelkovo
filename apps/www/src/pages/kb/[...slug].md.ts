@@ -10,7 +10,9 @@ export const prerender = true;
 export const getStaticPaths = (async () => {
   const pages = await loadKbPages();
 
-  return pages.map((page) => ({ params: { slug: page.routeSlug } }));
+  return pages
+    .filter((page) => page.routeSlug)
+    .map((page) => ({ params: { slug: page.routeSlug } }));
 }) satisfies GetStaticPaths;
 
 export const GET: APIRoute = async ({ params }) => {

@@ -195,9 +195,9 @@ describe('reglament discovery route smoke', () => {
     const cases = [
       {
         name: 'markdown companion',
-        load: () => import('../../pages/815/regulation/index.md'),
+        load: () => import('../../pages/815/regulation.md'),
         contentType: 'text/markdown',
-        marker: '/815/regulation/bullshit/index.md'
+        marker: '/815/regulation/bullshit.md'
       },
       {
         name: 'json feed',
@@ -225,7 +225,7 @@ describe('reglament discovery route smoke', () => {
       },
       {
         name: 'reglament assets page markdown companion',
-        load: () => import('../../pages/815/regulation/assets/index.md'),
+        load: () => import('../../pages/815/regulation/assets.md'),
         contentType: 'text/markdown',
         marker: '# Полный регламент: общее имущество'
       },
@@ -237,7 +237,7 @@ describe('reglament discovery route smoke', () => {
       },
       {
         name: 'reglament services markdown',
-        load: () => import('../../pages/815/regulation/services/index.md'),
+        load: () => import('../../pages/815/regulation/services.md'),
         contentType: 'text/markdown',
         marker: '# Полный регламент: услуги'
       },
@@ -320,7 +320,7 @@ describe('reglament discovery route smoke', () => {
       reglamentScenariosPath(),
       reglamentScenariosMarkdownPath(),
       reglamentServicesMarkdownPath(),
-      '/815/regulation/services/',
+      '/815/regulation/services',
       new URL(reglamentFullSourcePdfUrl()).pathname
     ]);
 
@@ -361,22 +361,22 @@ describe('reglament discovery route smoke', () => {
           "type": "application/json",
         },
         {
-          "href": "https://example.com/815/regulation/assets/",
+          "href": "https://example.com/815/regulation/assets",
           "title": "Страница общего имущества из полного регламента",
           "type": "text/html",
         },
         {
-          "href": "https://example.com/815/regulation/bullshit/",
+          "href": "https://example.com/815/regulation/bullshit",
           "title": "Аномалии сметы",
           "type": "text/html",
         },
         {
-          "href": "https://example.com/815/regulation/bullshit/index.md",
+          "href": "https://example.com/815/regulation/bullshit.md",
           "title": "Аномалии сметы в Markdown",
           "type": "text/markdown",
         },
         {
-          "href": "https://example.com/815/regulation/services/index.md",
+          "href": "https://example.com/815/regulation/services.md",
           "title": "Перечень услуг регламента в Markdown",
           "type": "text/markdown",
         },
@@ -400,7 +400,7 @@ describe('reglament discovery route smoke', () => {
     ]) {
       expect(markdown).toContain(`${path})`);
     }
-    expect(markdown).not.toContain('/815/regulation/services/)');
+    expect(markdown).not.toContain('/815/regulation/services)');
   });
 
   it('exposes estimate detail JSON and markdown surfaces for automated reading', async () => {
@@ -447,7 +447,7 @@ describe('reglament discovery route smoke', () => {
   });
 
   it('documents the monthly tariff field shared with the estimate JSON', async () => {
-    const markdownRoute = await import('../../pages/815/regulation/index.md');
+    const markdownRoute = await import('../../pages/815/regulation.md');
     const jsonRoute = await import('../../pages/815/regulation/data/estimate-2026.json');
     const markdown = await (await markdownRoute.GET({} as never)).text();
     const json = await (await jsonRoute.GET({} as never)).text();
@@ -458,7 +458,7 @@ describe('reglament discovery route smoke', () => {
   });
 
   it('keeps public PDF URLs and S3 keys in public surfaces', async () => {
-    const markdownRoute = await import('../../pages/815/regulation/index.md');
+    const markdownRoute = await import('../../pages/815/regulation.md');
     const jsonRoute = await import('../../pages/815/regulation/data/estimate-2026.json');
     const markdown = await (await markdownRoute.GET({} as never)).text();
     const json = JSON.parse(await (await jsonRoute.GET({} as never)).text()) as {

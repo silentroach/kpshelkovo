@@ -21,9 +21,9 @@ const fixture = vi.hoisted(() => {
     reviews: [],
     body: 'Работает в Шелково и соседних посёлках.',
     mentions: [],
-    url: '/sarafan/construction/sergey/',
-    markdownUrl: '/sarafan/construction/sergey/index.md',
-    canonical: 'https://example.com/sarafan/construction/sergey/'
+    url: '/sarafan/construction/sergey',
+    markdownUrl: '/sarafan/construction/sergey.md',
+    canonical: 'https://example.com/sarafan/construction/sergey'
   };
   return { contact };
 });

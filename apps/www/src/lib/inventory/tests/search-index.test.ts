@@ -35,7 +35,7 @@ afterAll(async () => {
 describe('inventory Pagefind corpus lifecycle', () => {
   it('removes and restores the offer result without indexing catalogue lists', async () => {
     const container = await createAstroContainer();
-    const kindUrl = '/ukogo/construction/grinder/';
+    const kindUrl = '/ukogo/construction/grinder';
     const offerUrl = `${kindUrl}fixture-tool/`;
     const pageCounts: number[] = [];
     const externalPolicies: { readonly canonical?: string; readonly robots?: string }[] = [];
@@ -54,11 +54,11 @@ describe('inventory Pagefind corpus lifecycle', () => {
         request: new Request(`https://kpshelkovo.online${kindUrl}`)
       });
       const rootHtml = await container.renderToString(RootPage, {
-        request: new Request('https://kpshelkovo.online/ukogo/')
+        request: new Request('https://kpshelkovo.online/ukogo')
       });
       const groupHtml = await container.renderToString(GroupPage, {
         params: { group: 'construction' },
-        request: new Request('https://kpshelkovo.online/ukogo/construction/')
+        request: new Request('https://kpshelkovo.online/ukogo/construction')
       });
       const offerHtml = hasOffers
         ? await container.renderToString(OfferPage, {
@@ -99,8 +99,8 @@ describe('inventory Pagefind corpus lifecycle', () => {
           expect(offer.file.uniqueWords).toBeGreaterThan(0);
         }
         for (const [url, content] of [
-          ['/ukogo/', rootHtml],
-          ['/ukogo/construction/', groupHtml],
+          ['/ukogo', rootHtml],
+          ['/ukogo/construction', groupHtml],
           [kindUrl, kindHtml]
         ] as const) {
           expect((await index.addHTMLFile({ url, content })).errors).toEqual([]);
@@ -126,7 +126,7 @@ describe('inventory Pagefind corpus lifecycle', () => {
     expect(externalPolicies[2]).toEqual(externalPolicies[0]);
     expect(externalPolicies[1]).toMatchInlineSnapshot(`
       {
-        "canonical": "https://kpshelkovo.online/ukogo/construction/grinder/",
+        "canonical": "https://kpshelkovo.online/ukogo/construction/grinder",
         "robots": undefined,
       }
     `);

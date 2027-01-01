@@ -6,12 +6,11 @@ import { withBase } from './url';
 const SKILLS = '/.well-known/agent-skills/index.json';
 
 export const comparePath = (): string => withBase('/');
-export const compareRatingPath = (): string => withBase('/rating/');
-export const compareSettlementPattern = (): string => withBase('/settlements/:slug/');
-export const compareMarkdownPath = (): string => withBase('/index.md');
-export const compareRatingMarkdownPath = (): string => withBase('/rating/index.md');
-export const compareSettlementMarkdownPattern = (): string =>
-  withBase('/settlements/:slug/index.md');
+export const compareRatingPath = (): string => withBase('/rating');
+export const compareSettlementPattern = (): string => withBase('/settlements/:slug');
+export const compareMarkdownPath = (): string => `${comparePath()}.md`;
+export const compareRatingMarkdownPath = (): string => withBase('/rating.md');
+export const compareSettlementMarkdownPattern = (): string => withBase('/settlements/:slug.md');
 export const compareSettlementsDataPath = (): string => withBase(FEED);
 export const compareExplorerDataPath = (): string => withBase(EXPLORER);
 export const compareSchemaPath = (): string => withBase(SCHEMA);

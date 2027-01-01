@@ -8,9 +8,9 @@ import { z } from 'zod';
 import { readSchemaGraph } from '@/lib/tests/schema-graph';
 // @ts-expect-error Astro page modules are resolved by Astro/Vitest at test time.
 import AssetsPage from '@/pages/815/regulation/assets/index.astro';
+import { GET } from '@/pages/815/regulation/bullshit.md';
 // @ts-expect-error Astro page modules are resolved by Astro/Vitest at test time.
 import ScenariosPage from '@/pages/815/regulation/bullshit/index.astro';
-import { GET } from '@/pages/815/regulation/bullshit/index.md';
 // @ts-expect-error Astro page modules are resolved by Astro/Vitest at test time.
 import RegulationPage from '@/pages/815/regulation/index.astro';
 // @ts-expect-error Astro page modules are resolved by Astro/Vitest at test time.
@@ -59,13 +59,13 @@ const breadcrumbSchema = z.object({
 
 const tariffParents = [
   ['Главная', '/'],
-  ['Тариф 815', '/815/tldr/']
+  ['Тариф 815', '/815/tldr']
 ] as const;
-const regulationParents = [...tariffParents, ['Регламент', '/815/regulation/']] as const;
+const regulationParents = [...tariffParents, ['Регламент', '/815/regulation']] as const;
 
 it('names each scenario checkbox by its visible heading and describes the current condition', async () => {
   const container = await createAstroContainer();
-  const request = new Request(new URL('/815/regulation/bullshit/', import.meta.env.SITE));
+  const request = new Request(new URL('/815/regulation/bullshit', import.meta.env.SITE));
   window.document.body.innerHTML = await container.renderToString(ScenariosPage, { request });
   const page = within(window.document.body as typeof window.document.body & HTMLElement);
   const controls = page.getAllByRole('checkbox', { checked: true });
@@ -87,40 +87,40 @@ it('resolves the person mention and inventory link to absolute URLs in scenario 
   const response = await GET({} as never);
   const markdown = await response.text();
   const site = import.meta.env.SITE;
-  expect(markdown).toContain(`[Юрий Кизилов](${new URL('/people/ykizilov/', site)})`);
-  expect(markdown).toContain(`](${new URL('/815/regulation/assets/', site)})`);
+  expect(markdown).toContain(`[Юрий Кизилов](${new URL('/people/ykizilov', site)})`);
+  expect(markdown).toContain(`](${new URL('/815/regulation/assets', site)})`);
 });
 
 describe('tariff section page breadcrumbs', () => {
   it.each([
     {
-      path: '/815/tldr/',
+      path: '/815/tldr',
       page: OverviewPage,
       expected: tariffParents
     },
     {
-      path: '/815/regulation/',
+      path: '/815/regulation',
       page: RegulationPage,
       expected: regulationParents
     },
     {
-      path: '/815/regulation/bullshit/',
+      path: '/815/regulation/bullshit',
       page: ScenariosPage,
-      expected: [...regulationParents, ['Аномалии сметы', '/815/regulation/bullshit/']]
+      expected: [...regulationParents, ['Аномалии сметы', '/815/regulation/bullshit']]
     },
     {
-      path: '/815/regulation/assets/',
+      path: '/815/regulation/assets',
       page: AssetsPage,
-      expected: [...regulationParents, ['Общее имущество', '/815/regulation/assets/']]
+      expected: [...regulationParents, ['Общее имущество', '/815/regulation/assets']]
     }
   ])('aligns HTML and JSON-LD on $path', async ({ path, page, expected }) => {
     const container = await createAstroContainer();
     const request = new Request(new URL(path, import.meta.env.SITE));
     window.document.body.innerHTML = await container.renderToString(page, { request });
     const document = window.document;
-    if (path === '/815/tldr/') {
-      expect(document.querySelector('article a[href="/map/beach/"]')).toBeTruthy();
-      expect(document.querySelector('article a[href="/map/titanic/"]')).toBeTruthy();
+    if (path === '/815/tldr') {
+      expect(document.querySelector('article a[href="/map/beach"]')).toBeTruthy();
+      expect(document.querySelector('article a[href="/map/titanic"]')).toBeTruthy();
     }
     const nav = document.querySelector('nav[aria-label="Хлебные крошки"]');
     if (!nav) {

@@ -7,7 +7,7 @@ description: Используй для поиска любого поселка 
 
 ## Найдите поселок
 
-- [Полная лента поселков](https://kpshelkovo.online/815/compare/data/settlements.json) содержит весь набор, включая поселки вне подборки [Markdown-индекса](https://kpshelkovo.online/815/compare/index.md).
+- [Полная лента поселков](https://kpshelkovo.online/815/compare/data/settlements.json) содержит весь набор, включая поселки вне подборки [Markdown-индекса](https://kpshelkovo.online/815/compare.md).
 - Найдите объект в `settlements[]` по названию. Базовый поселок отмечен `is_baseline`; `comparisons[slug]` содержит `tariffDelta`, `tariffDeltaPercent` и `isCheaper` относительно него.
 - Для подтверждений откройте карточку по найденному slug: [инструкция по карточкам](https://kpshelkovo.online/815/compare/.well-known/agent-skills/settlement-pages/SKILL.md) задает адреса и объясняет источники. `sources` не входит в общую ленту.
 - [Каталог API сравнения](https://kpshelkovo.online/815/compare/.well-known/api-catalog) ведет к JSON Schema и OpenAPI.
@@ -25,7 +25,7 @@ description: Используй для поиска любого поселка 
 
 - Отсутствующий необязательный признак, например `water_in_tariff` или `service_model.dispatcher`, означает **«неизвестно»**, а не «нет». Явные `false`, `no` и `none` сохраняют отрицательный смысл в соответствующем поле. Тариф обязателен в текущем контракте.
 - Лента содержит `location`, `tariff`, необязательные `lots`, `management_company`, `telegram`, `water_in_tariff`, `rabstvo`, а также `infrastructure`, `common_spaces`, `service_model`, `rating` и расстояния `distance.moscow_km`, `mkad_km`, `shelkovo_km`.
-- `rating` — условная оценка среды; тариф в нее не входит. При недостатке данных оценка тяготеет к середине шкалы. [Методика рейтинга](https://kpshelkovo.online/815/compare/rating/index.md) объясняет формулу и ограничения.
+- `rating` — условная оценка среды; тариф в нее не входит. При недостатке данных оценка тяготеет к середине шкалы. [Методика рейтинга](https://kpshelkovo.online/815/compare/rating.md) объясняет формулу и ограничения.
 - `stats` содержит тарифные агрегаты и отдельную медиану поселков рейтинговой группы Шелково. Она отличается от медианы по всей базе.
 
 ## Облегченная лента

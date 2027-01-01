@@ -3,19 +3,19 @@
 exports[`reviews schema > connects the collection, item list, and review entities 1`] = `
 [
   {
-    "@id": "https://example.com/reviews/",
+    "@id": "https://example.com/reviews",
     "@type": "CollectionPage",
     "about": {
-      "@id": "https://example.com/815/compare/settlements/shelkovo/#place",
+      "@id": "https://example.com/815/compare/settlements/shelkovo#place",
     },
     "breadcrumb": {
-      "@id": "https://example.com/reviews/#breadcrumb",
+      "@id": "https://example.com/reviews#breadcrumb",
     },
     "dateModified": "2026-06-25",
     "description": "Отзывы текущих собственников.",
     "hasPart": [
       {
-        "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
+        "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest",
       },
     ],
     "inLanguage": "ru-RU",
@@ -24,44 +24,44 @@ exports[`reviews schema > connects the collection, item list, and review entitie
       "@id": "https://example.com/#/schema.org/WebSite",
     },
     "mainEntity": {
-      "@id": "https://example.com/reviews/#items",
+      "@id": "https://example.com/reviews#items",
     },
     "name": "Отзывы собственников",
     "potentialAction": [
       {
         "@type": "ReadAction",
         "target": [
-          "https://example.com/reviews/",
+          "https://example.com/reviews",
         ],
       },
     ],
     "publisher": {
       "@id": "https://example.com/#/schema.org/Organization/publisher",
     },
-    "publishingPrinciples": "https://example.com/reviews/rules/",
-    "significantLink": "https://example.com/reviews/rules/",
-    "url": "https://example.com/reviews/",
+    "publishingPrinciples": "https://example.com/reviews/rules",
+    "significantLink": "https://example.com/reviews/rules",
+    "url": "https://example.com/reviews",
   },
   {
-    "@id": "https://example.com/reviews/#items",
+    "@id": "https://example.com/reviews#items",
     "@type": "ItemList",
     "itemListElement": [
       {
         "@type": "ListItem",
         "item": {
-          "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
+          "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest",
         },
         "name": "Год жизни в Шелково",
         "position": 1,
-        "url": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
+        "url": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest",
       },
     ],
     "itemListOrder": "https://schema.org/ItemListOrderDescending",
     "numberOfItems": 1,
-    "url": "https://example.com/reviews/",
+    "url": "https://example.com/reviews",
   },
   {
-    "@id": "https://example.com/reviews/#breadcrumb",
+    "@id": "https://example.com/reviews#breadcrumb",
     "@type": "BreadcrumbList",
     "itemListElement": [
       {
@@ -73,7 +73,7 @@ exports[`reviews schema > connects the collection, item list, and review entitie
       {
         "@type": "ListItem",
         "item": {
-          "@id": "https://example.com/reviews/",
+          "@id": "https://example.com/reviews",
         },
         "name": "Отзывы",
         "position": 2,
@@ -103,7 +103,7 @@ exports[`reviews schema > connects the collection, item list, and review entitie
     "url": "https://example.com/",
   },
   {
-    "@id": "https://example.com/815/compare/settlements/shelkovo/#place",
+    "@id": "https://example.com/815/compare/settlements/shelkovo#place",
     "@type": "Place",
     "address": "Московская область, городской округ Ступино",
     "alternateName": [
@@ -114,10 +114,10 @@ exports[`reviews schema > connects the collection, item list, and review entitie
     "url": "https://kpshelkovo.ru/",
   },
   {
-    "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
+    "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest",
     "@type": "ItemPage",
     "name": "Год жизни в Шелково",
-    "url": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
+    "url": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest",
   },
 ]
 `;
@@ -125,22 +125,22 @@ exports[`reviews schema > connects the collection, item list, and review entitie
 exports[`reviews schema > publishes the page and full review without AggregateRating 1`] = `
 [
   {
-    "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
+    "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest",
     "@type": "ItemPage",
     "about": {
-      "@id": "https://example.com/815/compare/settlements/shelkovo/#place",
+      "@id": "https://example.com/815/compare/settlements/shelkovo#place",
     },
     "author": {
       "@type": "Person",
       "name": "Алексей",
     },
     "breadcrumb": {
-      "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/#breadcrumb",
+      "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest#breadcrumb",
     },
     "contentLocation": {
       "@type": "Place",
       "containedInPlace": {
-        "@id": "https://example.com/815/compare/settlements/shelkovo/#place",
+        "@id": "https://example.com/815/compare/settlements/shelkovo#place",
       },
       "name": "Шелково Форест",
     },
@@ -154,10 +154,10 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
     },
     "mainEntity": [
       {
-        "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/#review-developer",
+        "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest#review-developer",
       },
       {
-        "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/#review-management",
+        "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest#review-management",
       },
     ],
     "mentions": undefined,
@@ -166,20 +166,20 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
       {
         "@type": "ReadAction",
         "target": [
-          "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
+          "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest",
         ],
       },
     ],
     "publisher": {
       "@id": "https://example.com/#/schema.org/Organization/publisher",
     },
-    "relatedLink": "https://example.com/reviews/rules/",
+    "relatedLink": "https://example.com/reviews/rules",
     "text": "Основной текст отзыва. Второй абзац.",
-    "url": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
+    "url": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest",
     "wordCount": 5,
   },
   {
-    "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/#review-developer",
+    "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest#review-developer",
     "@type": "Review",
     "author": {
       "@type": "Person",
@@ -188,7 +188,7 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
     "contentLocation": {
       "@type": "Place",
       "containedInPlace": {
-        "@id": "https://example.com/815/compare/settlements/shelkovo/#place",
+        "@id": "https://example.com/815/compare/settlements/shelkovo#place",
       },
       "name": "Шелково Форест",
     },
@@ -197,20 +197,20 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
     "inLanguage": "ru-RU",
     "isAccessibleForFree": true,
     "isPartOf": {
-      "@id": "https://example.com/reviews/",
+      "@id": "https://example.com/reviews",
     },
     "itemReviewed": {
       "@type": "Organization",
       "name": "Земля МО",
     },
     "mainEntityOfPage": {
-      "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
+      "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest",
     },
     "name": "Год жизни в Шелково. Застройщик",
     "publisher": {
       "@id": "https://example.com/#/schema.org/Organization/publisher",
     },
-    "publishingPrinciples": "https://example.com/reviews/rules/",
+    "publishingPrinciples": "https://example.com/reviews/rules",
     "reviewAspect": "Застройщик",
     "reviewBody": "Дороги еще строят.",
     "reviewRating": {
@@ -219,11 +219,11 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
       "ratingValue": 3,
       "worstRating": 1,
     },
-    "url": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
+    "url": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest",
     "wordCount": 3,
   },
   {
-    "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/#review-management",
+    "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest#review-management",
     "@type": "Review",
     "author": {
       "@type": "Person",
@@ -232,7 +232,7 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
     "contentLocation": {
       "@type": "Place",
       "containedInPlace": {
-        "@id": "https://example.com/815/compare/settlements/shelkovo/#place",
+        "@id": "https://example.com/815/compare/settlements/shelkovo#place",
       },
       "name": "Шелково Форест",
     },
@@ -241,20 +241,20 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
     "inLanguage": "ru-RU",
     "isAccessibleForFree": true,
     "isPartOf": {
-      "@id": "https://example.com/reviews/",
+      "@id": "https://example.com/reviews",
     },
     "itemReviewed": {
       "@type": "Organization",
       "name": "ОК Комфорт",
     },
     "mainEntityOfPage": {
-      "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
+      "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest",
     },
     "name": "Год жизни в Шелково. Обслуживание",
     "publisher": {
       "@id": "https://example.com/#/schema.org/Organization/publisher",
     },
-    "publishingPrinciples": "https://example.com/reviews/rules/",
+    "publishingPrinciples": "https://example.com/reviews/rules",
     "reviewAspect": "Обслуживание",
     "reviewBody": undefined,
     "reviewRating": {
@@ -263,11 +263,11 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
       "ratingValue": 2,
       "worstRating": 1,
     },
-    "url": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
+    "url": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest",
     "wordCount": undefined,
   },
   {
-    "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/#breadcrumb",
+    "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest#breadcrumb",
     "@type": "BreadcrumbList",
     "itemListElement": [
       {
@@ -278,14 +278,14 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
       },
       {
         "@type": "ListItem",
-        "item": "https://example.com/reviews/",
+        "item": "https://example.com/reviews",
         "name": "Отзывы",
         "position": 2,
       },
       {
         "@type": "ListItem",
         "item": {
-          "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
+          "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest",
         },
         "name": "Год жизни в Шелково",
         "position": 3,
@@ -315,7 +315,7 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
     "url": "https://example.com/",
   },
   {
-    "@id": "https://example.com/815/compare/settlements/shelkovo/#place",
+    "@id": "https://example.com/815/compare/settlements/shelkovo#place",
     "@type": "Place",
     "address": "Московская область, городской округ Ступино",
     "alternateName": [
@@ -326,10 +326,10 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
     "url": "https://kpshelkovo.ru/",
   },
   {
-    "@id": "https://example.com/reviews/",
+    "@id": "https://example.com/reviews",
     "@type": "CollectionPage",
     "about": {
-      "@id": "https://example.com/815/compare/settlements/shelkovo/#place",
+      "@id": "https://example.com/815/compare/settlements/shelkovo#place",
     },
     "inLanguage": "ru-RU",
     "isPartOf": {
@@ -340,11 +340,11 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
       {
         "@type": "ReadAction",
         "target": [
-          "https://example.com/reviews/",
+          "https://example.com/reviews",
         ],
       },
     ],
-    "url": "https://example.com/reviews/",
+    "url": "https://example.com/reviews",
   },
 ]
 `;

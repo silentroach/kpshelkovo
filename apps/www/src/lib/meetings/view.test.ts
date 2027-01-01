@@ -40,8 +40,8 @@ const meeting = (input?: {
     input?.context ??
     'Встреча управляющей компании с жителями о сезонных работах, тарифе и финансовых вопросах.',
   sourceUrls: input?.sourceUrls ?? [],
-  url: '/meetings/2026-06-13-ok-comfort/',
-  canonical: 'https://example.com/meetings/2026-06-13-ok-comfort/',
+  url: '/meetings/2026-06-13-ok-comfort',
+  canonical: 'https://example.com/meetings/2026-06-13-ok-comfort',
   transcript: {
     speakers: [],
     parts: [],

@@ -40,14 +40,11 @@ const description = root
 const navigation = month
   ? eventMonthNavigation(calendar, month.id, view)
   : undefined;
-const canonical = root || !month ? '/events/' : eventMonthUrl(month.id);
+const canonical = root || !month ? '/events' : eventMonthUrl(month.id);
 const breadcrumbs = withHomeBreadcrumbs(
   root
     ? [{ label: 'События' }]
-    : [
-        { label: 'События', href: '/events/' },
-        { label: period ?? 'Календарь' },
-      ],
+    : [{ label: 'События', href: '/events' }, { label: period ?? 'Календарь' }],
 );
 const schema = collectionPageSchema({
   name: title,

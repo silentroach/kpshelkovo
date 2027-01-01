@@ -29,9 +29,9 @@ const incident = (input?: Partial<StatusIncidentWithDetail>): StatusIncidentWith
   year: 2026,
   month: 5,
   slug: 'electricity-river-outage',
-  url: '/status/incidents/2026/05/electricity-river-outage/',
-  markdownUrl: '/status/incidents/2026/05/electricity-river-outage/index.md',
-  canonical: 'https://example.com/status/incidents/2026/05/electricity-river-outage/',
+  url: '/status/incidents/2026/05/electricity-river-outage',
+  markdownUrl: '/status/incidents/2026/05/electricity-river-outage.md',
+  canonical: 'https://example.com/status/incidents/2026/05/electricity-river-outage',
   started: {
     at: new Date('2026-05-01T04:32:00.000Z'),
     iso: '2026-05-01T07:32:00+03:00',
@@ -88,11 +88,11 @@ describe('buildStatusHomeMarkdown', () => {
 
       ## Сервисы
 
-      - [Электричество](https://example.com/status/electricity/index.md) — В норме; последняя запись: [Отключение электричества в Шелково Ривер](https://example.com/status/incidents/2026/05/electricity-river-outage/index.md)
+      - [Электричество](https://example.com/status/electricity.md) — В норме; последняя запись: [Отключение электричества в Шелково Ривер](https://example.com/status/incidents/2026/05/electricity-river-outage.md)
 
       ## История
 
-      - [Отключение электричества в Шелково Ривер](https://example.com/status/incidents/2026/05/electricity-river-outage/index.md) — Электричество; Инцидент; восстановлено; 1 мая, 07:32 — 16:38 (9 ч. 6 мин.)
+      - [Отключение электричества в Шелково Ривер](https://example.com/status/incidents/2026/05/electricity-river-outage.md) — Электричество; Инцидент; восстановлено; 1 мая, 07:32 — 16:38 (9 ч. 6 мин.)
       "
     `);
   });
@@ -189,9 +189,9 @@ describe('buildStatusMonthMarkdown', () => {
       id: '2026/05/carryover',
       title: 'Продолжающееся отключение',
       slug: 'carryover',
-      url: '/status/incidents/2026/05/carryover/',
-      markdownUrl: '/status/incidents/2026/05/carryover/index.md',
-      canonical: 'https://example.com/status/incidents/2026/05/carryover/',
+      url: '/status/incidents/2026/05/carryover',
+      markdownUrl: '/status/incidents/2026/05/carryover.md',
+      canonical: 'https://example.com/status/incidents/2026/05/carryover',
       started: {
         at: new Date('2026-05-01T20:00:00.000Z'),
         iso: '2026-05-01T23:00:00+03:00',
@@ -210,9 +210,9 @@ describe('buildStatusMonthMarkdown', () => {
       id: '2026/05/new-incident',
       title: 'Новое отключение',
       slug: 'new-incident',
-      url: '/status/incidents/2026/05/new-incident/',
-      markdownUrl: '/status/incidents/2026/05/new-incident/index.md',
-      canonical: 'https://example.com/status/incidents/2026/05/new-incident/',
+      url: '/status/incidents/2026/05/new-incident',
+      markdownUrl: '/status/incidents/2026/05/new-incident.md',
+      canonical: 'https://example.com/status/incidents/2026/05/new-incident',
       started: {
         at: new Date('2026-05-01T22:00:00.000Z'),
         iso: '2026-05-02T01:00:00+03:00',
@@ -252,12 +252,12 @@ describe('buildStatusMonthMarkdown', () => {
 
       ## 2 мая
 
-      - [Продолжающееся отключение](https://example.com/status/incidents/2026/05/carryover/index.md) — Электричество; Инцидент; восстановлено; 1 мая, 23:00 — 2 мая, 02:30 (3 ч. 30 мин.)
-      - [Новое отключение](https://example.com/status/incidents/2026/05/new-incident/index.md) — Электричество; Инцидент; восстановлено; 2 мая, 01:00 — 02:00 (1 ч.)
+      - [Продолжающееся отключение](https://example.com/status/incidents/2026/05/carryover.md) — Электричество; Инцидент; восстановлено; 1 мая, 23:00 — 2 мая, 02:30 (3 ч. 30 мин.)
+      - [Новое отключение](https://example.com/status/incidents/2026/05/new-incident.md) — Электричество; Инцидент; восстановлено; 2 мая, 01:00 — 02:00 (1 ч.)
 
       ## 1 мая
 
-      - [Продолжающееся отключение](https://example.com/status/incidents/2026/05/carryover/index.md) — Электричество; Инцидент; восстановлено; 1 мая, 23:00 — 2 мая, 02:30 (3 ч. 30 мин.)
+      - [Продолжающееся отключение](https://example.com/status/incidents/2026/05/carryover.md) — Электричество; Инцидент; восстановлено; 1 мая, 23:00 — 2 мая, 02:30 (3 ч. 30 мин.)
       "
     `);
   });

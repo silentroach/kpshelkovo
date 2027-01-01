@@ -1,9 +1,8 @@
 import type { APIRoute } from 'astro';
 
 import { createMarkdownResponse } from '@/lib/markdown/response';
-
-import { loadNewsData } from '../../lib/news/load';
-import { buildNewsHomeMarkdown } from '../../lib/news/markdown';
+import { loadNewsData } from '@/lib/news/load';
+import { buildNewsHomeMarkdown } from '@/lib/news/markdown';
 
 export const prerender = true;
 

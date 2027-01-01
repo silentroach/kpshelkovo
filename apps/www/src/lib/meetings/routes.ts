@@ -1,7 +1,9 @@
+import { markdownPath } from '@shelkovo/url';
+
 import { canon, withBase } from '@/lib/site';
 
-const MEETINGS_ROOT = '/meetings/';
-const MEETINGS_MARKDOWN = '/meetings/index.md';
+const MEETINGS_ROOT = '/meetings';
+const MEETINGS_MARKDOWN = '/meetings.md';
 
 const need = (value: string, name: string): string => {
   const text = value.trim();
@@ -13,7 +15,7 @@ const need = (value: string, name: string): string => {
   return text;
 };
 
-export const meetingPath = (slug: string): string => `${MEETINGS_ROOT}${need(slug, 'slug')}/`;
+export const meetingPath = (slug: string): string => `${MEETINGS_ROOT}/${need(slug, 'slug')}`;
 
 const needPart = (value: number | string): string => {
   const text = String(value).trim();
@@ -27,16 +29,16 @@ const needPart = (value: number | string): string => {
 
 export const meetingsMarkdownPath = (): string => MEETINGS_MARKDOWN;
 
-export const meetingMarkdownPath = (slug: string): string => `${meetingPath(slug)}index.md`;
+export const meetingMarkdownPath = (slug: string): string => markdownPath(meetingPath(slug));
 
 export const meetingTranscriptPartMarkdownPath = (slug: string, part: number | string): string =>
-  `${meetingPath(slug)}transcript/${needPart(part)}.md`;
+  `${meetingPath(slug)}/transcript/${needPart(part)}.md`;
 
-export const meetingPattern = (): string => '/meetings/:slug/';
+export const meetingPattern = (): string => '/meetings/:slug';
 
-export const meetingsMarkdownPattern = (): string => '/meetings/index.md';
+export const meetingsMarkdownPattern = (): string => '/meetings.md';
 
-export const meetingMarkdownPattern = (): string => '/meetings/:slug/index.md';
+export const meetingMarkdownPattern = (): string => '/meetings/:slug.md';
 
 export const meetingTranscriptPartMarkdownPattern = (): string =>
   '/meetings/:slug/transcript/:part.md';

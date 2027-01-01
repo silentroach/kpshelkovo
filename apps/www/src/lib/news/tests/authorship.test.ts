@@ -75,7 +75,7 @@ const renderPage = async () => {
   const container = await createAstroContainer();
   const html = await container.renderToString(NewsPage, {
     params: { year: '2026', month: '10', entry: 'authorship' },
-    request: new Request('https://example.com/news/2026/10/authorship/')
+    request: new Request('https://example.com/news/2026/10/authorship')
   });
   window.document.write(html);
   const schema = readSchemaGraph(window.document).find((item) => item['@type'] === 'NewsArticle');
@@ -257,6 +257,8 @@ describe('news authorship', () => {
     expect(item.getElementsByTagName('author')).toHaveLength(0);
     expect(item.getElementsByTagName('dc:creator')).toHaveLength(0);
     expect(item.querySelector('description')?.textContent).toBe(article.summary);
-    expect(item.querySelector('link')?.textContent).toContain(article.url);
+    expect(item.querySelector('link')?.textContent).toBe(
+      new URL(article.url, 'https://example.com').href
+    );
   });
 });

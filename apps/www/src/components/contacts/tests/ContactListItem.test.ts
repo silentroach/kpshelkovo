@@ -30,9 +30,9 @@ const contact = {
     url: 'https://yandex.ru/maps/example'
   },
   reviews: [positiveReview, positiveReview, positiveReview, positiveReview, positiveReview],
-  url: '/sarafan/construction/example/',
-  markdownUrl: '/sarafan/construction/example/index.md',
-  canonical: 'https://example.com/sarafan/construction/example/',
+  url: '/sarafan/construction/example',
+  markdownUrl: '/sarafan/construction/example.md',
+  canonical: 'https://example.com/sarafan/construction/example',
   body: 'Условия работы обсуждаются после замеров.',
   seo: { description: 'Короткий текст для внешнего превью.' },
   mentions: []
@@ -49,7 +49,7 @@ describe('ContactListItem', () => {
       props: { contact }
     });
 
-    expect(html).toContain('href="/sarafan/construction/example/"');
+    expect(html).toContain('href="/sarafan/construction/example"');
     expect(html).not.toMatch(/\+7 900 000-00-00|yandex\.ru\/maps\/example/u);
     expect(html).toContain(contact.summary);
     expect(html).not.toContain(contact.body);

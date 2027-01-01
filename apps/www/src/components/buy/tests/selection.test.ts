@@ -60,14 +60,14 @@ describe('Выбор участков', () => {
   });
 
   it('сохраняет фильтр, фрагмент и состояние истории при удалении и очистке', () => {
-    history.replaceState({ page: 2 }, '', '/buy/?sort=area&compare=SHP-A1,SHF-A1,SHV-A2#offers');
+    history.replaceState({ page: 2 }, '', '/buy?sort=area&compare=SHP-A1,SHF-A1,SHV-A2#offers');
     const selection = restoreSelection(catalog, new URL(location.href).searchParams.get('compare'));
     replaceComparison(toggleCode(selection.compared, 'SHF-A1'));
     expect(new URL(location.href).searchParams.get('compare')).toBe('SHP-A1,SHV-A2');
     replaceComparison(['SHV-A2']);
     expect(new URL(location.href).searchParams.get('compare')).toBe('SHV-A2');
     replaceComparison([]);
-    expect(location.href).toBe(`${location.origin}/buy/?sort=area#offers`);
+    expect(location.href).toBe(`${location.origin}/buy?sort=area#offers`);
     expect(history.state).toEqual({ page: 2 });
   });
 

@@ -80,17 +80,17 @@ describe('buildContactsDataset', () => {
 
     expect(data.contacts.map((item) => item.slug)).toEqual(['first-fence', 'second-fence']);
     expect(data.byRoute.get('fence/first-fence')).toMatchObject({
-      canonical: 'https://kpshelkovo.online/sarafan/fence/first-fence/',
-      markdownUrl: '/sarafan/fence/first-fence/index.md',
-      url: '/sarafan/fence/first-fence/',
+      canonical: 'https://kpshelkovo.online/sarafan/fence/first-fence',
+      markdownUrl: '/sarafan/fence/first-fence.md',
+      url: '/sarafan/fence/first-fence',
       title: 'Анна',
       searchAliases: ['где заказать забор']
     });
     expect(data.categories).toMatchObject([
       {
         category: 'fence',
-        markdownUrl: '/sarafan/fence/index.md',
-        url: '/sarafan/fence/'
+        markdownUrl: '/sarafan/fence.md',
+        url: '/sarafan/fence'
       }
     ]);
   });
@@ -160,9 +160,9 @@ describe('buildContactsDataset', () => {
     }).toMatchInlineSnapshot(`
       {
         "body": "",
-        "canonical": "https://kpshelkovo.online/sarafan/fence/blank-body/",
-        "markdownUrl": "/sarafan/fence/blank-body/index.md",
-        "url": "/sarafan/fence/blank-body/",
+        "canonical": "https://kpshelkovo.online/sarafan/fence/blank-body",
+        "markdownUrl": "/sarafan/fence/blank-body.md",
+        "url": "/sarafan/fence/blank-body",
       }
     `);
   });
@@ -182,7 +182,7 @@ describe('buildContactsDataset', () => {
     );
 
     expect(data.contacts[0]).toMatchObject({
-      body: 'Работал у [Кирилл Щемелинин](/people/kschemelinin/) на участке.',
+      body: 'Работал у [Кирилл Щемелинин](/people/kschemelinin) на участке.',
       mentions: [expect.objectContaining({ slug: 'kschemelinin' })]
     });
   });

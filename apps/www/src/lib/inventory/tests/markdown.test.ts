@@ -21,8 +21,8 @@ const repeatedBody = (id: string): string => `[TOC]
 
 ## Shared
 
-Текст ${id}. [Локально](#shared) [Encoded](#%73hared) [Контейнер](/ukogo/construction/grinder/#offer-first).
-[Справка](/kb/tool/) [Источник][source] [Раздел по определению][local].
+Текст ${id}. [Локально](#shared) [Encoded](#%73hared) [Контейнер](/ukogo/construction/grinder#offer-first).
+[Справка](/kb/tool) [Источник][source] [Раздел по определению][local].
 
 ### Detail
 
@@ -108,15 +108,15 @@ describe('inventory Markdown companions', () => {
     ).toMatchInlineSnapshot(`
         [
           "https://t.me/silentroach",
-          "https://kpshelkovo.online/ukogo/construction/index.md",
-          "https://kpshelkovo.online/ukogo/construction/grinder/index.md",
+          "https://kpshelkovo.online/ukogo/construction.md",
+          "https://kpshelkovo.online/ukogo/construction/grinder.md",
         ]
       `);
     expect(markdown).not.toContain('/home/');
     const group = data.byGroup.get('construction')!;
     const groupMarkdown = buildInventoryGroupMarkdown(group);
-    expect(groupMarkdown).toContain('/ukogo/index.md');
-    expect(groupMarkdown).toContain('/construction/grinder/index.md');
+    expect(groupMarkdown).toContain('/ukogo.md');
+    expect(groupMarkdown).toContain('/construction/grinder.md');
     expect(groupMarkdown).not.toContain('https://t.me/silentroach');
     expect(buildInventoryKindMarkdown(data.byKind.get('grinder')!)).not.toContain(
       'https://t.me/silentroach'
@@ -168,9 +168,9 @@ describe('inventory Markdown companions', () => {
       expect(document.querySelectorAll(`a[href="https://example.com/${id}"]`)).toHaveLength(2);
       expect(markdown).toContain('[^Note]:');
       expect(
-        document.querySelector('a[href="/ukogo/construction/grinder/#offer-first"]')
+        document.querySelector('a[href="/ukogo/construction/grinder#offer-first"]')
       ).toBeTruthy();
-      expect(document.querySelectorAll('a[href="/kb/tool/"]')).toHaveLength(1);
+      expect(document.querySelectorAll('a[href="/kb/tool"]')).toHaveLength(1);
       expect(document.querySelectorAll('[data-footnote-ref]')).toHaveLength(2);
       expect(document.querySelectorAll('[data-footnotes] li[id]')).toHaveLength(1);
       for (const link of document.querySelectorAll(
@@ -237,7 +237,7 @@ describe('inventory Markdown companions', () => {
     expect(document.body.textContent).not.toContain('123 доб. 4');
     expect(document.body.textContent).toContain(`Владелец: ${kind.offers[0]!.owner.name}`);
     expect(
-      document.querySelectorAll('a[href="https://kpshelkovo.online/ukogo/owners/anna/index.md"]')
+      document.querySelectorAll('a[href="https://kpshelkovo.online/ukogo/owners/anna.md"]')
     ).toHaveLength(3);
     expect(
       [...document.querySelectorAll('a[href]')].filter((a) =>
@@ -250,13 +250,13 @@ describe('inventory Markdown companions', () => {
       )
     ).toHaveLength(0);
     expect(
-      document.querySelectorAll('a[href="https://kpshelkovo.online/map/?p=SHR-L43"]')
+      document.querySelectorAll('a[href="https://kpshelkovo.online/map?p=SHR-L43"]')
     ).toHaveLength(3);
     expect([...document.querySelectorAll('img')].map((image) => image.getAttribute('src'))).toEqual(
       [photoUrl]
     );
     expect(document.querySelector('img')?.parentElement?.getAttribute('href')).toBe(
-      'https://kpshelkovo.online/ukogo/construction/grinder/fixed/index.md'
+      'https://kpshelkovo.online/ukogo/construction/grinder/fixed.md'
     );
     expect(
       kind.offers.every((offer) =>
@@ -269,11 +269,11 @@ describe('inventory Markdown companions', () => {
       const detailText = document.body.textContent.replace(/[\u00a0\u202f]/gu, ' ');
       expect(detailText).toContain(offer.summary);
       expect(
-        document.querySelector('a[href="https://kpshelkovo.online/ukogo/owners/anna/index.md"]')
+        document.querySelector('a[href="https://kpshelkovo.online/ukogo/owners/anna.md"]')
           ?.textContent
       ).toBe(offer.owner.name);
       expect(
-        document.querySelector('a[href="https://kpshelkovo.online/map/?p=SHR-L43"]')
+        document.querySelector('a[href="https://kpshelkovo.online/map?p=SHR-L43"]')
       ).toBeTruthy();
       expect(document.body.textContent).toContain('Телефон: 123 доб. 4');
       expect(document.querySelector('a[href^="tel:"]')).toBeFalsy();
@@ -381,17 +381,17 @@ describe('inventory Markdown companions', () => {
       )
     ).toMatchInlineSnapshot(`
       [
-        "https://kpshelkovo.online/ukogo/construction/grinder/index.md",
-        "https://kpshelkovo.online/ukogo/construction/grinder/first/index.md",
-        "https://kpshelkovo.online/ukogo/home/vacuum/index.md",
-        "https://kpshelkovo.online/ukogo/home/vacuum/vacuum/index.md",
-        "https://kpshelkovo.online/ukogo/construction/grinder/index.md",
-        "https://kpshelkovo.online/ukogo/construction/grinder/second/index.md",
+        "https://kpshelkovo.online/ukogo/construction/grinder.md",
+        "https://kpshelkovo.online/ukogo/construction/grinder/first.md",
+        "https://kpshelkovo.online/ukogo/home/vacuum.md",
+        "https://kpshelkovo.online/ukogo/home/vacuum/vacuum.md",
+        "https://kpshelkovo.online/ukogo/construction/grinder.md",
+        "https://kpshelkovo.online/ukogo/construction/grinder/second.md",
       ]
     `);
     expect(document.querySelectorAll('a[href="https://t.me/example"]')).toHaveLength(1);
     expect(
-      document.querySelectorAll('a[href="https://kpshelkovo.online/map/?p=SHR-L43"]')
+      document.querySelectorAll('a[href="https://kpshelkovo.online/map?p=SHR-L43"]')
     ).toHaveLength(1);
     expect(document.body.textContent.match(/Анна/gu)).toHaveLength(1);
     expect(markdown).not.toMatch(/Борис|Чужое предложение|boris@example|Полный body|Владелец:/u);
@@ -408,7 +408,7 @@ describe('inventory Markdown companions', () => {
         .every((offer) => text.includes(offer.summary))
     ).toBe(true);
     expect(document.querySelector(`a[href="${owner.canonical}"]`)).toBeTruthy();
-    expect(markdown).toContain('/ukogo/index.md');
+    expect(markdown).toContain('/ukogo.md');
   });
 
   it('keeps the existing owner’s companion before their first and after their last offer', () => {
@@ -421,12 +421,12 @@ describe('inventory Markdown companions', () => {
       const markdown = buildInventoryOwnerMarkdown(data.byOwner.get('anna')!, data);
       document.body.innerHTML = render(markdown);
       expect(markdown).toContain(owner.canonical);
-      expect(markdown).toContain('/ukogo/index.md');
+      expect(markdown).toContain('/ukogo.md');
       expect(document.body.textContent).toContain(owner.name);
       expect(document.body.textContent).toContain('Пока нет предложений.');
       expect(document.querySelectorAll('a[href="https://t.me/example"]')).toHaveLength(1);
       expect(
-        document.querySelectorAll('a[href="https://kpshelkovo.online/map/?p=SHR-L43"]')
+        document.querySelectorAll('a[href="https://kpshelkovo.online/map?p=SHR-L43"]')
       ).toHaveLength(1);
       expect(document.querySelectorAll('h2, h3, img')).toHaveLength(0);
       expect(markdown).not.toContain('https://t.me/silentroach');
@@ -437,7 +437,7 @@ describe('inventory Markdown companions', () => {
     const data = buildInventoryDataset(
       {
         owners: [],
-        kinds: [kindEntry('grinder', undefined, 'Ручной текст [справки](/kb/tool/).')],
+        kinds: [kindEntry('grinder', undefined, 'Ручной текст [справки](/kb/tool).')],
         offers: []
       },
       { parcels }
@@ -448,9 +448,9 @@ describe('inventory Markdown companions', () => {
     expect(home).toContain('https://t.me/silentroach');
     for (const markdown of [group, kind]) {
       expect(markdown).toContain('Пока нет предложений.');
-      expect(markdown).toContain('/ukogo/index.md');
+      expect(markdown).toContain('/ukogo.md');
     }
-    expect(kind).toContain('Ручной текст [справки](/kb/tool/).');
+    expect(kind).toContain('Ручной текст [справки](/kb/tool).');
     expect(group).not.toContain('/grinder/');
     expect(home).not.toContain('/construction/');
   });

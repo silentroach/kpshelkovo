@@ -4,6 +4,11 @@ beforeAll(() => {
   Object.assign(import.meta.env, { SITE: 'https://example.com', BASE_URL: '/' });
 });
 
+it('links the comparison guide to the Markdown file beside its directory', async () => {
+  const { build } = await import('../../compare/lib/llms');
+  expect(build()).toContain('](https://example.com/815/compare.md)');
+});
+
 it.each([
   ['root', () => import('../llms')],
   ['news', () => import('../news/llms')],

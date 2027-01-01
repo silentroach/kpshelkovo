@@ -14,7 +14,7 @@ description: Используй для чтения профилей людей 
 ## Что открыть
 
 - [Полная JSON-лента](https://kpshelkovo.online/people/data/people.json): профили, контакты и связи.
-- [Markdown-индекс](https://kpshelkovo.online/people/index.md): все профили с адресами карточек.
+- [Markdown-индекс](https://kpshelkovo.online/people.md): все профили с адресами карточек.
 - [Путеводитель](https://kpshelkovo.online/people/llms.txt): входные документы раздела.
 - [Каталог API](https://kpshelkovo.online/people/.well-known/api-catalog): JSON Schema и OpenAPI.
 
@@ -27,7 +27,7 @@ description: Используй для чтения профилей людей 
 
 ## Что важно помнить
 
-- Публичного HTML-индекса `/people/` нет.
+- Публичного HTML-индекса `/people` нет.
 - `profiles[]` содержит необязательные `company`, `position` и `name_cases`; `body_markdown` может быть пустым, если сведения уже есть в остальных полях профиля.
 - Необязательный `photo` содержит `src` на публичном media-origin и фактические размеры файла `width`/`height`. Необязательный `photo.source` содержит название `label` и ссылку `url` источника. Markdown-карточка тоже показывает фотографию и указанный источник; в `body_markdown` портрет не дублируется. При отсутствии источника не приписывай фотографию организации из `company`.
 - `backlinks` группирует входящие ссылки по разделам: `news`, `events`, `status`, `reviews`, `places`, `people` и `contacts`. `stats` содержит счётчики профилей и связей.

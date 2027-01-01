@@ -99,10 +99,10 @@ describe('catalog', () => {
     const list = item.item as Array<Record<string, unknown>>;
     const desc = item['service-desc'] as Array<Record<string, unknown>>;
 
-    expect(item.anchor).toBe(`${root}/`);
+    expect(item.anchor).toBe(root);
     expect(list.map((row) => row.href)).toEqual([
-      `${root}/index.md`,
-      `${root}/rating/index.md`,
+      `${root}.md`,
+      `${root}/rating.md`,
       `${root}${FEED}`,
       `${root}${EXPLORER}`,
       `${root}/llms.txt`,

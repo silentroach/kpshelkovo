@@ -34,7 +34,7 @@ const expectChevronExpanded = (locator: Locator, expanded: boolean): Promise<voi
 
 test('removes the closed tariff submenu from desktop keyboard flow', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/reviews/rules/', { waitUntil: 'networkidle' });
+  await page.goto('/reviews/rules', { waitUntil: 'networkidle' });
 
   const { tariffButton, menu, icon } = tariffDropdown(page);
 
@@ -70,7 +70,7 @@ test('removes the closed tariff submenu from desktop keyboard flow', async ({ pa
 
 test('toggles the hovered tariff submenu and closes it from outside', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/reviews/', { waitUntil: 'networkidle' });
+  await page.goto('/reviews', { waitUntil: 'networkidle' });
 
   const { tariffButton, menu, icon } = tariffDropdown(page);
 
@@ -105,7 +105,7 @@ test('toggles the tariff submenu with touch activation', async ({ baseURL, brows
   const page = await context.newPage();
 
   try {
-    await page.goto('/reviews/', { waitUntil: 'networkidle' });
+    await page.goto('/reviews', { waitUntil: 'networkidle' });
 
     const { tariffButton, menu } = tariffDropdown(page);
 
@@ -120,7 +120,7 @@ test('toggles the tariff submenu with touch activation', async ({ baseURL, brows
 
 test('keeps non-hover pen and touch activation open through pointer leave', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/reviews/', { waitUntil: 'networkidle' });
+  await page.goto('/reviews', { waitUntil: 'networkidle' });
 
   const { dropdown } = tariffDropdown(page);
 
@@ -173,7 +173,7 @@ test('keeps tariff links available without JavaScript', async ({ baseURL, browse
   const page = await context.newPage();
 
   try {
-    await page.goto('/reviews/', { waitUntil: 'networkidle' });
+    await page.goto('/reviews', { waitUntil: 'networkidle' });
 
     const brand = page.getByRole('link', { name: 'Шелково Онлайн' });
     const { tariffButton, menu, icon } = tariffDropdown(page);
@@ -211,7 +211,7 @@ test('shows non-color keyboard focus on the brand at desktop and mobile sizes', 
     { width: 390, height: 844 }
   ]) {
     await page.setViewportSize(viewport);
-    await page.goto('/reviews/', { waitUntil: 'networkidle' });
+    await page.goto('/reviews', { waitUntil: 'networkidle' });
 
     const brand = page.getByRole('link', { name: 'Шелково Онлайн' });
     await page.keyboard.press('Tab');
@@ -225,7 +225,7 @@ test('shows the pronunciation mark only for mouse hover on a touchscreen laptop'
   page
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/reviews/', { waitUntil: 'networkidle' });
+  await page.goto('/reviews', { waitUntil: 'networkidle' });
   const brand = page.getByRole('link', { name: 'Шелково Онлайн', exact: true });
   const opacity = () =>
     brand
@@ -265,7 +265,7 @@ test('shows keyboard focus on the tariff button and status link in forced colors
 }) => {
   await page.emulateMedia({ forcedColors: 'active' });
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/reviews/', { waitUntil: 'networkidle' });
+  await page.goto('/reviews', { waitUntil: 'networkidle' });
 
   const { tariffButton } = tariffDropdown(page);
   await page.keyboard.press('Tab');
@@ -281,7 +281,7 @@ test('shows keyboard focus on the tariff button and status link in forced colors
 });
 
 for (const hasTouch of [false, true]) {
-  for (const path of ['/reviews/', '/']) {
+  for (const path of ['/reviews', '/']) {
     test(`keeps the closed mobile panel transparent during logo navigation from ${path} (${hasTouch ? 'touch' : 'mouse'})`, async ({
       baseURL,
       browser
@@ -346,7 +346,7 @@ test('keeps the mobile menu usable without JavaScript', async ({ baseURL, browse
   const page = await context.newPage();
 
   try {
-    await page.goto('/reviews/');
+    await page.goto('/reviews');
     const trigger = page.locator('summary[aria-label="Меню"]');
     const panel = page.locator('.site-header-mobile-panel');
     await expect(panel).toBeHidden();
@@ -362,7 +362,7 @@ test('keeps the mobile menu usable without JavaScript', async ({ baseURL, browse
 
 test('shows keyboard-only focus on the mobile menu button', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/reviews/', { waitUntil: 'networkidle' });
+  await page.goto('/reviews', { waitUntil: 'networkidle' });
 
   const mobileActions = page.locator('.site-header-mobile-actions');
   const searchButton = mobileActions.getByRole('button', { name: 'Поиск' });
@@ -394,7 +394,7 @@ test('removes panel movement and animated chevrons with reduced motion', async (
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/reviews/', { waitUntil: 'networkidle' });
+    await page.goto('/reviews', { waitUntil: 'networkidle' });
     const mobile = width < 896;
     const tariff = tariffDropdown(page);
     const trigger = mobile ? page.locator('summary[aria-label="Меню"]') : tariff.tariffButton;
@@ -417,7 +417,7 @@ test('keeps mobile input immediate through repeated toggles and a layout change'
 }) => {
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto('/reviews/', { waitUntil: 'networkidle' });
+    await page.goto('/reviews', { waitUntil: 'networkidle' });
     const trigger = page.locator('summary[aria-label="Меню"]');
     const panel = page.locator('.site-header-mobile-panel');
     await trigger.evaluate((element) => {
@@ -447,7 +447,7 @@ test('restores disappearing header focus without stealing focus from the page', 
   page
 }) => {
   await page.setViewportSize({ width: 390, height: 900 });
-  await page.goto('/reviews/rules/', { waitUntil: 'networkidle' });
+  await page.goto('/reviews/rules', { waitUntil: 'networkidle' });
   const brand = page.getByRole('link', { name: 'Шелково Онлайн' });
   const summary = page.locator('summary[aria-label="Меню"]');
   await summary.focus();
@@ -465,7 +465,7 @@ test('restores disappearing header focus without stealing focus from the page', 
 
 test('keeps the sticky desktop header visible while search is open', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/reviews/', { waitUntil: 'networkidle' });
+  await page.goto('/reviews', { waitUntil: 'networkidle' });
 
   const header = page.locator('.site-header');
   await page.evaluate(() => window.scrollTo(0, 600));

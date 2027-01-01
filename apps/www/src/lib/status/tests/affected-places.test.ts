@@ -67,8 +67,8 @@ describe('status affected places', () => {
       [
         {
           "excerpt": undefined,
-          "htmlUrl": "/status/calendar/2026/05/#2026-05-03",
-          "markdownUrl": "/status/calendar/2026/05/index.md",
+          "htmlUrl": "/status/calendar/2026/05#2026-05-03",
+          "markdownUrl": "/status/calendar/2026/05.md",
           "mentionedAt": "2026-05-03T00:30:00+03:00",
           "sortKey": 1777757400000,
           "source": {
@@ -111,10 +111,10 @@ describe('status affected places', () => {
       'maintenance',
       'maintenance'
     ]);
-    expect(refs.every((ref) => ref.htmlUrl === '/status/incidents/2026/05/works/')).toBe(true);
-    expect(
-      refs.every((ref) => ref.markdownUrl === '/status/incidents/2026/05/works/index.md')
-    ).toBe(true);
+    expect(refs.every((ref) => ref.htmlUrl === '/status/incidents/2026/05/works')).toBe(true);
+    expect(refs.every((ref) => ref.markdownUrl === '/status/incidents/2026/05/works.md')).toBe(
+      true
+    );
   });
 
   it('includes an explicit place absent from the detail body', () => {

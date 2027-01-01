@@ -157,7 +157,7 @@ Footnote[^note].
     expect({
       telegram: document.querySelector('h2 > a')?.textContent,
       headingName: document.querySelector('h2')?.getAttribute('aria-label'),
-      neighbor: document.querySelector('a[href="/people/neighbor/"]')?.textContent,
+      neighbor: document.querySelector('a[href="/people/neighbor"]')?.textContent,
       pdf: document.querySelector('a[href="/plan.pdf"]')?.textContent,
       pdfIcon: document.querySelectorAll('a[href="/plan.pdf"] svg').length,
       ordinaryIcon: document.querySelectorAll('a[href="https://example.com"] svg').length,
@@ -204,8 +204,8 @@ Footnote[^note].
     const companion = buildKbPageMarkdown({
       title: 'Контакт',
       flags: [],
-      url: '/kb/contact/',
-      canonical: 'https://example.com/kb/contact/',
+      url: '/kb/contact',
+      canonical: 'https://example.com/kb/contact',
       routeSlug: 'contact',
       body: prepared,
       mentions: []

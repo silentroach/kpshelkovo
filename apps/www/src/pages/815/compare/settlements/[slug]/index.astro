@@ -109,7 +109,7 @@ const hasLabels = waterInc || obman || isBaseline;
 const waterTitle =
   'Центральная вода уже включена в тариф и доступна без отдельной доплаты';
 const hasDelta = !isBaseline && !!comparison && comparison.tariffDelta !== 0;
-const pageUrl = canon(`/settlements/${settlement.slug}/`);
+const pageUrl = canon(`/settlements/${settlement.slug}`);
 const pageMeta = settlementPageMeta(settlement, comparison);
 const searchDescription = settlementSearchDescription(settlement, comparison);
 const search = {

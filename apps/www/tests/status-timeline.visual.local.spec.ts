@@ -46,7 +46,7 @@ test.describe('StatusServiceTimeline visual', () => {
     await expect(target.locator('[data-selected]')).toHaveAttribute('data-day', '2026-05-06');
     await expect(target.getByRole('dialog').getByRole('link')).toHaveAttribute(
       'href',
-      '/status/water/#mixed-incident'
+      '/status/water#mixed-incident'
     );
     await control.press('Escape');
     await expect(target.getByRole('dialog')).toHaveCount(0);

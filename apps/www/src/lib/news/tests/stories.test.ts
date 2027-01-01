@@ -55,17 +55,17 @@ describe('news story references', () => {
       [
         {
           "id": "road-works",
-          "markdownUrl": "/stories/road-works/index.md",
+          "markdownUrl": "/stories/road-works.md",
           "status": "ongoing",
           "title": "Ремонт дороги",
-          "url": "/stories/road-works/",
+          "url": "/stories/road-works",
         },
         {
           "id": "meeting",
-          "markdownUrl": "/stories/meeting/index.md",
+          "markdownUrl": "/stories/meeting.md",
           "status": "completed",
           "title": "Ремонт дороги",
-          "url": "/stories/meeting/",
+          "url": "/stories/meeting",
         },
       ]
     `);

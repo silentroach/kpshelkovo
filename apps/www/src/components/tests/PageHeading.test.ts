@@ -38,7 +38,7 @@ describe('PageHeading', () => {
           'aria-describedby': 'event-summary'
         }
       },
-      { actions: '<nav aria-label="Переходы"><a href="/map/">Карта</a></nav>' }
+      { actions: '<nav aria-label="Переходы"><a href="/map">Карта</a></nav>' }
     );
     const heading = document.querySelector('h1');
     expect({

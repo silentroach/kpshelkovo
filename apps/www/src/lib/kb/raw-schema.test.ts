@@ -31,7 +31,7 @@ describe('RawKbPageSchema', () => {
             description: ' Подтверждает размер тарифа '
           },
           {
-            url: '/news/tariff-update/',
+            url: '/news/tariff-update',
             description: 'Подтверждает дату введения тарифа'
           }
         ]
@@ -44,7 +44,7 @@ describe('RawKbPageSchema', () => {
         },
         {
           "description": "Подтверждает дату введения тарифа",
-          "url": "/news/tariff-update/",
+          "url": "/news/tariff-update",
         },
       ]
     `);

@@ -59,10 +59,10 @@ describe('event publication boundary', () => {
       movedReference: moved.referenceKey
     }).toMatchInlineSnapshot(`
       {
-        "legacyAnchor": "/events/2026/01/01/#stable-id",
-        "moved": "/events/2026/02/renamed/",
+        "legacyAnchor": "/events/2026/01/01#stable-id",
+        "moved": "/events/2026/02/renamed",
         "movedReference": "2026/02/renamed",
-        "original": "/events/2026/01/detail/",
+        "original": "/events/2026/01/detail",
         "reference": "2026/01/detail",
         "slug": "detail",
       }
@@ -96,7 +96,7 @@ describe('event publication boundary', () => {
       source: result?.sourceUrl
     }).toMatchInlineSnapshot(`
       {
-        "body": "Contact [Organizer](/people/organizer/) for registration.",
+        "body": "Contact [Organizer](/people/organizer) for registration.",
         "mentions": [
           "organizer",
         ],
@@ -323,12 +323,12 @@ describe('event calendar projection', () => {
   it('has no invented month when empty and preserves view while skipping empty months', () => {
     expect(selectEventStartMonth(buildEventCalendar([]), new Date('2026-01-01'))).toBeUndefined();
     expect(eventMonthNavigation(calendar, '2026-09', 'list')).toEqual({
-      previous: '/events/2026/05/list/',
-      next: '/events/2027/01/list/'
+      previous: '/events/2026/05/list',
+      next: '/events/2027/01/list'
     });
     expect(eventMonthNavigation(calendar, '2026-05')).toEqual({
       previous: undefined,
-      next: '/events/2026/09/'
+      next: '/events/2026/09'
     });
     expect(eventMonthNavigation(calendar, 'missing')).toEqual({
       previous: undefined,

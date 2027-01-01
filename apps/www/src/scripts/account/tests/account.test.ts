@@ -287,7 +287,7 @@ it('при устаревшем подтверждении оставляет п
 });
 
 it('выходит на публичной странице без перехода и не запрашивает сессию после выхода', async () => {
-  history.replaceState(null, '', '/news/#item');
+  history.replaceState(null, '', '/news#item');
   request
     .mockResolvedValueOnce(Response.json({ firstName: 'Иван' }))
     .mockResolvedValueOnce(Response.json({ csrfToken: 'token' }))
@@ -305,7 +305,7 @@ it('выходит на публичной странице без перехо�
       'dialog'
     )
   );
-  expect(location.href).toContain('/news/#item');
+  expect(location.href).toContain('/news#item');
   window.dispatchEvent(new Event('pagehide'));
   window.dispatchEvent(new Event('pageshow'));
   expect(request).toHaveBeenCalledTimes(3);

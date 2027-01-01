@@ -13,13 +13,13 @@ describe('news story mapping', () => {
     expect(mapRawNewsStory(newsStoryEntry('road-works', 'completed'), new Map()))
       .toMatchInlineSnapshot(`
         {
-          "body": "Работы продолжаются. [Первое сообщение](/news/2026/05/road/).",
+          "body": "Работы продолжаются. [Первое сообщение](/news/2026/05/road).",
           "id": "road-works",
-          "markdownUrl": "/stories/road-works/index.md",
+          "markdownUrl": "/stories/road-works.md",
           "status": "completed",
           "summary": "Ход ремонта и сроки работ.",
           "title": "Ремонт дороги",
-          "url": "/stories/road-works/",
+          "url": "/stories/road-works",
         }
       `);
   });
@@ -34,7 +34,7 @@ describe('news story mapping', () => {
       registry
     );
 
-    expect(story.body).toBe('[Редактор](/people/editor/) проверил [участок дороги](/map/road/).');
+    expect(story.body).toBe('[Редактор](/people/editor) проверил [участок дороги](/map/road).');
   });
 
   it('reports an unknown mention with story context', () => {

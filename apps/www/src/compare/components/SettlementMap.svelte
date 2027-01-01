@@ -603,7 +603,7 @@
             <a
               {@attach capturePopupLink}
               class="map-popup-link"
-              href={withBase(`settlements/${tip.item.slug}/`)}
+              href={withBase(`settlements/${tip.item.slug}`)}
               target="_parent"
               data-testid="map-popup-link"
             >

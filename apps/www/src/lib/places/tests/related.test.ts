@@ -9,8 +9,8 @@ const article = (id: string, date = '2026-11-05T11:00:00+03:00'): PlaceMentionRe
   kind: 'article',
   sourceId: id,
   title: id,
-  htmlUrl: `/news/${id}/`,
-  markdownUrl: `/news/${id}/index.md`,
+  htmlUrl: `/news/${id}`,
+  markdownUrl: `/news/${id}.md`,
   mentionedAt: date
 });
 

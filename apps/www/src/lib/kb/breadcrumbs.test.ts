@@ -16,10 +16,10 @@ beforeAll(async () => {
 const page = (input: { readonly title: string; readonly routeSlug?: string }): KbPage => ({
   title: input.title,
   flags: [],
-  url: input.routeSlug ? `/kb/${input.routeSlug}/` : '/kb/',
+  url: input.routeSlug ? `/kb/${input.routeSlug}` : '/kb',
   canonical: input.routeSlug
-    ? `https://example.com/kb/${input.routeSlug}/`
-    : 'https://example.com/kb/',
+    ? `https://example.com/kb/${input.routeSlug}`
+    : 'https://example.com/kb',
   routeSlug: input.routeSlug,
   body: '',
   mentions: []
@@ -48,8 +48,8 @@ describe('kbBreadcrumbs', () => {
 
     expect(kbBreadcrumbs(fiber, [root, internet, fiber])).toEqual([
       { label: 'Главная', href: '/' },
-      { label: 'База знаний', href: '/kb/' },
-      { label: 'Интернет', href: '/kb/services/internet/' },
+      { label: 'База знаний', href: '/kb' },
+      { label: 'Интернет', href: '/kb/services/internet' },
       { label: 'Оптоволокно' }
     ]);
   });
@@ -63,7 +63,7 @@ describe('kbBreadcrumbs', () => {
 
     expect(kbBreadcrumbs(fiber, [root, fiber])).toEqual([
       { label: 'Главная', href: '/' },
-      { label: 'База знаний', href: '/kb/' },
+      { label: 'База знаний', href: '/kb' },
       { label: 'Оптоволокно' }
     ]);
   });
