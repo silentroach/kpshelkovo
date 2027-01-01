@@ -11,7 +11,7 @@ import {
   writeFileSync
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { listSkills } from 'skills';
@@ -81,15 +81,20 @@ async function skillsToRestore(cwd, names, allowed = new Set()) {
   verifySkillDirectories(cwd, names, allowed);
   const directory = join(cwd, '.agents/skills');
   const { skills } = await listSkills({ cwd, scope: 'project', agents: ['opencode'] });
-  const matched = new Set(
-    skills
-      .filter((skill) => skill.status === 'tracked' && skill.path === join(directory, skill.name))
-      .map((skill) => skill.name)
-  );
-  if (matched.has('mex')) {
-    verifyMex(join(directory, 'mex'));
+  const pending = new Set(names);
+  for (const { name, targets, status, path } of skills) {
+    // listSkills merges directories with the same frontmatter name into one result.
+    if (targets.length > 1 || (names.includes(name) && allowed.has(basename(path)))) {
+      throw new Error(`Duplicate skill name: ${name}`);
+    }
+    if (status === 'tracked' && path === join(directory, name)) {
+      if (name === 'mex') {
+        verifyMex(path);
+      }
+      pending.delete(name);
+    }
   }
-  return names.filter((name) => !matched.has(name));
+  return [...pending];
 }
 
 function requireComplete(pending) {
@@ -118,7 +123,7 @@ async function restoreSkills(cwd, lock, pending) {
         XDG_CONFIG_HOME: join(temp.path, 'config'),
         XDG_CACHE_HOME: join(temp.path, 'cache'),
         DISABLE_TELEMETRY: '1',
-        CI: '1'
+        CI: 'true'
       },
       stdio: 'inherit'
     }

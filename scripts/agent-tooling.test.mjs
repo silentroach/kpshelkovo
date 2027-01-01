@@ -124,6 +124,20 @@ test('unconfigured directories, conflicting names and symlinks stop installation
   await assert.rejects(run('install'), /Unexpected skill symlink/);
 });
 
+test('duplicate skill names cannot trigger replacement of a matching copy', async (t) => {
+  const { directory, run } = skillProject(t);
+  const other = join(directory, 'other/SKILL.md');
+  cpSync(other, join(directory, 'example/SKILL.md'));
+  const before = tree(directory);
+  await assert.rejects(run('check'), /Duplicate skill name: other/);
+  await assert.rejects(run('install'), /Duplicate skill name: other/);
+  assert.deepEqual(tree(directory), before);
+  cpSync(other, join(directory, 'project-owned/SKILL.md'));
+  rmSync(join(directory, 'other'), { recursive: true });
+  rmSync(join(directory, 'example'), { recursive: true });
+  await assert.rejects(run('install'), /Duplicate skill name: other/);
+});
+
 test('duplicate OpenCode skills and commands are rejected', (t) => {
   const temp = mkdtempSync(join(tmpdir(), 'opencode-test-'));
   t.after(() => rmSync(temp, { recursive: true, force: true }));
