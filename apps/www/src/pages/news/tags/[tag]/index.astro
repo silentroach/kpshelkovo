@@ -3,10 +3,7 @@ import PageHeading from '@/components/PageHeading.astro';
 import { pluralize } from '@shelkovo/format';
 import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import {
-  withHomeBreadcrumbs,
-  withHomeSchemaBreadcrumbs,
-} from '@/lib/breadcrumbs';
+import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 import NewsList from '@/components/news/NewsList.astro';
 import { collectionPageSchema } from '@/lib/json-ld';
 import { NEWS_LATEST_LIMIT } from '@/lib/news/config';
@@ -40,11 +37,7 @@ const schema = collectionPageSchema({
   name: title,
   description,
   url: tagUrl(tag.key),
-  breadcrumbs: withHomeSchemaBreadcrumbs([
-    { name: 'Новости', url: newsUrl() },
-    { name: 'Теги', url: tagsUrl() },
-    { name: tag.label, url: tagUrl(tag.key) },
-  ]),
+  breadcrumbs,
   items: tag.latest.map((item) => ({ name: item.title, url: item.url })),
 });
 ---

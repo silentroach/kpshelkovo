@@ -22,7 +22,6 @@ import { money, numberLabel, partName } from '@/components/buy/format';
 import { offerPage } from '@/components/buy/seo/offer-seo';
 import { recommendations } from '@/components/buy/offer/recommendations';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 import { parcelPartName } from '@/lib/parcels/designation';
 import { offerPath } from '@/lib/parcels/offer-path';
 import { loadPrivateHistory } from '@/lib/parcels/price-history';
@@ -56,13 +55,7 @@ const { code } = row.parcel;
 const { rows } = await getBuySnapshot();
 const detail = (await getParcelCards()).get(code)!;
 const { bySlug: places } = await loadPlacesData();
-const { meta, crumbs } = offerPage(row, places);
-const breadcrumbs = withHomeBreadcrumbs(
-  crumbs.map(({ name, url }) => ({
-    label: name,
-    href: url === meta.canonical ? undefined : url,
-  })),
-);
+const { meta, breadcrumbs } = offerPage(row, places);
 const part = parcelPartName(code);
 const number = numberLabel(row);
 const areaPath = `/buy/${Astro.params.area}/`;

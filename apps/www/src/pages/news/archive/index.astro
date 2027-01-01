@@ -4,10 +4,7 @@ import { count } from '@shelkovo/format';
 import { formatTextHtml } from '@shelkovo/typography';
 import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import {
-  withHomeBreadcrumbs,
-  withHomeSchemaBreadcrumbs,
-} from '@/lib/breadcrumbs';
+import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 import { collectionPageSchema } from '@/lib/json-ld';
 import { loadNewsArchives } from '@/lib/news/load';
 import { newsArchiveUrl, newsUrl } from '@/lib/news/routes';
@@ -24,10 +21,7 @@ const schema = collectionPageSchema({
   name: title,
   description,
   url: newsArchiveUrl(),
-  breadcrumbs: withHomeSchemaBreadcrumbs([
-    { name: 'Новости', url: newsUrl() },
-    { name: 'Архив', url: newsArchiveUrl() },
-  ]),
+  breadcrumbs,
   items: archives.years.map((item) => ({
     name: `Новости за ${item.year} год`,
     url: item.url,

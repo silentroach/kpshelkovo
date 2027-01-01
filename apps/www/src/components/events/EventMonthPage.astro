@@ -12,6 +12,7 @@ import type {
 } from '@/lib/events/types';
 import { eventMonthUrl } from '@/lib/events/urls';
 import { eventPageDescription, formatEventMonth } from '@/lib/events/view';
+import { collectionPageSchema } from '@/lib/json-ld';
 import { SEARCH_SECTIONS } from '@/lib/search/sections';
 import EventMonthCalendar from './EventMonthCalendar.astro';
 import EventList from './EventList.astro';
@@ -48,12 +49,19 @@ const breadcrumbs = withHomeBreadcrumbs(
         { label: period ?? 'Календарь' },
       ],
 );
+const schema = collectionPageSchema({
+  name: title,
+  description,
+  url: canonical,
+  breadcrumbs,
+});
 ---
 
 <BaseLayout
   title={title}
   description={description}
   canonical={canonical}
+  schema={schema}
   search={
     root
       ? {

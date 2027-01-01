@@ -6,10 +6,7 @@ import { formatDate, padNumber } from '@shelkovo/format';
 import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
 import StatusIncidentMeta from '@/components/status/StatusIncidentMeta.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import {
-  withHomeBreadcrumbs,
-  withHomeSchemaBreadcrumbs,
-} from '@/lib/breadcrumbs';
+import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 import { renderMarkdown } from '@/lib/markdown/render';
 import {
   loadStatusIncidentDetail,
@@ -72,10 +69,7 @@ const schema = techArticleSchema({
   name: incident.title,
   description,
   url: incident.url,
-  breadcrumbs: withHomeSchemaBreadcrumbs([
-    { name: 'Статус', url: statusUrl() },
-    { name: incident.title, url: incident.url },
-  ]),
+  breadcrumbs,
   datePublished: incident.started.iso,
   dateModified: incident.ended?.iso,
 });

@@ -4,6 +4,7 @@ import ContactMethods from '@/components/contacts/ContactMethods.astro';
 import InventoryOffer from '@/components/inventory/InventoryOffer.astro';
 import InventoryPage from '@/components/inventory/InventoryPage.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 import { loadInventoryData } from '@/lib/inventory/load';
 import { inventoryUrl } from '@/lib/inventory/routes';
 import { inventoryOwnerOffers } from '@/lib/inventory/view';
@@ -29,8 +30,10 @@ const offers = inventoryOwnerOffers(data, owner.id);
 >
   <InventoryPage
     title={owner.name}
-    breadcrumbLabel={`${owner.name}: инвентарь`}
-    parents={[{ label: 'У кого есть', href: inventoryUrl() }]}
+    breadcrumbs={withHomeBreadcrumbs([
+      { label: 'У кого есть', href: inventoryUrl() },
+      { label: `${owner.name}: инвентарь` },
+    ])}
   >
     <div slot="intro" class="inventory-owner__contacts">
       <p>

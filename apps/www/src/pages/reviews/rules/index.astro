@@ -3,10 +3,7 @@ import PageHeading from '@/components/PageHeading.astro';
 import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
 
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import {
-  withHomeBreadcrumbs,
-  withHomeSchemaBreadcrumbs,
-} from '@/lib/breadcrumbs';
+import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 import { renderMarkdown } from '@/lib/markdown/render';
 import { reviewsRulesUrl, reviewsUrl } from '@/lib/reviews/routes';
 import { REVIEW_RULES } from '@/lib/reviews/rules';
@@ -24,10 +21,7 @@ const schema = reviewsCollectionPageSchema({
   name: title,
   description,
   url: reviewsRulesUrl(),
-  breadcrumbs: withHomeSchemaBreadcrumbs([
-    { name: 'Отзывы', url: reviewsUrl() },
-    { name: 'Правила', url: reviewsRulesUrl() },
-  ]),
+  breadcrumbs,
   items: [],
 });
 ---

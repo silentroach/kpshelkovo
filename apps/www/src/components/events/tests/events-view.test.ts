@@ -462,6 +462,12 @@ describe('event calendar pages', () => {
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
       'https://kpshelkovo.online/events/2026/09/'
     );
+    const graph = readSchemaGraph(document);
+    expect(graph.find((node) => node['@type'] === 'CollectionPage')).toMatchObject({
+      '@id': 'https://kpshelkovo.online/events/2026/09/',
+      breadcrumb: { '@id': graph.find((node) => node['@type'] === 'BreadcrumbList')?.['@id'] }
+    });
+    expect(graph.some((node) => node['@type'] === 'Event')).toBe(false);
     expect(
       document.querySelector(
         'section[aria-label^="Календарь:"], [data-pagefind-root], meta[name="robots"]'
@@ -505,7 +511,11 @@ describe('event calendar pages', () => {
         '[data-pagefind-root], [data-pagefind-body], iframe, map-preview, a[download], a[href="https://example.com/register"]'
       )
     ).toBeFalsy();
-    expect(document.querySelector('script[type="application/ld+json"]')).toBeFalsy();
+    const dayGraph = readSchemaGraph(document);
+    expect(dayGraph.find((node) => node['@type'] === 'CollectionPage')?.['@id']).toBe(
+      `https://kpshelkovo.online${day.url}`
+    );
+    expect(dayGraph.some((node) => node['@type'] === 'Event')).toBe(false);
     const links = [...document.querySelectorAll('main h2 a')];
     expect(
       links.map((link) => ({ anchor: link.closest('li')?.id, href: link.getAttribute('href') }))
@@ -571,6 +581,9 @@ describe('event calendar pages', () => {
           `main nav a[href="/events/${record.startsDate.slice(0, 7).replace('-', '/')}/"]`
         )
       ).toHaveLength(1);
+      const graph = readSchemaGraph(detail);
+      const events = graph.filter((node) => node['@type'] === 'Event');
+      expect(events).toHaveLength(1);
       const schema = z
         .object({
           '@type': z.literal('Event'),
@@ -579,8 +592,13 @@ describe('event calendar pages', () => {
           endDate: z.string().optional(),
           eventStatus: z.string().optional()
         })
-        .parse(readSchemaGraph(detail).find((node) => node['@type'] === 'Event'));
-      expect(schema['@id']).toBe(`https://kpshelkovo.online${record.url}`);
+        .parse(events[0]);
+      const url = `https://kpshelkovo.online${record.url}`;
+      expect(schema['@id']).toBe(`${url}#event`);
+      expect(graph.find((node) => node['@type'] === 'WebPage')).toMatchObject({
+        '@id': url,
+        mainEntity: { '@id': schema['@id'] }
+      });
       expect(schema.startDate).toBe(record.startsIso);
       expect(schema.endDate).toBe(
         record.id === evening.id ? '2026-09-02T16:00:00.000Z' : record.through

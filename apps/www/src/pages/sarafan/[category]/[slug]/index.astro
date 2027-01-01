@@ -8,10 +8,7 @@ import ContactReviews from '@/components/contacts/ContactReviews.astro';
 import ContactVcfLink from '@/components/contacts/ContactVcfLink.astro';
 import PageHeading from '@/components/PageHeading.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import {
-  withHomeBreadcrumbs,
-  withHomeSchemaBreadcrumbs,
-} from '@/lib/breadcrumbs';
+import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 import { loadContact, loadContacts } from '@/lib/contacts/load';
 import { contactCategoryUrl, contactsUrl } from '@/lib/contacts/routes';
 import { contactPageSchema } from '@/lib/contacts/seo';
@@ -63,11 +60,7 @@ const breadcrumbs = withHomeBreadcrumbs([
 const schema = contactPageSchema({
   contact,
   description,
-  breadcrumbs: withHomeSchemaBreadcrumbs([
-    { name: 'Сарафан', url: contactsUrl() },
-    { name: category, url: categoryUrl },
-    { name: contact.title, url: contact.url },
-  ]),
+  breadcrumbs,
 });
 ---
 

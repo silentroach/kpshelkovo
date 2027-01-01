@@ -4,6 +4,7 @@ import { Window } from 'happy-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { visibleWhitespace } from '@/lib/test/visible-whitespace';
+import { readSchemaGraph } from '@/lib/tests/schema-graph';
 import { createAstroContainer } from '@/test/astro-container';
 
 import type { InventoryDataset } from '../types';
@@ -52,6 +53,48 @@ const renderOwner = async (owner: string) =>
       request: new Request(`https://example.com/ukogo/owners/${owner}/`)
     })
   );
+
+const expectInventoryGraph = (
+  page: Window['document'],
+  type: 'WebPage' | 'CollectionPage',
+  items?: string
+) => {
+  const graph = readSchemaGraph(page);
+  const canonical = page.querySelector('link[rel="canonical"]')!.getAttribute('href')!;
+  const current = graph.find((node) => node['@type'] === type);
+  const crumbs = graph.find((node) => node['@type'] === 'BreadcrumbList');
+  const parents = [...page.querySelectorAll('main header nav a')].map(
+    (link) => new URL(link.getAttribute('href')!, canonical).href
+  );
+  expect(current).toMatchObject({ '@id': canonical, breadcrumb: { '@id': crumbs?.['@id'] } });
+  expect(crumbs?.itemListElement).toMatchObject([
+    ...parents.map((item) => ({ item })),
+    { item: { '@id': canonical } }
+  ]);
+  const serialized = JSON.stringify(graph);
+  for (const offer of fixture.data?.offers ?? []) {
+    const { owner } = offer;
+    for (const value of [offer.title, offer.url, owner.name, owner.url, owner.parcel.code]) {
+      expect(serialized).not.toContain(value);
+    }
+  }
+  expect(serialized).not.toMatch(/9969670018|example_boris|anna@example/);
+  const list = graph.find((node) => node['@type'] === 'ItemList');
+  if (!items) {
+    expect(list).toBeUndefined();
+    expect(current).not.toHaveProperty('mainEntity');
+    return;
+  }
+  const links = [...page.querySelectorAll(items)];
+  expect(links.length).toBeGreaterThan(0);
+  expect(current?.mainEntity).toEqual({ '@id': list?.['@id'] });
+  expect(list?.itemListElement).toMatchObject(
+    links.map((link, index) => ({
+      position: index + 1,
+      item: new URL(link.getAttribute('href')!, canonical).href
+    }))
+  );
+};
 
 beforeEach(() => {
   fixture.data = inventoryPageFixture();
@@ -135,6 +178,7 @@ describe('inventory HTML pages', () => {
 
   it('keeps full descriptions out of listings and indexes only the detail editorial content', async () => {
     const listing = await renderKind();
+    expectInventoryGraph(listing, 'WebPage');
     expect(listing.querySelector('[data-pagefind-body], [data-search-section-id]')).toBeFalsy();
     expect(listing.querySelector('meta[name="robots"][content*="noindex"]')).toBeFalsy();
     expect(listing.body.textContent).not.toContain('Вернуть чистым');
@@ -204,6 +248,7 @@ describe('inventory HTML pages', () => {
     expect(page.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
       'noindex, follow'
     );
+    expect(page.querySelector('script[type="application/ld+json"]')).toBeFalsy();
     const content = [...page.querySelectorAll('main a[href^="tel:"], main [data-pagefind-body]')];
     expect(content.findIndex((node) => node.getAttribute('href')?.startsWith('tel:'))).toBeLessThan(
       content.findIndex((node) => node.textContent.includes('Вернуть чистым'))
@@ -394,6 +439,7 @@ describe('inventory HTML pages', () => {
       expect(page.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
         'noindex, follow'
       );
+      expect(page.querySelector('script[type="application/ld+json"]')).toBeFalsy();
       const ids = [...page.querySelectorAll('[id]')].map((node) => node.id);
       expect(new Set(ids).size).toBe(ids.length);
       for (const section of page.querySelectorAll('main section[aria-labelledby]')) {
@@ -528,6 +574,8 @@ describe('inventory HTML pages', () => {
       })
     );
     const invitation = root.querySelector('a[href="https://t.me/silentroach"]');
+    expectInventoryGraph(root, 'CollectionPage', 'main section h2 a');
+    expectInventoryGraph(group, 'CollectionPage', 'main .inventory-kinds li a');
     expect(root.querySelectorAll('header .page-heading-subtitle > p')).toHaveLength(2);
     expect(root.querySelector('header p p')).toBeFalsy();
     expect(group.querySelector('.page-heading-subtitle')).toBeFalsy();
@@ -591,7 +639,11 @@ describe('inventory HTML pages', () => {
       await container.renderToString(GroupPage, { params: { group: 'home' } })
     );
     expect(emptyGroup.querySelector('main a[href="/ukogo/"]')).toBeTruthy();
-    for (const page of [empty, emptyGroup, await renderKind()]) {
+    const emptyKind = await renderKind();
+    expectInventoryGraph(empty, 'CollectionPage');
+    expectInventoryGraph(emptyGroup, 'CollectionPage');
+    expectInventoryGraph(emptyKind, 'WebPage');
+    for (const page of [empty, emptyGroup, emptyKind]) {
       expect(page.querySelector('meta[name="robots"][content*="noindex"]')).toBeFalsy();
     }
   });

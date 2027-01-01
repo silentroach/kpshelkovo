@@ -1,8 +1,8 @@
 import type { GraphEntity } from '@jdevalk/seo-graph-core';
 
+import type { BreadcrumbItem } from '@/lib/breadcrumbs';
 import { normalizeContactPhone } from '@/lib/contact-methods/phone';
 import { pageSchema } from '@/lib/json-ld';
-import type { BreadcrumbLink } from '@/lib/json-ld-types';
 import { absoluteUrl } from '@/lib/site';
 
 import type { Contact } from './types';
@@ -13,7 +13,7 @@ const LANG = 'ru-RU';
 interface ContactPageInput {
   readonly contact: Contact;
   readonly description: string;
-  readonly breadcrumbs?: readonly BreadcrumbLink[];
+  readonly breadcrumbs?: readonly BreadcrumbItem[];
 }
 
 const externalContactUrls = (contact: Contact): readonly string[] =>

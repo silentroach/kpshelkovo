@@ -34,7 +34,7 @@ const readAuthor = (id: string): NewsAuthorEntry => ({
 });
 const editorial = readAuthor('editorial');
 
-const fixture = (author = editorial, withPhoto = false) => {
+const fixture = (author = editorial, withPhoto = false, tags?: readonly string[]) => {
   const source = newsArticleEntry({
     id: '2026/10/authorship',
     title: 'Test article',
@@ -43,7 +43,7 @@ const fixture = (author = editorial, withPhoto = false) => {
       ? 'Before.\n\n![Photo](https://media.kpshelkovo.online/news/test/photo.jpeg)\n\nAfter.'
       : 'Test body',
     date: '02.10.2026',
-    tags: ['новости']
+    tags
   });
   const entry = {
     ...source,
@@ -86,6 +86,22 @@ const renderPage = async () => {
 };
 
 describe('news authorship', () => {
+  it.each([{ tags: undefined }, { tags: ['дороги', 'новости'] }])(
+    'publishes article metadata for tags $tags',
+    async ({ tags }) => {
+      const article = fixture(editorial, false, tags);
+      await renderPage();
+      const fields = window.document.querySelectorAll('meta[property^="article:"]');
+      expect(
+        Array.from(fields, (tag) => [tag.getAttribute('property'), tag.getAttribute('content')])
+      ).toEqual([
+        ['article:published_time', article.publishedIso],
+        ['article:section', 'Новости'],
+        ...article.tags.map((tag) => ['article:tag', tag.label])
+      ]);
+    }
+  );
+
   it('omits the editorial signature from cards while keeping the publication date', async () => {
     const article = fixture();
     const container = await createAstroContainer();

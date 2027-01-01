@@ -4,7 +4,7 @@ import { defaultFilters, selectRows } from '@/components/buy/catalog/filters';
 import { compactPrice, overview } from '@/components/buy/catalog/overview';
 import type { BuySummary } from '@/components/buy/data/types';
 import { featureName, numberLabel } from '@/components/buy/format';
-import { withHomeSchemaBreadcrumbs } from '@/lib/breadcrumbs';
+import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 import { collectionPageSchema } from '@/lib/json-ld';
 import { parcelPartName } from '@/lib/parcels/designation';
 import { offerPath } from '@/lib/parcels/offer-path';
@@ -52,15 +52,15 @@ export function catalogPage(rows: readonly BuySummary[], catalog?: (typeof areaC
   const { snippet, minimum } = overview(local);
   const title = `${heading}${minimum ? ` от ${compactPrice(minimum)}` : ''} — Шелково Онлайн`;
   const description = `${name}: ${snippet}. ${local.length ? 'Сравните цены, площади и расположение участков на карте.' : 'Посмотрите карту и предложения в других частях посёлка.'}`;
-  const crumbs = [{ name: 'Участки в продаже', url: buyPath }];
-  if (catalog) {
-    crumbs.push({ name, url: path });
-  }
+  const breadcrumbs = withHomeBreadcrumbs([
+    { label: 'Участки в продаже', href: catalog ? buyPath : undefined },
+    ...(catalog ? [{ label: name }] : [])
+  ]);
   const schema = collectionPageSchema({
     name: heading,
     description,
     url: path,
-    breadcrumbs: withHomeSchemaBreadcrumbs(crumbs),
+    breadcrumbs,
     items: buyListEntries(local)
   });
   return {
@@ -71,7 +71,7 @@ export function catalogPage(rows: readonly BuySummary[], catalog?: (typeof areaC
     description,
     snippet,
     path,
-    crumbs,
+    breadcrumbs,
     schema
   };
 }

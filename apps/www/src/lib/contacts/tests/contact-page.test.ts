@@ -1,7 +1,7 @@
 /// <reference types="astro/client" />
 
 import { Window } from 'happy-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { visibleWhitespace } from '@/lib/test/visible-whitespace';
 import { readSchemaGraph } from '@/lib/tests/schema-graph';
@@ -44,6 +44,8 @@ const parsePage = (html: string) => {
 };
 
 describe('/sarafan/[category]/[slug]/', () => {
+  afterEach(() => vi.useRealTimers());
+
   it('keeps the conditional VCF download outside the H1 and indexed summary', async () => {
     const original = fixture.contact;
     const results = [];
@@ -173,13 +175,14 @@ describe('/sarafan/[category]/[slug]/', () => {
       metadataMatches: [
         page.querySelector('meta[name="description"]')?.getAttribute('content'),
         page.querySelector('meta[property="og:description"]')?.getAttribute('content'),
-        page.querySelector('meta[name="twitter:description"]')?.getAttribute('content'),
         schema.find((item) => item['@type'] === 'ContactPage')?.description
       ].every((value) => value === expectedDescription),
+      duplicateDescription: Boolean(page.querySelector('meta[name="twitter:description"]')),
       searchDescription: searchRoot?.getAttribute('data-search-description'),
       phone: page.querySelector('a[href^="tel:"]')?.getAttribute('href')
     }).toMatchInlineSnapshot(`
       {
+        "duplicateDescription": false,
         "metadataMatches": true,
         "phone": "tel:+79969670018",
         "proseMatches": true,
@@ -194,6 +197,7 @@ describe('/sarafan/[category]/[slug]/', () => {
   });
 
   it('indexes all review sentiments without their surrounding labels or dates', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-01T09:00:00Z') });
     fixture.contact = {
       ...fixture.contact,
       body: '',

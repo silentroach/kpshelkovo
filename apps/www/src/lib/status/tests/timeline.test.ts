@@ -1,8 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 
 import { buildStatusTimelineDays, formatTimelineDay } from '../timeline';
 import { buildStatusTimelineRecords } from '../timeline-data';
 import type { StatusTimelineIncidentInput } from '../timeline.types';
+
+// status/view captures the current year at import time.
+vi.hoisted(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-05-10T12:00:00+03:00') });
+});
+afterAll(() => vi.useRealTimers());
 
 const record = (
   id: string,

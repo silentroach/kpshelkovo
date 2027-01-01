@@ -6,10 +6,7 @@ import CatalogGroupHeading from '@/components/CatalogGroupHeading.astro';
 import CatalogPillLink from '@/components/CatalogPillLink.astro';
 import ContactListItem from '@/components/contacts/ContactListItem.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import {
-  withHomeBreadcrumbs,
-  withHomeSchemaBreadcrumbs,
-} from '@/lib/breadcrumbs';
+import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 import { loadContactsData } from '@/lib/contacts/load';
 import { contactsUrl } from '@/lib/contacts/routes';
 import { collectionPageSchema } from '@/lib/json-ld';
@@ -37,9 +34,7 @@ const schema = collectionPageSchema({
   name: title,
   description,
   url: contactsUrl(),
-  breadcrumbs: withHomeSchemaBreadcrumbs([
-    { name: 'Сарафан', url: contactsUrl() },
-  ]),
+  breadcrumbs,
   items: data.categories.map<PageLink>((category) => ({
     name: formatContactCategory(category.category),
     url: category.url,

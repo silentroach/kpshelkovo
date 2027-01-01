@@ -1,27 +1,14 @@
 ---
 import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
 import PageHeading from '@/components/PageHeading.astro';
-import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
+import type { BreadcrumbItem } from '@/lib/breadcrumbs';
 
 interface Props {
   readonly title: string;
-  readonly breadcrumbLabel?: string;
-  readonly parents?: readonly {
-    readonly label: string;
-    readonly href: string;
-  }[];
+  readonly breadcrumbs: readonly BreadcrumbItem[];
   readonly searchable?: boolean;
 }
-const {
-  title,
-  breadcrumbLabel = title,
-  parents = [],
-  searchable = false,
-} = Astro.props;
-const breadcrumbs = withHomeBreadcrumbs([
-  ...parents,
-  { label: breadcrumbLabel },
-]);
+const { title, breadcrumbs, searchable = false } = Astro.props;
 ---
 
 <main class="ui-page inventory-page">

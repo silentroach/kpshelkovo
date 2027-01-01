@@ -17,6 +17,7 @@ import {
   formatEventMonth,
   formatEventRange,
 } from '@/lib/events/view';
+import { collectionPageSchema, pageSchema } from '@/lib/json-ld';
 import { SEARCH_SECTIONS } from '@/lib/search/sections';
 import { absoluteUrl } from '@/lib/site';
 
@@ -82,13 +83,26 @@ const breadcrumbs = withHomeBreadcrumbs([
     : []),
   { label: heading },
 ]);
+const canonical = event?.url ?? day!.url;
+const page = {
+  name: title,
+  description,
+  url: canonical,
+  breadcrumbs,
+};
+const schema = event
+  ? pageSchema('WebPage', page, {}, buildEventJsonLd(event, absoluteUrl('/')))
+  : collectionPageSchema({
+      ...page,
+      items: day!.events.map((item) => ({ name: item.title, url: item.url })),
+    });
 ---
 
 <BaseLayout
   title={title}
   description={description}
-  canonical={event?.url ?? day!.url}
-  schema={event ? [buildEventJsonLd(event, absoluteUrl('/'))] : []}
+  canonical={canonical}
+  schema={schema}
   search={
     event && isEventSearchable(event)
       ? {

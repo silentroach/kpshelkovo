@@ -1,3 +1,4 @@
+import { assembleGraph } from '@jdevalk/seo-graph-core';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Review } from '../types';
@@ -41,6 +42,22 @@ const review = {
 } satisfies Review;
 
 describe('reviews schema', () => {
+  it('resolves references within each review graph', () => {
+    const description = review.title;
+    const collection = { name: 'Отзывы', description, url: '/reviews/' };
+    const graphs = [
+      reviewsCollectionPageSchema({ ...collection, items: [review] }),
+      reviewsCollectionPageSchema({ ...collection, url: '/reviews/rules/', items: [] }),
+      reviewPageSchema({ review, description }),
+      reviewPageSchema({ review: { ...review, aspects: [] }, description })
+    ];
+    using warn = vi.spyOn(console, 'warn');
+    for (const graph of graphs) {
+      assembleGraph(graph, { warnOnDanglingReferences: true });
+    }
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   it('leaves detail and collection JSON-LD unchanged when a list excerpt is selected', () => {
     const selected: Review = { ...review, excerpt: 'Второй абзац.' };
     const description = 'Отзыв Алексея о жизни в Шелково.';
@@ -99,10 +116,7 @@ describe('reviews schema', () => {
       description: 'Отзывы текущих собственников.',
       url: '/reviews/',
       items: [review],
-      breadcrumbs: [
-        { name: 'Главная', url: '/' },
-        { name: 'Отзывы', url: '/reviews/' }
-      ]
+      breadcrumbs: [{ label: 'Главная', href: '/' }, { label: 'Отзывы' }]
     });
 
     const [collection, list] = schema;
@@ -129,7 +143,7 @@ describe('reviews schema', () => {
       description: 'Правила публикации',
       url,
       items: [],
-      breadcrumbs: [{ name: 'Правила', url }]
+      breadcrumbs: [{ label: 'Отзывы', href: '/reviews/' }, { label: 'Правила' }]
     });
     expect(page).toMatchObject({
       '@id': canonical,
@@ -137,7 +151,10 @@ describe('reviews schema', () => {
       isPartOf: { '@id': 'https://example.com/#/schema.org/WebSite' },
       potentialAction: [{ '@type': 'ReadAction', target: [canonical] }]
     });
-    expect(crumbs?.itemListElement).toMatchObject([{ item: { '@id': canonical } }]);
+    expect(crumbs?.itemListElement).toMatchObject([
+      { name: 'Отзывы' },
+      { item: { '@id': canonical } }
+    ]);
     expect(page?.mainEntity).toBeUndefined();
   });
 
@@ -146,9 +163,9 @@ describe('reviews schema', () => {
       review,
       description: 'Отзыв Алексея о жизни в Шелково.',
       breadcrumbs: [
-        { name: 'Главная', url: '/' },
-        { name: 'Отзывы', url: '/reviews/' },
-        { name: 'Год жизни в Шелково', url: review.url }
+        { label: 'Главная', href: '/' },
+        { label: 'Отзывы', href: '/reviews/' },
+        { label: review.title }
       ]
     });
 
@@ -248,7 +265,8 @@ describe('reviews schema', () => {
     expect(schema).toMatchObject([
       { '@type': 'ItemPage', '@id': review.canonical },
       { '@type': 'WebSite' },
-      { '@type': 'Organization' }
+      { '@type': 'Organization' },
+      { '@type': 'Place', '@id': expect.any(String) }
     ]);
     expect(schema[0]?.mainEntity).toBeUndefined();
   });

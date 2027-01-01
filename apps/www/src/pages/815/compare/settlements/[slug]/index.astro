@@ -34,8 +34,7 @@ import {
 import { canon } from '@/compare/lib/site';
 import { telegram } from '@/compare/lib/url';
 import { normalizeCoordinate } from '@/lib/geometry/coordinate-precision';
-import { ids, pageSchema } from '@/lib/json-ld';
-import { tariffSchemaBreadcrumbs } from '@/lib/tariff-tldr/breadcrumbs';
+import { placePageSchema } from '@/lib/json-ld';
 import { SEARCH_SECTIONS } from '@/lib/search/sections';
 import type { SearchDocument } from '@/lib/search/types';
 
@@ -129,35 +128,16 @@ const delta =
         : '';
 const breadcrumbs = settlementBreadcrumbs(settlement.name, settlement.slug);
 const same = [settlement.website, ...(tg ? [tg] : [])];
-const place = {
-  '@type': 'Place',
-  '@id': `${pageUrl}#place`,
+const schema = placePageSchema({
   name: settlement.name,
   url: pageUrl,
+  breadcrumbs,
   description: pageMeta.description,
   keywords: pageMeta.keywords.join(', '),
   address: settlement.location.addressText,
-  mainEntityOfPage: { '@id': ids.webPage(pageUrl) },
   sameAs: same.length ? same : undefined,
-  geo: hasPoint
-    ? {
-        '@type': 'GeoCoordinates',
-        latitude: lat,
-        longitude: lng,
-      }
-    : undefined,
-};
-const schema = pageSchema(
-  'WebPage',
-  {
-    name: settlement.name,
-    description: pageMeta.description,
-    url: pageUrl,
-    breadcrumbs: tariffSchemaBreadcrumbs(breadcrumbs),
-  },
-  {},
-  place,
-);
+  coordinates: hasPoint ? settlement.location : undefined,
+});
 const tariffCalc = getTariffCalc(
   settlement.tariff,
   settlement.lots,

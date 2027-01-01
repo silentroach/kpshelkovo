@@ -3,10 +3,7 @@ import PageHeading from '@/components/PageHeading.astro';
 import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
 import NewsList from '@/components/news/NewsList.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import {
-  withHomeBreadcrumbs,
-  withHomeSchemaBreadcrumbs,
-} from '@/lib/breadcrumbs';
+import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 import { collectionPageSchema } from '@/lib/json-ld';
 import { loadNewsData } from '@/lib/news/load';
 import { newsArchiveUrl, newsUrl } from '@/lib/news/routes';
@@ -22,7 +19,7 @@ const schema = collectionPageSchema({
   name: title,
   description,
   url: newsUrl(),
-  breadcrumbs: withHomeSchemaBreadcrumbs([{ name: 'Новости', url: newsUrl() }]),
+  breadcrumbs,
   items: articles.map((item) => ({ name: item.title, url: item.url })),
 });
 ---

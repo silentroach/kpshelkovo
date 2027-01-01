@@ -1,5 +1,6 @@
 /// <reference types="astro/client" />
 
+import { Window } from 'happy-dom';
 import { describe, expect, it } from 'vitest';
 
 import { SEARCH_SECTIONS } from '@/lib/search/sections';
@@ -56,6 +57,63 @@ describe('BaseLayout Telegram delivery', () => {
     expect(withEmbed.match(/<div class="telegram-embed">/gu)).toHaveLength(1);
     expect(withEmbed).toContain('TelegramWidgetScript.astro');
     expect(exampleOnly).not.toContain('TelegramWidgetScript.astro');
+  });
+});
+
+describe('BaseLayout social metadata', () => {
+  it('shares Open Graph values with Twitter and preserves explicit links on noindex pages', async () => {
+    const container = await createAstroContainer();
+    const html = await container.renderToString(BaseLayout, {
+      request: new Request('https://example.com/alias/?ref=share'),
+      props: {
+        title: 'A "quote" & B',
+        description: 'A < B',
+        canonical: '/page/',
+        markdownAlternate: '/page/index.md',
+        robots: 'noindex, follow',
+        image: '/preview.jpg',
+        imageWidth: 1200,
+        imageHeight: 630
+      }
+    });
+    const window = new Window();
+    try {
+      const { document } = window;
+      document.write(html);
+      const meta = document.querySelectorAll(
+        'meta[property^="og:"], meta[name^="twitter:"], meta[name="robots"]'
+      );
+      expect({
+        canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href'),
+        markdown: document.querySelector('link[type="text/markdown"]')?.getAttribute('href'),
+        ...Object.fromEntries(
+          Array.from(meta, (tag) => [
+            tag.getAttribute('property') ?? tag.getAttribute('name'),
+            tag.getAttribute('content')
+          ])
+        )
+      }).toMatchInlineSnapshot(`
+        {
+          "canonical": "https://kpshelkovo.online/page/",
+          "markdown": "https://kpshelkovo.online/page/index.md",
+          "og:description": "A < B",
+          "og:image": "https://kpshelkovo.online/preview.jpg",
+          "og:image:alt": "A "quote" & B",
+          "og:image:height": "630",
+          "og:image:type": "image/jpeg",
+          "og:image:width": "1200",
+          "og:locale": "ru_RU",
+          "og:site_name": "Шелково Онлайн",
+          "og:title": "A "quote" & B",
+          "og:type": "website",
+          "og:url": "https://kpshelkovo.online/page/",
+          "robots": "noindex, follow",
+          "twitter:card": "summary_large_image",
+        }
+      `);
+    } finally {
+      window.close();
+    }
   });
 });
 

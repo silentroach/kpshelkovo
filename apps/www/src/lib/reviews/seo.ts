@@ -1,8 +1,9 @@
-import type { GraphEntity } from '@jdevalk/seo-graph-core';
+import { buildWebPage, type GraphEntity } from '@jdevalk/seo-graph-core';
 import { extractMarkdownText } from '@shelkovo/markdown';
 
+import type { BreadcrumbItem } from '@/lib/breadcrumbs';
 import { ids, pageSchema, publisherRef, schemaLanguage } from '@/lib/json-ld';
-import type { BreadcrumbLink, PageEntity, PageInput } from '@/lib/json-ld-types';
+import type { PageEntity, PageInput } from '@/lib/json-ld-types';
 import type { EntityMentionType } from '@/lib/mentions';
 import { absoluteUrl } from '@/lib/site';
 
@@ -28,24 +29,37 @@ interface ReviewsCollectionPageInput extends PageInput {
 interface ReviewPageInput {
   readonly review: Review;
   readonly description: string;
-  readonly breadcrumbs?: readonly BreadcrumbLink[];
+  readonly breadcrumbs?: readonly BreadcrumbItem[];
 }
 
-const placeId = (): string => `${absoluteUrl('/815/compare/settlements/shelkovo/')}#place`;
+const collectionUrl = absoluteUrl(reviewsUrl());
+const placeRef = { '@id': `${absoluteUrl('/815/compare/settlements/shelkovo/')}#place` };
 
-const shelkovoPlaceSchema = (): GraphEntity => ({
+const collectionPage = buildWebPage(
+  {
+    name: 'Отзывы собственников',
+    url: collectionUrl,
+    isPartOf: { '@id': ids.website },
+    inLanguage: schemaLanguage,
+    about: placeRef
+  },
+  ids,
+  'CollectionPage'
+);
+
+const shelkovoPlace: GraphEntity = {
   '@type': 'Place',
-  '@id': placeId(),
+  '@id': placeRef['@id'],
   name: 'КП Шелково',
   alternateName: ['Шелково', 'Шелково Эко Клаб'],
   url: 'https://kpshelkovo.ru/',
   address: 'Московская область, городской округ Ступино'
-});
+};
 
 const reviewLocationSchema = (review: Review): GraphEntity => ({
   '@type': 'Place',
   name: formatReviewArea(review.area),
-  containedInPlace: { '@id': placeId() }
+  containedInPlace: placeRef
 });
 
 const reviewAuthorSchema = (review: Review): GraphEntity => ({
@@ -92,7 +106,7 @@ const reviewEntitySchemas = (review: Review): readonly PageEntity[] => {
         datePublished: review.publishedIso,
         url,
         mainEntityOfPage: { '@id': ids.webPage(url) },
-        isPartOf: { '@id': ids.webPage(absoluteUrl(reviewsUrl())) },
+        isPartOf: { '@id': ids.webPage(collectionUrl) },
         inLanguage: schemaLanguage,
         isAccessibleForFree: true,
         publishingPrinciples: absoluteUrl(reviewsRulesUrl()),
@@ -112,23 +126,18 @@ const reviewEntitySchemas = (review: Review): readonly PageEntity[] => {
   });
 };
 
-const itemListSchema = (url: string, reviews: readonly Review[]) => ({
+const itemListSchema = (url: string, pages: readonly PageEntity[]) => ({
   '@type': 'ItemList',
   '@id': `${url}#items`,
   url,
-  numberOfItems: reviews.length,
+  numberOfItems: pages.length,
   itemListOrder: 'https://schema.org/ItemListOrderDescending',
-  itemListElement: reviews.map((review, index) => ({
+  itemListElement: pages.map((page, index) => ({
     '@type': 'ListItem',
     position: index + 1,
-    name: formatReviewTitle(review),
-    url: review.canonical,
-    item: {
-      '@type': 'ItemPage',
-      '@id': ids.webPage(review.canonical),
-      name: formatReviewTitle(review),
-      url: review.canonical
-    }
+    name: page.name,
+    url: page.url,
+    item: { '@id': page['@id'] }
   }))
 });
 
@@ -136,22 +145,29 @@ export const reviewsCollectionPageSchema = (
   input: ReviewsCollectionPageInput
 ): readonly GraphEntity[] => {
   const url = absoluteUrl(input.url);
-  const list = input.items.length ? itemListSchema(url, input.items) : undefined;
+  const pages = input.items.map((review) => ({
+    '@type': 'ItemPage',
+    '@id': ids.webPage(review.canonical),
+    name: formatReviewTitle(review),
+    url: review.canonical
+  }));
+  const list = pages.length ? itemListSchema(url, pages) : undefined;
   const rulesUrl = absoluteUrl(reviewsRulesUrl());
-  return pageSchema(
+  const graph = pageSchema(
     'CollectionPage',
     input,
     {
       isAccessibleForFree: true,
       publisher: publisherRef,
-      about: shelkovoPlaceSchema(),
+      about: placeRef,
       publishingPrinciples: rulesUrl,
       significantLink: url !== rulesUrl ? rulesUrl : undefined,
       dateModified: input.items[0]?.publishedIso,
-      hasPart: list?.itemListElement.map(({ item }) => ({ '@id': item['@id'] }))
+      hasPart: list?.itemListElement.map(({ item }) => item)
     },
     list
   );
+  return [...graph, shelkovoPlace, ...pages];
 };
 
 export const reviewPageSchema = (input: ReviewPageInput): readonly GraphEntity[] => {
@@ -160,7 +176,7 @@ export const reviewPageSchema = (input: ReviewPageInput): readonly GraphEntity[]
   const reviewEntities = reviewEntitySchemas(review);
   const reviewBody = extractMarkdownText(review.body);
   const mentions = reviewMentionsSchema(review);
-  return pageSchema(
+  const graph = pageSchema(
     'WebPage',
     {
       name: formatReviewTitle(review),
@@ -175,7 +191,7 @@ export const reviewPageSchema = (input: ReviewPageInput): readonly GraphEntity[]
       author: reviewAuthorSchema(review),
       isAccessibleForFree: true,
       publisher: publisherRef,
-      about: shelkovoPlaceSchema(),
+      about: placeRef,
       contentLocation: reviewLocationSchema(review),
       text: reviewBody,
       wordCount: reviewBody ? countWords(reviewBody) : undefined,
@@ -184,4 +200,7 @@ export const reviewPageSchema = (input: ReviewPageInput): readonly GraphEntity[]
     },
     reviewEntities
   );
+  return reviewEntities.length
+    ? [...graph, shelkovoPlace, collectionPage]
+    : [...graph, shelkovoPlace];
 };

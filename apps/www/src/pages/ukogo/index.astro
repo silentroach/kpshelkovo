@@ -5,19 +5,35 @@ import CatalogPillLink from '@/components/CatalogPillLink.astro';
 import InventoryPage from '@/components/inventory/InventoryPage.astro';
 import InventoryKindList from '@/components/inventory/InventoryKindList.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 import { formatInventoryGroupEmoji } from '@/lib/inventory/groups';
 import { loadInventoryData } from '@/lib/inventory/load';
 import { inventoryUrl } from '@/lib/inventory/routes';
 import { inventoryContentsGroups } from '@/lib/inventory/view';
+import { collectionPageSchema } from '@/lib/json-ld';
+
 const groups = inventoryContentsGroups(await loadInventoryData());
+const title = 'У кого есть';
+const description =
+  'Инвентарь у соседей в Шелково: предложения для стройки, сада и дома, условия пользования и контакты владельцев.';
+const canonical = inventoryUrl();
+const breadcrumbs = withHomeBreadcrumbs([{ label: title }]);
+const schema = collectionPageSchema({
+  name: title,
+  description,
+  url: canonical,
+  breadcrumbs,
+  items: groups.map((group) => ({ name: group.title, url: group.url })),
+});
 ---
 
 <BaseLayout
-  title="У кого есть — Шелково Онлайн"
-  description="Инвентарь у соседей в Шелково: предложения для стройки, сада и дома, условия пользования и контакты владельцев."
-  canonical={inventoryUrl()}
+  title={`${title} — Шелково Онлайн`}
+  description={description}
+  canonical={canonical}
+  schema={schema}
 >
-  <InventoryPage title="У кого есть">
+  <InventoryPage title={title} breadcrumbs={breadcrumbs}>
     <Fragment slot="intro">
       <p>
         Нужен инструмент или инвентарь на время? Посмотрите, что можно взять у

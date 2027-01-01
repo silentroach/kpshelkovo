@@ -7,10 +7,7 @@ import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
 import { PhoneIcon, TelegramIcon } from '@shelkovo/ui/icons';
 import PersonRelatedLinks from '@/components/people/PersonRelatedLinks.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import {
-  withHomeBreadcrumbs,
-  withHomeSchemaBreadcrumbs,
-} from '@/lib/breadcrumbs';
+import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 import { renderMarkdown } from '@/lib/markdown/render';
 import {
   loadPeopleProfiles,
@@ -77,9 +74,7 @@ const schema = personProfilePageSchema({
   photo: profile.photo,
   url: profile.url,
   contacts: profile.contacts,
-  breadcrumbs: withHomeSchemaBreadcrumbs([
-    { name: profile.name, url: profile.url },
-  ]),
+  breadcrumbs,
 });
 ---
 

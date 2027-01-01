@@ -39,7 +39,7 @@ describe('contactPageSchema', () => {
     const [page, , crumbs] = contactPageSchema({
       contact,
       description: contact.summary,
-      breadcrumbs: [{ name: contact.title, url: contact.url }]
+      breadcrumbs: [{ label: contact.title }]
     });
     expect(page?.breadcrumb).toEqual({ '@id': `${contact.canonical}#breadcrumb` });
     expect(crumbs?.itemListElement).toMatchObject([{ item: { '@id': contact.canonical } }]);

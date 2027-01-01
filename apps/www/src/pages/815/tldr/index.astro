@@ -8,10 +8,7 @@ import { renderMarkdown } from '@/lib/markdown/render';
 import { loadSiteMentionRegistry } from '@/lib/mentions/registry';
 import { SEARCH_SECTIONS } from '@/lib/search/sections';
 import type { SearchDocument } from '@/lib/search/types';
-import {
-  tariffBreadcrumbs,
-  tariffSchemaBreadcrumbs,
-} from '@/lib/tariff-tldr/breadcrumbs';
+import { tariffBreadcrumbs } from '@/lib/tariff-tldr/breadcrumbs';
 import {
   TARIFF_TLDR,
   TARIFF_TLDR_DESCRIPTION,
@@ -36,7 +33,7 @@ const schema = pageSchema('WebPage', {
   name: TARIFF_TLDR.title,
   description: TARIFF_TLDR_DESCRIPTION,
   url: tariffTldrUrl(),
-  breadcrumbs: tariffSchemaBreadcrumbs(breadcrumbs),
+  breadcrumbs,
 });
 ---
 

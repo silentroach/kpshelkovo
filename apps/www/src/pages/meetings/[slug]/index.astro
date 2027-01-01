@@ -7,10 +7,7 @@ import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
 import LinkWithIcon from '@shelkovo/ui/LinkWithIcon.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { renderMarkdown } from '@/lib/markdown/render';
-import {
-  withHomeBreadcrumbs,
-  withHomeSchemaBreadcrumbs,
-} from '@/lib/breadcrumbs';
+import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 import { loadMeeting, loadMeetings } from '@/lib/meetings/load';
 import {
   describeMeeting,
@@ -69,9 +66,7 @@ const schema = techArticleSchema({
   name: meeting.title,
   description,
   url: meeting.url,
-  breadcrumbs: withHomeSchemaBreadcrumbs([
-    { name: meeting.title, url: meeting.url },
-  ]),
+  breadcrumbs,
   datePublished: meeting.date.iso,
   dateModified: meeting.updatedAt?.iso,
 });

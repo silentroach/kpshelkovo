@@ -9,10 +9,7 @@ import NewsStories from '@/components/stories/NewsStories.astro';
 import NewsPhotos from '@/components/news/NewsPhotos.astro';
 import EditorialMapScript from '@/components/maps/EditorialMapScript.astro';
 import '@/components/maps/editorial-map.css';
-import {
-  withHomeBreadcrumbs,
-  withHomeSchemaBreadcrumbs,
-} from '@/lib/breadcrumbs';
+import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 import { prepareArticleImages } from '@/lib/markdown/article-images';
 import { renderMarkdown } from '@/lib/markdown/render';
 import { loadEditorialMapResolverForMarkdown } from '@/lib/markdown/editorial-map-resolver-load';
@@ -71,13 +68,14 @@ const monthBreadcrumbName = formatNewsMonth(article.year, article.month, {
 });
 const title = `${article.seo?.title ?? article.title} — Новости — Шелково Онлайн`;
 const description = article.seo?.description ?? article.summary;
+const tags = article.tags.map((tag) => tag.label);
 const search = {
   scope: 'manual',
   title: article.title,
   description,
   section: SEARCH_SECTIONS.news,
   publishedAt: article.publishedIso.slice(0, 10),
-  tags: article.tags.map((tag) => tag.label),
+  tags,
   aliases: article.searchAliases,
 } satisfies SearchDocument;
 const breadcrumbs = withHomeBreadcrumbs([
@@ -98,12 +96,7 @@ const schema = newsArticleSchema({
   name: article.title,
   description,
   url: articleUrl(article),
-  breadcrumbs: withHomeSchemaBreadcrumbs([
-    { name: 'Новости', url: newsUrl() },
-    { name: String(article.year), url: yearUrl(article.year) },
-    { name: monthBreadcrumbName, url: monthUrl(article.year, article.month) },
-    { name: article.title, url: articleUrl(article) },
-  ]),
+  breadcrumbs,
   datePublished: article.publishedIso,
   photos: article.photos,
   author,
@@ -116,11 +109,12 @@ const schema = newsArticleSchema({
   description={description}
   canonical={article.url}
   type="article"
-  keywords={[
-    'новости Шелково',
-    article.title,
-    ...article.tags.map((item) => item.label),
-  ]}
+  article={{
+    publishedTime: article.publishedIso,
+    section: SEARCH_SECTIONS.news.label,
+    tags,
+  }}
+  keywords={['новости Шелково', article.title, ...tags]}
   schema={schema}
   search={search}
 >

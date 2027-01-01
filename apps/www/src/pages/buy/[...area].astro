@@ -16,7 +16,6 @@ import '@/components/toast.css';
 import { getBuySnapshot } from '@/components/buy/data/catalog';
 import CatalogLinks from '@/components/buy/catalog/CatalogLinks.astro';
 import { catalogPage } from '@/components/buy/seo/catalog-seo';
-import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 import { areaCatalogs } from '@/lib/parcels/public-surface';
 import { SEARCH_SECTIONS } from '@/lib/search/sections';
 import '@/styles/fields.css';
@@ -31,12 +30,6 @@ const { catalog } = Astro.props;
 const part = catalog?.part;
 const { rows, url, integrity } = await getBuySnapshot();
 const page = catalogPage(rows, catalog);
-const breadcrumbs = withHomeBreadcrumbs(
-  page.crumbs.map(({ name, url }) => ({
-    label: name,
-    href: url === page.path ? undefined : url,
-  })),
-);
 ---
 
 <BaseLayout
@@ -71,7 +64,7 @@ const breadcrumbs = withHomeBreadcrumbs(
     </svg>
     <div class="ui-page-header-stack">
       <div class="ui-page-header catalog-trail">
-        <Breadcrumbs items={breadcrumbs} />
+        <Breadcrumbs items={page.breadcrumbs} />
       </div>
       <p data-buy-error hidden role="alert">
         Не удалось загрузить фильтры и сравнение.

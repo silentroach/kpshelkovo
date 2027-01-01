@@ -15,10 +15,7 @@ import {
 } from '@/lib/reglament/routes';
 import { SEARCH_SECTIONS } from '@/lib/search/sections';
 import type { SearchDocument } from '@/lib/search/types';
-import {
-  tariffBreadcrumbs,
-  tariffSchemaBreadcrumbs,
-} from '@/lib/tariff-tldr/breadcrumbs';
+import { tariffBreadcrumbs } from '@/lib/tariff-tldr/breadcrumbs';
 
 export const prerender = true;
 
@@ -40,7 +37,7 @@ const schema = collectionPageSchema({
   name: title,
   description,
   url: reglamentUrl(),
-  breadcrumbs: tariffSchemaBreadcrumbs(breadcrumbs),
+  breadcrumbs,
   items: [
     { name: 'Аномалии сметы', url: reglamentScenariosUrl() },
     { name: 'Полный регламент', url: reglamentFullSourcePdfUrl() },

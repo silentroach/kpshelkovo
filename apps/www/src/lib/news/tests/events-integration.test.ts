@@ -322,6 +322,20 @@ describe('shared events in news', () => {
     );
   });
 
+  it('links the news Event to its calendar page and keeps its distinct identity', () => {
+    const article = linkedDataset(newsEventRecord({ starts_at: '31.12.2026 23:30' })).articles[0]!;
+    const url = new URL(article.events[0]!.url, article.canonical).href;
+    const graph = newsArticleSchema({
+      name: article.title,
+      description: article.summary,
+      url: article.url,
+      events: article.events
+    });
+    expect(graph.filter((node) => node['@type'] === 'Event')).toMatchObject([
+      { '@id': `${url}#event`, url, mainEntityOfPage: url }
+    ]);
+  });
+
   it('adds the shared two-hour fallback end to event JSON-LD while keeping the domain record unchanged', () => {
     const data = linkedDataset(newsEventRecord({ starts_at: '31.12.2026 23:30' }));
     const article = data.articles[0]!;

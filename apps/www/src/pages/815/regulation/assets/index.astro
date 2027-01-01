@@ -22,10 +22,7 @@ import {
 import { SEARCH_SECTIONS } from '@/lib/search/sections';
 import type { SearchDocument } from '@/lib/search/types';
 import { withBase } from '@/lib/site';
-import {
-  tariffBreadcrumbs,
-  tariffSchemaBreadcrumbs,
-} from '@/lib/tariff-tldr/breadcrumbs';
+import { tariffBreadcrumbs } from '@/lib/tariff-tldr/breadcrumbs';
 
 type AssetCategory = FullReglamentCommonAsset['category'];
 
@@ -74,7 +71,7 @@ const schema = collectionPageSchema({
   name: title,
   description,
   url: reglamentAssetsUrl(),
-  breadcrumbs: tariffSchemaBreadcrumbs(breadcrumbs),
+  breadcrumbs,
   items: groups.map((group) => ({
     name: group.title,
     url: `${reglamentAssetsUrl()}#${group.category}`,

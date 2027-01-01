@@ -1,6 +1,6 @@
 import type { BuySummary } from '@/components/buy/data/types';
 import { numberLabel } from '@/components/buy/format';
-import { withHomeSchemaBreadcrumbs } from '@/lib/breadcrumbs';
+import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 import { pageSchema } from '@/lib/json-ld';
 import { offerPath } from '@/lib/parcels/offer-path';
 import { areaCatalogs, buyPath } from '@/lib/parcels/public-surface';
@@ -24,20 +24,20 @@ export function offerPage(row: BuySummary, places: ReadonlyMap<string, Pick<Plac
   const label = `Участок ${number}`;
   const offer = offerSchema(row);
   const { name } = offer;
-  const crumbs = [
-    { name: 'Участки в продаже', url: buyPath },
-    { name: catalog.name, url: catalog.path },
-    { name: label, url: canonical }
-  ];
+  const breadcrumbs = withHomeBreadcrumbs([
+    { label: 'Участки в продаже', href: buyPath },
+    { label: catalog.name, href: catalog.path },
+    { label }
+  ]);
   const description = parcelDescription(row, places, row.offer);
   const image = `${canonical}og.png`;
   const schema = pageSchema(
     'WebPage',
-    { name, description, url: canonical, breadcrumbs: withHomeSchemaBreadcrumbs(crumbs) },
+    { name, description, url: canonical, breadcrumbs },
     { image: absoluteUrl(image), mainEntity: offer }
   );
   return {
-    crumbs,
+    breadcrumbs,
     meta: {
       canonical,
       title: `${name} — Шелково Онлайн`,

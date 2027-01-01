@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { parse } from 'yaml';
 import { z } from 'zod';
 
@@ -9,12 +9,6 @@ let buildPlacesMarkdown: typeof import('../markdown').buildPlacesMarkdown;
 let selectPlaceRelatedMaterials: typeof import('../related').selectPlaceRelatedMaterials;
 let statusBacklink: typeof import('./related.test-helper').statusBacklink;
 let testRelatedStatus: typeof import('./related.test-helper').testRelatedStatus;
-
-beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['Date'] });
-  vi.setSystemTime(new Date('2026-10-01T09:00:00Z'));
-});
-afterEach(() => vi.useRealTimers());
 
 const frontmatterSchema = z.strictObject({
   title: z.string().min(1),
@@ -129,6 +123,8 @@ const place: PlaceWithBacklinks = {
 };
 
 beforeAll(async () => {
+  // status/view captures the current year at import time.
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-01T09:00:00Z') });
   Object.assign(import.meta.env, {
     SITE: 'https://example.com',
     BASE_URL: '/'
@@ -138,6 +134,7 @@ beforeAll(async () => {
   ({ selectPlaceRelatedMaterials } = await import('../related'));
   ({ statusBacklink, testRelatedStatus } = await import('./related.test-helper'));
 });
+afterAll(() => vi.useRealTimers());
 
 describe('places Markdown', () => {
   it('exports editorial closure without effective hours', () => {

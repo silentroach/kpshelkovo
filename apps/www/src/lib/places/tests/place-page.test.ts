@@ -252,8 +252,14 @@ describe('/map/[slug]/', () => {
     fixture.place.mapUrl = mapUrl;
     const document = await renderPage();
     const graph = readSchemaGraph(document);
-    expect(graph).toMatchObject([{ '@type': 'Place' }]);
-    const [schema] = graph;
+    const schema = graph.find((node) => node['@type'] === 'Place');
+    const url = fixture.place.canonical;
+    expect(schema).toMatchObject({ '@id': `${url}#place`, mainEntityOfPage: { '@id': url } });
+    expect(graph.find((node) => node['@type'] === 'WebPage')).toMatchObject({
+      '@id': url,
+      mainEntity: { '@id': `${url}#place` },
+      breadcrumb: { '@id': graph.find((node) => node['@type'] === 'BreadcrumbList')?.['@id'] }
+    });
     const preview = JSON.parse(
       document.querySelector('map-preview')!.getAttribute('data-preview')!
     );

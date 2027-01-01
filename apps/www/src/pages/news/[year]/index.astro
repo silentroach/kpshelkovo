@@ -5,10 +5,7 @@ import { formatTextHtml } from '@shelkovo/typography';
 import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
 import NewsArchiveSummary from '@/components/news/NewsArchiveSummary.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import {
-  withHomeBreadcrumbs,
-  withHomeSchemaBreadcrumbs,
-} from '@/lib/breadcrumbs';
+import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 import { collectionPageSchema } from '@/lib/json-ld';
 import { loadNewsArchives } from '@/lib/news/load';
 import { newsYearStaticPaths } from '@/lib/news/static-paths';
@@ -37,10 +34,7 @@ const schema = collectionPageSchema({
   name: title,
   description,
   url: yearUrl(archive.year),
-  breadcrumbs: withHomeSchemaBreadcrumbs([
-    { name: 'Новости', url: newsArchiveUrl() },
-    { name: String(archive.year), url: yearUrl(archive.year) },
-  ]),
+  breadcrumbs,
   items: months.map((item) => ({
     name: formatNewsMonth(item.year, item.month, { capitalize: true }),
     url: item.url,

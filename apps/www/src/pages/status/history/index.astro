@@ -3,10 +3,7 @@ import PageHeading from '@/components/PageHeading.astro';
 import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
 import StatusIncidentRow from '@/components/status/StatusIncidentRow.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import {
-  withHomeBreadcrumbs,
-  withHomeSchemaBreadcrumbs,
-} from '@/lib/breadcrumbs';
+import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 import { collectionPageSchema } from '@/lib/json-ld';
 import { loadStatusData } from '@/lib/status/load';
 import {
@@ -32,10 +29,7 @@ const schema = collectionPageSchema({
   name: title,
   description,
   url: statusHistoryUrl(),
-  breadcrumbs: withHomeSchemaBreadcrumbs([
-    { name: 'Статус', url: statusUrl() },
-    { name: 'История', url: statusHistoryUrl() },
-  ]),
+  breadcrumbs,
   items: historySchemaItems,
 });
 ---
