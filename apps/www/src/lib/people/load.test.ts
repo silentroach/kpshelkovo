@@ -187,7 +187,7 @@ describe('buildPeopleDataset', () => {
     );
 
     expect(buildPeopleDataset(entries, { mentionRegistry }).profiles[0]?.body).toBe(
-      'Гуляет у [Яблоневого сада](/map/apple-garden/).'
+      'Гуляет у [Яблоневого сада](/map/apple-garden).'
     );
   });
 
@@ -221,7 +221,7 @@ describe('buildPeopleDataset', () => {
     ]);
 
     expect(data.bySlug.get('apetrov')?.body).toMatchInlineSnapshot(
-      `"Работал вместе с [Кирилл Щемелинин](/people/kschemelinin/ \"Исполняющий обязанности директора по эксплуатации, ОК \\\"Комфорт\\\"\") над разбором аварии."`
+      `"Работал вместе с [Кирилл Щемелинин](/people/kschemelinin \"Исполняющий обязанности директора по эксплуатации, ОК \\\"Комфорт\\\"\") над разбором аварии."`
     );
     expect(data.bySlug.get('apetrov')?.mentions.map((item) => item.slug)).toEqual(['kschemelinin']);
     expect(data.bySlug.get('kschemelinin')?.contacts).toEqual([
@@ -262,7 +262,7 @@ describe('buildPeopleDataset', () => {
     ]);
 
     expect(data.bySlug.get('apetrov')?.body).toBe(
-      'Работал вместе с [главным инженером](/people/kschemelinin/) над разбором аварии.'
+      'Работал вместе с [главным инженером](/people/kschemelinin) над разбором аварии.'
     );
     expect(data.bySlug.get('apetrov')?.mentions.map((item) => item.slug)).toEqual(['kschemelinin']);
   });
@@ -392,7 +392,7 @@ describe('buildPeopleDataset', () => {
           kind: 'incident',
           sourceId: '2026/04/electricity-river-10kv-line-damage',
           title: 'Отключение электричества в Шелково Ривер',
-          markdownUrl: '/status/incidents/2026/04/electricity-river-10kv-line-damage/index.md',
+          markdownUrl: '/status/incidents/2026/04/electricity-river-10kv-line-damage.md',
           excerpt: 'Как отметил Кирилл Щемелинин, повреждение было редким.'
         }
       ],
@@ -416,8 +416,8 @@ describe('buildPeopleDataset', () => {
           kind: 'place',
           sourceId: 'titanic',
           title: 'Детская площадка «Титаник»',
-          htmlUrl: '/map/titanic/',
-          markdownUrl: '/map/titanic/index.md',
+          htmlUrl: '/map/titanic',
+          markdownUrl: '/map/titanic.md',
           excerpt: 'Площадку показал Кирилл Щемелинин.'
         }
       ]

@@ -32,11 +32,11 @@ describe('news stories leaf loader', () => {
     expect(stories.map(({ id, body }) => ({ id, body }))).toMatchInlineSnapshot(`
       [
         {
-          "body": "[Редактор](/people/editor/) посетил [Дорога](/map/road/).",
+          "body": "[Редактор](/people/editor) посетил [Дорога](/map/road).",
           "id": "a-story",
         },
         {
-          "body": "Работы продолжаются. [Первое сообщение](/news/2026/05/road/).",
+          "body": "Работы продолжаются. [Первое сообщение](/news/2026/05/road).",
           "id": "z-story",
         },
       ]

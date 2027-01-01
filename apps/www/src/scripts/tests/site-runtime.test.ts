@@ -114,7 +114,7 @@ describe('Yandex Metrika', () => {
     await import('../site-runtime');
     window.dispatchEvent(new Event('load'));
     await vi.advanceTimersByTimeAsync(2_000);
-    history.replaceState({}, '', '/news/');
+    history.replaceState({}, '', '/news');
     document.dispatchEvent(new Event('astro:page-load'));
 
     expect({
@@ -148,7 +148,7 @@ describe('Yandex Metrika', () => {
     await import('../site-runtime');
     window.dispatchEvent(new Event('load'));
     await vi.advanceTimersByTimeAsync(1_000);
-    const news = `${location.origin}/news/?tag=1#section`;
+    const news = `${location.origin}/news?tag=1#section`;
     visit('/profile/parcels?private=2');
     visit('/profile/?private=3');
     visit(news);
@@ -236,22 +236,22 @@ describe('Yandex Metrika', () => {
 
 describe('search highlights', () => {
   it('highlights the previous page again after a page with manual highlighting', () => {
-    history.replaceState({}, '', '/kb/?h=Ривер');
+    history.replaceState({}, '', '/kb?h=Ривер');
     document.dispatchEvent(new Event('astro:page-load'));
     expect(highlightSearchTerms).toHaveBeenCalledOnce();
     highlightSearchTerms.mockClear();
     document.body.innerHTML = '<main data-search-highlight-manual></main>';
-    history.replaceState({}, '', '/buy/river/?h=Ривер');
+    history.replaceState({}, '', '/buy/river?h=Ривер');
     document.dispatchEvent(new Event('astro:page-load'));
     expect(highlightSearchTerms).not.toHaveBeenCalled();
     document.body.innerHTML = '<main></main>';
-    history.replaceState({}, '', '/kb/?h=Ривер');
+    history.replaceState({}, '', '/kb?h=Ривер');
     document.dispatchEvent(new Event('astro:page-load'));
     expect(highlightSearchTerms).toHaveBeenCalledOnce();
   });
 
   it('runs after an Astro navigation with the destination query', () => {
-    history.replaceState({}, '', '/news/?h=tariff');
+    history.replaceState({}, '', '/news?h=tariff');
 
     document.dispatchEvent(new Event('astro:page-load'));
 
@@ -614,7 +614,7 @@ describe('site header menu', () => {
     document.body.innerHTML = `
       <details class="site-header-menu">
         <summary>Menu</summary>
-        <div class="site-header-mobile-panel"><a href="/news/">News</a></div>
+        <div class="site-header-mobile-panel"><a href="/news">News</a></div>
       </details>
     `;
     document.dispatchEvent(new Event('astro:page-load'));
@@ -674,7 +674,7 @@ describe('site header menu', () => {
     document.body.innerHTML = `
       <details class="site-header-menu" open>
         <summary>Menu</summary>
-        <a href="/news/">News</a>
+        <a href="/news">News</a>
       </details>
     `;
 
@@ -712,7 +712,7 @@ describe('site header menu', () => {
     document.body.innerHTML = `
       <details class="site-header-menu" open>
         <summary>Menu</summary>
-        <a href="/news/">News</a>
+        <a href="/news">News</a>
       </details>
     `;
 
@@ -788,10 +788,10 @@ describe('desktop site navigation dropdown', () => {
           data-site-nav-dropdown-button
         >Tariff</button>
         <div data-site-nav-dropdown-menu>
-          <a href="/815/compare/">Compare</a>
+          <a href="/815/compare">Compare</a>
         </div>
       </div>
-      <a href="/map/">Map</a>
+      <a href="/map">Map</a>
     `;
     document.dispatchEvent(new Event('astro:page-load'));
 
@@ -814,7 +814,7 @@ describe('desktop site navigation dropdown', () => {
         <div data-site-nav-dropdown>
           <button type="button" aria-expanded="false" data-site-nav-dropdown-button>Directory</button>
           <div data-site-nav-dropdown-menu>
-            <a href="/ukogo/"><span>Inventory</span></a>
+            <a href="/ukogo"><span>Inventory</span></a>
           </div>
         </div>
         <button type="button" data-outside>Outside</button>

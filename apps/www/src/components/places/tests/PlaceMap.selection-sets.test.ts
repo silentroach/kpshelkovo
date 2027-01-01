@@ -48,7 +48,7 @@ describe('PlaceMap selection sets', () => {
     vi.stubGlobal('fetch', fetch);
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduced-motion') }));
     const state = { navigation: 'set' };
-    window.history.replaceState(state, '', '/map/?q=a%20b&flag&set=test-set#map');
+    window.history.replaceState(state, '', '/map?q=a%20b&flag&set=test-set#map');
     render(PlaceMap, { props: { places: [place] } });
     await waitFor(() => expect(fitCalls()).toHaveLength(1));
     expect(fitCalls()[0]?.[0].location).toMatchObject({
@@ -85,7 +85,7 @@ describe('PlaceMap selection sets', () => {
     'never fits the set after a direct target %s',
     async (target) => {
       vi.stubGlobal('fetch', requestSet());
-      window.history.replaceState({}, '', `/map/?set=test-set&${target}`);
+      window.history.replaceState({}, '', `/map?set=test-set&${target}`);
       render(PlaceMap, { props: { places: [place] } });
       await waitFor(() => expect(areaFeatures).toHaveLength(1));
       expect(fitCalls()).toHaveLength(0);
@@ -103,7 +103,7 @@ describe('PlaceMap selection sets', () => {
         url === setUrl ? Promise.resolve(Response.json(definition)) : pending.promise
       );
       vi.stubGlobal('fetch', fetch);
-      window.history.replaceState({}, '', '/map/?set=test-set');
+      window.history.replaceState({}, '', '/map?set=test-set');
       const view = render(PlaceMap, { props: { places: [place] } });
       await waitFor(() => expect(fetch).toHaveBeenCalledWith('/map/data/parcels/shr.json'));
       const canvas = mapElements[0]!;
@@ -148,7 +148,7 @@ describe('PlaceMap selection sets', () => {
     const pending = Promise.withResolvers<Response>();
     const fetch = vi.fn(() => pending.promise);
     vi.stubGlobal('fetch', fetch);
-    window.history.replaceState({}, '', '/map/?set=test-set&flag');
+    window.history.replaceState({}, '', '/map?set=test-set&flag');
     render(PlaceMap, { props: { places: [place] } });
     await waitFor(() => expect(fetch).toHaveBeenCalledWith(setUrl));
     await fireEvent.click(screen.getByRole('button', { name: 'Снять набор' }));
@@ -168,7 +168,7 @@ describe('PlaceMap selection sets', () => {
         vi.fn(async () => new Response(undefined, { status: 404 }))
       );
       vi.spyOn(console, 'error').mockImplementation(() => {});
-      window.history.replaceState({}, '', `/map/?set=${id}`);
+      window.history.replaceState({}, '', `/map?set=${id}`);
       render(PlaceMap, { props: { places: [place] } });
       await screen.findByRole('alert');
       expect(markerElements[0]?.getAttribute('href')).toBe(place.url);
@@ -191,7 +191,7 @@ describe('PlaceMap selection sets', () => {
     });
     vi.stubGlobal('fetch', fetch);
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    window.history.replaceState({}, '', '/map/?set=test-set');
+    window.history.replaceState({}, '', '/map?set=test-set');
     render(PlaceMap, { props: { places: [place] } });
     await screen.findByRole('alert');
     await waitFor(() => expect(areaFeatures).toHaveLength(1));
@@ -218,7 +218,7 @@ describe('PlaceMap selection sets', () => {
       'fetch',
       requestSet({ ...definition, parcels: ['SHR-L43', 'SHR-L99'], outline: true })
     );
-    window.history.replaceState({}, '', '/map/?set=test-set');
+    window.history.replaceState({}, '', '/map?set=test-set');
     render(PlaceMap, { props: { places: [place] } });
     await waitFor(() =>
       expect(areaFeatures.some(({ props }) => props.id === 'parcel-selection-set-outline')).toBe(
@@ -236,7 +236,7 @@ describe('PlaceMap selection sets', () => {
         throw new Error('outline rejected');
       }
     });
-    window.history.replaceState({}, '', '/map/?set=test-set');
+    window.history.replaceState({}, '', '/map?set=test-set');
     render(PlaceMap, { props: { places: [place] } });
     await screen.findByRole('alert');
     expect(areaFeatures[0]?.props.style).toMatchObject({ stroke: [{ width: 2 }] });
@@ -249,7 +249,7 @@ describe('PlaceMap selection sets', () => {
   it('keeps membership and mixed geometry when the h timer ends', async () => {
     vi.stubGlobal('fetch', requestSet({ ...definition, parcels: [], places: [pondsPlace.slug] }));
     const timeout = vi.spyOn(window, 'setTimeout');
-    window.history.replaceState({}, '', `/map/?set=test-set&h=${pondsPlace.slug}`);
+    window.history.replaceState({}, '', `/map?set=test-set&h=${pondsPlace.slug}`);
     render(PlaceMap, { props: { places: [place, pondsPlace] } });
     await waitFor(() =>
       expect(markerElements.some((element) => element.dataset.selectionSet)).toBe(true)
@@ -289,7 +289,7 @@ describe('PlaceMap selection sets', () => {
     } as const;
     vi.stubGlobal('fetch', requestSet({ ...definition, parcels: [], places: [trail.slug] }));
     const timeout = vi.spyOn(window, 'setTimeout');
-    window.history.replaceState({}, '', `/map/?set=test-set&h=${trail.slug}`);
+    window.history.replaceState({}, '', `/map?set=test-set&h=${trail.slug}`);
     render(PlaceMap, { props: { places: [place, trail] } });
     await waitFor(() => expect(areaFeatures).toHaveLength(2));
     const [original, selected] = areaFeatures;
@@ -316,7 +316,7 @@ describe('PlaceMap selection sets', () => {
   it('keeps a member place and all its mixed geometry out of clusters until removed', async () => {
     const set = { ...definition, parcels: [], places: [pondsPlace.slug] };
     vi.stubGlobal('fetch', requestSet(set));
-    window.history.replaceState({}, '', '/map/?set=test-set');
+    window.history.replaceState({}, '', '/map?set=test-set');
     render(PlaceMap, { props: { places: [place, pondsPlace] } });
     await waitFor(() => expect(fitCalls()).toHaveLength(1));
     expect(

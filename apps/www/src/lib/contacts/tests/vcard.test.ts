@@ -23,9 +23,9 @@ const contact = {
     coordinates: { lat: 55.123456, lng: 38.654321 }
   },
   reviews: [],
-  url: '/sarafan/electricity/alexander-eremin/',
-  markdownUrl: '/sarafan/electricity/alexander-eremin/index.md',
-  canonical: 'https://kpshelkovo.online/sarafan/electricity/alexander-eremin/',
+  url: '/sarafan/electricity/alexander-eremin',
+  markdownUrl: '/sarafan/electricity/alexander-eremin.md',
+  canonical: 'https://kpshelkovo.online/sarafan/electricity/alexander-eremin',
   body: 'Консультирует по вопросам электричества.',
   mentions: [],
   vcf: {
@@ -60,7 +60,7 @@ describe('contact vCard', () => {
         ORG;CHARSET=UTF-8:Электрика\\; Шелково
         TITLE;CHARSET=UTF-8:Электрик
         URL;TYPE=WORK:https://example-electrician.ru
-        URL:https://kpshelkovo.online/sarafan/electricity/alexander-eremin/
+        URL:https://kpshelkovo.online/sarafan/electricity/alexander-eremin
         item3.URL:https://example.com/map
         item3.X-ABLABEL;CHARSET=UTF-8:Карта
         GEO:55.123456;38.654321
@@ -88,7 +88,7 @@ describe('contact vCard', () => {
         address: 'Пионерская ул., 21, пгт Малино',
         coordinates: { lat: 55.116326, lng: 38.16951 }
       },
-      canonical: 'https://kpshelkovo.online/sarafan/garden/zoloto-sibiri-kora/',
+      canonical: 'https://kpshelkovo.online/sarafan/garden/zoloto-sibiri-kora',
       vcf: {
         kind: 'organization',
         downloadUrl: '/sarafan/garden/zoloto-sibiri-kora/contact.vcf',
@@ -108,7 +108,7 @@ describe('contact vCard', () => {
          лино;;;;
         ORG;CHARSET=UTF-8:Золото Сибири
         X-ABSHOWAS:COMPANY
-        URL:https://kpshelkovo.online/sarafan/garden/zoloto-sibiri-kora/
+        URL:https://kpshelkovo.online/sarafan/garden/zoloto-sibiri-kora
         item3.URL:https://yandex.ru/maps/-/CTq-BEOk
         item3.X-ABLABEL;CHARSET=UTF-8:Карта
         GEO:55.116326;38.16951

@@ -379,7 +379,7 @@
         <span class="rating-help-slot">
           {#if help}
             <a
-              href={withBase('/rating/')}
+              href={withBase('/rating')}
               class="rating-help"
               aria-label="Как считается условный уровень"
               title="Как считается условный уровень"

@@ -11,11 +11,11 @@ describe('withBase', () => {
   });
 
   it('prepends base to relative paths', () => {
-    expect(withBase('settlements/lesnoe/')).toBe('/815/compare/settlements/lesnoe/');
+    expect(withBase('settlements/lesnoe')).toBe('/815/compare/settlements/lesnoe');
   });
 
   it('prepends base to absolute internal paths', () => {
-    expect(withBase('/settlements/usadby/')).toBe('/815/compare/settlements/usadby/');
+    expect(withBase('/settlements/usadby')).toBe('/815/compare/settlements/usadby');
   });
 });
 
@@ -47,22 +47,22 @@ describe('explorer query', () => {
 
   it('builds a shareable URL without discarding unrelated state', () => {
     expect(
-      buildExplorerUrl('https://example.com/815/compare/?from=chat#results', {
+      buildExplorerUrl('https://example.com/815/compare?from=chat#results', {
         sortBy: 'tariff_asc',
         priceFilter: 'more_expensive'
       })
-    ).toBe('/815/compare/?from=chat&sort=tariff_asc&price=more_expensive#results');
+    ).toBe('/815/compare?from=chat&sort=tariff_asc&price=more_expensive#results');
   });
 
   it('removes default values from the URL', () => {
     expect(
       buildExplorerUrl(
-        'https://example.com/815/compare/?sort=name&price=cheaper&from=chat#results',
+        'https://example.com/815/compare?sort=name&price=cheaper&from=chat#results',
         {
           sortBy: 'rating_desc',
           priceFilter: 'all'
         }
       )
-    ).toBe('/815/compare/?from=chat#results');
+    ).toBe('/815/compare?from=chat#results');
   });
 });

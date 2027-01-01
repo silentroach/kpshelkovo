@@ -71,7 +71,7 @@ export const buildExplorerUrl = (currentUrl: string, state: ExplorerQueryState):
  * Handles external URLs, anchors, and special protocols
  */
 export function withBase(url: string): string {
-  return join(COMPARE_BASE, url);
+  return url === '/' ? COMPARE_BASE : join(COMPARE_BASE, url);
 }
 
 export { telegram };

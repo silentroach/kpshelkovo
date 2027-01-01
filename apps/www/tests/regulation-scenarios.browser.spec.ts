@@ -7,7 +7,7 @@ for (const javaScriptEnabled of [true, false]) {
     test('keeps focus and exposes the current result when toggling by keyboard', async ({
       page
     }) => {
-      await page.goto('/815/regulation/bullshit/');
+      await page.goto('/815/regulation/bullshit');
       const controls = page.getByRole('main').getByRole('checkbox');
       const result = page.getByRole('main').getByRole('status');
       const total = result.locator('#rate');
@@ -49,7 +49,7 @@ for (const javaScriptEnabled of [true, false]) {
     test('opens explanations without changing the selection or clipping the text', async ({
       page
     }) => {
-      await page.goto('/815/regulation/bullshit/');
+      await page.goto('/815/regulation/bullshit');
       const main = page.getByRole('main');
       const summaries = main.locator('details > summary');
       await expect(summaries).toHaveCount(6);

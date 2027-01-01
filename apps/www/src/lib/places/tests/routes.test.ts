@@ -14,13 +14,13 @@ import {
 
 describe('place routes', () => {
   it('builds stable section and detail URLs', () => {
-    expect(placesUrl()).toBe('/map/');
-    expect(placeHighlightUrl('titanic')).toBe('/map/?h=titanic');
+    expect(placesUrl()).toBe('/map');
+    expect(placeHighlightUrl('titanic')).toBe('/map?h=titanic');
     expect(placesDataUrl()).toBe('/map/data/places.json');
-    expect(placesMarkdownUrl()).toBe('/map/index.md');
-    expect(placeUrl('burzhuyka')).toBe('/map/burzhuyka/');
-    expect(placeMarkdownUrl('burzhuyka')).toBe('/map/burzhuyka/index.md');
-    expect(placeCanonical('burzhuyka')).toBe('https://kpshelkovo.online/map/burzhuyka/');
+    expect(placesMarkdownUrl()).toBe('/map.md');
+    expect(placeUrl('burzhuyka')).toBe('/map/burzhuyka');
+    expect(placeMarkdownUrl('burzhuyka')).toBe('/map/burzhuyka.md');
+    expect(placeCanonical('burzhuyka')).toBe('https://kpshelkovo.online/map/burzhuyka');
   });
 
   it('rejects malformed slugs', () => {
@@ -29,7 +29,7 @@ describe('place routes', () => {
   });
 
   it('exposes route patterns for public surface registration', () => {
-    expect(placePattern()).toBe('/map/:slug/');
-    expect(placeMarkdownPattern()).toBe('/map/:slug/index.md');
+    expect(placePattern()).toBe('/map/:slug');
+    expect(placeMarkdownPattern()).toBe('/map/:slug.md');
   });
 });

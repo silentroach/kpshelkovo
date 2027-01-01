@@ -154,8 +154,8 @@ describe('Navigator links in site Markdown', () => {
     const companion = buildKbPageMarkdown({
       title: 'Маршрут',
       flags: [],
-      url: '/kb/route/',
-      canonical: 'https://example.com/kb/route/',
+      url: '/kb/route',
+      canonical: 'https://example.com/kb/route',
       routeSlug: 'route',
       body: prepared,
       mentions: []

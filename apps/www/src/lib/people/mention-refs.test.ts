@@ -9,9 +9,9 @@ const profile = {
   id: 'apetrov',
   slug: 'apetrov',
   name: 'Андрей Петров',
-  url: '/people/apetrov/',
-  markdownUrl: '/people/apetrov/index.md',
-  body: 'Работал вместе с [Кирилл Щемелинин](/people/kschemelinin/).\n\nВторой абзац.',
+  url: '/people/apetrov',
+  markdownUrl: '/people/apetrov.md',
+  body: 'Работал вместе с [Кирилл Щемелинин](/people/kschemelinin).\n\nВторой абзац.',
   mentions: [target]
 } satisfies Parameters<typeof createPersonProfileMentionRefs>[0];
 
@@ -23,8 +23,8 @@ describe('createPersonProfileMentionRefs', () => {
         source: { section: 'people', kind: 'person', id: 'apetrov' },
         sourceEntity: { type: 'person', slug: 'apetrov' },
         title: 'Андрей Петров',
-        htmlUrl: '/people/apetrov/',
-        markdownUrl: '/people/apetrov/index.md',
+        htmlUrl: '/people/apetrov',
+        markdownUrl: '/people/apetrov.md',
         excerpt: 'Работал вместе с Кирилл Щемелинин.'
       }
     ]);

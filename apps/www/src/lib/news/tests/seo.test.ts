@@ -5,7 +5,7 @@ import { absoluteUrl } from '@/lib/site';
 
 import { newsArticleSchema, techArticleSchema } from '../seo';
 
-const article = { url: '/news/2026/01/gallery/', name: 'Gallery', description: 'Photos' };
+const article = { url: '/news/2026/01/gallery', name: 'Gallery', description: 'Photos' };
 
 it.each([
   { type: 'NewsArticle', build: newsArticleSchema },

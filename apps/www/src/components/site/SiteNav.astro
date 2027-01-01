@@ -1,4 +1,5 @@
 ---
+import { pagePath } from '@shelkovo/url';
 import AccountTrigger from '@/components/account/AccountTrigger.astro';
 import SearchTrigger from '@/components/search/SearchTrigger.astro';
 import { accountEnabled } from '@/config/account';
@@ -23,18 +24,19 @@ const {
 
 const isMobile = variant === 'mobile';
 const linkClass = isMobile ? 'site-nav-mobile-link' : 'site-nav-link';
-const pathname = Astro.url.pathname;
-const currentPathname =
-  pathname === '/' ? pathname : `${pathname.replace(/\/+$/, '')}/`;
+const currentPathname = pagePath(Astro.url.pathname);
 const getCurrent = (href: string): 'page' | 'location' | undefined => {
   if (currentPathname === href) {
     return 'page';
   }
 
-  if (href === '/news/' && currentPathname.startsWith('/stories/')) {
+  if (
+    href === '/news' &&
+    (currentPathname === '/stories' || currentPathname.startsWith('/stories/'))
+  ) {
     return 'location';
   }
-  return currentPathname.startsWith(href) ? 'location' : undefined;
+  return currentPathname.startsWith(`${href}/`) ? 'location' : undefined;
 };
 ---
 

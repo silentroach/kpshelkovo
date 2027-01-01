@@ -18,9 +18,9 @@ const fixture = vi.hoisted(() => ({
     area: 'forest' as const,
     publishedAt: new Date('2026-08-25T00:00:00.000Z'),
     publishedIso: '2026-08-25',
-    url: '/reviews/2026-08-25-review-rules-contract/',
-    markdownUrl: '/reviews/2026-08-25-review-rules-contract/index.md',
-    canonical: 'https://example.com/reviews/2026-08-25-review-rules-contract/',
+    url: '/reviews/2026-08-25-review-rules-contract',
+    markdownUrl: '/reviews/2026-08-25-review-rules-contract.md',
+    canonical: 'https://example.com/reviews/2026-08-25-review-rules-contract',
     body: 'Основной текст отзыва.',
     aspects: [],
     mentions: []
@@ -68,7 +68,7 @@ describe('review rules public surfaces', () => {
   it('renders the shared contract in HTML and Markdown', async () => {
     const container = await createAstroContainer();
     const html = await container.renderToString(ReviewRulesPage, {
-      request: new Request('https://example.com/reviews/rules/')
+      request: new Request('https://example.com/reviews/rules')
     });
     const main = parseMain(html);
     const markdown = buildReviewsRulesMarkdown();

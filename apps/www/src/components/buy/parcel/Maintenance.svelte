@@ -10,7 +10,7 @@
 
 {#if cost}
   <p>
-    <a class="ui-link" href="/kb/ok/service-list/">Обслуживание ОК</a>
+    <a class="ui-link" href="/kb/ok/service-list">Обслуживание ОК</a>
     <strong>≈ {money(cost.month)} в месяц</strong>
   </p>
 {/if}

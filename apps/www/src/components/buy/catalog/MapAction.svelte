@@ -6,7 +6,7 @@
 
 <a
   class="ui-btn ui-icon-action"
-  href={code ? `/map/?p=${encodeURIComponent(code)}` : `/map/?l=${part ?? 'parcels'}`}
+  href={code ? `/map?p=${encodeURIComponent(code)}` : `/map?l=${part ?? 'parcels'}`}
   aria-label={code ? `Участок ${code} на карте` : 'Участки на карте'}
   target={code ? '_blank' : undefined}
   rel="noopener"

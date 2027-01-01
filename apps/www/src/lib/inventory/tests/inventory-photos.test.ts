@@ -136,14 +136,14 @@ describe('inventory photos', () => {
               width: 100,
               height: 200,
               alt: 'Фото',
-              caption: '<em>Комплект</em> [ссылка](/kb/test/)'
+              caption: '<em>Комплект</em> [ссылка](/kb/test)'
             }
           ]
         }
       })
     );
     expect(document.querySelector('figcaption')?.textContent).toBe(
-      '<em>Комплект</em> [ссылка](/kb/test/)'
+      '<em>Комплект</em> [ссылка](/kb/test)'
     );
     expect(document.querySelector('figcaption em, figcaption a')).toBeFalsy();
   });

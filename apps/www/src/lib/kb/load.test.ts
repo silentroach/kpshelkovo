@@ -51,18 +51,18 @@ describe('buildKbPages', () => {
 
     expect(pages).toHaveLength(3);
     expect(pages[0]).toMatchObject({
-      url: '/kb/',
-      canonical: 'https://example.com/kb/',
+      url: '/kb',
+      canonical: 'https://example.com/kb',
       routeSlug: undefined
     });
     const internetPage = pages[1];
 
     expect(internetPage).toMatchObject({
-      url: '/kb/services/internet/',
-      canonical: 'https://example.com/kb/services/internet/',
+      url: '/kb/services/internet',
+      canonical: 'https://example.com/kb/services/internet',
       routeSlug: 'services/internet'
     });
-    expect(pages[2]?.url).toBe('/kb/services/internet/fiber/');
+    expect(pages[2]?.url).toBe('/kb/services/internet/fiber');
     expect(internetPage).not.toHaveProperty('id');
     expect(internetPage).not.toHaveProperty('sourceId');
     expect(internetPage).not.toHaveProperty('description');
@@ -98,7 +98,7 @@ describe('buildKbPages', () => {
           title: 'Foo index'
         })
       ])
-    ).toThrow('kb page "foo/index" conflicts with "foo" for public URL "/kb/foo/"');
+    ).toThrow('kb page "foo/index" conflicts with "foo" for public URL "/kb/foo"');
   });
 
   it('maps a nested index source to its directory URL', () => {
@@ -109,7 +109,7 @@ describe('buildKbPages', () => {
       })
     ]);
 
-    expect(pages[0]?.url).toBe('/kb/sos/');
+    expect(pages[0]?.url).toBe('/kb/sos');
   });
 
   it('rejects invalid URL segments', () => {
@@ -190,7 +190,7 @@ describe('buildKbPages', () => {
       }
     );
 
-    expect(pages[0]?.body).toBe('Статус подтвердил [Кирилл Щемелинин](/people/kschemelinin/).');
+    expect(pages[0]?.body).toBe('Статус подтвердил [Кирилл Щемелинин](/people/kschemelinin).');
     expect(pages[0]?.mentions.map((item) => item.slug)).toEqual(['kschemelinin']);
   });
 

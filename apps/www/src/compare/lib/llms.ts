@@ -45,7 +45,7 @@ export const build = (): string =>
           ),
           markdownLinkItem(
             'Обзор сравнения в Markdown',
-            canon(compareMarkdownPath()),
+            absoluteUrl(compareMarkdownPath()),
             'сводка и подборка поселков, не полный каталог.'
           ),
           markdownLinkItem(

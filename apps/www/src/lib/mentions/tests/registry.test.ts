@@ -34,13 +34,13 @@ describe('buildSiteMentionRegistry', () => {
         [
           {
             "company": "КПРФ",
-            "htmlUrl": "/people/kschemelinin/",
+            "htmlUrl": "/people/kschemelinin",
             "label": "Кирилл Щемелинин",
             "labelCases": {
               "gen": "Кирилла Щемелинина",
             },
             "linkTitle": "депутат, КПРФ",
-            "markdownUrl": "/people/kschemelinin/index.md",
+            "markdownUrl": "/people/kschemelinin.md",
             "name": "Кирилл Щемелинин",
             "nameCases": {
               "gen": "Кирилла Щемелинина",
@@ -50,12 +50,12 @@ describe('buildSiteMentionRegistry', () => {
             "type": "person",
           },
           {
-            "htmlUrl": "/map/apple-garden/",
+            "htmlUrl": "/map/apple-garden",
             "label": "Яблоневый сад",
             "labelCases": {
               "gen": "Яблоневого сада",
             },
-            "markdownUrl": "/map/apple-garden/index.md",
+            "markdownUrl": "/map/apple-garden.md",
             "name": "Яблоневый сад",
             "nameCases": {
               "gen": "Яблоневого сада",

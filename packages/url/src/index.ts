@@ -2,6 +2,11 @@ const ABSOLUTE_URL_SCHEME = /^(?:https?:|mailto:|tel:)/i;
 const TELEGRAM_HOST = /^(?:www\.)?(?:t\.me|telegram\.me)$/i;
 const DOMYLAND_HOST = /^(?:[^.]+\.)*domyland\.(?:app|ru)$/i;
 
+export const pagePath = (pathname: string): string => pathname.replace(/\/$/u, '') || '/';
+
+export const markdownPath = (pathname: string): string =>
+  pathname === '/' ? '/index.md' : `${pagePath(pathname)}.md`;
+
 export const isAbsoluteUrl = (value: string): boolean =>
   ABSOLUTE_URL_SCHEME.test(value) || value.startsWith('//');
 

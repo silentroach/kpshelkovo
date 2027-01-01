@@ -71,7 +71,7 @@ const description = event
   : `${heading}: ${formatEventCount(day!.events.length)}. Время, места и условия участия. Подробности и источники на страницах мероприятий.`;
 const monthUrl = eventMonthUrl(month.id);
 const breadcrumbs = withHomeBreadcrumbs([
-  { label: 'События', href: '/events/' },
+  { label: 'События', href: '/events' },
   { label: formatEventMonth(month), href: monthUrl },
   ...(event
     ? [

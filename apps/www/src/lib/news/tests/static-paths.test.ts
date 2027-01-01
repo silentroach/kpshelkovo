@@ -2,19 +2,19 @@
 
 import { describe, expect, it, vi } from 'vitest';
 
+import * as NewsYearMarkdownRoute from '@/pages/news/[year].md';
+import * as NewsMonthMarkdownRoute from '@/pages/news/[year]/[month].md';
+import * as NewsArticleMarkdownRoute from '@/pages/news/[year]/[month]/[entry].md';
 import * as NewsEventIcsRoute from '@/pages/news/[year]/[month]/[entry]/[event].ics';
 // @ts-expect-error Astro page modules are resolved by Astro/Vitest at test time.
 import * as NewsArticlePage from '@/pages/news/[year]/[month]/[entry]/index.astro';
-import * as NewsArticleMarkdownRoute from '@/pages/news/[year]/[month]/[entry]/index.md';
 // @ts-expect-error Astro page modules are resolved by Astro/Vitest at test time.
 import * as NewsMonthPage from '@/pages/news/[year]/[month]/index.astro';
-import * as NewsMonthMarkdownRoute from '@/pages/news/[year]/[month]/index.md';
 // @ts-expect-error Astro page modules are resolved by Astro/Vitest at test time.
 import * as NewsYearPage from '@/pages/news/[year]/index.astro';
-import * as NewsYearMarkdownRoute from '@/pages/news/[year]/index.md';
+import * as NewsTagMarkdownRoute from '@/pages/news/tags/[tag].md';
 // @ts-expect-error Astro page modules are resolved by Astro/Vitest at test time.
 import * as NewsTagPage from '@/pages/news/tags/[tag]/index.astro';
-import * as NewsTagMarkdownRoute from '@/pages/news/tags/[tag]/index.md';
 
 import {
   newsArticleStaticPaths,

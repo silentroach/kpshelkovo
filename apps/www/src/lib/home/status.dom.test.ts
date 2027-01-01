@@ -41,7 +41,7 @@ const renderHomeStatus = ({
 
   document.body.innerHTML = `
     <a
-      href="/status/"
+      href="/status"
       aria-label="Статус: ${label}"
       data-home-status-link
       data-home-status-state="${state}"
@@ -167,7 +167,7 @@ describe('hydrateHomeStatus', () => {
     renderHomeStatus();
     getStatusLink().insertAdjacentHTML(
       'afterend',
-      `<a href="/status/" aria-label="${GREEN_ARIA_LABEL}" data-home-status-link data-home-status-state="green">Статус</a>`
+      `<a href="/status" aria-label="${GREEN_ARIA_LABEL}" data-home-status-link data-home-status-state="green">Статус</a>`
     );
 
     hydrateHomeStatus(document, WINDOW_START + 1);

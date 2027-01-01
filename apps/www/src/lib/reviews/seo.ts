@@ -33,7 +33,7 @@ interface ReviewPageInput {
 }
 
 const collectionUrl = absoluteUrl(reviewsUrl());
-const placeRef = { '@id': `${absoluteUrl('/815/compare/settlements/shelkovo/')}#place` };
+const placeRef = { '@id': `${absoluteUrl('/815/compare/settlements/shelkovo')}#place` };
 
 const collectionPage = buildWebPage(
   {

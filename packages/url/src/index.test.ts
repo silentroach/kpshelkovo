@@ -1,6 +1,23 @@
 import { describe, expect, it } from 'vitest';
 
-import { isAbsoluteUrl, isDomylandUrl, isTelegramUrl, telegram, withBase } from './index';
+import {
+  isAbsoluteUrl,
+  isDomylandUrl,
+  isTelegramUrl,
+  markdownPath,
+  pagePath,
+  telegram,
+  withBase
+} from './index';
+
+it.each([
+  ['/', '/', '/index.md'],
+  ['/news/', '/news', '/news.md'],
+  ['/kb/services/gas', '/kb/services/gas', '/kb/services/gas.md']
+])('resolves public paths for %s', (input, page, markdown) => {
+  expect(pagePath(input)).toBe(page);
+  expect(markdownPath(input)).toBe(markdown);
+});
 
 describe('isAbsoluteUrl package', () => {
   it('detects absolute URLs and protocol-relative URLs', () => {

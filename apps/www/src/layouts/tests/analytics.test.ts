@@ -26,7 +26,7 @@ describe('build-time analytics', () => {
       vi.stubEnv('LIGHTHOUSE_DISABLE_ANALYTICS', override);
       const container = await createAstroContainer();
       const html = await container.renderToString(BaseLayout, {
-        request: new Request('https://example.com/news/')
+        request: new Request('https://example.com/news')
       });
 
       expect(html.includes('data-site-metrika-id="108975391"')).toBe(expected);

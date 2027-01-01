@@ -9,9 +9,9 @@ import type {
   StatusCalendarYear
 } from '@/lib/status/calendar.types';
 import type { StatusIncident } from '@/lib/status/types';
+import * as StatusCalendarMonthMarkdownRoute from '@/pages/status/calendar/[year]/[month].md';
 // @ts-expect-error Astro page modules are resolved by Astro/Vitest at test time.
 import * as StatusCalendarMonthPage from '@/pages/status/calendar/[year]/[month]/index.astro';
-import * as StatusCalendarMonthMarkdownRoute from '@/pages/status/calendar/[year]/[month]/index.md';
 import { createAstroContainer } from '@/test/astro-container';
 
 beforeEach(() => {
@@ -43,9 +43,9 @@ const fixtures = vi.hoisted(() => {
     appliesToAllAreas: true,
     areas: [],
     hasPage: true as const,
-    url: '/status/incidents/2026/08/carryover/',
-    markdownUrl: '/status/incidents/2026/08/carryover/index.md',
-    canonical: 'https://example.com/status/incidents/2026/08/carryover/',
+    url: '/status/incidents/2026/08/carryover',
+    markdownUrl: '/status/incidents/2026/08/carryover.md',
+    canonical: 'https://example.com/status/incidents/2026/08/carryover',
     body: '',
     mentions: [],
     sortStartedAt: new Date('2026-08-23T20:00:00.000Z').valueOf(),
@@ -103,9 +103,9 @@ const fixtures = vi.hoisted(() => {
     appliesToAllAreas: true,
     areas: [],
     hasPage: true as const,
-    url: '/status/incidents/2026/08/older/',
-    markdownUrl: '/status/incidents/2026/08/older/index.md',
-    canonical: 'https://example.com/status/incidents/2026/08/older/',
+    url: '/status/incidents/2026/08/older',
+    markdownUrl: '/status/incidents/2026/08/older.md',
+    canonical: 'https://example.com/status/incidents/2026/08/older',
     body: '',
     mentions: [],
     sortStartedAt: new Date('2026-08-23T09:00:00.000Z').valueOf(),
@@ -264,7 +264,7 @@ const renderMarkdownRoute = (
     }) => Response | Promise<Response>
   )({ params });
 
-describe('/status/calendar/YYYY/MM/', () => {
+describe('/status/calendar/YYYY/MM', () => {
   it('creates matching HTML and Markdown paths only for affected months', async () => {
     const [htmlPaths, markdownPaths] = await Promise.all([
       StatusCalendarMonthPage.getStaticPaths(),
@@ -309,7 +309,7 @@ describe('/status/calendar/YYYY/MM/', () => {
     const container = await createAstroContainer();
     const html = await container.renderToString(StatusCalendarMonthPage.default, {
       params: { year: '2026', month: '08' },
-      request: new Request('https://example.com/status/calendar/2026/08/#2026-08-24'),
+      request: new Request('https://example.com/status/calendar/2026/08#2026-08-24'),
       partial: false
     });
     const document = parseHtml(html);
@@ -317,9 +317,9 @@ describe('/status/calendar/YYYY/MM/', () => {
     expect({
       days: htmlJournal(document),
       metadata: {
-        historyLinkCount: document.querySelectorAll('main a[href="/status/history/"]').length,
+        historyLinkCount: document.querySelectorAll('main a[href="/status/history"]').length,
         statusBreadcrumbHref: document
-          .querySelector('nav[aria-label="Хлебные крошки"] a[href="/status/"]')
+          .querySelector('nav[aria-label="Хлебные крошки"] a[href="/status"]')
           ?.getAttribute('href'),
         yearBreadcrumbHref: [
           ...document.querySelectorAll('nav[aria-label="Хлебные крошки"] a[href]')
@@ -345,7 +345,7 @@ describe('/status/calendar/YYYY/MM/', () => {
             "markerRole": "img",
             "records": [
               {
-                "href": "/status/incidents/2026/08/carryover/",
+                "href": "/status/incidents/2026/08/carryover",
                 "title": "Продолжающееся отключение",
               },
               {
@@ -365,11 +365,11 @@ describe('/status/calendar/YYYY/MM/', () => {
             "markerRole": "img",
             "records": [
               {
-                "href": "/status/incidents/2026/08/older/",
+                "href": "/status/incidents/2026/08/older",
                 "title": "Более раннее отключение",
               },
               {
-                "href": "/status/incidents/2026/08/carryover/",
+                "href": "/status/incidents/2026/08/carryover",
                 "title": "Продолжающееся отключение",
               },
             ],
@@ -378,11 +378,11 @@ describe('/status/calendar/YYYY/MM/', () => {
         ],
         "metadata": {
           "historyLinkCount": 0,
-          "markdownAlternate": "https://kpshelkovo.online/status/calendar/2026/08/index.md",
+          "markdownAlternate": "https://kpshelkovo.online/status/calendar/2026/08.md",
           "pagefindRoot": undefined,
           "robots": "noindex, follow",
-          "statusBreadcrumbHref": "/status/",
-          "yearBreadcrumbHref": "/status/calendar/2026/",
+          "statusBreadcrumbHref": "/status",
+          "yearBreadcrumbHref": "/status/calendar/2026",
         },
       }
     `);
@@ -391,7 +391,7 @@ describe('/status/calendar/YYYY/MM/', () => {
   it('keeps the same days and records in HTML and Markdown', async () => {
     const container = await createAstroContainer();
     const params = { year: '2026', month: '08' };
-    const request = new Request('https://example.com/status/calendar/2026/08/');
+    const request = new Request('https://example.com/status/calendar/2026/08');
     const [html, markdownResponse] = await Promise.all([
       container.renderToString(StatusCalendarMonthPage.default, {
         params,

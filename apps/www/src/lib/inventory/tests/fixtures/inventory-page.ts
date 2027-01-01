@@ -33,7 +33,7 @@ export const inventoryPageFixture = (empty = false): InventoryDataset =>
         {
           id: 'drill',
           data: RawInventoryKindSchema.parse({ title: 'Дрели', group: 'construction' }),
-          body: '## Выбор\n\n[Ручная инструкция](/kb/tools/drill/).\n\n[К выбору](#выбор).'
+          body: '## Выбор\n\n[Ручная инструкция](/kb/tools/drill).\n\n[К выбору](#выбор).'
         },
         { id: 'saw', data: RawInventoryKindSchema.parse({ title: 'Пилы', group: 'construction' }) },
         {

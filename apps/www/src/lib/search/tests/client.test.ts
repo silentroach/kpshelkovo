@@ -25,7 +25,7 @@ const trackedResponseWith = (...values: readonly unknown[]) => {
 };
 
 const validResult = (index: number) => ({
-  url: `/news/result-${index}/`,
+  url: `/news/result-${index}`,
   excerpt: `Результат ${index}`,
   meta: {
     title: `Результат ${index}`,
@@ -35,8 +35,8 @@ const validResult = (index: number) => ({
 });
 
 const parcel = (code: string, part: string, aliases = '') => ({
-  url: `/map/?p=${code}&h=`,
-  raw_url: `/map/?p=${code}`,
+  url: `/map?p=${code}&h=`,
+  raw_url: `/map?p=${code}`,
   meta: { title: code, part, aliases, sectionId: 'parcels' }
 });
 
@@ -58,7 +58,7 @@ describe('Pagefind search client', () => {
     const description = '5 свободных участков по 4 млн ₽';
     const { runtime } = runtimeWith(
       responseWith({
-        url: '/buy/river/',
+        url: '/buy/river',
         meta: { title: 'Шелково Ривер', sectionId: 'buy', sectionLabel: 'Участки', description },
         excerpt: `Шелково <mark>Ривер</mark>. Цены: ${description}`
       })
@@ -88,7 +88,7 @@ describe('Pagefind search client', () => {
           excerpt: `${cutStart ? marker : ''} ${html} ${cutEnd ? marker : ''}`,
           sub_results: [
             {
-              url: '/news/result-1/#section',
+              url: '/news/result-1#section',
               title: 'Секция',
               excerpt: `${marker}${html}${marker}`
             }
@@ -415,41 +415,41 @@ describe('Pagefind search client', () => {
           },
           sub_results: [
             {
-              url: '/news/item/?h=%D1%82%D0%B5%D0%BA%D1%81%D1%82&h=%D1%81%D0%BE%D0%B2%D0%BF%D0%B0%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5',
+              url: '/news/item?h=%D1%82%D0%B5%D0%BA%D1%81%D1%82&h=%D1%81%D0%BE%D0%B2%D0%BF%D0%B0%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5',
               title: 'Страница целиком',
               excerpt: '  Без\nякоря и &lt;script&gt;alert(1)&lt;/script&gt;'
             },
             {
-              url: '/news/item/?h=%D1%82%D0%B5%D0%BA%D1%81%D1%82&h=%D1%81%D0%BE%D0%B2%D0%BF%D0%B0%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5#overview',
+              url: '/news/item?h=%D1%82%D0%B5%D0%BA%D1%81%D1%82&h=%D1%81%D0%BE%D0%B2%D0%BF%D0%B0%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5#overview',
               title: 'Обзор',
               excerpt: 'Общий фрагмент',
               weighted_locations: [{ balanced_score: 1 }]
             },
             {
-              url: '/news/item/?h=%D1%82%D0%B5%D0%BA%D1%81%D1%82&h=%D1%81%D0%BE%D0%B2%D0%BF%D0%B0%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5#details',
+              url: '/news/item?h=%D1%82%D0%B5%D0%BA%D1%81%D1%82&h=%D1%81%D0%BE%D0%B2%D0%BF%D0%B0%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5#details',
               title: '  Подробности  ',
               excerpt: 'Еще <mark>текст</mark>',
               weighted_locations: [{ balanced_score: 10 }]
             },
             {
-              url: '/news/other/#details',
+              url: '/news/other#details',
               title: 'Другой документ',
               excerpt: 'Не должен попасть в результат'
             },
             {
-              url: 'https://example.com/news/item/#details',
+              url: 'https://example.com/news/item#details',
               title: 'Внешний документ',
               excerpt: 'Не должен попасть в результат'
             },
             {
-              url: '/news/other/',
+              url: '/news/other',
               title: 'Другой документ без якоря',
               excerpt: 'Не должен попасть в результат'
             }
           ]
         },
         {
-          url: '/815/compare/settlements/shelkovo/',
+          url: '/815/compare/settlements/shelkovo',
           meta: {
             title: 'Шелково',
             sectionId: 'compare',
@@ -482,21 +482,21 @@ describe('Pagefind search client', () => {
               {
                 "excerptHtml": "Без якоря и &lt;script&gt;alert(1)&lt;/script&gt;",
                 "title": "Страница целиком",
-                "url": "/news/item/?h=%D1%82%D0%B5%D0%BA%D1%81%D1%82&h=%D1%81%D0%BE%D0%B2%D0%BF%D0%B0%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5",
+                "url": "/news/item?h=%D1%82%D0%B5%D0%BA%D1%81%D1%82&h=%D1%81%D0%BE%D0%B2%D0%BF%D0%B0%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5",
               },
               {
                 "excerptHtml": "Общий фрагмент",
                 "title": "Обзор",
-                "url": "/news/item/?h=%D1%82%D0%B5%D0%BA%D1%81%D1%82&h=%D1%81%D0%BE%D0%B2%D0%BF%D0%B0%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5#overview",
+                "url": "/news/item?h=%D1%82%D0%B5%D0%BA%D1%81%D1%82&h=%D1%81%D0%BE%D0%B2%D0%BF%D0%B0%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5#overview",
               },
               {
                 "excerptHtml": "Еще <mark>текст</mark>",
                 "title": "Подробности",
-                "url": "/news/item/?h=%D1%82%D0%B5%D0%BA%D1%81%D1%82&h=%D1%81%D0%BE%D0%B2%D0%BF%D0%B0%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5#details",
+                "url": "/news/item?h=%D1%82%D0%B5%D0%BA%D1%81%D1%82&h=%D1%81%D0%BE%D0%B2%D0%BF%D0%B0%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5#details",
               },
             ],
             "title": "Заголовок новости",
-            "url": "/news/item/?h=%D1%82%D0%B5%D0%BA%D1%81%D1%82&h=%D1%81%D0%BE%D0%B2%D0%BF%D0%B0%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5",
+            "url": "/news/item?h=%D1%82%D0%B5%D0%BA%D1%81%D1%82&h=%D1%81%D0%BE%D0%B2%D0%BF%D0%B0%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5",
           },
           {
             "description": undefined,
@@ -511,7 +511,7 @@ describe('Pagefind search client', () => {
             },
             "subResults": [],
             "title": "Шелково",
-            "url": "/815/compare/settlements/shelkovo/",
+            "url": "/815/compare/settlements/shelkovo",
           },
         ],
         "searchQuery": "текст",
@@ -530,7 +530,7 @@ describe('Pagefind search client', () => {
           score: 4,
           words: [],
           data: async () => ({
-            url: '/news/tagged/',
+            url: '/news/tagged',
             excerpt: 'Случайное начало статьи, не связанное с запросом',
             meta: {
               title: 'Новость с тегами',
@@ -749,8 +749,8 @@ describe('Pagefind search client', () => {
         "initCalls": 1,
         "loadCalls": 1,
         "urls": [
-          "/news/result-1/",
-          "/news/result-2/",
+          "/news/result-1",
+          "/news/result-2",
         ],
       }
     `);
@@ -1094,7 +1094,7 @@ describe('Pagefind search client', () => {
               },
               "subResults": [],
               "title": "Результат 1",
-              "url": "/news/result-1/",
+              "url": "/news/result-1",
             },
             {
               "description": undefined,
@@ -1109,7 +1109,7 @@ describe('Pagefind search client', () => {
               },
               "subResults": [],
               "title": "Результат 2",
-              "url": "/news/result-2/",
+              "url": "/news/result-2",
             },
           ],
           "searchQuery": "калькуля",
@@ -1212,7 +1212,7 @@ describe('Pagefind search client', () => {
               },
               "subResults": [],
               "title": "Результат 1",
-              "url": "/news/result-1/",
+              "url": "/news/result-1",
             },
             {
               "description": undefined,
@@ -1227,7 +1227,7 @@ describe('Pagefind search client', () => {
               },
               "subResults": [],
               "title": "Результат 3",
-              "url": "/news/result-3/",
+              "url": "/news/result-3",
             },
           ],
           "searchQuery": "еда",
@@ -1279,7 +1279,7 @@ describe('Pagefind search client', () => {
         ? olderResponse
         : Promise.resolve(
             responseWith({
-              url: '/news/new/',
+              url: '/news/new',
               excerpt: 'Новый результат',
               meta: {
                 title: 'Новый',
@@ -1305,7 +1305,7 @@ describe('Pagefind search client', () => {
     const newerResult = await client.search('новый');
     resolveOlder(
       responseWith({
-        url: '/news/old/',
+        url: '/news/old',
         excerpt: 'Старый результат',
         meta: {
           title: 'Старый',
@@ -1348,7 +1348,7 @@ describe('Pagefind search client', () => {
       total: 4,
       results: [
         { title: 'Результат 1' },
-        { title: 'SHV-A10', url: '/map/?p=SHV-A10', matchContext: 'Шелково Вилладж' }
+        { title: 'SHV-A10', url: '/map?p=SHV-A10', matchContext: 'Шелково Вилладж' }
       ]
     });
     expect(expanded).toMatchObject({
@@ -1356,7 +1356,7 @@ describe('Pagefind search client', () => {
       results: [
         { title: 'Результат 1' },
         { title: 'SHV-A10' },
-        { title: 'SHP-A10', url: '/map/?p=SHP-A10', matchContext: 'Шелково Парк' },
+        { title: 'SHP-A10', url: '/map?p=SHP-A10', matchContext: 'Шелково Парк' },
         { title: 'Результат 2' }
       ]
     });
@@ -1402,7 +1402,7 @@ describe('Pagefind search client', () => {
     });
     const context = 'Шелково Парк · также SHP-A11';
     await expect(client.search('A11')).resolves.toMatchObject({
-      results: [{ url: '/map/?p=SHP-A10', matchContext: `${caption} · ${context}` }]
+      results: [{ url: '/map?p=SHP-A10', matchContext: `${caption} · ${context}` }]
     });
     await expect(client.searchParcelSuggestions('A11', 1)).resolves.toMatchObject([
       { matchContext: context }
@@ -1412,7 +1412,7 @@ describe('Pagefind search client', () => {
   it('refreshes the alias explanation when the full input changes but the Pagefind query does not', async () => {
     const { runtime, search } = runtimeWith(
       responseWith({
-        raw_url: '/map/?p=SHP-A10',
+        raw_url: '/map?p=SHP-A10',
         meta: { title: 'SHP-A10', part: 'shp', aliases: 'SHP-A11', sectionId: 'parcels' }
       })
     );
@@ -1459,7 +1459,7 @@ describe('Pagefind search client', () => {
         return older.promise;
       }
       return responseWith({
-        raw_url: '/map/?p=SHP-A10',
+        raw_url: '/map?p=SHP-A10',
         meta: { title: 'SHP-A10', part: 'shp', sectionId: 'parcels' }
       });
     });
@@ -1479,7 +1479,7 @@ describe('Pagefind search client', () => {
     });
     older.resolve(
       responseWith({
-        raw_url: '/map/?p=SHR-L43',
+        raw_url: '/map?p=SHR-L43',
         meta: { title: 'SHR-L43', part: 'shr', sectionId: 'parcels' }
       })
     );

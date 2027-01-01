@@ -271,7 +271,7 @@ it('does not open a detached component when loading finishes after navigation', 
 it('keeps both SSR windows readable, encodes titles once and opens all records with correct links and focus', async () => {
   const malicious = '<img src=x onerror=alert(1)>';
   const incidents: readonly StatusTimelineIncidentInput[] = [
-    { ...openRecord, title: malicious, href: '/status/incidents/open/' },
+    { ...openRecord, title: malicious, href: '/status/incidents/open' },
     { ...openRecord, id: 'list-only', title: 'List only', kind: 'maintenance' },
     {
       ...openRecord,
@@ -299,7 +299,7 @@ it('keeps both SSR windows readable, encodes titles once and opens all records w
     openStatusTimelineDay({ root, control, snapshot, index: 88 });
     const shell = root.querySelector<HTMLElement>('[data-timeline-balloon]')!;
     expect(shell.querySelectorAll('a').length).toBe(1);
-    expect(shell.querySelector('a')?.getAttribute('href')).toBe('/status/incidents/open/');
+    expect(shell.querySelector('a')?.getAttribute('href')).toBe('/status/incidents/open');
     expect(shell.querySelector('img')).toBeNull();
     const territories = shell.querySelector('.status-service-timeline__event-areas')!;
     expect({

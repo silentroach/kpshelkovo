@@ -1,6 +1,6 @@
 # Rating
 
-Internal note for the settlement rating in `/815/compare/` within `apps/www`. This file is for future agent sessions, not for UI copy.
+Internal note for the settlement rating in `/815/compare` within `apps/www`. This file is for future agent sessions, not for UI copy.
 
 ## Goal
 

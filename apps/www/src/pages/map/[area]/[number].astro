@@ -47,7 +47,7 @@ const area =
     maximumFractionDigits: 2,
   });
 const breadcrumbs = withHomeBreadcrumbs([
-  { label: 'Карта', href: '/map/' },
+  { label: 'Карта', href: '/map' },
   { label: part },
   { label: title },
 ]);
@@ -67,7 +67,7 @@ const breadcrumbs = withHomeBreadcrumbs([
         {title}
         headingAttributes={{ 'data-part': formatText(`в ${part}`) }}
       >
-        <HeadingActionSiteMap slot="actions" href={`/map/?p=${code}`} />
+        <HeadingActionSiteMap slot="actions" href={`/map?p=${code}`} />
       </PageHeading>
     </div>
     <div class="record">

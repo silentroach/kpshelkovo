@@ -95,10 +95,8 @@ describe('status backlink consumers', () => {
         buildPlaceMarkdown(place),
         buildPlaceMarkdown(place, status)
       ]) {
-        expect(markdown).toContain('/status/incidents/2026/11/incident/index.md) — Инцидент;');
-        expect(markdown).toContain(
-          '/status/incidents/2026/11/maintenance/index.md) — Плановые работы;'
-        );
+        expect(markdown).toContain('/status/incidents/2026/11/incident.md) — Инцидент;');
+        expect(markdown).toContain('/status/incidents/2026/11/maintenance.md) — Плановые работы;');
       }
       expect(profile.backlinks.status.map((ref) => formatPersonBacklinkKind(ref.kind))).toEqual([
         'Инцидент',

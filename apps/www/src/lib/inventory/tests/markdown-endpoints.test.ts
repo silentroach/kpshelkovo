@@ -1,13 +1,13 @@
 import type { APIContext } from 'astro';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { GET as homeGet } from '@/pages/ukogo.md';
+import { GET as groupGet, getStaticPaths as groupPaths } from '@/pages/ukogo/[group].md';
+import { GET as kindGet, getStaticPaths as kindPaths } from '@/pages/ukogo/[group]/[kind].md';
 import {
   GET as offerGet,
   getStaticPaths as offerPaths
-} from '@/pages/ukogo/[group]/[kind]/[offer]/index.md';
-import { GET as kindGet, getStaticPaths as kindPaths } from '@/pages/ukogo/[group]/[kind]/index.md';
-import { GET as groupGet, getStaticPaths as groupPaths } from '@/pages/ukogo/[group]/index.md';
-import { GET as homeGet } from '@/pages/ukogo/index.md';
+} from '@/pages/ukogo/[group]/[kind]/[offer].md';
 
 import { buildInventoryDataset, loadInventoryData } from '../load';
 import { kindEntry, offerEntry, ownerEntry, parcels } from './fixtures';

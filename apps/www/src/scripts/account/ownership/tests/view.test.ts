@@ -49,7 +49,7 @@ const data: OwnershipList = {
 const suggestion = (title: string, matchContext = 'Шелково Ривер'): SearchResult => ({
   title,
   matchContext,
-  url: `/map/?p=${title}`,
+  url: `/map?p=${title}`,
   section: { id: 'parcels', label: 'Участки' },
   subResults: []
 });

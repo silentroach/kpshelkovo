@@ -16,14 +16,14 @@ describe('review routes', () => {
   it('builds stable index, rules, and detail URLs', () => {
     const review = { id: '2026-06-25-life-in-shelkovo-forest' };
 
-    expect(reviewsUrl()).toBe('/reviews/');
-    expect(reviewsMarkdownUrl()).toBe('/reviews/index.md');
-    expect(reviewsRulesUrl()).toBe('/reviews/rules/');
-    expect(reviewsRulesMarkdownUrl()).toBe('/reviews/rules/index.md');
-    expect(reviewUrl(review)).toBe('/reviews/2026-06-25-life-in-shelkovo-forest/');
-    expect(reviewMarkdownUrl(review)).toBe('/reviews/2026-06-25-life-in-shelkovo-forest/index.md');
+    expect(reviewsUrl()).toBe('/reviews');
+    expect(reviewsMarkdownUrl()).toBe('/reviews.md');
+    expect(reviewsRulesUrl()).toBe('/reviews/rules');
+    expect(reviewsRulesMarkdownUrl()).toBe('/reviews/rules.md');
+    expect(reviewUrl(review)).toBe('/reviews/2026-06-25-life-in-shelkovo-forest');
+    expect(reviewMarkdownUrl(review)).toBe('/reviews/2026-06-25-life-in-shelkovo-forest.md');
     expect(reviewCanonical(review)).toBe(
-      'https://kpshelkovo.online/reviews/2026-06-25-life-in-shelkovo-forest/'
+      'https://kpshelkovo.online/reviews/2026-06-25-life-in-shelkovo-forest'
     );
   });
 
@@ -32,7 +32,7 @@ describe('review routes', () => {
   });
 
   it('exposes route patterns for public surface registration', () => {
-    expect(reviewPattern()).toBe('/reviews/:id/');
-    expect(reviewMarkdownPattern()).toBe('/reviews/:id/index.md');
+    expect(reviewPattern()).toBe('/reviews/:id');
+    expect(reviewMarkdownPattern()).toBe('/reviews/:id.md');
   });
 });

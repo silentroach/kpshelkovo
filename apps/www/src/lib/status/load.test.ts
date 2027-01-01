@@ -320,11 +320,11 @@ describe('buildStatusDataset', () => {
           "url": undefined,
         },
         {
-          "canonical": "https://kpshelkovo.online/status/incidents/2026/05/water-with-page/",
+          "canonical": "https://kpshelkovo.online/status/incidents/2026/05/water-with-page",
           "hasPage": true,
           "id": "2026/05/water-with-page",
-          "markdownUrl": "/status/incidents/2026/05/water-with-page/index.md",
-          "url": "/status/incidents/2026/05/water-with-page/",
+          "markdownUrl": "/status/incidents/2026/05/water-with-page.md",
+          "url": "/status/incidents/2026/05/water-with-page",
         },
         {
           "canonical": undefined,
@@ -357,7 +357,7 @@ describe('buildStatusDataset', () => {
     );
 
     expect(data.byId.get('2026/05/electricity-mention-excerpt')).toMatchObject({
-      body: 'Как отметил [Кирилл Щемелинин](/people/kschemelinin/), повреждение было редким.\n\nВторой абзац.',
+      body: 'Как отметил [Кирилл Щемелинин](/people/kschemelinin), повреждение было редким.\n\nВторой абзац.',
       excerpt: 'Как отметил Кирилл Щемелинин, повреждение было редким.'
     });
   });
@@ -382,7 +382,7 @@ describe('buildStatusDataset', () => {
     );
 
     expect(data.byId.get('2026/05/electricity-labelled-mention')).toMatchObject({
-      body: 'После [осмотра линии](/people/kschemelinin/) повреждение признали редким.\n\nВторой абзац.',
+      body: 'После [осмотра линии](/people/kschemelinin) повреждение признали редким.\n\nВторой абзац.',
       excerpt: 'После осмотра линии повреждение признали редким.',
       mentions: [
         {

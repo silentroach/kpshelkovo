@@ -105,15 +105,15 @@ export function catalog(root: string): Record<string, unknown> {
   return {
     linkset: [
       {
-        anchor: abs(root, '/'),
+        anchor: server(root),
         item: [
           {
-            href: abs(root, '/index.md'),
+            href: `${server(root)}.md`,
             type: 'text/markdown',
             'title*': star('Markdown-версия сравнения поселков')
           },
           {
-            href: abs(root, '/rating/index.md'),
+            href: abs(root, '/rating.md'),
             type: 'text/markdown',
             'title*': star('Markdown-версия методики рейтинга')
           },

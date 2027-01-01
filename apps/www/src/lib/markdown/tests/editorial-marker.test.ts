@@ -28,12 +28,12 @@ describe('editorial marker in site Markdown', () => {
     );
 
     expect(renderMarkdown(markdown)).toMatchInlineSnapshot(
-      `"<p>Ответит <mark class="ui-editorial-marker">наш сосед <a href="/people/kschemelinin/">Кирилл Щемелинин</a></mark>.</p>"`
+      `"<p>Ответит <mark class="ui-editorial-marker">наш сосед <a href="/people/kschemelinin">Кирилл Щемелинин</a></mark>.</p>"`
     );
     expect(
       serializeMarkdownDocument(
         createMarkdownDocument({ children: parseMarkdownFragment(markdown) })
       )
-    ).toBe('Ответит **наш сосед [Кирилл Щемелинин](/people/kschemelinin/)**.\n');
+    ).toBe('Ответит **наш сосед [Кирилл Щемелинин](/people/kschemelinin)**.\n');
   });
 });

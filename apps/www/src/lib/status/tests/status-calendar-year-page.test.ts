@@ -9,9 +9,9 @@ import type {
   StatusCalendarYear
 } from '@/lib/status/calendar.types';
 import { visibleWhitespace } from '@/lib/test/visible-whitespace';
+import * as StatusCalendarYearMarkdownRoute from '@/pages/status/calendar/[year].md';
 // @ts-expect-error Astro page modules are resolved by Astro/Vitest at test time.
 import * as StatusCalendarYearPage from '@/pages/status/calendar/[year]/index.astro';
-import * as StatusCalendarYearMarkdownRoute from '@/pages/status/calendar/[year]/index.md';
 import { createAstroContainer } from '@/test/astro-container';
 
 const fixtures = vi.hoisted(() => {
@@ -106,7 +106,7 @@ const renderPage = async (year = 2026) => {
 
   return container.renderToString(StatusCalendarYearPage.default, {
     params: { year: String(year) },
-    request: new Request(`https://example.com/status/calendar/${year}/`),
+    request: new Request(`https://example.com/status/calendar/${year}`),
     partial: false
   });
 };
@@ -164,7 +164,7 @@ afterAll(() => {
   vi.useRealTimers();
 });
 
-describe('/status/calendar/YYYY/', () => {
+describe('/status/calendar/YYYY', () => {
   it('renders an empty current year as a regular single-year calendar', async () => {
     const originalYears = fixtures.data.calendar.years;
     const originalByDay = fixtures.data.calendar.byDay;
@@ -242,7 +242,7 @@ describe('/status/calendar/YYYY/', () => {
       const currentDocument = parseHtml(currentHtml);
       const linkedYears = [
         ...currentDocument.querySelectorAll('[data-status-calendar-year-navigation] a[href]')
-      ].map((link) => link.getAttribute('href')?.match(/\/(\d{4})\/$/u)?.[1]);
+      ].map((link) => link.getAttribute('href')?.match(/\/(\d{4})$/u)?.[1]);
 
       expect({
         htmlYears,
@@ -261,7 +261,7 @@ describe('/status/calendar/YYYY/', () => {
             {
               "direction": "previous",
               "disabled": false,
-              "href": "/status/calendar/2022/",
+              "href": "/status/calendar/2022",
               "label": "Календарь за 2022 год",
               "tag": "A",
               "text": "←2022",
@@ -269,7 +269,7 @@ describe('/status/calendar/YYYY/', () => {
             {
               "direction": "next",
               "disabled": false,
-              "href": "/status/calendar/2028/",
+              "href": "/status/calendar/2028",
               "label": "Календарь за 2028 год",
               "tag": "A",
               "text": "2028→",
@@ -287,7 +287,7 @@ describe('/status/calendar/YYYY/', () => {
             {
               "direction": "next",
               "disabled": false,
-              "href": "/status/calendar/2026/",
+              "href": "/status/calendar/2026",
               "label": "Календарь за 2026 год",
               "tag": "A",
               "text": "2026→",
@@ -302,7 +302,7 @@ describe('/status/calendar/YYYY/', () => {
             {
               "direction": "previous",
               "disabled": false,
-              "href": "/status/calendar/2026/",
+              "href": "/status/calendar/2026",
               "label": "Календарь за 2026 год",
               "tag": "A",
               "text": "←2026",
@@ -437,7 +437,7 @@ describe('/status/calendar/YYYY/', () => {
     const links = affectedLinks(document);
     const targetsExist = links.map((link) => {
       const target = new URL(link.href ?? '', 'https://example.com');
-      const monthMatch = target.pathname.match(/\/(\d{4})\/(\d{2})\/$/u);
+      const monthMatch = target.pathname.match(/\/(\d{4})\/(\d{2})$/u);
       const monthId = monthMatch ? `${monthMatch[1]}/${monthMatch[2]}` : undefined;
 
       return {
@@ -474,7 +474,7 @@ describe('/status/calendar/YYYY/', () => {
             "describedBy": "status-calendar-tooltip-2026-01-01",
             "description": "Откроется журнал за этот день",
             "descriptionExists": true,
-            "href": "/status/calendar/2026/01/#2026-01-01",
+            "href": "/status/calendar/2026/01#2026-01-01",
             "id": "2026-01-01",
             "label": "1 января: 0 проблем, 1 плановая работа",
             "marker": "maintenance",
@@ -483,7 +483,7 @@ describe('/status/calendar/YYYY/', () => {
             "describedBy": "status-calendar-tooltip-2026-08-23",
             "description": "Откроется журнал за этот день",
             "descriptionExists": true,
-            "href": "/status/calendar/2026/08/#2026-08-23",
+            "href": "/status/calendar/2026/08#2026-08-23",
             "id": "2026-08-23",
             "label": "23 августа: 1 проблема, 0 плановых работ",
             "marker": "incident",
@@ -492,7 +492,7 @@ describe('/status/calendar/YYYY/', () => {
             "describedBy": "status-calendar-tooltip-2026-08-24",
             "description": "Откроется журнал за этот день",
             "descriptionExists": true,
-            "href": "/status/calendar/2026/08/#2026-08-24",
+            "href": "/status/calendar/2026/08#2026-08-24",
             "id": "2026-08-24",
             "label": "24 августа: 2 проблемы, 1 плановая работа",
             "marker": "mixed",
@@ -582,9 +582,9 @@ describe('/status/calendar/YYYY/', () => {
       ),
       todayLegend: Boolean(legend?.querySelector('[data-status-calendar-today-legend]')),
       metadata: {
-        historyLinkCount: document.querySelectorAll('main a[href="/status/history/"]').length,
+        historyLinkCount: document.querySelectorAll('main a[href="/status/history"]').length,
         statusBreadcrumbHref: document
-          .querySelector('nav[aria-label="Хлебные крошки"] a[href="/status/"]')
+          .querySelector('nav[aria-label="Хлебные крошки"] a[href="/status"]')
           ?.getAttribute('href'),
         robots: document.querySelector('meta[name="robots"]')?.getAttribute('content'),
         markdownAlternate: document
@@ -601,10 +601,10 @@ describe('/status/calendar/YYYY/', () => {
         ],
         "metadata": {
           "historyLinkCount": 0,
-          "markdownAlternate": "https://kpshelkovo.online/status/calendar/2026/index.md",
+          "markdownAlternate": "https://kpshelkovo.online/status/calendar/2026.md",
           "pagefindRoot": undefined,
           "robots": "noindex, follow",
-          "statusBreadcrumbHref": "/status/",
+          "statusBreadcrumbHref": "/status",
         },
         "todayLegend": false,
       }

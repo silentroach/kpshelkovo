@@ -31,7 +31,7 @@ describe('inventory dataset', () => {
     const owner = after.byOwner.get('anna');
     expect(owner).toMatchInlineSnapshot(`
       {
-        "canonical": "https://kpshelkovo.online/ukogo/owners/anna/",
+        "canonical": "https://kpshelkovo.online/ukogo/owners/anna",
         "contacts": {
           "email": "new@example.com",
           "phone": undefined,
@@ -40,13 +40,13 @@ describe('inventory dataset', () => {
           "whatsapp": undefined,
         },
         "id": "anna",
-        "markdownUrl": "/ukogo/owners/anna/index.md",
+        "markdownUrl": "/ukogo/owners/anna.md",
         "name": "Другое имя",
         "parcel": {
           "code": "SHR-L44",
-          "url": "/map/?p=SHR-L44",
+          "url": "/map?p=SHR-L44",
         },
-        "url": "/ukogo/owners/anna/",
+        "url": "/ukogo/owners/anna",
       }
     `);
     expect([owner?.url, owner?.markdownUrl, owner?.canonical]).toEqual([
@@ -65,11 +65,11 @@ describe('inventory dataset', () => {
       [
         [
           "anna",
-          "/ukogo/owners/anna/",
+          "/ukogo/owners/anna",
         ],
         [
           "anna-2",
-          "/ukogo/owners/anna-2/",
+          "/ukogo/owners/anna-2",
         ],
       ]
     `);
@@ -135,7 +135,7 @@ describe('inventory dataset', () => {
       .toMatchInlineSnapshot(`
       {
         "code": "SHR-L43",
-        "url": "/map/?p=SHR-L43",
+        "url": "/map?p=SHR-L43",
       }
     `);
     expect(inventoryContentsGroups(dataset).map((group) => group.id)).toEqual(['construction']);
@@ -173,7 +173,7 @@ describe('inventory dataset', () => {
             "website": undefined,
             "whatsapp": undefined,
           },
-          "/ukogo/construction/grinder/a/",
+          "/ukogo/construction/grinder/a",
           "offer-a-body-",
         ],
         [
@@ -184,7 +184,7 @@ describe('inventory dataset', () => {
             "website": undefined,
             "whatsapp": undefined,
           },
-          "/ukogo/construction/grinder/b/",
+          "/ukogo/construction/grinder/b",
           "offer-b-body-",
         ],
       ]
@@ -230,16 +230,16 @@ describe('inventory dataset', () => {
     ).toMatchInlineSnapshot(`
       [
         [
-          "/ukogo/construction/circular-saws/saw-a/",
-          "/ukogo/construction/circular-saws/saw-a/index.md",
-          "https://kpshelkovo.online/ukogo/construction/circular-saws/saw-a/",
-          "/ukogo/construction/circular-saws/#offer-saw-a",
+          "/ukogo/construction/circular-saws/saw-a",
+          "/ukogo/construction/circular-saws/saw-a.md",
+          "https://kpshelkovo.online/ukogo/construction/circular-saws/saw-a",
+          "/ukogo/construction/circular-saws#offer-saw-a",
         ],
         [
-          "/ukogo/construction/circular-saws/saw-b/",
-          "/ukogo/construction/circular-saws/saw-b/index.md",
-          "https://kpshelkovo.online/ukogo/construction/circular-saws/saw-b/",
-          "/ukogo/construction/circular-saws/#offer-saw-b",
+          "/ukogo/construction/circular-saws/saw-b",
+          "/ukogo/construction/circular-saws/saw-b.md",
+          "https://kpshelkovo.online/ukogo/construction/circular-saws/saw-b",
+          "/ukogo/construction/circular-saws#offer-saw-b",
         ],
       ]
     `);
@@ -299,7 +299,7 @@ describe('inventory dataset', () => {
     const dataset = buildInventoryDataset(
       {
         owners: [ownerEntry()],
-        kinds: [kindEntry('grinder', undefined, 'Поможет @neighbor. [Статья](/kb/tool/).')],
+        kinds: [kindEntry('grinder', undefined, 'Поможет @neighbor. [Статья](/kb/tool).')],
         offers: [offerEntry('a', undefined, 'Обратитесь к @neighbor.')]
       },
       { parcels, mentionRegistry: registry }
@@ -313,7 +313,7 @@ describe('inventory dataset', () => {
     ).toMatchInlineSnapshot(`
       [
         [
-          "Поможет [Сосед](/people/neighbor/). [Статья](/kb/tool/).",
+          "Поможет [Сосед](/people/neighbor). [Статья](/kb/tool).",
           "kind-grinder-body-",
           [
             "neighbor",
@@ -321,7 +321,7 @@ describe('inventory dataset', () => {
         ],
       ]
     `);
-    expect(dataset.offers[0]?.body).toContain('/people/neighbor/');
+    expect(dataset.offers[0]?.body).toContain('/people/neighbor');
     expect(() =>
       buildInventoryDataset(
         {
@@ -373,9 +373,9 @@ describe('inventory dataset', () => {
   it('accepts an empty dataset with all group routes', () => {
     const dataset = buildInventoryDataset({ owners: [], kinds: [], offers: [] }, { parcels });
     expect(dataset.groups.map((group) => group.url)).toEqual([
-      '/ukogo/construction/',
-      '/ukogo/garden/',
-      '/ukogo/home/'
+      '/ukogo/construction',
+      '/ukogo/garden',
+      '/ukogo/home'
     ]);
     expect(dataset.offers).toEqual([]);
   });

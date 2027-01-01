@@ -7,7 +7,7 @@
 815-compare.css:
   bytes: { raw: 14490, brotli: 2637, gzip: 3010 }
 815-compare.js:
-  bytes: { raw: 2126, brotli: 1018, gzip: 1176 }
+  bytes: { raw: 2126, brotli: 1024, gzip: 1177 }
 815-regulation-assets.css:
   bytes: { raw: 3402, brotli: 632, gzip: 760 }
 815-regulation-bullshit.css:
@@ -19,9 +19,9 @@
 815-tldr.css:
   bytes: { raw: 897, brotli: 281, gzip: 336 }
 AccountControls.js:
-  bytes: { raw: 9665, brotli: 3205, gzip: 3690 }
+  bytes: { raw: 9665, brotli: 3187, gzip: 3689 }
 BaseLayout-script-1.js:
-  bytes: { raw: 11412, brotli: 3552, gzip: 4077 }
+  bytes: { raw: 11412, brotli: 3554, gzip: 4077 }
 BaseLayout.css:
   bytes: { raw: 69203, brotli: 11155, gzip: 12579 }
 BaseLayout.js:
@@ -43,7 +43,7 @@ ContactMethods.css:
 Details-93c69865.css:
   bytes: { raw: 2669, brotli: 689, gzip: 837 }
 Details.js:
-  bytes: { raw: 21732, brotli: 7036, gzip: 8068 }
+  bytes: { raw: 21731, brotli: 7023, gzip: 8067 }
 Dialog.js:
   bytes: { raw: 53 }
 DifferencesToggle.css:
@@ -93,7 +93,7 @@ ParcelOverview.css:
 ParcelOverview.js:
   bytes: { raw: 64 }
 PlaceMap.js:
-  bytes: { raw: 39762, brotli: 13066, gzip: 14519 }
+  bytes: { raw: 39760, brotli: 13045, gzip: 14520 }
 PlaceOpeningHours.js:
   bytes: { raw: 78, brotli: 63 }
 PriceHistory.css:
@@ -143,13 +143,13 @@ auth-callback.js:
 buy-area-number.css:
   bytes: { raw: 4046, brotli: 951, gzip: 1134 }
 buy-area-number.js:
-  bytes: { raw: 1637, brotli: 712, gzip: 893 }
+  bytes: { raw: 1637, brotli: 705, gzip: 893 }
 buy.css:
   bytes: { raw: 30069, brotli: 5640, gzip: 6285 }
 buy.js:
-  bytes: { raw: 74088, brotli: 22641, gzip: 26009 }
+  bytes: { raw: 74079, brotli: 22627, gzip: 26002 }
 client.js:
-  bytes: { raw: 6806, brotli: 2749, gzip: 3065 }
+  bytes: { raw: 6808, brotli: 2751, gzip: 3066 }
 copy-button.js:
   bytes: { raw: 1026, brotli: 499, gzip: 622 }
 currency.js:
@@ -167,7 +167,7 @@ events-year-month-entry.css:
 events.js:
   bytes: { raw: 29 }
 explorer-component.js:
-  bytes: { raw: 22930, brotli: 7672, gzip: 8696 }
+  bytes: { raw: 22937, brotli: 7679, gzip: 8701 }
 format-date.js:
   bytes: { raw: 429, brotli: 235, gzip: 267 }
 highlight.js:
@@ -215,11 +215,11 @@ news.css:
 number.js:
   bytes: { raw: 417, brotli: 245, gzip: 274 }
 offer-path.js:
-  bytes: { raw: 198, brotli: 133, gzip: 164 }
+  bytes: { raw: 197, brotli: 131, gzip: 163 }
 opening-hours.js:
   bytes: { raw: 921, brotli: 485, gzip: 540 }
 ownership.js:
-  bytes: { raw: 26530, brotli: 8207, gzip: 9272 }
+  bytes: { raw: 26530, brotli: 8186, gzip: 9273 }
 page.js:
   bytes: { raw: 47 }
 parcel-label.js:
@@ -263,9 +263,9 @@ sarafan.css:
 schema.js:
   bytes: { raw: 264, brotli: 170, gzip: 187 }
 search-lazy.js:
-  bytes: { raw: 12945, brotli: 4549, gzip: 5144 }
+  bytes: { raw: 12945, brotli: 4547, gzip: 5144 }
 selection.js:
-  bytes: { raw: 1157, brotli: 522, gzip: 606 }
+  bytes: { raw: 1156, brotli: 521, gzip: 603 }
 session.js:
   bytes: { raw: 393, brotli: 225, gzip: 267 }
 status-calendar-year-month.css:

@@ -372,8 +372,8 @@ describe('event calendar pages', () => {
   );
 
   it.each([
-    ['2026-08-31T21:00:00Z', 'calendar', '2026-08', '/events/2026/09/'],
-    ['2026-08-31T21:00:00Z', 'list', '2026-08', '/events/2026/09/list/'],
+    ['2026-08-31T21:00:00Z', 'calendar', '2026-08', '/events/2026/09'],
+    ['2026-08-31T21:00:00Z', 'list', '2026-08', '/events/2026/09/list'],
     ['2026-06-15T12:00:00Z', 'list', '2026-08', undefined],
     ['2026-09-16T12:00:00Z', 'calendar', '2026-09', undefined],
     ['2026-09-16T12:00:00Z', 'list', '2026-09', undefined]
@@ -385,7 +385,7 @@ describe('event calendar pages', () => {
         await container.renderToString(EventMonthPage, {
           props: { calendar, month: calendar.byMonth.get(selectedMonth), now: new Date(now), view },
           request: new Request(
-            `https://kpshelkovo.online/events/${selectedMonth.replace('-', '/')}/`
+            `https://kpshelkovo.online/events/${selectedMonth.replace('-', '/')}`
           )
         })
       );
@@ -408,16 +408,16 @@ describe('event calendar pages', () => {
     const document = documentFor(
       await container.renderToString(EventMonthPage, {
         props: { calendar, month, now: new Date('2026-09-16') },
-        request: new Request('https://kpshelkovo.online/events/2026/09/')
+        request: new Request('https://kpshelkovo.online/events/2026/09')
       })
     );
     const grid = document.querySelector('section[aria-label^="Календарь:"]');
     expect([...grid!.querySelectorAll('a')].map((link) => link.getAttribute('href')))
       .toMatchInlineSnapshot(`
       [
-        "/events/2026/09/01/",
-        "/events/2026/09/02/",
-        "/events/2026/09/19/",
+        "/events/2026/09/01",
+        "/events/2026/09/02",
+        "/events/2026/09/19",
       ]
     `);
     expect(grid?.querySelectorAll('li')).toHaveLength(42);
@@ -430,14 +430,14 @@ describe('event calendar pages', () => {
     expect(grid?.querySelector('.empty-day .ui-visually-hidden')?.textContent.trim()).toBe(
       '3 сентября: нет опубликованных событий'
     );
-    expect(grid?.querySelector('a[href="/events/2026/09/19/"]')?.getAttribute('title')).toContain(
+    expect(grid?.querySelector('a[href="/events/2026/09/19"]')?.getAttribute('title')).toContain(
       'все отменены'
     );
     expect(grid?.querySelector('[aria-current]')).toBeFalsy();
-    expect(document.querySelector('a[rel="prev"]')?.getAttribute('href')).toBe('/events/2026/08/');
+    expect(document.querySelector('a[rel="prev"]')?.getAttribute('href')).toBe('/events/2026/08');
     expect(
       document.querySelector('nav[aria-label="Вид месяца"] a:last-child')?.getAttribute('href')
-    ).toBe('/events/2026/09/list/');
+    ).toBe('/events/2026/09/list');
     expect(document.querySelector('[data-pagefind-root], meta[name="robots"]')).toBeFalsy();
   });
 
@@ -446,25 +446,25 @@ describe('event calendar pages', () => {
     const document = documentFor(
       await container.renderToString(EventMonthPage, {
         props: { calendar, month, now: new Date('2026-09-16'), view: 'list' },
-        request: new Request('https://kpshelkovo.online/events/2026/09/list/')
+        request: new Request('https://kpshelkovo.online/events/2026/09/list')
       })
     );
     expect([...document.querySelectorAll('main h2 a')].map((link) => link.getAttribute('href')))
       .toMatchInlineSnapshot(`
       [
-        "/events/2026/08/period-detail/",
-        "/events/2026/09/september-detail/",
+        "/events/2026/08/period-detail",
+        "/events/2026/09/september-detail",
       ]
     `);
     expect(document.querySelector('a[rel="prev"]')?.getAttribute('href')).toBe(
-      '/events/2026/08/list/'
+      '/events/2026/08/list'
     );
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
-      'https://kpshelkovo.online/events/2026/09/'
+      'https://kpshelkovo.online/events/2026/09'
     );
     const graph = readSchemaGraph(document);
     expect(graph.find((node) => node['@type'] === 'CollectionPage')).toMatchObject({
-      '@id': 'https://kpshelkovo.online/events/2026/09/',
+      '@id': 'https://kpshelkovo.online/events/2026/09',
       breadcrumb: { '@id': graph.find((node) => node['@type'] === 'BreadcrumbList')?.['@id'] }
     });
     expect(graph.some((node) => node['@type'] === 'Event')).toBe(false);
@@ -480,13 +480,13 @@ describe('event calendar pages', () => {
     const document = documentFor(
       await container.renderToString(EventMonthPage, {
         props: { calendar: buildEventCalendar([]), now: new Date('2026-09-16'), root: true },
-        request: new Request('https://kpshelkovo.online/events/')
+        request: new Request('https://kpshelkovo.online/events')
       })
     );
-    expect(document.querySelector('main a[href^="/events/"]')).toBeFalsy();
+    expect(document.querySelector('main a[href^="/events"]')).toBeFalsy();
     expect(document.querySelector('.page-heading-subtitle')).toBeFalsy();
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
-      'https://kpshelkovo.online/events/'
+      'https://kpshelkovo.online/events'
     );
   });
 
@@ -523,11 +523,11 @@ describe('event calendar pages', () => {
       [
         {
           "anchor": "period",
-          "href": "/events/2026/08/period-detail/",
+          "href": "/events/2026/08/period-detail",
         },
         {
           "anchor": "evening",
-          "href": "/events/2026/09/evening-detail/",
+          "href": "/events/2026/09/evening-detail",
         },
       ]
     `);
@@ -547,7 +547,7 @@ describe('event calendar pages', () => {
     expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(
       document.querySelector('meta[property="og:description"]')?.getAttribute('content')
     );
-    expect(document.querySelectorAll('main a[href="/events/2026/09/"]')).toHaveLength(1);
+    expect(document.querySelectorAll('main a[href="/events/2026/09"]')).toHaveLength(1);
     expect(document.querySelector('meta[name="robots"]')).toBeFalsy();
 
     for (const link of links) {
@@ -573,12 +573,12 @@ describe('event calendar pages', () => {
       expect(detail.querySelector('a[download]')?.getAttribute('href')).toBe(record.icsUrl);
       expect(
         detail.querySelectorAll(
-          `main nav a[href="/events/${record.startsDate.replaceAll('-', '/')}/"]`
+          `main nav a[href="/events/${record.startsDate.replaceAll('-', '/')}"]`
         )
       ).toHaveLength(1);
       expect(
         detail.querySelectorAll(
-          `main nav a[href="/events/${record.startsDate.slice(0, 7).replace('-', '/')}/"]`
+          `main nav a[href="/events/${record.startsDate.slice(0, 7).replace('-', '/')}"]`
         )
       ).toHaveLength(1);
       const graph = readSchemaGraph(detail);
@@ -635,13 +635,13 @@ describe('event calendar pages', () => {
     expect(metadata).toMatchInlineSnapshot(`
       [
         {
-          "canonical": "https://kpshelkovo.online/events/2026/09/02/",
+          "canonical": "https://kpshelkovo.online/events/2026/09/02",
           "descriptionDate": "2 сентября",
           "heading": "2 сентября",
           "title": "2 сентября — События — Шелково Онлайн",
         },
         {
-          "canonical": "https://kpshelkovo.online/events/2026/09/02/",
+          "canonical": "https://kpshelkovo.online/events/2026/09/02",
           "descriptionDate": "2 сентября 2026",
           "heading": "2 сентября 2026",
           "title": "2 сентября 2026 — События — Шелково Онлайн",

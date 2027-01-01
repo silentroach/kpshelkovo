@@ -21,9 +21,9 @@ const review = (input?: {
 > => ({
   id: '2026-06-25-test',
   title: 'Отзыв о жизни в поселке',
-  url: '/reviews/2026-06-25-test/',
-  markdownUrl: '/reviews/2026-06-25-test/index.md',
-  body: 'Первый абзац с [Кирилл Щемелинин](/people/kschemelinin/).\n\nВторой абзац.',
+  url: '/reviews/2026-06-25-test',
+  markdownUrl: '/reviews/2026-06-25-test.md',
+  body: 'Первый абзац с [Кирилл Щемелинин](/people/kschemelinin).\n\nВторой абзац.',
   mentions: input?.mentions ?? [target],
   publishedIso: '2026-06-25',
   publishedAt: new Date('2026-06-25T00:00:00.000Z')
@@ -40,8 +40,8 @@ describe('createReviewMentionRefs', () => {
       markdownUrl: ref.markdownUrl
     }).toMatchInlineSnapshot(`
       {
-        "htmlUrl": "/reviews/2026-06-25-test/",
-        "markdownUrl": "/reviews/2026-06-25-test/index.md",
+        "htmlUrl": "/reviews/2026-06-25-test",
+        "markdownUrl": "/reviews/2026-06-25-test.md",
         "mentionedAt": "2026-06-25T00:00:00.000Z",
         "title": "Отзыв собственника от 25 июня",
       }
@@ -53,8 +53,8 @@ describe('createReviewMentionRefs', () => {
       [
         {
           "excerpt": "Первый абзац с Кирилл Щемелинин.",
-          "htmlUrl": "/reviews/2026-06-25-test/",
-          "markdownUrl": "/reviews/2026-06-25-test/index.md",
+          "htmlUrl": "/reviews/2026-06-25-test",
+          "markdownUrl": "/reviews/2026-06-25-test.md",
           "mentionedAt": "2026-06-25T00:00:00.000Z",
           "sortKey": 1782345600000,
           "source": {

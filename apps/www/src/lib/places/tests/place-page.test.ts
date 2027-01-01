@@ -44,9 +44,9 @@ const fixture = vi.hoisted(() => ({
     openingHours: undefined as PlaceOpeningHours | undefined,
     coordinates: { lat: 55.06371, lng: 37.724333 },
     mapUrl: 'https://yandex.ru/maps/?pt=37.724333,55.06371',
-    url: '/map/apple-garden/',
-    markdownUrl: '/map/apple-garden/index.md',
-    canonical: 'https://example.com/map/apple-garden/',
+    url: '/map/apple-garden',
+    markdownUrl: '/map/apple-garden.md',
+    canonical: 'https://example.com/map/apple-garden',
     backlinks: {
       events: [],
       kb: [],
@@ -56,8 +56,8 @@ const fixture = vi.hoisted(() => ({
           kind: 'article' as const,
           sourceId: '2026/05/apple-garden',
           title: 'В Шелково появился Яблоневый сад',
-          htmlUrl: '/news/2026/05/apple-garden/',
-          markdownUrl: '/news/2026/05/apple-garden/index.md',
+          htmlUrl: '/news/2026/05/apple-garden',
+          markdownUrl: '/news/2026/05/apple-garden.md',
           excerpt: 'Жители высадили первые яблони.',
           mentionedAt: '2026-05-03T09:00:00.000+03:00'
         }
@@ -87,7 +87,7 @@ vi.mock('@/lib/places/load', () => ({
       name: neighbor.slug,
       status: neighbor.status,
       marker: neighbor.marker,
-      url: `/map/${neighbor.slug}/`
+      url: `/map/${neighbor.slug}`
     }))
   ],
   loadPlaceWithBacklinks: async () => fixture.place
@@ -309,7 +309,7 @@ describe('/map/[slug]/', () => {
   it.each([true, false])('offers general-map focus only when showOnMap is %s', async (visible) => {
     fixture.place.showOnMap = visible;
     const document = await renderPage();
-    expect(!!document.querySelector('a[href="/map/?h=apple-garden"]')).toBe(visible);
+    expect(!!document.querySelector('a[href="/map?h=apple-garden"]')).toBe(visible);
     expect(document.querySelector('map-preview template')?.innerHTML).toContain(
       fixture.place.mapUrl
     );
@@ -345,7 +345,7 @@ describe('/map/[slug]/', () => {
       actionsByHeading: !!document
         .querySelector('h1')
         ?.parentElement?.querySelector(
-          'nav[aria-label="Действия с местом"] a[href="/map/?h=apple-garden"]'
+          'nav[aria-label="Действия с местом"] a[href="/map?h=apple-garden"]'
         )
     }).toMatchInlineSnapshot(`
       {
@@ -366,7 +366,7 @@ describe('/map/[slug]/', () => {
       {
         start: Date.parse('2026-11-15T00:00:00+03:00'),
         startIso: '2026-11-15',
-        sourceUrl: '/news/source/'
+        sourceUrl: '/news/source'
       },
       {
         start: Date.parse('2026-12-06T18:30:00+03:00'),
@@ -412,7 +412,7 @@ describe('/map/[slug]/', () => {
         "rows": [
           {
             "end": undefined,
-            "href": "/news/source/",
+            "href": "/news/source",
             "start": undefined,
             "tabIndex": 0,
             "text": [
@@ -462,7 +462,7 @@ describe('/map/[slug]/', () => {
       const openingHours = {
         periods: [{ days: ['tue'], opensAt: '07:00', closesAt: '23:00' }]
       } satisfies PlaceOpeningHours;
-      fixture.place.closures = [{ start, end, startIso, endIso, sourceUrl: '/news/source/' }];
+      fixture.place.closures = [{ start, end, startIso, endIso, sourceUrl: '/news/source' }];
       fixture.place.availability = closedAtBuild ? 'closed' : undefined;
       fixture.place.closureSnapshot = {
         buildMs: closedAtBuild ? start : start - 60_000,
@@ -606,11 +606,11 @@ describe('/map/[slug]/', () => {
     'keeps contact actions accessible when showOnMap is %s',
     async (visible) => {
       fixture.place.showOnMap = visible;
-      fixture.place.contact = { id: 'food/cafe', url: '/sarafan/food/cafe/' };
+      fixture.place.contact = { id: 'food/cafe', url: '/sarafan/food/cafe' };
       const document = await renderPage();
       const actions = document.querySelector('nav[aria-label="Действия с местом"]');
       expect(actions?.querySelectorAll('a').length).toBe(visible ? 2 : 1);
-      expect(actions?.querySelector('a[href="/sarafan/food/cafe/"]')).toBeTruthy();
+      expect(actions?.querySelector('a[href="/sarafan/food/cafe"]')).toBeTruthy();
       expect(
         [...actions!.querySelectorAll('a')].every(
           (link) =>
@@ -631,7 +631,7 @@ describe('/map/[slug]/', () => {
     const document = await renderPage();
     const nearby = document.querySelector('section[aria-labelledby="nearby-heading"]');
     for (const neighbor of fixture.neighbors) {
-      const image = nearby?.querySelector(`a[href="/map/${neighbor.slug}/"] img`);
+      const image = nearby?.querySelector(`a[href="/map/${neighbor.slug}"] img`);
       const expected = PLACE_MARKER_IMAGES[neighbor.marker!];
       expect(image?.getAttribute('src')).toBe(expected.src);
       expect(image).toMatchObject({
@@ -659,7 +659,7 @@ describe('/map/[slug]/', () => {
         {
           "excludedFromIndex": true,
           "hiddenFromAccessibility": false,
-          "href": "/map/construction-place/",
+          "href": "/map/construction-place",
           "insideIndexedBody": false,
           "name": "construction-place, Строится",
           "statusHiddenFromAccessibility": false,
@@ -667,7 +667,7 @@ describe('/map/[slug]/', () => {
         {
           "excludedFromIndex": true,
           "hiddenFromAccessibility": false,
-          "href": "/map/planned-place/",
+          "href": "/map/planned-place",
           "insideIndexedBody": false,
           "name": "planned-place, Планируется",
           "statusHiddenFromAccessibility": false,
@@ -680,9 +680,9 @@ describe('/map/[slug]/', () => {
     const document = await renderPage();
 
     expect({
-      hasBacklink: !!document.querySelector('a[href="/news/2026/05/apple-garden/"]'),
+      hasBacklink: !!document.querySelector('a[href="/news/2026/05/apple-garden"]'),
       excludedFromIndex: !!document
-        .querySelector('a[href="/news/2026/05/apple-garden/"]')
+        .querySelector('a[href="/news/2026/05/apple-garden"]')
         ?.closest('[data-pagefind-ignore="all"]'),
       hasExcerpt: document.body.textContent.includes('Жители высадили первые яблони.')
     }).toMatchInlineSnapshot(`
@@ -716,16 +716,16 @@ describe('/map/[slug]/', () => {
         news: Array.from({ length: 4 }, (_, index) => ({
           ...originalPlace.backlinks.news[0]!,
           sourceId: `news-${index}`,
-          htmlUrl: `/news/item-${index}/`,
+          htmlUrl: `/news/item-${index}`,
           mentionedAt: '2026-11-05T09:00:00+03:00'
         })),
         kb: Array.from({ length: 5 }, (_, index) => ({
           section: 'kb',
           kind: 'guide',
-          sourceId: `/kb/item-${index}/`,
+          sourceId: `/kb/item-${index}`,
           title: `Справка ${index}`,
-          htmlUrl: `/kb/item-${index}/`,
-          markdownUrl: `/kb/item-${index}/index.md`,
+          htmlUrl: `/kb/item-${index}`,
+          markdownUrl: `/kb/item-${index}.md`,
           excerpt: 'Hidden KB excerpt'
         }))
       };
@@ -761,7 +761,7 @@ describe('/map/[slug]/', () => {
       }).toMatchInlineSnapshot(`
       {
         "alerts": 3,
-        "calendarLink": "/status/calendar/2026/11/#2026-11-05",
+        "calendarLink": "/status/calendar/2026/11#2026-11-05",
         "clientClock": false,
         "hiddenExcerpts": true,
         "history": 3,

@@ -300,7 +300,7 @@ describe('SettlementMap', () => {
     await waitFor(() =>
       expect(
         container.querySelector<HTMLAnchorElement>('[data-testid="map-popup-link"]')?.href
-      ).toContain('/settlements/lesnoe/')
+      ).toContain('/settlements/lesnoe')
     );
 
     imported.resolve(extras);
@@ -681,7 +681,7 @@ describe('SettlementMap', () => {
       return media;
     });
     const previousUrl = window.location.href;
-    window.history.replaceState({}, '', '/815/compare/');
+    window.history.replaceState({}, '', '/815/compare');
     try {
       const { container, getByTestId } = render(SettlementsExplorer, {
         props: {
@@ -1101,7 +1101,7 @@ describe('SettlementMap', () => {
     });
 
     const link = container.querySelector<HTMLAnchorElement>('[data-testid="map-popup-link"]');
-    expect(link?.getAttribute('href')).toContain('/settlements/lesnoe/');
+    expect(link?.getAttribute('href')).toContain('/settlements/lesnoe');
     await waitFor(() => {
       expect(document.activeElement).toBe(link);
       expect(marker?.getAttribute('aria-expanded')).toBe('true');

@@ -110,7 +110,7 @@ describe('home hero markup', () => {
     const html = await container.renderToString(HomePage);
     const section = await container.renderToString(BaseLayout, {
       props: { title: 'Статус', description: 'Статус сервисов' },
-      request: new Request('https://kpshelkovo.online/status/')
+      request: new Request('https://kpshelkovo.online/status')
     });
     const active = getImageTag(html, 'data-home-hero-image');
     const fallback = getImageTag(html, 'data-home-hero-fallback');

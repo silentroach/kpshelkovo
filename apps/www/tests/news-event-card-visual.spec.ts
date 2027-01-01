@@ -139,7 +139,7 @@ for (const [device, viewport] of [
         expect(overlaps, `Date text "${text}" overlaps OpenMaps`).toBe(false);
       }
 
-      await expect(placeLink).toHaveAttribute('href', '/map/club/');
+      await expect(placeLink).toHaveAttribute('href', '/map/club');
       await expectCalendarOnly(target, '/news/2026/05/reglament/event.ics');
 
       // Native SDK controls must remain reachable through the card's content layer.
@@ -183,7 +183,7 @@ for (const [device, viewport] of [
       await expectCalendarOnly(target, '/news/2026/06/entrance/event.ics');
       await expect(target.getByRole('heading').getByRole('link')).toHaveAttribute(
         'href',
-        '/events/2026/06/entrance-meeting/'
+        '/events/2026/06/entrance-meeting'
       );
       await expect(target.getByRole('link')).toHaveCount(2);
 

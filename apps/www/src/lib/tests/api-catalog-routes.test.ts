@@ -14,31 +14,31 @@ const routes = [
   {
     name: 'news',
     load: () => import('@/pages/news/.well-known/api-catalog'),
-    anchor: `${appRoot}/news/`,
+    anchor: `${appRoot}/news`,
     selfUrl: `${appRoot}/news/.well-known/api-catalog`
   },
   {
     name: 'status',
     load: () => import('@/pages/status/.well-known/api-catalog'),
-    anchor: `${appRoot}/status/`,
+    anchor: `${appRoot}/status`,
     selfUrl: `${appRoot}/status/.well-known/api-catalog`
   },
   {
     name: 'people',
     load: () => import('@/pages/people/.well-known/api-catalog'),
-    anchor: `${appRoot}/people/index.md`,
+    anchor: `${appRoot}/people.md`,
     selfUrl: `${appRoot}/people/.well-known/api-catalog`
   },
   {
     name: 'regulation',
     load: () => import('@/pages/815/regulation/.well-known/api-catalog'),
-    anchor: `${appRoot}/815/regulation/`,
+    anchor: `${appRoot}/815/regulation`,
     selfUrl: `${appRoot}/815/regulation/.well-known/api-catalog`
   },
   {
     name: 'Compare',
     load: () => import('@/pages/815/compare/.well-known/api-catalog'),
-    anchor: `${site}/815/compare/`,
+    anchor: `${site}/815/compare`,
     selfUrl: `${site}/815/compare/.well-known/api-catalog`
   }
 ] as const;

@@ -5,10 +5,10 @@ import type { PublicSurfaceSlice } from '@/lib/public-surface/types';
 import { parcelAreas } from './areas';
 import { PARCEL_PARTS } from './schema';
 
-export const buyPath = '/buy/';
+export const buyPath = '/buy';
 export const areaCatalogs = PARCEL_PARTS.map((part) => {
   const area = parcelAreas[part];
-  return { part, area, name: formatArea(area), path: `${buyPath}${area}/` };
+  return { part, area, name: formatArea(area), path: `${buyPath}/${area}` };
 });
 
 export const buyPublicSurfaceSlice = {
@@ -30,7 +30,7 @@ export const buyPublicSurfaceSlice = {
     {
       id: 'buy:offer',
       label: 'Карточка участка',
-      routePattern: `${buyPath}:area/:number/`,
+      routePattern: `${buyPath}/:area/:number`,
       mediaType: 'text/html',
       cacheClass: 'html',
       discoveryRoles: ['detail-page'],
@@ -39,7 +39,7 @@ export const buyPublicSurfaceSlice = {
     {
       id: 'buy:offer-preview',
       label: 'Схема участка для превью ссылки',
-      routePattern: `${buyPath}:area/:number/og.png`,
+      routePattern: `${buyPath}/:area/:number/og.png`,
       mediaType: 'image/png',
       cacheClass: 'static',
       discoveryRoles: [],

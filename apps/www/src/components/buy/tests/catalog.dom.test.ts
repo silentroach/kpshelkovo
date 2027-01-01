@@ -83,8 +83,8 @@ it('shares rounded distances and maintenance estimates without filling gaps with
   expect(full.container.textContent.replaceAll('\u00a0', ' ')).not.toMatch(/≈ (680|120) м/);
   expect(values).toContainEqual(['≈ 120 м', '—']);
   expect(cost.container.textContent.replaceAll('\u00a0', ' ')).not.toContain('97 800 ₽');
-  expect(cost.container.querySelector('a[href="/kb/ok/service-list/"]')).not.toBeNull();
-  expect(full.container.querySelector('a[href="/kb/ok/service-list/"]')).toBeNull();
+  expect(cost.container.querySelector('a[href="/kb/ok/service-list"]')).not.toBeNull();
+  expect(full.container.querySelector('a[href="/kb/ok/service-list"]')).toBeNull();
   expect(values).toContainEqual(['97 800 ₽', '—']);
 });
 
@@ -103,16 +103,16 @@ it('links only destinations with a place card and keeps the closure button separ
     }
   };
   const places = new Map([
-    ['gate', { url: '/map/gate/' }],
-    ['park', { url: '/map/park/' }]
+    ['gate', { url: '/map/gate' }],
+    ['park', { url: '/map/park' }]
   ]);
   const { container } = render(Access, { props: { row, places } });
   const links = [...container.querySelectorAll('a')];
   expect(links.map((link) => `${link.textContent}: ${link.getAttribute('href')}`))
     .toMatchInlineSnapshot(`
     [
-      "КПП: /map/gate/",
-      "Парк: /map/park/",
+      "КПП: /map/gate",
+      "Парк: /map/park",
     ]
   `);
   expect(container.querySelector('dt button')?.closest('a')).toBeNull();
@@ -192,7 +192,7 @@ it('marks only the reserved offer with a named lock before its full price', () =
 it.each([undefined, 'shr', 'shf', 'shp', 'shv'] as const)(
   'restores and clears asphalt filters (%s)',
   async (part) => {
-    history.replaceState(null, '', '/buy/?asphalt=1&paved=1&sort=-checkpoint');
+    history.replaceState(null, '', '/buy?asphalt=1&paved=1&sort=-checkpoint');
     const area = part ?? 'shr';
     const local = rows.map((row, i) => ({
       ...row,
@@ -357,7 +357,7 @@ it('keeps the remaining zero erasable after deleting the leading digit', async (
 });
 
 it('removes the map filter separately and preserves the search', async () => {
-  history.replaceState(null, '', '/buy/?p=SHR-A2&q=A');
+  history.replaceState(null, '', '/buy?p=SHR-A2&q=A');
   const view = render(Catalog, { props: { rows } });
   const chip = await view.findByRole('button', { name: /Убрать: .*SHR-A2/ });
   expect(view.getAllByRole('button', { name: /В избранное:/ })).toHaveLength(1);
@@ -367,7 +367,7 @@ it('removes the map filter separately and preserves the search', async () => {
 });
 
 it('resets the map filter even when the offer has disappeared', async () => {
-  history.replaceState(null, '', '/buy/?p=SHR-A4');
+  history.replaceState(null, '', '/buy?p=SHR-A4');
   const view = render(Catalog, { props: { rows } });
   const reset = await view.findByRole('button', { name: 'Сбросить всё' });
   expect(view.queryByRole('button', { name: /В избранное:/ })).toBeNull();
@@ -379,7 +379,7 @@ it('resets the map filter even when the offer has disappeared', async () => {
 it('keeps the shared selection on reload after closing the dialog without replacing local lists', async () => {
   localStorage.setItem('buy.favorites', 'SHR-A3');
   localStorage.setItem('buy.compared', 'SHR-A2,SHR-A3');
-  history.replaceState(null, '', '/buy/?compare=SHR-A1,SHR-A2');
+  history.replaceState(null, '', '/buy?compare=SHR-A1,SHR-A2');
   const first = render(Catalog, { props: { rows } });
   const dialog = await first.findByRole('dialog');
   if (!(dialog instanceof HTMLDialogElement)) {
@@ -391,7 +391,7 @@ it('keeps the shared selection on reload after closing the dialog without replac
   const next = render(Catalog, { props: { rows } });
   const restored = await next.findByRole('dialog');
   expect({
-    selected: [...restored.querySelectorAll('a[href^="/map/"]')].map((a) => a.getAttribute('href')),
+    selected: [...restored.querySelectorAll('a[href^="/map"]')].map((a) => a.getAttribute('href')),
     compared: localStorage.getItem('buy.compared'),
     favorites: localStorage.getItem('buy.favorites')
   }).toMatchInlineSnapshot(`
@@ -399,8 +399,8 @@ it('keeps the shared selection on reload after closing the dialog without replac
       "compared": "SHR-A2,SHR-A3",
       "favorites": "SHR-A3",
       "selected": [
-        "/map/?p=SHR-A1",
-        "/map/?p=SHR-A2",
+        "/map?p=SHR-A1",
+        "/map?p=SHR-A2",
       ],
     }
   `);
@@ -408,7 +408,7 @@ it('keeps the shared selection on reload after closing the dialog without replac
 
 it('keeps an incomplete shared comparison ahead of the local pair on reload', async () => {
   localStorage.setItem('buy.compared', 'SHR-A2,SHR-A3');
-  history.replaceState(null, '', '/buy/?compare=SHR-A1,SHR-A4');
+  history.replaceState(null, '', '/buy?compare=SHR-A1,SHR-A4');
   render(Catalog, { props: { rows } }).unmount();
   expect(new URL(location.href).searchParams.get('compare')).toBe('SHR-A1,SHR-A4');
   const view = render(Catalog, { props: { rows } });
@@ -497,7 +497,7 @@ it('retries failed details and clears the old scheme when switching offers', asy
 
 it('restores a small selection from its URL and returns to the original row without a median', async () => {
   mockDetails();
-  history.replaceState(null, '', '/buy/river/?similar=SHR-A1');
+  history.replaceState(null, '', '/buy/river?similar=SHR-A1');
   const origin = { ...rows[0]!, comparison: undefined, similarCodes: ['SHR-A3'] };
   const view = render(Catalog, { props: { rows: [origin, ...rows.slice(1)], part: 'shr' } });
   const back = await view.findByRole('button', { name: /Назад/ });
@@ -506,7 +506,7 @@ it('restores a small selection from its URL and returns to the original row with
   await fireEvent.click(back);
   expect(location.search).toBe('');
   expect((await view.findByRole('link', { name: 'Карточка участка' })).getAttribute('href')).toBe(
-    '/buy/river/a1/'
+    '/buy/river/a1'
   );
   await fireEvent.click(view.getByRole('button', { name: /Посмотреть/ }));
   expect(location.search).toBe('?similar=SHR-A1');
@@ -534,7 +534,7 @@ it.each([true, false])(
 );
 
 it('restores the expanded row and selection at each level of similar offers', async () => {
-  history.replaceState(null, '', '/buy/?q=A1&sort=-area');
+  history.replaceState(null, '', '/buy?q=A1&sort=-area');
   mockDetails();
   const view = render(Catalog, { props: { rows } });
   for (const id of ['A1', 'A2']) {
@@ -576,7 +576,7 @@ it('сохраняет номер, бюджет и сортировку в сс�
   const view = river('?q=B1&priceTo=4000000&sort=-area');
   const alternative = await view.findByRole('link', { name: /других частях.*1 участок/ });
   const href = alternative.getAttribute('href');
-  expect(href).toBe('/buy/?q=B1&priceTo=4000000&sort=-area');
+  expect(href).toBe('/buy?q=B1&priceTo=4000000&sort=-area');
   await fireEvent.input(view.getByRole('textbox', { name: /Цена до/ }), {
     target: { value: '2000000' }
   });
@@ -593,7 +593,7 @@ it('сохраняет заголовок и карту части без пре
   await view.findByRole('heading', { level: 1, name: /Шелково Форест/ });
   expect(
     view.getAllByRole('link', { name: 'Участки на карте' }).map((a) => a.getAttribute('href'))
-  ).toEqual(['/map/?l=shf', '/map/?l=shf']);
+  ).toEqual(['/map?l=shf', '/map?l=shf']);
   expect(offerIds(view.container)).toEqual([]);
 });
 
@@ -632,7 +632,7 @@ it('восстанавливает местное избранное и откр
   const view = river('?favorites=1');
   const all = await view.findByRole('link', { name: /Всё избранное \(2\)/ });
   expect(offerIds(view.container)).toEqual(['SHR-A1']);
-  expect(all.getAttribute('href')).toBe('/buy/?favorites=1');
+  expect(all.getAttribute('href')).toBe('/buy?favorites=1');
   await fireEvent.click(view.getByRole('button', { name: 'В избранное: SHR-A1' }));
   expect(offerIds(view.container)).toEqual([]);
   const href = view.getByRole('link', { name: /Всё избранное \(1\)/ }).getAttribute('href');
@@ -648,9 +648,9 @@ it('отделяет совпадения по бюджету от всего и
   localStorage.setItem('buy.favorites', 'SHR-A1,SHF-B1');
   const view = river('?favorites=1&priceTo=3000000');
   const link = await view.findByRole('link', { name: /других частях.*1 участок/ });
-  expect(link.getAttribute('href')).toBe('/buy/?priceTo=3000000&favorites=1');
+  expect(link.getAttribute('href')).toBe('/buy?priceTo=3000000&favorites=1');
   expect(view.getByRole('link', { name: /Всё избранное \(2\)/ }).getAttribute('href')).toBe(
-    '/buy/?favorites=1'
+    '/buy?favorites=1'
   );
 });
 
@@ -671,7 +671,7 @@ it.each(['read', 'write'])(
     await fireEvent.click(await first.findByRole('button', { name: 'В избранное: SHR-A1' }));
     await fireEvent.click(first.getByRole('button', { name: 'К сравнению: SHR-A1' }));
     first.unmount();
-    history.replaceState(null, '', '/buy/forest/?favorites=1');
+    history.replaceState(null, '', '/buy/forest?favorites=1');
     const next = render(Catalog, { props: { rows: snapshot, part: 'shf' } });
     expect(await next.findByRole('link', { name: /Всё избранное \(1\)/ })).toBeTruthy();
     expect(next.getByRole('button', { name: /Убрать A1, Ривер/ })).toBeTruthy();
@@ -699,15 +699,15 @@ it('открывает ссылку на сравнение в общем кат
   await fireEvent.click(await view.findByRole('button', { name: 'Сравнить' }));
   await fireEvent.click(view.getByRole('button', { name: 'Получить ссылку' }));
   const url = view.getByText(/^https?:/).textContent;
-  expect(url).toBe(`${location.origin}/buy/?compare=SHF-B1,SHR-A2`);
+  expect(url).toBe(`${location.origin}/buy?compare=SHF-B1,SHR-A2`);
   view.unmount();
   vi.stubGlobal('localStorage', undefined);
   history.replaceState(null, '', url);
   const recipient = render(Catalog, { props: { rows: snapshot } });
   const dialog = await recipient.findByRole('dialog');
   expect(
-    [...dialog.querySelectorAll('a[href^="/map/"]')].map((a) => a.getAttribute('href'))
-  ).toEqual(['/map/?p=SHF-B1', '/map/?p=SHR-A2']);
+    [...dialog.querySelectorAll('a[href^="/map"]')].map((a) => a.getAttribute('href'))
+  ).toEqual(['/map?p=SHF-B1', '/map?p=SHR-A2']);
   await fireEvent.click(recipient.getByRole('button', { name: 'Закрыть' }));
   await waitFor(() => expect(recipient.queryByRole('dialog')).toBeNull());
   expect(offerIds(recipient.container)).toEqual(['SHF-B1', ...codes]);

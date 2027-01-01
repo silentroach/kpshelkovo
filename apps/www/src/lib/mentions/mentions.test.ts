@@ -14,23 +14,23 @@ const targets = [
     labelCases: {
       gen: 'Кирилла Щемелинина'
     },
-    htmlUrl: '/people/kschemelinin/',
-    markdownUrl: '/people/kschemelinin/index.md',
+    htmlUrl: '/people/kschemelinin',
+    markdownUrl: '/people/kschemelinin.md',
     linkTitle: 'депутат, КПРФ'
   },
   {
     type: 'person',
     slug: 'apetrov',
     label: 'Андрей Петров',
-    htmlUrl: '/people/apetrov/',
-    markdownUrl: '/people/apetrov/index.md'
+    htmlUrl: '/people/apetrov',
+    markdownUrl: '/people/apetrov.md'
   },
   {
     type: 'person',
     slug: 'encoded-url',
     label: 'Адрес с пробелом',
-    htmlUrl: '/people/иван%20петров/',
-    markdownUrl: '/people/иван%20петров/index.md'
+    htmlUrl: '/people/иван%20петров',
+    markdownUrl: '/people/иван%20петров.md'
   },
   {
     type: 'place',
@@ -39,8 +39,8 @@ const targets = [
     labelCases: {
       gen: 'Яблоневого сада'
     },
-    htmlUrl: '/map/apple-garden/',
-    markdownUrl: '/map/apple-garden/index.md'
+    htmlUrl: '/map/apple-garden',
+    markdownUrl: '/map/apple-garden.md'
   }
 ] as const;
 
@@ -55,8 +55,8 @@ describe('createSiteMentionRegistry', () => {
           type: 'place',
           slug: 'kschemelinin',
           label: 'Одноимённое место',
-          htmlUrl: '/map/kschemelinin/',
-          markdownUrl: '/map/kschemelinin/index.md'
+          htmlUrl: '/map/kschemelinin',
+          markdownUrl: '/map/kschemelinin.md'
         }
       ])
     ).toThrow('duplicate entity mention slug "kschemelinin"');
@@ -73,7 +73,7 @@ describe('normalizeEntityMentions', () => {
       })
     ).toEqual({
       markdown:
-        'Как отметил [Кирилла Щемелинина](/people/kschemelinin/ "депутат, КПРФ"), а позже [Андрей Петров](/people/apetrov/) подтвердил вывод.',
+        'Как отметил [Кирилла Щемелинина](/people/kschemelinin "депутат, КПРФ"), а позже [Андрей Петров](/people/apetrov) подтвердил вывод.',
       mentions: [targets[0], targets[1]]
     });
   });
@@ -86,7 +86,7 @@ describe('normalizeEntityMentions', () => {
         registry
       })
     ).toEqual({
-      markdown: 'По словам [главного по электричеству](/people/kschemelinin/), работы идут.',
+      markdown: 'По словам [главного по электричеству](/people/kschemelinin), работы идут.',
       mentions: [targets[0]]
     });
   });
@@ -100,15 +100,15 @@ describe('normalizeEntityMentions', () => {
       })
     ).toMatchInlineSnapshot(`
       {
-        "markdown": "Гуляли у [Яблоневого сада](/map/apple-garden/) и вернулись к [саду](/map/apple-garden/).",
+        "markdown": "Гуляли у [Яблоневого сада](/map/apple-garden) и вернулись к [саду](/map/apple-garden).",
         "mentions": [
           {
-            "htmlUrl": "/map/apple-garden/",
+            "htmlUrl": "/map/apple-garden",
             "label": "Яблоневый сад",
             "labelCases": {
               "gen": "Яблоневого сада",
             },
-            "markdownUrl": "/map/apple-garden/index.md",
+            "markdownUrl": "/map/apple-garden.md",
             "slug": "apple-garden",
             "type": "place",
           },
@@ -127,7 +127,7 @@ describe('normalizeEntityMentions', () => {
       })
     ).toEqual({
       markdown:
-        'По словам [главного по электричеству](/people/kschemelinin/ "%D1%82%D0%B8%D1%82%D1%83%D0%BB"), работы идут.',
+        'По словам [главного по электричеству](/people/kschemelinin "%D1%82%D0%B8%D1%82%D1%83%D0%BB"), работы идут.',
       mentions: [targets[0]]
     });
   });
@@ -140,7 +140,7 @@ describe('normalizeEntityMentions', () => {
         registry
       })
     ).toEqual({
-      markdown: 'Перед [видимым текстом](/people/иван%20петров/), после ссылки остается текст.',
+      markdown: 'Перед [видимым текстом](/people/иван%20петров), после ссылки остается текст.',
       mentions: [targets[2]]
     });
   });
@@ -260,7 +260,7 @@ describe('normalizeEntityMentions', () => {
       })
     ).toEqual({
       markdown:
-        '[Кирилл Щемелинин](/people/kschemelinin/ "депутат, КПРФ") согласовал работы, [подрядчик](/people/apetrov/) подтвердил, а [Кирилл Щемелинин](/people/kschemelinin/ "депутат, КПРФ") проверил сеть.',
+        '[Кирилл Щемелинин](/people/kschemelinin "депутат, КПРФ") согласовал работы, [подрядчик](/people/apetrov) подтвердил, а [Кирилл Щемелинин](/people/kschemelinin "депутат, КПРФ") проверил сеть.',
       mentions: [targets[0], targets[1]]
     });
   });

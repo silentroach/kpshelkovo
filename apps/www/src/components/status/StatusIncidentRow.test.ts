@@ -16,9 +16,9 @@ const incident = {
   year: 2026,
   month: 5,
   slug: 'outage',
-  url: '/status/incidents/2026/05/outage/',
-  markdownUrl: '/status/incidents/2026/05/outage/index.md',
-  canonical: 'https://kpshelkovo.online/status/incidents/2026/05/outage/',
+  url: '/status/incidents/2026/05/outage',
+  markdownUrl: '/status/incidents/2026/05/outage.md',
+  canonical: 'https://kpshelkovo.online/status/incidents/2026/05/outage',
   started: {
     at: new Date('2026-05-01T07:32:00+03:00'),
     iso: '2026-05-01T07:32:00+03:00',
@@ -99,7 +99,7 @@ describe('StatusIncidentRow', () => {
     });
 
     expect(html).toMatch(
-      /<a(?=[^>]*href="\/status\/incidents\/2026\/05\/outage\/")[^>]*>Отключение электричества<\/a>/u
+      /<a(?=[^>]*href="\/status\/incidents\/2026\/05\/outage")[^>]*>Отключение электричества<\/a>/u
     );
   });
 });

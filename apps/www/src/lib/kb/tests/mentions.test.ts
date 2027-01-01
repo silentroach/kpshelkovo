@@ -26,8 +26,8 @@ const mentionRegistry: SiteMentionRegistry = new Map([
       slug: 'gate',
       label: 'КПП',
       labelCases: { gen: 'КПП' },
-      htmlUrl: '/map/gate/',
-      markdownUrl: '/map/gate/index.md'
+      htmlUrl: '/map/gate',
+      markdownUrl: '/map/gate.md'
     }
   ],
   [
@@ -36,8 +36,8 @@ const mentionRegistry: SiteMentionRegistry = new Map([
       type: 'person',
       slug: 'resident',
       label: 'Житель',
-      htmlUrl: '/people/resident/',
-      markdownUrl: '/people/resident/index.md'
+      htmlUrl: '/people/resident',
+      markdownUrl: '/people/resident.md'
     }
   ]
 ]);
@@ -59,10 +59,10 @@ describe('KB mention sources', () => {
       [
         {
           "excerpt": "Проезд через КПП.",
-          "htmlUrl": "/kb/travel/gates/",
-          "markdownUrl": "/kb/travel/gates/index.md",
+          "htmlUrl": "/kb/travel/gates",
+          "markdownUrl": "/kb/travel/gates.md",
           "source": {
-            "id": "/kb/travel/gates/",
+            "id": "/kb/travel/gates",
             "kind": "guide",
             "section": "kb",
           },
@@ -95,18 +95,18 @@ describe('KB mention sources', () => {
     ).toMatchInlineSnapshot(`
       [
         {
-          "htmlUrl": "/kb/",
-          "markdownUrl": "/kb/index.md",
+          "htmlUrl": "/kb",
+          "markdownUrl": "/kb.md",
           "mentionedAt": undefined,
           "sortKey": undefined,
-          "sourceId": "/kb/",
+          "sourceId": "/kb",
         },
         {
-          "htmlUrl": "/kb/travel/gates/",
-          "markdownUrl": "/kb/travel/gates/index.md",
+          "htmlUrl": "/kb/travel/gates",
+          "markdownUrl": "/kb/travel/gates.md",
           "mentionedAt": undefined,
           "sortKey": undefined,
-          "sourceId": "/kb/travel/gates/",
+          "sourceId": "/kb/travel/gates",
         },
       ]
     `);
@@ -117,7 +117,7 @@ describe('KB mention sources', () => {
       [
         {
           id: 'travel',
-          body: 'КПП: [карточка](/map/gate/), [карта](/map/?h=gate), 55.12, 37.12.',
+          body: 'КПП: [карточка](/map/gate), [карта](/map?h=gate), 55.12, 37.12.',
           data: {
             title: 'Проезд',
             sources: [{ url: 'https://example.com/gate', description: 'Про @gate' }]
@@ -136,7 +136,7 @@ describe('KB mention sources', () => {
     });
     const graph = createEntityMentionGraph(pages.flatMap(createKbPageMentionRefs));
 
-    expect(pages[0]?.body).toContain('[Житель](/people/resident/)');
+    expect(pages[0]?.body).toContain('[Житель](/people/resident)');
     expect(graph.targets.has('person:resident')).toBe(false);
     expect(createPeopleBacklinksFromGraph(graph, { slug: 'resident' })).toMatchInlineSnapshot(`
       {

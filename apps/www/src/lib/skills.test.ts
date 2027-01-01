@@ -34,8 +34,8 @@ describe('agent skills index', () => {
       'utf8'
     );
 
-    expect(skill).toContain('https://kpshelkovo.online/status/history/');
-    expect(skill).toContain('https://kpshelkovo.online/status/index.md');
+    expect(skill).toContain('https://kpshelkovo.online/status/history');
+    expect(skill).toContain('https://kpshelkovo.online/status.md');
     expect(skill).toContain(`\`${statusCalendarAgentPatterns().day}\``);
     expect(skill).not.toMatch(/\/status\/calendar(?:\/data)?\.json/u);
   });

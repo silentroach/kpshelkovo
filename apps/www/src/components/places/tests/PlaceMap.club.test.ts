@@ -44,13 +44,13 @@ const club: PlaceMapItem = {
   mapLayer: 'club',
   marker: 'racket',
   coordinates: { lat: 55.029404, lng: 37.745748 },
-  url: '/map/greenforest-squash-time/'
+  url: '/map/greenforest-squash-time'
 };
 const infrastructure: PlaceMapItem = {
   ...place,
   slug: 'ktp',
   mapLayer: 'infra',
-  url: '/map/ktp/'
+  url: '/map/ktp'
 };
 const definition = {
   id: 'mixed',
@@ -118,7 +118,7 @@ describe('club place layer', () => {
       throw new Error('Unexpected map request');
     });
     vi.stubGlobal('fetch', fetch);
-    window.history.replaceState({}, '', '/map/?l=club,infra');
+    window.history.replaceState({}, '', '/map?l=club,infra');
     const view = render(PlaceMap, { props: { dataUrl: baseLayerUrl } });
     const clubCheckbox = await ready();
     const infraCheckbox = screen.getByRole('checkbox', { name: 'Инфраструктура' });
@@ -225,7 +225,7 @@ describe('club place layer', () => {
       'fetch',
       vi.fn(async () => Response.json([parcel]))
     );
-    window.history.replaceState({}, '', '/map/?l=shr');
+    window.history.replaceState({}, '', '/map?l=shr');
     render(PlaceMap, { props: { places: [place, club] } });
     const checkbox = await ready();
     await waitFor(() =>
@@ -241,7 +241,7 @@ describe('club place layer', () => {
   });
 
   it('includes currently revealed geometry of a visible place', async () => {
-    const localPlace = { ...club, slug: 'local', mapLayer: undefined, url: '/map/local/' };
+    const localPlace = { ...club, slug: 'local', mapLayer: undefined, url: '/map/local' };
     render(PlaceMap, { props: { places: [place, localPlace, club] } });
     const checkbox = await ready();
     const marker = markerElements.find(
@@ -264,7 +264,7 @@ describe('club place layer', () => {
       'fetch',
       vi.fn(() => pending.promise)
     );
-    window.history.replaceState({}, '', '/map/?l=shr');
+    window.history.replaceState({}, '', '/map?l=shr');
     render(PlaceMap, { props: { places: [place, club] } });
     const checkbox = await ready();
     await fireEvent.click(checkbox);
@@ -278,7 +278,7 @@ describe('club place layer', () => {
   });
 
   it('does not override a current direct place highlight', async () => {
-    window.history.replaceState({}, '', `/map/?h=${place.slug}`);
+    window.history.replaceState({}, '', `/map?h=${place.slug}`);
     render(PlaceMap, { props: { places: [place, club] } });
     const checkbox = await ready();
     const calls = map.update.mock.calls.length;
@@ -292,7 +292,7 @@ describe('club place layer', () => {
       'fetch',
       vi.fn(() => pending.promise)
     );
-    window.history.replaceState({}, '', `/map/?p=${parcel.code}`);
+    window.history.replaceState({}, '', `/map?p=${parcel.code}`);
     render(PlaceMap, { props: { places: [place, club] } });
     const checkbox = await ready();
     const calls = map.update.mock.calls.length;
@@ -313,7 +313,7 @@ describe('club place layer', () => {
     async (layers) => {
       const fetch = vi.fn();
       vi.stubGlobal('fetch', fetch);
-      window.history.replaceState({}, '', `/map/?l=${layers}`);
+      window.history.replaceState({}, '', `/map?l=${layers}`);
       render(PlaceMap, { props: { places: [place, club, infrastructure] } });
       expect((await ready()).checked).toBe(true);
       expect(clustererProps[0]?.features.map(({ id }) => id)).toEqual(
@@ -331,7 +331,7 @@ describe('club place layer', () => {
     'keeps a late club layer hidden after disabling a %s request, then reuses it',
     async (cause) => {
       if (cause === 'highlight') {
-        window.history.replaceState({}, '', `/map/?h=${club.slug}`);
+        window.history.replaceState({}, '', `/map?h=${club.slug}`);
       }
       const pending = Promise.withResolvers<Response>();
       const fetch = vi.fn((url: string) =>
@@ -442,7 +442,7 @@ describe('club place layer', () => {
   it.each(['h=unknown', `p=unknown&h=${club.slug}`])(
     'does not request a layer for %s',
     async (query) => {
-      window.history.replaceState({}, '', `/map/?${query}`);
+      window.history.replaceState({}, '', `/map?${query}`);
       const fetch = vi.fn(async () => clubBase());
       vi.stubGlobal('fetch', fetch);
       render(PlaceMap, { props: { dataUrl: baseLayerUrl } });
@@ -458,7 +458,7 @@ describe('club place layer', () => {
     );
     vi.stubGlobal('fetch', fetch);
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    window.history.replaceState({}, '', '/map/?l=club');
+    window.history.replaceState({}, '', '/map?l=club');
     render(PlaceMap, { props: { dataUrl: baseLayerUrl, initialBounds: getPlaceBounds([place]) } });
     const checkbox = await ready();
     await waitFor(() => expect(checkbox.checked).toBe(false));
@@ -500,7 +500,7 @@ describe('club place layer', () => {
       window.history.replaceState(
         {},
         '',
-        `/map/?l=club&set=mixed${intent === 'highlight' ? `&h=${club.slug}` : ''}`
+        `/map?l=club&set=mixed${intent === 'highlight' ? `&h=${club.slug}` : ''}`
       );
       render(PlaceMap, {
         props: { dataUrl: baseLayerUrl, initialBounds: getPlaceBounds([place]) }
@@ -581,7 +581,7 @@ describe('club place layer', () => {
       vi.stubGlobal('fetch', fetch);
       const timeout = vi.spyOn(window, 'setTimeout');
       const state = { from: 'club' };
-      window.history.replaceState(state, '', '/map/?flag&l=infra&h=greenforest-squash-time#map');
+      window.history.replaceState(state, '', '/map?flag&l=infra&h=greenforest-squash-time#map');
       render(PlaceMap, { props: { dataUrl: baseLayerUrl } });
       const checkbox = await ready();
       expect(checkbox.checked).toBe(true);
@@ -623,7 +623,7 @@ describe('club place layer', () => {
   it.each(['h=unknown', 'p=unknown&h=greenforest-squash-time'])(
     'does not enable club for suppressed or invalid target %s',
     async (query) => {
-      window.history.replaceState({}, '', `/map/?${query}`);
+      window.history.replaceState({}, '', `/map?${query}`);
       render(PlaceMap, { props: { places: [place, club] } });
       expect((await ready()).checked).toBe(false);
       expect(map.update.mock.calls.some(([update]) => update.location?.center)).toBe(false);
@@ -631,7 +631,7 @@ describe('club place layer', () => {
   );
 
   it('clears an active club highlight when hidden and does not restore it on re-enable', async () => {
-    window.history.replaceState({}, '', '/map/?h=greenforest-squash-time');
+    window.history.replaceState({}, '', '/map?h=greenforest-squash-time');
     render(PlaceMap, { props: { places: [place, club] } });
     const checkbox = await ready();
     await fireEvent.click(checkbox);
@@ -651,7 +651,7 @@ describe('club place layer', () => {
       'fetch',
       vi.fn(async () => Response.json(definition))
     );
-    window.history.replaceState({}, '', '/map/?set=mixed');
+    window.history.replaceState({}, '', '/map?set=mixed');
     render(PlaceMap, { props: { places: [place, club, infrastructure] } });
     const checkbox = await ready();
     await waitFor(() => expect(checkbox.checked).toBe(true));
@@ -691,7 +691,7 @@ describe('club place layer', () => {
         'fetch',
         vi.fn(() => pending.promise)
       );
-      window.history.replaceState({}, '', '/map/?set=mixed');
+      window.history.replaceState({}, '', '/map?set=mixed');
       const view = render(PlaceMap, { props: { places: [place, club, infrastructure] } });
       const checkbox = await ready();
       if (action === 'disable') {

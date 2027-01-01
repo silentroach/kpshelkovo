@@ -106,7 +106,7 @@ const normalizeUrl = (value: unknown, preserveAnchor = false): string | undefine
       return;
     }
 
-    const pathname = url.pathname.replace(/\/index\.html$/u, '/') || '/';
+    const pathname = url.pathname.replace(/\/(?:index\.html)?$/u, '') || '/';
     return `${pathname}${normalizeSearchHighlightQuery(url.search)}${
       preserveAnchor ? url.hash : ''
     }`;
@@ -194,7 +194,7 @@ const normalizeParcelResult = (
   if (!title || !PARCEL_CODE.test(title) || !part) {
     return;
   }
-  if ((cleanText(rawResult?.raw_url) ?? cleanText(rawResult?.url)) !== `/map/?p=${title}`) {
+  if ((cleanText(rawResult?.raw_url) ?? cleanText(rawResult?.url)) !== `/map?p=${title}`) {
     return;
   }
 
@@ -222,7 +222,7 @@ const normalizeParcelResult = (
     ? undefined
     : asStringList(asRecord(rawResult?.filters)?.parcelCaption)[0];
   return {
-    url: `/map/?p=${title}`,
+    url: `/map?p=${title}`,
     title,
     section: { id: 'parcels', label: 'Участки' },
     matchContext: caption ? `${caption} · ${matchContext}` : matchContext,

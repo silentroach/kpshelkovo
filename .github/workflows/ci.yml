@@ -341,6 +341,12 @@ jobs:
           scp "${ssh_opts[@]}" ops/nginx/security.conf "$target:/tmp/security.conf.new"
           scp "${ssh_opts[@]}" ops/nginx/media-kpshelkovo-online.conf "$target:/tmp/media-kpshelkovo-online.conf.new"
 
+          # Make direct Markdown targets available before switching negotiation rules.
+          # Leave HTML additions and deletions to the itemized sync used by IndexNow.
+          rsync -azc --no-t --mkpath '--chmod=D755,F644' -e "ssh ${ssh_opts[*]}" \
+            --include='*/' --include='*.md' --exclude='*' --prune-empty-dirs \
+            dist/www/ "$target:$DEPLOY_WWW_PATH/"
+
           "${remote[@]}" '
             set -eu
 

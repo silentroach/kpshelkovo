@@ -85,7 +85,7 @@ describe('describePersonProfile', () => {
     expect(
       describePersonProfile({
         name: 'Андрей Петров',
-        body: 'Как отметил [Кирилл Щемелинин](/people/kschemelinin/), проблема редкая.'
+        body: 'Как отметил [Кирилл Щемелинин](/people/kschemelinin), проблема редкая.'
       })
     ).toBe('Как отметил Кирилл Щемелинин, проблема редкая.');
   });
@@ -139,9 +139,9 @@ describe('buildPersonMarkdown', () => {
       name: 'Кирилл Щемелинин',
       company: 'ОК "Комфорт"',
       position: 'Исполняющий обязанности директора по эксплуатации',
-      url: '/people/kschemelinin/',
-      markdownUrl: '/people/kschemelinin/index.md',
-      canonical: 'https://example.com/people/kschemelinin/',
+      url: '/people/kschemelinin',
+      markdownUrl: '/people/kschemelinin.md',
+      canonical: 'https://example.com/people/kschemelinin',
       contacts: [
         {
           type: 'telegram',
@@ -160,8 +160,8 @@ describe('buildPersonMarkdown', () => {
             kind: 'article',
             sourceId: '2026/05/electricity',
             title: 'Авария на линии',
-            htmlUrl: '/news/2026/05/electricity/',
-            markdownUrl: '/news/2026/05/electricity/index.md',
+            htmlUrl: '/news/2026/05/electricity',
+            markdownUrl: '/news/2026/05/electricity.md',
             excerpt: 'Основной текст про Кирилла Щемелинина.',
             mentionedAt: '2026-05-03T09:00:00+03:00',
             sortKey: 1
@@ -173,8 +173,8 @@ describe('buildPersonMarkdown', () => {
             kind: 'incident',
             sourceId: '2026/04/electricity-river-10kv-line-damage',
             title: 'Отключение электричества в Шелково Ривер',
-            htmlUrl: '/status/incidents/2026/04/electricity-river-10kv-line-damage/',
-            markdownUrl: '/status/incidents/2026/04/electricity-river-10kv-line-damage/index.md',
+            htmlUrl: '/status/incidents/2026/04/electricity-river-10kv-line-damage',
+            markdownUrl: '/status/incidents/2026/04/electricity-river-10kv-line-damage.md',
             excerpt: 'Как отметил Кирилл Щемелинин, повреждение было редким.',
             mentionedAt: '2026-04-22T11:30:00+03:00',
             sortKey: 2
@@ -187,8 +187,8 @@ describe('buildPersonMarkdown', () => {
             kind: 'place',
             sourceId: 'titanic',
             title: 'Детская площадка «Титаник»',
-            htmlUrl: '/map/titanic/',
-            markdownUrl: '/map/titanic/index.md',
+            htmlUrl: '/map/titanic',
+            markdownUrl: '/map/titanic.md',
             excerpt: 'Площадку показал Кирилл Щемелинин.',
             mentionedAt: '2026-08-19T00:00:00.000Z',
             sortKey: 3
@@ -218,19 +218,19 @@ describe('buildPersonMarkdown', () => {
 
       ### Новости
 
-      - [Авария на линии](https://example.com/news/2026/05/electricity/index.md) — Новость; 3 мая
+      - [Авария на линии](https://example.com/news/2026/05/electricity.md) — Новость; 3 мая
 
         Основной текст про Кирилла Щемелинина.
 
       ### Статус
 
-      - [Отключение электричества в Шелково Ривер](https://example.com/status/incidents/2026/04/electricity-river-10kv-line-damage/index.md) — Инцидент; 22 апреля
+      - [Отключение электричества в Шелково Ривер](https://example.com/status/incidents/2026/04/electricity-river-10kv-line-damage.md) — Инцидент; 22 апреля
 
         Как отметил Кирилл Щемелинин, повреждение было редким.
 
       ### Карта
 
-      - [Детская площадка «Титаник»](https://example.com/map/titanic/index.md) — Место; 19 августа
+      - [Детская площадка «Титаник»](https://example.com/map/titanic.md) — Место; 19 августа
 
         Площадку показал Кирилл Щемелинин.
       "
@@ -244,9 +244,9 @@ describe('buildPersonMarkdown', () => {
       name: 'Кирилл Щемелинин',
       company: 'ОК "Комфорт"',
       position: 'Исполняющий обязанности директора по эксплуатации',
-      url: '/people/kschemelinin/',
-      markdownUrl: '/people/kschemelinin/index.md',
-      canonical: 'https://example.com/people/kschemelinin/',
+      url: '/people/kschemelinin',
+      markdownUrl: '/people/kschemelinin.md',
+      canonical: 'https://example.com/people/kschemelinin',
       contacts: [],
       body: [
         '---',
@@ -255,7 +255,7 @@ describe('buildPersonMarkdown', () => {
         '',
         '### Роль',
         '',
-        'Помогает с [инцидентами](/status/index.md).'
+        'Помогает с [инцидентами](/status.md).'
       ].join('\n'),
       mentions: [],
       backlinks: {
@@ -284,7 +284,7 @@ describe('buildPersonMarkdown', () => {
 
       ### Роль
 
-      Помогает с [инцидентами](/status/index.md).
+      Помогает с [инцидентами](/status.md).
 
       ## Где упоминается
 
@@ -300,9 +300,9 @@ describe('buildPersonMarkdown', () => {
       name: 'Кирилл Щемелинин',
       company: 'ОК "Комфорт"',
       position: 'Исполняющий обязанности директора по эксплуатации',
-      url: '/people/kschemelinin/',
-      markdownUrl: '/people/kschemelinin/index.md',
-      canonical: 'https://example.com/people/kschemelinin/',
+      url: '/people/kschemelinin',
+      markdownUrl: '/people/kschemelinin.md',
+      canonical: 'https://example.com/people/kschemelinin',
       contacts: [
         {
           type: 'phone',

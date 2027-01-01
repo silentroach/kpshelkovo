@@ -12,7 +12,7 @@ describe('place map URL', () => {
 
   it('unions repeated lists and expands all parcels without rewriting the query', () => {
     const url = new URL(
-      'https://kpshelkovo.online/map/?flag&l=shf,,unknown,club&l=parcels,infra,club,shf#map'
+      'https://kpshelkovo.online/map?flag&l=shf,,unknown,club&l=parcels,infra,club,shf#map'
     );
     const href = url.href;
     expect(getInitialMapLayers(url.searchParams)).toMatchInlineSnapshot(`
@@ -38,21 +38,21 @@ describe('place map URL', () => {
   it('removes every highlight parameter without normalizing the remaining URL', () => {
     expect(
       getUrlWithoutPlaceHighlight(
-        'https://kpshelkovo.online/map/?q=a%20b&flag&h=titanic&h=ponds#map',
+        'https://kpshelkovo.online/map?q=a%20b&flag&h=titanic&h=ponds#map',
         'titanic'
       )
-    ).toBe('/map/?q=a%20b&flag#map');
+    ).toBe('/map?q=a%20b&flag#map');
   });
 
   it('leaves the URL unchanged when another place is highlighted', () => {
     expect(
-      getUrlWithoutPlaceHighlight('https://kpshelkovo.online/map/?h=titanic&from=issue', 'ponds')
+      getUrlWithoutPlaceHighlight('https://kpshelkovo.online/map?h=titanic&from=issue', 'ponds')
     ).toBeUndefined();
   });
 
   it('removes an empty highlight while preserving malformed parameter names', () => {
-    expect(
-      getUrlWithoutPlaceHighlight('https://kpshelkovo.online/map/?%=value&h=&from=issue')
-    ).toBe('/map/?%=value&from=issue');
+    expect(getUrlWithoutPlaceHighlight('https://kpshelkovo.online/map?%=value&h=&from=issue')).toBe(
+      '/map?%=value&from=issue'
+    );
   });
 });

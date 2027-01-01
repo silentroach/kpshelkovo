@@ -3,9 +3,9 @@ title: Инфраструктура Шелково
 seo:
   description: Обещанная инфраструктура четырёх частей Шелково и готовые объекты. Списки с отметками состояния, ссылками на карту, генпланы и план ОК Комфорт.
 sources:
-  - url: /kb/ok/development-plan-2026/
+  - url: /kb/ok/development-plan-2026
     description: Дамба через Лопасню в плане ОК Комфорт на 2026 год и история работ.
-  - url: /news/2026/11/dam-reconstruction-complete/
+  - url: /news/2026/11/dam-reconstruction-complete
     description: Сообщение ОК Комфорт от 12 ноября о завершении основных работ на дамбе, открытии проезда 13 ноября в 12:00 и продолжении благоустройства прилегающей территории.
   - url: https://kpshelkovo.ru/infrastructure/
     description: Общая инфраструктура, лыжные трассы и пять видов спортивных площадок в каждой части. Владелец подтвердил готовность воркаут-зоны в Ривере 16 ноября 2026 года.
@@ -31,23 +31,23 @@ sources:
     description: Объекты генплана Парка, включая фруктовый сад, пирс и прокат лодок.
   - url: https://genplan.zmotech.ru/shelkovo-river/
     description: Объекты генплана Ривера, включая два отдельных пляжа.
-  - url: /map/forest-park/
+  - url: /map/forest-park
     description: Лесной парк Фореста существует; есть прогулочная дорожка и веранда.
-  - url: /map/forest-checkpoint/
+  - url: /map/forest-checkpoint
     description: Существующий КПП Фореста; по расположению соответствует КПП №1 генплана.
-  - url: /map/village-checkpoint/
+  - url: /map/village-checkpoint
     description: Существующий КПП Вилладжа; по расположению соответствует КПП №1 генплана.
-  - url: /map/river-checkpoint/
+  - url: /map/river-checkpoint
     description: Расположение КПП Ривера; по указанию владельца от 2 ноября 2026 года галочка готовности снята.
-  - url: /map/beach/
+  - url: /map/beach
     description: Главный пляж Ривера; владелец сопоставил его с этой карточкой 2 ноября 2026 года и подтвердил готовность 9 ноября 2026 года.
-  - url: /map/titanic/
+  - url: /map/titanic
     description: Детская площадка «Титаник» существует.
-  - url: /map/park-checkpoint/
+  - url: /map/park-checkpoint
     description: КПП Парка пока нет; на въезде стоят ворота со шлагбаумом.
-  - url: /map/park-forest-lake/
+  - url: /map/park-forest-lake
     description: Лесное озеро в Парке ещё не готово; владелец сопоставил его с лесным прудом из списка 2 ноября 2026 года.
-  - url: /map/hunting-ponds/
+  - url: /map/hunting-ponds
     description: Охотничьи пруды как ориентир расположения заявленного фруктового сада; расположение уточнено владельцем.
 ---
 
@@ -109,7 +109,7 @@ sources:
 
 ## Шелково Форест
 
-[Карта участков Шелково Форест](/map/?l=shf)
+[Карта участков Шелково Форест](/map?l=shf)
 
 - [x] [Лесной парк](@forest-park)
 
@@ -157,7 +157,7 @@ sources:
 
 ## Шелково Вилладж
 
-[Карта участков Шелково Вилладж](/map/?l=shv)
+[Карта участков Шелково Вилладж](/map?l=shv)
 
 - [x] [КПП](@village-checkpoint)
 
@@ -201,7 +201,7 @@ sources:
 
 ## Шелково Парк
 
-[Карта участков Шелково Парк](/map/?l=shp)
+[Карта участков Шелково Парк](/map?l=shp)
 
 - [ ] [КПП](@park-checkpoint)
 
@@ -218,7 +218,7 @@ sources:
 - [ ] Фруктовый сад
 
   > [Генплан Парка][gp-park], метка m5: «Фруктовый сад».
-  > Между дамбой и [Охотничьими прудами](/map/?h=hunting-ponds).
+  > Между дамбой и [Охотничьими прудами](/map?h=hunting-ponds).
 
 - [x] Озеро для рыбалки
 
@@ -266,11 +266,11 @@ sources:
 
 ## Шелково Ривер
 
-[Карта участков Шелково Ривер](/map/?l=shr)
+[Карта участков Шелково Ривер](/map?l=shr)
 
 - [ ] [Детская площадка «Титаник»](@titanic)
 
-  > [Генплан Ривера][gp-river], метка m3: «Детские площадки». Название «Титаник» взято из [карточки места](/map/titanic/).
+  > [Генплан Ривера][gp-river], метка m3: «Детские площадки». Название «Титаник» взято из [карточки места](/map/titanic).
 
 - [ ] [КПП](@river-checkpoint)
 
@@ -363,4 +363,4 @@ sources:
 [gp-village]: https://genplan.zmotech.ru/shelkovo-village/
 [gp-park]: https://genplan.zmotech.ru/shelkovo-park/
 [gp-river]: https://genplan.zmotech.ru/shelkovo-river/
-[plan]: /kb/ok/development-plan-2026/#дамба-через-лопасню
+[plan]: /kb/ok/development-plan-2026#дамба-через-лопасню

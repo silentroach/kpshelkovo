@@ -59,7 +59,7 @@ describe('PlaceMap', () => {
       window.history.replaceState(
         {},
         '',
-        mode === 'highlight' ? '/map/?h=burzhuyka' : mode === 'parcel' ? '/map/?p=SHR-L43' : '/map/'
+        mode === 'highlight' ? '/map?h=burzhuyka' : mode === 'parcel' ? '/map?p=SHR-L43' : '/map'
       );
       const view = render(PlaceMap, { props: { places: [place] } });
       await waitFor(() => expect(map.addChild).toHaveBeenCalledWith(nativeControl));
@@ -183,7 +183,7 @@ describe('PlaceMap', () => {
     const imported = Promise.withResolvers<typeof extras>();
     importModule.mockReturnValueOnce(imported.promise);
     vi.stubGlobal('fetch', parcelFetch);
-    window.history.replaceState({}, '', '/map/?h=hunting-ponds');
+    window.history.replaceState({}, '', '/map?h=hunting-ponds');
 
     render(PlaceMap, { props: { places: [pondsPlace, place] } });
     expect(screen.getByTestId('place-map').children).toHaveLength(2);
@@ -283,7 +283,7 @@ describe('PlaceMap', () => {
           url === '/map/data/places.json' ? response.promise : parcelFetch(url)
         )
       );
-      window.history.replaceState({}, '', `/map/?${query}`);
+      window.history.replaceState({}, '', `/map?${query}`);
       render(PlaceMap, {
         props: { dataUrl: '/map/data/places.json', initialBounds: getPlaceBounds([place]) }
       });
@@ -320,7 +320,7 @@ describe('PlaceMap', () => {
       );
       clustererImport.mockReturnValueOnce(imported.promise);
       vi.spyOn(console, 'error').mockImplementation(() => {});
-      window.history.replaceState({}, '', '/map/?h=burzhuyka&from=issue');
+      window.history.replaceState({}, '', '/map?h=burzhuyka&from=issue');
       render(PlaceMap, { props: { dataUrl: '/map/data/places.json', fallbackPlace: place } });
       await waitFor(() => expect(mapElements).toHaveLength(1));
 
@@ -379,11 +379,11 @@ describe('PlaceMap', () => {
       );
       clustererImport.mockReturnValueOnce(imported.promise);
       const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-      window.history.replaceState({}, '', '/map/?h=burzhuyka&p=shr-l44');
+      window.history.replaceState({}, '', '/map?h=burzhuyka&p=shr-l44');
       const view = render(PlaceMap, { props: { dataUrl: '/map/data/places.json' } });
       await waitFor(() => expect(mapElements).toHaveLength(1));
       view.unmount();
-      window.history.replaceState({}, '', '/news/?h=burzhuyka&p=shr-l44');
+      window.history.replaceState({}, '', '/news?h=burzhuyka&p=shr-l44');
       const replace = vi.spyOn(window.history, 'replaceState');
       if (outcome === 'resolve') {
         response.resolve(Response.json({ places: [publicPlace] }));
@@ -412,11 +412,11 @@ describe('PlaceMap', () => {
       const fetch = vi.fn(() => response.promise);
       vi.stubGlobal('fetch', fetch);
       const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-      window.history.replaceState({}, '', '/map/?h=burzhuyka');
+      window.history.replaceState({}, '', '/map?h=burzhuyka');
       const view = render(PlaceMap, { props: { dataUrl: '/map/data/places.json' } });
       await waitFor(() => expect(getReady).toHaveBeenCalledOnce());
       view.unmount();
-      window.history.replaceState({}, '', '/news/?h=burzhuyka');
+      window.history.replaceState({}, '', '/news?h=burzhuyka');
       const replace = vi.spyOn(window.history, 'replaceState');
       response.resolve(Response.json({ places: [publicPlace] }));
       if (outcome === 'resolve') {
@@ -437,7 +437,7 @@ describe('PlaceMap', () => {
     const imported = Promise.withResolvers<typeof extras>();
     importModule.mockReturnValueOnce(imported.promise);
     vi.stubGlobal('fetch', parcelFetch);
-    window.history.replaceState({}, '', '/map/?p=SHR-L43');
+    window.history.replaceState({}, '', '/map?p=SHR-L43');
 
     render(PlaceMap, { props: { places: [place] } });
     await waitFor(() => expect(importModule).toHaveBeenCalledOnce());
@@ -448,7 +448,7 @@ describe('PlaceMap', () => {
     expect(map.update.mock.calls.some(([update]) => update.location?.zoom === 17)).toBe(true);
     expect(map.addChild.mock.calls.map(([child]) => child)).not.toContain(nativeControl);
     expect(screen.getByRole('link', { name: /SHR-L43/ }).getAttribute('href')).toBe(
-      '/map/river/l43/'
+      '/map/river/l43'
     );
   });
 
@@ -493,7 +493,7 @@ describe('PlaceMap', () => {
     vi.stubGlobal('fetch', parcelFetch);
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const clearTimeout = vi.spyOn(window, 'clearTimeout');
-    window.history.replaceState({}, '', '/map/?h=hunting-ponds');
+    window.history.replaceState({}, '', '/map?h=hunting-ponds');
     render(PlaceMap, { props: { places: [pondsPlace] } });
 
     await waitFor(() => expect(importModule).toHaveBeenCalledOnce());
@@ -519,7 +519,7 @@ describe('PlaceMap', () => {
 
   it('clears a requested highlight when map data cannot be loaded', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
-    window.history.replaceState({}, '', '/map/?h=burzhuyka&from=issue');
+    window.history.replaceState({}, '', '/map?h=burzhuyka&from=issue');
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => new Response(undefined, { status: 503 }))
@@ -543,14 +543,14 @@ describe('PlaceMap', () => {
       url: `${window.location.pathname}${window.location.search}`
     }).toMatchInlineSnapshot(`
       {
-        "href": "/map/burzhuyka/",
-        "url": "/map/?from=issue",
+        "href": "/map/burzhuyka",
+        "url": "/map?from=issue",
       }
     `);
   });
 
   it('keeps a parcel link usable through its alias when the map fails', async () => {
-    history.replaceState({}, '', '/map/?p=SHR-L44');
+    history.replaceState({}, '', '/map?p=SHR-L44');
     vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.stubGlobal(
       'fetch',
@@ -562,12 +562,12 @@ describe('PlaceMap', () => {
     );
     render(PlaceMap, { props: { dataUrl: '/map/data/places.json', fallbackPlace: place } });
     const link = await screen.findByRole('link', { name: /SHR-L43/ });
-    expect(link.getAttribute('href')).toBe('/buy/river/l43/');
+    expect(link.getAttribute('href')).toBe('/buy/river/l43');
     expect(location.search).toBe('?p=SHR-L44');
   });
 
   it('links to the canonical parcel without an offer when the SDK fails', async () => {
-    history.replaceState({}, '', '/map/?p=SHR-L44');
+    history.replaceState({}, '', '/map?p=SHR-L44');
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const ready = Promise.withResolvers<void>();
     Object.defineProperty(window.ymaps3, 'ready', { value: ready.promise });
@@ -577,7 +577,7 @@ describe('PlaceMap', () => {
     ready.reject(new Error('SDK unavailable'));
 
     const link = await screen.findByRole('link', { name: /SHR-L43/ });
-    expect(link.getAttribute('href')).toBe('/map/river/l43/');
+    expect(link.getAttribute('href')).toBe('/map/river/l43');
     expect(screen.getByRole('status').textContent).toContain('Ривер, 9,45 сот.');
     expect(fetch).toHaveBeenCalledTimes(1);
   });
@@ -595,7 +595,7 @@ describe('PlaceMap', () => {
   });
 
   it('does not suggest an unrelated place if both the map and parcel layer fail', async () => {
-    history.replaceState({}, '', '/map/?p=SHR-L44');
+    history.replaceState({}, '', '/map?p=SHR-L44');
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const fetch = vi.fn(async () => new Response(null, { status: 503 }));
     vi.stubGlobal('fetch', fetch);

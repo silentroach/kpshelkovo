@@ -201,7 +201,7 @@
               </svg>
             </div>
           {:else}
-            <a class="ui-link" href={`/map/?p=${code}`}>На карте</a>
+            <a class="ui-link" href={`/map?p=${code}`}>На карте</a>
           {/if}
         </td>
       </tr>

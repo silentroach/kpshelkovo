@@ -40,8 +40,8 @@ afterEach(async () => {
 describe('status calendar alternate validation', () => {
   it('accepts an alternate backed by a physical Markdown document', async () => {
     const directory = await createOutput();
-    await writeCalendarHtml(directory, 'https://kpshelkovo.online/status/calendar/2026/index.md');
-    await writeFile(join(directory, 'status/calendar/2026/index.md'), '# Календарь');
+    await writeCalendarHtml(directory, 'https://kpshelkovo.online/status/calendar/2026.md');
+    await writeFile(join(directory, 'status/calendar/2026.md'), '# Календарь');
 
     await expect(
       validateStatusCalendarAlternates(pathToFileURL(`${directory}/`), site)
@@ -50,12 +50,12 @@ describe('status calendar alternate validation', () => {
 
   it('reports a declared alternate missing from the build', async () => {
     const directory = await createOutput();
-    await writeCalendarHtml(directory, '/status/calendar/2026/index.md');
+    await writeCalendarHtml(directory, '/status/calendar/2026.md');
 
     await expect(validateStatusCalendarAlternates(pathToFileURL(`${directory}/`), site)).rejects
       .toThrowErrorMatchingInlineSnapshot(`
       [Error: Invalid status calendar Markdown alternates:
-      - status/calendar/2026/index.html -> /status/calendar/2026/index.md]
+      - status/calendar/2026/index.html -> /status/calendar/2026.md]
     `);
   });
 

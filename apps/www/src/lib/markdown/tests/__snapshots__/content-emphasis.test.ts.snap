@@ -20,7 +20,7 @@ exports[`editorial emphasis > preserves references, mentions, TOC and maps in on
     "См. документ.",
     "Второй абзац.",
   ],
-  "person": "/people/resident/",
+  "person": "/people/resident",
   "source": "https://example.com/source",
   "sourceInCompanion": true,
   "title": "Условия",

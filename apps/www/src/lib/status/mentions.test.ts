@@ -17,7 +17,7 @@ const incident = (input?: {
   id: '2026/04/electricity-river-10kv-line-damage',
   title: 'Отключение электричества в Шелково Ривер',
   hasPage: true,
-  canonical: 'https://example.com/status/incidents/2026/04/electricity-river-10kv-line-damage/',
+  canonical: 'https://example.com/status/incidents/2026/04/electricity-river-10kv-line-damage',
   service: 'electricity',
   kind: 'incident',
   year: 2026,
@@ -28,8 +28,8 @@ const incident = (input?: {
   areas: ['river', 'forest', 'park', 'village'],
   body: '' as StatusIncidentWithDetail['body'],
   sortStartedAt: 1770000000000,
-  url: '/status/incidents/2026/04/electricity-river-10kv-line-damage/',
-  markdownUrl: '/status/incidents/2026/04/electricity-river-10kv-line-damage/index.md',
+  url: '/status/incidents/2026/04/electricity-river-10kv-line-damage',
+  markdownUrl: '/status/incidents/2026/04/electricity-river-10kv-line-damage.md',
   excerpt: 'Как отметил Кирилл Щемелинин, повреждение было редким.',
   mentions: input?.mentions ?? [target],
   started: {
@@ -51,8 +51,8 @@ describe('createStatusIncidentMentionRefs', () => {
           id: '2026/04/electricity-river-10kv-line-damage'
         },
         title: 'Отключение электричества в Шелково Ривер',
-        htmlUrl: '/status/incidents/2026/04/electricity-river-10kv-line-damage/',
-        markdownUrl: '/status/incidents/2026/04/electricity-river-10kv-line-damage/index.md',
+        htmlUrl: '/status/incidents/2026/04/electricity-river-10kv-line-damage',
+        markdownUrl: '/status/incidents/2026/04/electricity-river-10kv-line-damage.md',
         excerpt: 'Как отметил Кирилл Щемелинин, повреждение было редким.',
         mentionedAt: '2026-04-22T11:30:00+03:00',
         sortKey: 1770000000000

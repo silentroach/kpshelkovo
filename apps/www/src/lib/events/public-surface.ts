@@ -1,28 +1,30 @@
+import { markdownPath } from '@shelkovo/url';
+
 import type { PublicSurfaceSlice } from '@/lib/public-surface/types';
 
 import { eventCalendarUrl, eventDayUrl, eventMonthUrl } from './urls';
 
 export const eventsPublicSurfaceSlice = {
-  owner: { id: 'events', label: 'События', entryPath: '/events/' },
+  owner: { id: 'events', label: 'События', entryPath: '/events' },
   surfaces: [
     {
       id: 'events:index',
       label: 'Календарь мероприятий',
-      path: '/events/',
+      path: '/events',
       mediaType: 'text/html',
       cacheClass: 'html',
       discoveryRoles: ['section-entry'],
       catalogRole: 'anchor',
       acceptsNegotiation: 'required',
       linkRelations: [
-        { rel: 'alternate', href: '/events/index.md', mediaType: 'text/markdown' },
+        { rel: 'alternate', href: '/events.md', mediaType: 'text/markdown' },
         { rel: 'describedby', href: '/llms.txt', mediaType: 'text/plain' }
       ]
     },
     {
       id: 'events:index-markdown',
       label: 'Markdown-индекс мероприятий',
-      path: '/events/index.md',
+      path: '/events.md',
       mediaType: 'text/markdown',
       cacheClass: 'markdown',
       discoveryRoles: ['markdown-companion'],
@@ -37,7 +39,7 @@ export const eventsPublicSurfaceSlice = {
         label: 'Краткий список мероприятий дня',
         path: eventDayUrl(':year-:month-:day')
       },
-      { id: 'detail', label: 'Подробное мероприятие', path: '/events/:year/:month/:slug/' }
+      { id: 'detail', label: 'Подробное мероприятие', path: '/events/:year/:month/:slug' }
     ].flatMap(({ id, label, path }) => [
       {
         id: `events:${id}`,
@@ -48,14 +50,14 @@ export const eventsPublicSurfaceSlice = {
         discoveryRoles: ['detail-page'] as const,
         acceptsNegotiation: 'required' as const,
         linkRelations: [
-          { rel: 'alternate', href: `${path}index.md`, mediaType: 'text/markdown' },
+          { rel: 'alternate', href: markdownPath(path), mediaType: 'text/markdown' },
           { rel: 'describedby', href: '/llms.txt', mediaType: 'text/plain' }
         ]
       },
       {
         id: `events:${id}-markdown`,
         label: `${label} в Markdown`,
-        routePattern: `${path}index.md`,
+        routePattern: markdownPath(path),
         mediaType: 'text/markdown',
         cacheClass: 'markdown' as const,
         discoveryRoles: ['markdown-companion'] as const,

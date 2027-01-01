@@ -84,7 +84,7 @@ describe('PlaceMap', () => {
           "aria": "Открыть место «Буржуйка», Планируется, Закрыто",
           "clock": false,
           "cross": true,
-          "href": "/map/burzhuyka/",
+          "href": "/map/burzhuyka",
           "open": undefined,
           "title": "Буржуйка, Планируется
         Закрыто",
@@ -144,7 +144,7 @@ describe('PlaceMap', () => {
       {
         "after": {
           "cross": false,
-          "href": "/map/burzhuyka/",
+          "href": "/map/burzhuyka",
           "name": "Открыть место «Буржуйка», Планируется, открыто до 22:00",
           "open": "true",
           "title": "Буржуйка, Планируется
@@ -152,7 +152,7 @@ describe('PlaceMap', () => {
         },
         "before": {
           "cross": false,
-          "href": "/map/burzhuyka/",
+          "href": "/map/burzhuyka",
           "name": "Открыть место «Буржуйка», Планируется, открыто до 10:16",
           "open": "true",
           "title": "Буржуйка, Планируется
@@ -160,7 +160,7 @@ describe('PlaceMap', () => {
         },
         "during": {
           "cross": true,
-          "href": "/map/burzhuyka/",
+          "href": "/map/burzhuyka",
           "name": "Открыть место «Буржуйка», Планируется, Временно закрыто",
           "open": undefined,
           "title": "Буржуйка, Планируется
@@ -187,7 +187,7 @@ describe('PlaceMap', () => {
         class="place-map-marker"
         data-open="false"
         data-status="existing"
-        href="/map/burzhuyka/"
+        href="/map/burzhuyka"
         title="Буржуйка
       сейчас закрыто"
       >
@@ -234,7 +234,7 @@ describe('PlaceMap', () => {
 
   it('loads map places from JSON before applying a requested highlight', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
-    window.history.replaceState({}, '', '/map/?h=burzhuyka');
+    window.history.replaceState({}, '', '/map?h=burzhuyka');
     const fetch = vi.fn(async () =>
       Response.json({
         places: [publicPlace]
@@ -251,7 +251,7 @@ describe('PlaceMap', () => {
     await waitFor(() => expect(markerElements).toHaveLength(1));
 
     expect(fetch).toHaveBeenCalledWith('/map/data/places.json');
-    expect(markerElements[0]?.getAttribute('href')).toBe('/map/burzhuyka/');
+    expect(markerElements[0]?.getAttribute('href')).toBe('/map/burzhuyka');
     expect(markerElements[0]?.dataset.highlighted).toBe('true');
   });
 
@@ -385,7 +385,7 @@ describe('PlaceMap', () => {
         {
           "ariaLabel": "Открыть место «Буржуйка», Строится, сейчас закрыто",
           "hasClosedIndicator": true,
-          "href": "/map/burzhuyka/",
+          "href": "/map/burzhuyka",
           "imageAttributeOrder": [
             "src",
           ],
@@ -400,7 +400,7 @@ describe('PlaceMap', () => {
   it('focuses and highlights the requested place for five seconds', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
     const historyState = { navigation: 'map' };
-    window.history.replaceState(historyState, '', '/map/?q=a%20b&flag&h=titanic#map');
+    window.history.replaceState(historyState, '', '/map?q=a%20b&flag&h=titanic#map');
     const replaceState = vi.spyOn(window.history, 'replaceState');
     const setTimeout = vi.spyOn(window, 'setTimeout');
 
@@ -442,7 +442,7 @@ describe('PlaceMap', () => {
           "current": "location",
           "highlighted": "true",
         },
-        "url": "/map/?q=a%20b&flag&h=titanic#map",
+        "url": "/map?q=a%20b&flag&h=titanic#map",
       }
     `);
 
@@ -471,9 +471,9 @@ describe('PlaceMap', () => {
             "navigation": "map",
           },
           "",
-          "/map/?q=a%20b&flag#map",
+          "/map?q=a%20b&flag#map",
         ],
-        "url": "/map/?q=a%20b&flag#map",
+        "url": "/map?q=a%20b&flag#map",
       }
     `);
   });
@@ -497,7 +497,7 @@ describe('PlaceMap', () => {
     if (!link || !caption) {
       throw new Error('Map markers are missing');
     }
-    expect(link.getAttribute('href')).toBe('/map/hunting-ponds/');
+    expect(link.getAttribute('href')).toBe('/map/hunting-ponds');
     expect(caption.querySelector('.editorial-map-marker__caption')?.textContent).toBe(
       '<b>Вход</b>'
     );
@@ -600,7 +600,7 @@ describe('PlaceMap', () => {
     const props = clustererProps[0]!;
     const link = markerElements.find(
       (element): element is HTMLAnchorElement =>
-        element instanceof HTMLAnchorElement && element.href.endsWith('/hunting-ponds/')
+        element instanceof HTMLAnchorElement && element.href.endsWith('/hunting-ponds')
     );
     const canvas = mapElements[0];
     if (!link || !canvas) {
@@ -724,8 +724,7 @@ describe('PlaceMap', () => {
       expect(canvas.contains(document.activeElement)).toBe(true);
 
       const firstMarker = markerElements.find(
-        (element) =>
-          element instanceof HTMLAnchorElement && element.href.endsWith('/hunting-ponds/')
+        (element) => element instanceof HTMLAnchorElement && element.href.endsWith('/hunting-ponds')
       );
       if (!firstMarker) {
         throw new Error('First place marker missing');
@@ -781,8 +780,7 @@ describe('PlaceMap', () => {
       );
       cluster.remove();
       const firstMarker = markerElements.find(
-        (element) =>
-          element instanceof HTMLAnchorElement && element.href.endsWith('/hunting-ponds/')
+        (element) => element instanceof HTMLAnchorElement && element.href.endsWith('/hunting-ponds')
       );
       if (!firstMarker) {
         throw new Error('First place marker missing');
@@ -841,8 +839,7 @@ describe('PlaceMap', () => {
       await Promise.resolve();
       expect(canvas.contains(document.activeElement)).toBe(true);
       const firstMarker = markerElements.find(
-        (element) =>
-          element instanceof HTMLAnchorElement && element.href.endsWith('/hunting-ponds/')
+        (element) => element instanceof HTMLAnchorElement && element.href.endsWith('/hunting-ponds')
       );
       if (!firstMarker) {
         throw new Error('First place marker missing');
@@ -988,7 +985,7 @@ describe('PlaceMap', () => {
 
   it('temporarily reveals every extra object via URL on touch and removes the group on expiry', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
-    window.history.replaceState({}, '', '/map/?h=hunting-ponds');
+    window.history.replaceState({}, '', '/map?h=hunting-ponds');
     const timeout = vi.spyOn(window, 'setTimeout');
     render(PlaceMap, { props: { places: [pondsPlace] } });
     await waitFor(() =>
@@ -1017,7 +1014,7 @@ describe('PlaceMap', () => {
     async (slug) => {
       vi.stubGlobal('matchMedia', () => ({ matches: false }));
       const historyState = { navigation: 'map' };
-      window.history.replaceState(historyState, '', `/map/?h=${slug}&from=issue#map`);
+      window.history.replaceState(historyState, '', `/map?h=${slug}&from=issue#map`);
       const replaceState = vi.spyOn(window.history, 'replaceState');
 
       render(PlaceMap, { props: { places: [place, titanicPlace] } });
@@ -1041,9 +1038,9 @@ describe('PlaceMap', () => {
             "navigation": "map",
           },
           "",
-          "/map/?from=issue#map",
+          "/map?from=issue#map",
         ],
-        "url": "/map/?from=issue#map",
+        "url": "/map?from=issue#map",
       }
     `);
     }
@@ -1051,7 +1048,7 @@ describe('PlaceMap', () => {
 
   it('cancels the place highlight timer when the map unmounts', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
-    window.history.replaceState({}, '', '/map/?h=burzhuyka');
+    window.history.replaceState({}, '', '/map?h=burzhuyka');
     const setTimeout = vi.spyOn(window, 'setTimeout');
     const clearTimeout = vi.spyOn(window, 'clearTimeout');
     const view = render(PlaceMap, { props: { places: [place] } });

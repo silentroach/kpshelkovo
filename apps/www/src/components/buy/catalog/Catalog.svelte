@@ -258,7 +258,7 @@
       </div>
       <p>
         <span data-pagefind-body>{summary}</span>
-        <a class="ui-link map" href={`/map/?l=${part ?? 'parcels'}`}>Участки на карте</a>
+        <a class="ui-link map" href={`/map?l=${part ?? 'parcels'}`}>Участки на карте</a>
       </p>
     </div>
     {#if ready && !phone}
@@ -277,7 +277,7 @@
   {#if ready}
     {#if onlyFavorites && favorites.length > localFavorites}
       <p class="favorites">
-        <a class="ui-link" href="/buy/?favorites=1">Всё избранное ({favorites.length})</a>
+        <a class="ui-link" href="/buy?favorites=1">Всё избранное ({favorites.length})</a>
       </p>
     {/if}
     {#if origin}

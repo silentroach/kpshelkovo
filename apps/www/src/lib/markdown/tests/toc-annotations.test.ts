@@ -20,8 +20,8 @@ describe('TOC annotations in the site pipeline', () => {
         slug: 'resident',
         label: 'Resident',
         labelCases: { gen: 'Residents' },
-        htmlUrl: '/people/resident/',
-        markdownUrl: '/people/resident/index.md'
+        htmlUrl: '/people/resident',
+        markdownUrl: '/people/resident.md'
       }
     ]);
     const input = `[TOC]
@@ -96,7 +96,7 @@ describe('TOC annotations in the site pipeline', () => {
     `);
     expect(companion).toContain('**Group Residents**');
     expect(companion).toContain('[4. Terms](#appendix-residents-4-terms)');
-    expect(companion).toContain('## Appendix [Residents](/people/resident/): 4. [Terms][source]');
+    expect(companion).toContain('## Appendix [Residents](/people/resident): 4. [Terms][source]');
     expect(companion).toContain('::toc-group[Example @unknown:gen]');
     expect(companion).toContain('`:toc-omit[@unknown:gen]`');
     expect(companion).not.toContain('toc-group[Group');

@@ -1,4 +1,5 @@
 ---
+import { markdownPath, pagePath } from '@shelkovo/url';
 import '@/styles/global.css';
 import '../styles/site.css';
 import '@/styles/print.css';
@@ -69,15 +70,11 @@ const {
   search,
 } = Astro.props;
 
-const canonical = canon(href ?? Astro.url.pathname);
-const markdownPath =
-  Astro.url.pathname === '/'
-    ? '/index.md'
-    : `${Astro.url.pathname.replace(/\/$/u, '')}/index.md`;
+const canonical = canon(href ?? pagePath(Astro.url.pathname));
 const markdownAlternate =
   robots === 'noindex, nofollow' || markdownAlternatePath === false
     ? undefined
-    : absoluteUrl(markdownAlternatePath ?? markdownPath);
+    : absoluteUrl(markdownAlternatePath ?? markdownPath(Astro.url.pathname));
 const keywordContent = collectKeywords(keywords, BRAND_KEYWORDS).join(', ');
 const { og, twitter } = buildSeoContext(
   {

@@ -148,12 +148,12 @@ it('links offers and information pages in the drawing and unlabelled list only o
     const [drawing, ...rest] = body.split('</svg>');
     const list = rest.join('</svg>');
     expect(drawing?.match(/href="[^"]+"/g) ?? []).toEqual(
-      card ? ['href="/buy/river/a2/"', 'href="/map/river/a3/"', 'href="/buy/river/a4/"'] : []
+      card ? ['href="/buy/river/a2"', 'href="/map/river/a3"', 'href="/buy/river/a4"'] : []
     );
     expect(list).toContain('A4');
     expect(list).toContain('A3');
     expect(body).not.toContain('≈');
-    expect(list.match(/href="[^"]+"/g) ?? []).toEqual(card ? ['href="/buy/river/a4/"'] : []);
+    expect(list.match(/href="[^"]+"/g) ?? []).toEqual(card ? ['href="/buy/river/a4"'] : []);
   }
 });
 
@@ -190,7 +190,7 @@ it('links a labelled offer across the road only on the card after loading detail
   for (const card of [false, true]) {
     const { body } = render(Scheme, { props: { row, card } });
     expect(body).toMatch(/<text[^>]*>\s*E18\s*<\/text>/);
-    expect(body.includes('href="/buy/village/e18/"')).toBe(card);
+    expect(body.includes('href="/buy/village/e18"')).toBe(card);
     expect(body).not.toContain('≈');
   }
 });

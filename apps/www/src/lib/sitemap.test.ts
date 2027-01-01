@@ -20,20 +20,20 @@ describe('shouldIncludeSitemapPage', () => {
   });
 
   it('includes the regulation calculator', () => {
-    expect(shouldIncludeSitemapPage('https://kpshelkovo.online/815/regulation/bullshit/')).toBe(
+    expect(shouldIncludeSitemapPage('https://kpshelkovo.online/815/regulation/bullshit')).toBe(
       true
     );
   });
 
   it('includes inventory contents but excludes offers and owners in every normalized URL form', () => {
-    const contents = ['/ukogo/', '/ukogo/construction/', '/ukogo/construction/drill/'];
-    const details = ['/ukogo/construction/drill/paid/', '/ukogo/owners/anna/'];
+    const contents = ['/ukogo', '/ukogo/construction', '/ukogo/construction/drill'];
+    const details = ['/ukogo/construction/drill/paid', '/ukogo/owners/anna'];
     for (const [paths, included] of [
       [contents, true],
       [details, false]
     ] as const) {
       for (const path of paths) {
-        for (const url of [path, path.slice(0, -1), `${path}index`, `${path}index.html`]) {
+        for (const url of [path, `${path}/`, `${path}/index`, `${path}/index.html`]) {
           expect(shouldIncludeSitemapPage(`https://kpshelkovo.online${url}`), url).toBe(included);
         }
       }
@@ -43,18 +43,18 @@ describe('shouldIncludeSitemapPage', () => {
   it('publishes status landing pages but excludes events and archives regardless of date', () => {
     expect({
       rootErrorPage: shouldIncludeSitemapPage('https://kpshelkovo.online/404/index.html'),
-      status: shouldIncludeSitemapPage('https://kpshelkovo.online/status/'),
-      statusService: shouldIncludeSitemapPage('https://kpshelkovo.online/status/electricity/'),
+      status: shouldIncludeSitemapPage('https://kpshelkovo.online/status'),
+      statusService: shouldIncludeSitemapPage('https://kpshelkovo.online/status/electricity'),
       statusHistory: shouldIncludeSitemapPage(
         'https://kpshelkovo.online/status/history/index.html'
       ),
-      statusMonth: shouldIncludeSitemapPage('https://kpshelkovo.online/status/calendar/2026/08/'),
-      statusYear: shouldIncludeSitemapPage('https://kpshelkovo.online/status/calendar/2026/'),
+      statusMonth: shouldIncludeSitemapPage('https://kpshelkovo.online/status/calendar/2026/08'),
+      statusYear: shouldIncludeSitemapPage('https://kpshelkovo.online/status/calendar/2026'),
       statusIncident: shouldIncludeSitemapPage(
-        'https://kpshelkovo.online/status/incidents/2026/08/outage/'
+        'https://kpshelkovo.online/status/incidents/2026/08/outage'
       ),
       futureIncident: shouldIncludeSitemapPage(
-        'https://kpshelkovo.online/status/incidents/2030/08/maintenance/'
+        'https://kpshelkovo.online/status/incidents/2030/08/maintenance'
       )
     }).toMatchInlineSnapshot(`
       {
@@ -76,19 +76,19 @@ describe('buildSitemapMetadataIndex', () => {
     const index = buildSitemapMetadataIndex({
       newsArticles: [
         {
-          url: '/news/2026/05/first/',
+          url: '/news/2026/05/first',
           publishedIso: '2026-05-02T10:00:00+03:00',
           updatedIso: '2026-05-04T12:30:00+03:00',
           year: 2026,
           month: 5,
-          tags: [{ url: '/news/tags/дороги/' }]
+          tags: [{ url: '/news/tags/дороги' }]
         },
         {
-          url: '/news/2026/04/older/',
+          url: '/news/2026/04/older',
           publishedIso: '2026-04-20T09:00:00+03:00',
           year: 2026,
           month: 4,
-          tags: [{ url: '/news/tags/дороги/' }]
+          tags: [{ url: '/news/tags/дороги' }]
         }
       ],
       statusIncidents: [],
@@ -100,11 +100,11 @@ describe('buildSitemapMetadataIndex', () => {
 
     expect({
       home: index.get('/'),
-      newsArchive: index.get('/news/archive/'),
-      firstArticle: index.get('/news/2026/05/first/'),
-      olderArticle: index.get('/news/2026/04/older/'),
-      monthArchive: index.get('/news/2026/05/'),
-      tag: index.get('/news/tags/дороги/')
+      newsArchive: index.get('/news/archive'),
+      firstArticle: index.get('/news/2026/05/first'),
+      olderArticle: index.get('/news/2026/04/older'),
+      monthArchive: index.get('/news/2026/05'),
+      tag: index.get('/news/tags/дороги')
     }).toMatchInlineSnapshot(`
       {
         "firstArticle": {
@@ -175,15 +175,15 @@ describe('buildSitemapMetadataIndex', () => {
 
     expect({
       home: index.get('/'),
-      statusHistory: index.get('/status/history/'),
-      statusYear: index.get('/status/calendar/2026/'),
-      statusMay: index.get('/status/calendar/2026/05/'),
-      statusJune: index.get('/status/calendar/2026/06/'),
-      electricityService: index.get('/status/electricity/'),
-      electricityIncident: index.get('/status/incidents/2026/05/electricity/'),
-      compareHome: index.get('/815/compare/'),
-      compareRating: index.get('/815/compare/rating/'),
-      riverSettlement: index.get('/815/compare/settlements/river/')
+      statusHistory: index.get('/status/history'),
+      statusYear: index.get('/status/calendar/2026'),
+      statusMay: index.get('/status/calendar/2026/05'),
+      statusJune: index.get('/status/calendar/2026/06'),
+      electricityService: index.get('/status/electricity'),
+      electricityIncident: index.get('/status/incidents/2026/05/electricity'),
+      compareHome: index.get('/815/compare'),
+      compareRating: index.get('/815/compare/rating'),
+      riverSettlement: index.get('/815/compare/settlements/river')
     }).toMatchInlineSnapshot(`
       {
         "compareHome": {
@@ -218,7 +218,7 @@ describe('buildSitemapMetadataIndex', () => {
         "statusYear": undefined,
       }
     `);
-    expect(index.has('/status/incidents/2026/05/water/')).toBe(false);
+    expect(index.has('/status/incidents/2026/05/water')).toBe(false);
   });
 
   it('refreshes status navigation at the start of the Moscow year', () => {
@@ -241,9 +241,9 @@ describe('buildSitemapMetadataIndex', () => {
     );
 
     expect({
-      currentYear: index.get('/status/calendar/2027/'),
-      history: index.get('/status/history/'),
-      status: index.get('/status/')
+      currentYear: index.get('/status/calendar/2027'),
+      history: index.get('/status/history'),
+      status: index.get('/status')
     }).toMatchInlineSnapshot(`
       {
         "currentYear": undefined,
@@ -264,12 +264,12 @@ describe('buildSitemapMetadataIndex', () => {
       settlements: [],
       meetings: [
         {
-          url: '/meetings/updated/',
+          url: '/meetings/updated',
           dateIso: '2026-06-13T16:00:00+03:00',
           updatedIso: '2026-06-14T10:30:00+03:00'
         },
         {
-          url: '/meetings/original/',
+          url: '/meetings/original',
           dateIso: '2026-05-20'
         }
       ],
@@ -278,9 +278,9 @@ describe('buildSitemapMetadataIndex', () => {
     });
 
     expect({
-      updated: index.get('/meetings/updated/'),
-      original: index.get('/meetings/original/'),
-      section: index.get('/meetings/'),
+      updated: index.get('/meetings/updated'),
+      original: index.get('/meetings/original'),
+      section: index.get('/meetings'),
       home: index.get('/')
     }).toMatchInlineSnapshot(`
       {
@@ -308,11 +308,11 @@ describe('buildSitemapMetadataIndex', () => {
       meetings: [],
       kbPages: [
         {
-          url: '/kb/public/',
+          url: '/kb/public',
           excludeFromSitemap: false
         },
         {
-          url: '/kb/court/01/documents/',
+          url: '/kb/court/01/documents',
           excludeFromSitemap: true
         }
       ],
@@ -320,10 +320,10 @@ describe('buildSitemapMetadataIndex', () => {
     });
 
     expect(
-      applySitemapMetadata({ url: 'https://kpshelkovo.online/kb/court/01/documents/' }, index)
+      applySitemapMetadata({ url: 'https://kpshelkovo.online/kb/court/01/documents' }, index)
     ).toBeUndefined();
-    expect(applySitemapMetadata({ url: 'https://kpshelkovo.online/kb/public/' }, index)).toEqual({
-      url: 'https://kpshelkovo.online/kb/public/'
+    expect(applySitemapMetadata({ url: 'https://kpshelkovo.online/kb/public' }, index)).toEqual({
+      url: 'https://kpshelkovo.online/kb/public'
     });
   });
 
@@ -331,12 +331,12 @@ describe('buildSitemapMetadataIndex', () => {
     const contacts = [
       {
         category: 'fence',
-        url: '/sarafan/fence/ivan-petrov-fence/',
+        url: '/sarafan/fence/ivan-petrov-fence',
         updatedIso: '2026-07-07'
       },
       {
         category: 'fence',
-        url: '/sarafan/fence/sergey/',
+        url: '/sarafan/fence/sergey',
         updatedIso: '2026-07-06'
       }
     ];
@@ -351,10 +351,10 @@ describe('buildSitemapMetadataIndex', () => {
       });
 
       return {
-        section: index.get('/sarafan/'),
-        category: index.get('/sarafan/fence/'),
-        contact: index.get('/sarafan/fence/ivan-petrov-fence/'),
-        olderContact: index.get('/sarafan/fence/sergey/')
+        section: index.get('/sarafan'),
+        category: index.get('/sarafan/fence'),
+        contact: index.get('/sarafan/fence/ivan-petrov-fence'),
+        olderContact: index.get('/sarafan/fence/sergey')
       };
     });
     const [newestFirst, newestLast] = metadataByOrder;
@@ -390,7 +390,7 @@ describe('buildSitemapMetadataIndex', () => {
 describe('applySitemapMetadata', () => {
   it('preserves existing values when indexed metadata is undefined', () => {
     const index = new Map([
-      ['/news/', { lastmod: undefined, changefreq: undefined, excludeFromSitemap: undefined }]
+      ['/news', { lastmod: undefined, changefreq: undefined, excludeFromSitemap: undefined }]
     ]);
 
     expect(
@@ -414,7 +414,7 @@ describe('applySitemapMetadata', () => {
   it('adds metadata only for known paths', () => {
     const index = new Map([
       [
-        '/news/',
+        '/news',
         {
           lastmod: '2026-05-04T12:30:00+03:00',
           changefreq: ChangeFreqEnum.DAILY
@@ -422,13 +422,13 @@ describe('applySitemapMetadata', () => {
       ]
     ]);
 
-    expect(applySitemapMetadata({ url: 'https://kpshelkovo.online/news/' }, index)).toEqual({
-      url: 'https://kpshelkovo.online/news/',
+    expect(applySitemapMetadata({ url: 'https://kpshelkovo.online/news' }, index)).toEqual({
+      url: 'https://kpshelkovo.online/news',
       lastmod: '2026-05-04T12:30:00+03:00',
       changefreq: 'daily'
     });
-    expect(applySitemapMetadata({ url: 'https://kpshelkovo.online/people/' }, index)).toEqual({
-      url: 'https://kpshelkovo.online/people/'
+    expect(applySitemapMetadata({ url: 'https://kpshelkovo.online/people' }, index)).toEqual({
+      url: 'https://kpshelkovo.online/people'
     });
   });
 });

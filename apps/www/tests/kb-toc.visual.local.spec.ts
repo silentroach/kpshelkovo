@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 const pages = [
-  { name: 'offer', path: '/kb/ok/offer/shelkovo-park/' },
-  { name: 'development-plan', path: '/kb/ok/development-plan-2026/' }
+  { name: 'offer', path: '/kb/ok/offer/shelkovo-park' },
+  { name: 'development-plan', path: '/kb/ok/development-plan-2026' }
 ] as const;
 
 for (const { name, path } of pages) {
@@ -109,7 +109,7 @@ test('ordinary contents opens, survives resizing and closes without JavaScript',
   page
 }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto('/kb/services/gas/');
+  await page.goto('/kb/services/gas');
   const toc = page.getByRole('navigation', { name: 'Содержание', exact: true });
   const summary = toc.locator('summary');
   const links = toc.getByRole('link');
@@ -138,7 +138,7 @@ test.describe('contents motion', () => {
   test('can reverse and respects reduced motion', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto('/kb/ok/offer/shelkovo-park/');
+    await page.goto('/kb/ok/offer/shelkovo-park');
     const toc = page.getByRole('navigation', { name: 'Содержание', exact: true });
     const summary = toc.locator('summary');
     const sampled = await toc.locator('details').evaluate(async (details) => {

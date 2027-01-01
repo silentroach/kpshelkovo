@@ -23,9 +23,9 @@ const review: Review = {
   area: 'forest',
   publishedAt: new Date('2026-06-25T00:00:00.000Z'),
   publishedIso: '2026-06-25',
-  url: '/reviews/2026-06-25-life-in-shelkovo-forest/',
-  markdownUrl: '/reviews/2026-06-25-life-in-shelkovo-forest/index.md',
-  canonical: 'https://kpshelkovo.online/reviews/2026-06-25-life-in-shelkovo-forest/',
+  url: '/reviews/2026-06-25-life-in-shelkovo-forest',
+  markdownUrl: '/reviews/2026-06-25-life-in-shelkovo-forest.md',
+  canonical: 'https://kpshelkovo.online/reviews/2026-06-25-life-in-shelkovo-forest',
   body: 'Основной текст отзыва.',
   aspects: [],
   mentions: []

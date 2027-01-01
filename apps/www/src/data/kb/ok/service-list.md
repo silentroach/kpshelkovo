@@ -5,22 +5,22 @@ seo:
 sources:
   - url: https://media.kpshelkovo.online/kb/ok/offer/2026-07-07/shelkovo-park.pdf
     description: Приложение № 1, страница 7. Редакция договора от 9 июня 2026 года; структура таблицы, состав и периодичность работ.
-  - url: /kb/ok/offer/shelkovo-park/
+  - url: /kb/ok/offer/shelkovo-park
     description: Распознанный текст приложения № 1.
-  - url: /kb/ok/offer/shelkovo-river/
+  - url: /kb/ok/offer/shelkovo-river
     description: Сверка совпадения распознанного приложения № 1.
-  - url: /kb/ok/offer/shelkovo-village/
+  - url: /kb/ok/offer/shelkovo-village
     description: Сверка совпадения распознанного приложения № 1.
-  - url: /kb/ok/offer/shelkovo-village-vip-lit-g-f/
+  - url: /kb/ok/offer/shelkovo-village-vip-lit-g-f
     description: Сверка совпадения распознанного приложения № 1.
-  - url: /kb/ok/offer/shelkovo-forest/
+  - url: /kb/ok/offer/shelkovo-forest
     description: Сверка совпадения распознанного приложения № 1.
-  - url: /kb/ok/offer/shelkovo-forest-vip-lit-v/
+  - url: /kb/ok/offer/shelkovo-forest-vip-lit-v
     description: Сверка совпадения распознанного приложения № 1.
 ---
 
 > [!NOTE]
-> **Приложение № 1 к [публичным договорам](/kb/ok/#публичные-оферты) с ОК Комфорт.**
+> **Приложение № 1 к [публичным договорам](/kb/ok#публичные-оферты) с ОК Комфорт.**
 >
 > [!SOURCE]
 > Редакция от 9 июня 2026 года.

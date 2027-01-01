@@ -18,12 +18,12 @@ describe('root discovery route smoke', () => {
       }[];
     };
     const reglament = payload.linkset.find(
-      (entry) => entry.anchor === 'https://example.com/815/regulation/'
+      (entry) => entry.anchor === 'https://example.com/815/regulation'
     );
 
-    expect(
-      payload.linkset.some((entry) => entry.anchor === 'https://example.com/people/index.md')
-    ).toBe(true);
+    expect(payload.linkset.some((entry) => entry.anchor === 'https://example.com/people.md')).toBe(
+      true
+    );
     expect(reglament?.item).toEqual(
       expect.arrayContaining([
         expect.objectContaining({

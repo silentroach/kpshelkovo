@@ -12,7 +12,7 @@ test('composes a single heading, subtitle link and independent evidence content'
   const html = await container.renderToString(Hero, {
     props: { title: 'Сравнение тарифов' },
     slots: {
-      subtitle: '<p>Сравнение по цене и <a href="/815/compare/rating/">рейтингу</a></p>',
+      subtitle: '<p>Сравнение по цене и <a href="/815/compare/rating">рейтингу</a></p>',
       default: '<section aria-label="Сводка"><p>Стоимость обслуживания</p></section>'
     }
   });
@@ -32,7 +32,7 @@ test('composes a single heading, subtitle link and independent evidence content'
         "evidence": "Стоимость обслуживания",
         "evidenceInHeading": false,
         "headings": 1,
-        "link": "/815/compare/rating/",
+        "link": "/815/compare/rating",
         "subtitle": "Сравнение по цене и рейтингу",
         "title": "Сравнение тарифов",
       }

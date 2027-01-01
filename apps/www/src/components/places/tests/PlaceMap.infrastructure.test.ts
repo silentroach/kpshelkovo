@@ -39,14 +39,14 @@ const infrastructure: PlaceMapItem = {
   marker: 'ktp',
   mapLayer: 'infra',
   coordinates: { lat: 55.067389, lng: 37.744332 },
-  url: '/map/ktp-16/'
+  url: '/map/ktp-16'
 };
 const otherInfrastructure: PlaceMapItem = {
   ...infrastructure,
   slug: 'ktp-15',
   geometry: undefined,
   coordinates: { lat: 55.065643, lng: 37.740351 },
-  url: '/map/ktp-15/'
+  url: '/map/ktp-15'
 };
 const definition: MapSelectionSetPublicDto = {
   id: 'infrastructure',
@@ -157,7 +157,7 @@ describe('PlaceMap infrastructure layer', () => {
   it.each([false, true])(
     'shows late roads once after infrastructure is switched off and back on (before response: %s)',
     async (enableWhilePending) => {
-      window.history.replaceState({}, '', '/map/?l=infra');
+      window.history.replaceState({}, '', '/map?l=infra');
       const response = Promise.withResolvers<Response>();
       const fetch = vi.fn((url: string) =>
         url === baseLayerUrl ? Promise.resolve(baseResponse()) : response.promise
@@ -190,7 +190,7 @@ describe('PlaceMap infrastructure layer', () => {
   );
 
   it('retries a failed infrastructure layer without resetting loaded club places', async () => {
-    window.history.replaceState({}, '', '/map/?l=club,infra');
+    window.history.replaceState({}, '', '/map?l=club,infra');
     const loadInfrastructure = vi
       .fn()
       .mockResolvedValueOnce(new Response('', { status: 503 }))
@@ -275,7 +275,7 @@ describe('PlaceMap infrastructure layer', () => {
       vi.stubGlobal('matchMedia', () => ({ matches: reduced }));
       const timeout = vi.spyOn(window, 'setTimeout');
       const state = { navigation: 'ktp' };
-      window.history.replaceState(state, '', '/map/?flag&q=a%20b&h=ktp-16#map');
+      window.history.replaceState(state, '', '/map?flag&q=a%20b&h=ktp-16#map');
       render(PlaceMap, { props: { places: [place, infrastructure, otherInfrastructure] } });
       const checkbox = await ready();
       expect((checkbox as HTMLInputElement).checked).toBe(true);
@@ -319,7 +319,7 @@ describe('PlaceMap infrastructure layer', () => {
   it.each(['h=unknown', 'p=unknown&h=ktp-16'])(
     'does not enable infrastructure for an invalid or suppressed target %s',
     async (query) => {
-      window.history.replaceState({}, '', `/map/?${query}`);
+      window.history.replaceState({}, '', `/map?${query}`);
       render(PlaceMap, { props: { places: [place, infrastructure] } });
       const checkbox = await ready();
       expect((checkbox as HTMLInputElement).checked).toBe(false);
@@ -328,7 +328,7 @@ describe('PlaceMap infrastructure layer', () => {
   );
 
   it('cancels active highlight on manual hiding and does not restore it on re-enable', async () => {
-    window.history.replaceState({}, '', '/map/?h=ktp-16');
+    window.history.replaceState({}, '', '/map?h=ktp-16');
     render(PlaceMap, { props: { places: [place, infrastructure] } });
     const checkbox = await ready();
     const marker = markerElements.find((item) => item.getAttribute('href') === infrastructure.url)!;
@@ -350,7 +350,7 @@ describe('PlaceMap infrastructure layer', () => {
       url === infrastructureLayerUrl ? Promise.resolve(infrastructureResponse()) : pending.promise
     );
     vi.stubGlobal('fetch', fetch);
-    window.history.replaceState({}, '', '/map/?h=ktp-16');
+    window.history.replaceState({}, '', '/map?h=ktp-16');
     render(PlaceMap, { props: { dataUrl: baseLayerUrl } });
     await waitFor(() => expect(window.ymaps3?.YMap).toHaveBeenCalled());
     expect((screen.getByRole('button', { name: 'Слои' }) as HTMLButtonElement).disabled).toBe(true);
@@ -373,7 +373,7 @@ describe('PlaceMap infrastructure layer', () => {
         Response.json(url === setUrl ? { ...definition, parcels: [parcel.code] } : [parcel])
       )
     );
-    window.history.replaceState({ source: 'set' }, '', '/map/?flag&set=infrastructure#map');
+    window.history.replaceState({ source: 'set' }, '', '/map?flag&set=infrastructure#map');
     render(PlaceMap, { props: { places: [place, infrastructure, otherInfrastructure] } });
     const checkbox = await ready();
     await waitFor(() =>
@@ -408,7 +408,7 @@ describe('PlaceMap infrastructure layer', () => {
         'fetch',
         vi.fn(() => pending.promise)
       );
-      window.history.replaceState({}, '', '/map/?set=infrastructure');
+      window.history.replaceState({}, '', '/map?set=infrastructure');
       const view = render(PlaceMap, { props: { places: [place, infrastructure] } });
       const checkbox = await ready();
       if (action === 'disable') {

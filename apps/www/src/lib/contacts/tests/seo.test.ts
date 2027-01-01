@@ -27,9 +27,9 @@ const contact = {
     telegram: 'https://t.me/example'
   },
   reviews: [],
-  url: '/sarafan/fence/ivan-petrov-fence/',
-  markdownUrl: '/sarafan/fence/ivan-petrov-fence/index.md',
-  canonical: 'https://example.com/sarafan/fence/ivan-petrov-fence/',
+  url: '/sarafan/fence/ivan-petrov-fence',
+  markdownUrl: '/sarafan/fence/ivan-petrov-fence.md',
+  canonical: 'https://example.com/sarafan/fence/ivan-petrov-fence',
   body: 'Работает с заборами и воротами.',
   mentions: []
 } satisfies Contact;
@@ -56,10 +56,10 @@ describe('contactPageSchema', () => {
     expect([page, contactPoint]).toMatchInlineSnapshot(`
       [
         {
-          "@id": "https://example.com/sarafan/fence/ivan-petrov-fence/",
+          "@id": "https://example.com/sarafan/fence/ivan-petrov-fence",
           "@type": "ContactPage",
           "about": {
-            "@id": "https://example.com/sarafan/fence/ivan-petrov-fence/#contact",
+            "@id": "https://example.com/sarafan/fence/ivan-petrov-fence#contact",
           },
           "dateModified": "2026-07-06",
           "description": "Контакт из раздела «Сарафан»: Забор.",
@@ -68,21 +68,21 @@ describe('contactPageSchema', () => {
             "@id": "https://example.com/#/schema.org/WebSite",
           },
           "mainEntity": {
-            "@id": "https://example.com/sarafan/fence/ivan-petrov-fence/#contact",
+            "@id": "https://example.com/sarafan/fence/ivan-petrov-fence#contact",
           },
           "name": "Иван Петров",
           "potentialAction": [
             {
               "@type": "ReadAction",
               "target": [
-                "https://example.com/sarafan/fence/ivan-petrov-fence/",
+                "https://example.com/sarafan/fence/ivan-petrov-fence",
               ],
             },
           ],
-          "url": "https://example.com/sarafan/fence/ivan-petrov-fence/",
+          "url": "https://example.com/sarafan/fence/ivan-petrov-fence",
         },
         {
-          "@id": "https://example.com/sarafan/fence/ivan-petrov-fence/#contact",
+          "@id": "https://example.com/sarafan/fence/ivan-petrov-fence#contact",
           "@type": "ContactPoint",
           "areaServed": {
             "@type": "Place",
@@ -97,7 +97,7 @@ describe('contactPageSchema', () => {
             "https://t.me/example",
           ],
           "telephone": "+79000000000",
-          "url": "https://example.com/sarafan/fence/ivan-petrov-fence/",
+          "url": "https://example.com/sarafan/fence/ivan-petrov-fence",
         },
       ]
     `);

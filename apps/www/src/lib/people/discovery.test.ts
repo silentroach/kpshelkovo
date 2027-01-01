@@ -29,9 +29,9 @@ const profile = (): PersonProfile => ({
   name: 'Кирилл Щемелинин',
   company: 'ОК "Комфорт"',
   position: 'Исполняющий обязанности директора по эксплуатации',
-  url: '/people/kschemelinin/',
-  markdownUrl: '/people/kschemelinin/index.md',
-  canonical: 'https://example.com/people/kschemelinin/',
+  url: '/people/kschemelinin',
+  markdownUrl: '/people/kschemelinin.md',
+  canonical: 'https://example.com/people/kschemelinin',
   contacts: [
     {
       type: 'telegram',
@@ -40,14 +40,14 @@ const profile = (): PersonProfile => ({
       href: 'https://t.me/Kirill_ZemlyaMO'
     }
   ],
-  body: 'Как отметил [Кирилл Щемелинин](/people/kschemelinin/), проблема редкая.',
+  body: 'Как отметил [Кирилл Щемелинин](/people/kschemelinin), проблема редкая.',
   mentions: [
     {
       type: 'place',
       slug: 'apple-garden',
       label: 'Яблоневый сад',
-      htmlUrl: '/map/apple-garden/',
-      markdownUrl: '/map/apple-garden/index.md'
+      htmlUrl: '/map/apple-garden',
+      markdownUrl: '/map/apple-garden.md'
     }
   ],
   backlinks: {
@@ -58,8 +58,8 @@ const profile = (): PersonProfile => ({
         kind: 'article',
         sourceId: '2026/05/power-outage',
         title: 'Повреждение линии 10 кВ',
-        htmlUrl: '/news/2026/05/power-outage/',
-        markdownUrl: '/news/2026/05/power-outage/index.md',
+        htmlUrl: '/news/2026/05/power-outage',
+        markdownUrl: '/news/2026/05/power-outage.md',
         excerpt: 'Разбор причин аварии.',
         mentionedAt: '2026-05-03T08:00:00.000+03:00'
       }
@@ -70,8 +70,8 @@ const profile = (): PersonProfile => ({
         kind: 'incident',
         sourceId: '2026/04/electricity-river-10kv-line-damage',
         title: 'Отключение электричества в Шелково Ривер',
-        htmlUrl: '/status/incidents/2026/04/electricity-river-10kv-line-damage/',
-        markdownUrl: '/status/incidents/2026/04/electricity-river-10kv-line-damage/index.md',
+        htmlUrl: '/status/incidents/2026/04/electricity-river-10kv-line-damage',
+        markdownUrl: '/status/incidents/2026/04/electricity-river-10kv-line-damage.md',
         excerpt: 'Как отметил Кирилл Щемелинин, повреждение было редким.',
         mentionedAt: '2026-04-22T11:30:00.000+03:00'
       }
@@ -118,8 +118,8 @@ describe('people discovery payload', () => {
       slug: 'kschemelinin',
       company: 'ОК "Комфорт"',
       position: 'Исполняющий обязанности директора по эксплуатации',
-      html_url: 'https://example.com/people/kschemelinin/',
-      markdown_url: 'https://example.com/people/kschemelinin/index.md',
+      html_url: 'https://example.com/people/kschemelinin',
+      markdown_url: 'https://example.com/people/kschemelinin.md',
       mention_count: 1,
       backlink_count: 2,
       contacts: [
@@ -132,25 +132,25 @@ describe('people discovery payload', () => {
         {
           type: 'place',
           slug: 'apple-garden',
-          html_url: 'https://example.com/map/apple-garden/',
-          markdown_url: 'https://example.com/map/apple-garden/index.md'
+          html_url: 'https://example.com/map/apple-garden',
+          markdown_url: 'https://example.com/map/apple-garden.md'
         }
       ],
       backlinks: {
         news: [
           {
             source_id: '2026/05/power-outage',
-            html_url: 'https://example.com/news/2026/05/power-outage/',
-            markdown_url: 'https://example.com/news/2026/05/power-outage/index.md'
+            html_url: 'https://example.com/news/2026/05/power-outage',
+            markdown_url: 'https://example.com/news/2026/05/power-outage.md'
           }
         ],
         status: [
           {
             source_id: '2026/04/electricity-river-10kv-line-damage',
             html_url:
-              'https://example.com/status/incidents/2026/04/electricity-river-10kv-line-damage/',
+              'https://example.com/status/incidents/2026/04/electricity-river-10kv-line-damage',
             markdown_url:
-              'https://example.com/status/incidents/2026/04/electricity-river-10kv-line-damage/index.md'
+              'https://example.com/status/incidents/2026/04/electricity-river-10kv-line-damage.md'
           }
         ]
       }
@@ -216,11 +216,11 @@ describe('people discovery payload', () => {
         'backlink_count'
       ])
     );
-    expect(payload.linkset[0]?.anchor).toBe('https://example.com/people/index.md');
+    expect(payload.linkset[0]?.anchor).toBe('https://example.com/people.md');
     expect(payload.linkset[0]?.item).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          href: 'https://example.com/people/index.md'
+          href: 'https://example.com/people.md'
         }),
         expect.objectContaining({
           href: 'https://example.com/people/data/people.json'

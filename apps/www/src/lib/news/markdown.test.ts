@@ -29,9 +29,9 @@ const article = (input?: Partial<NewsArticle>): NewsArticle => ({
   month: 5,
   day: 14,
   entry: 'ktp-upgrade',
-  url: '/news/2026/05/ktp-upgrade/',
-  markdownUrl: '/news/2026/05/ktp-upgrade/index.md',
-  canonical: 'https://example.com/news/2026/05/ktp-upgrade/',
+  url: '/news/2026/05/ktp-upgrade',
+  markdownUrl: '/news/2026/05/ktp-upgrade.md',
+  canonical: 'https://example.com/news/2026/05/ktp-upgrade',
   publishedAt: new Date('2026-05-14T19:16:00.000Z'),
   publishedIso: '2026-05-14T22:16:00+03:00',
   time: '22:16',
@@ -41,7 +41,7 @@ const article = (input?: Partial<NewsArticle>): NewsArticle => ({
     {
       label: 'электричество',
       key: 'электричество',
-      url: '/news/tags/электричество/'
+      url: '/news/tags/электричество'
     }
   ],
   pinned: false,
@@ -71,19 +71,19 @@ const monthArchive = (year: number, month: number): NewsMonthArchive => ({
   id: `${year}/${String(month).padStart(2, '0')}`,
   year,
   month,
-  url: `/news/${year}/${String(month).padStart(2, '0')}/`,
-  markdownUrl: `/news/${year}/${String(month).padStart(2, '0')}/index.md`,
+  url: `/news/${year}/${String(month).padStart(2, '0')}`,
+  markdownUrl: `/news/${year}/${String(month).padStart(2, '0')}.md`,
   count: 1,
   summary: {
-    body: 'Главное за месяц: [модернизация подстанций](/news/2026/05/ktp-upgrade/).'
+    body: 'Главное за месяц: [модернизация подстанций](/news/2026/05/ktp-upgrade).'
   },
   articles: [article({ year, month })]
 });
 
 const yearArchive = (year: number, months: readonly NewsMonthArchive[]): NewsYearArchive => ({
   year,
-  url: `/news/${year}/`,
-  markdownUrl: `/news/${year}/index.md`,
+  url: `/news/${year}`,
+  markdownUrl: `/news/${year}.md`,
   count: months.reduce((total, month) => total + month.count, 0),
   summary: {
     body: 'Главное за год собрано из месячных выжимок.'
@@ -243,14 +243,14 @@ ignored: true
             height: 960,
             alt: 'Протокол проверки воды',
             caption:
-              'Протокол **проверил** [Кирилл Щемелинин](/people/kschemelinin/) и [уточнил ошибку](https://example.com/correction).\n\nФото предоставили жители.'
+              'Протокол **проверил** [Кирилл Щемелинин](/people/kschemelinin) и [уточнил ошибку](https://example.com/correction).\n\nФото предоставили жители.'
           }
         ]
       })
     );
 
     expect(markdown.slice(markdown.indexOf('— подпись: '))).toMatchInlineSnapshot(`
-      "— подпись: Протокол **проверил** [Кирилл Щемелинин](/people/kschemelinin/) и [уточнил ошибку](https://example.com/correction).
+      "— подпись: Протокол **проверил** [Кирилл Щемелинин](/people/kschemelinin) и [уточнил ошибку](https://example.com/correction).
 
         Фото предоставили жители.
       "
@@ -295,11 +295,11 @@ ignored: true
           id: '2026/05',
           year: 2026,
           month: 5,
-          url: '/news/2026/05/',
-          markdownUrl: '/news/2026/05/index.md',
+          url: '/news/2026/05',
+          markdownUrl: '/news/2026/05.md',
           count: 1,
           summary: {
-            body: 'Главное за месяц: [модернизация подстанций](/news/2026/05/ktp-upgrade/).'
+            body: 'Главное за месяц: [модернизация подстанций](/news/2026/05/ktp-upgrade).'
           },
           articles: [article()]
         }
@@ -307,9 +307,9 @@ ignored: true
     ).toMatchInlineSnapshot(`
       "# Новости Шелково за май 2026 г.
 
-      Главное за месяц: [модернизация подстанций](/news/2026/05/ktp-upgrade/).
+      Главное за месяц: [модернизация подстанций](/news/2026/05/ktp-upgrade).
 
-      - [Россети планируют усилить три подстанции в КП Шелково](https://kpshelkovo.online/news/2026/05/ktp-upgrade/index.md) — 14 мая, 22:16
+      - [Россети планируют усилить три подстанции в КП Шелково](https://kpshelkovo.online/news/2026/05/ktp-upgrade.md) — 14 мая, 22:16
 
         Краткое описание новости.
       "
@@ -327,8 +327,8 @@ ignored: true
 
       Главное за год собрано из месячных выжимок.
 
-      - [Апрель 2026 г.](https://kpshelkovo.online/news/2026/04/index.md) — 1 публикация
-      - [Май 2026 г.](https://kpshelkovo.online/news/2026/05/index.md) — 1 публикация
+      - [Апрель 2026 г.](https://kpshelkovo.online/news/2026/04.md) — 1 публикация
+      - [Май 2026 г.](https://kpshelkovo.online/news/2026/05.md) — 1 публикация
       "
     `);
     expect(markdown).not.toContain(article().title);
@@ -341,8 +341,8 @@ ignored: true
     expect(buildNewsArchiveMarkdown([current, previous])).toMatchInlineSnapshot(`
       "# Архив новостей Шелково
 
-      - [Новости за 2026 год](https://kpshelkovo.online/news/2026/index.md)
-      - [Новости за 2025 год](https://kpshelkovo.online/news/2025/index.md)
+      - [Новости за 2026 год](https://kpshelkovo.online/news/2026.md)
+      - [Новости за 2025 год](https://kpshelkovo.online/news/2025.md)
       "
     `);
   });
@@ -366,8 +366,8 @@ ignored: true
     };
 
     expect(buildNewsHomeMarkdown(data)).toContain(
-      '[Архив новостей](https://kpshelkovo.online/news/archive/index.md)'
+      '[Архив новостей](https://kpshelkovo.online/news/archive.md)'
     );
-    expect(buildNewsHomeMarkdown(data)).not.toContain('/stories/');
+    expect(buildNewsHomeMarkdown(data)).not.toContain('/stories');
   });
 });

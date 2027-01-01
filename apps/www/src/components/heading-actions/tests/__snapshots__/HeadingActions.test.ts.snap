@@ -46,7 +46,7 @@ exports[`heading action wrappers > preserves the contact reviews link contract w
 {
   "decorative": "true",
   "filename": undefined,
-  "href": "/sarafan/food/example/",
+  "href": "/sarafan/food/example",
   "interactiveElements": 1,
   "label": "Контакты и отзывы",
   "prefetch": undefined,
@@ -74,7 +74,7 @@ exports[`heading action wrappers > preserves the site map link contract with one
 {
   "decorative": "true",
   "filename": undefined,
-  "href": "/map/?h=club",
+  "href": "/map?h=club",
   "interactiveElements": 1,
   "label": "Показать на общей карте",
   "prefetch": undefined,

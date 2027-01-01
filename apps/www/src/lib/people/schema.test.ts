@@ -31,7 +31,7 @@ describe('mapRawPersonProfile', () => {
       nameCases: {
         gen: 'Кирилла Щемелинина'
       },
-      markdownUrl: '/people/kschemelinin/index.md',
+      markdownUrl: '/people/kschemelinin.md',
       contacts: [
         {
           type: 'telegram',

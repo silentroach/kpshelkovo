@@ -16,9 +16,9 @@ import { canon } from '@/compare/lib/site';
 import { withBase } from '@/compare/lib/url';
 
 const pageMeta = compareRatingMeta();
-const pageUrl = canon('/rating/');
+const pageUrl = canon('/rating');
 const breadcrumbLabel = 'Как считается уровень';
-const breadcrumbs = comparePageBreadcrumbs(breadcrumbLabel, '/rating/');
+const breadcrumbs = comparePageBreadcrumbs(breadcrumbLabel, '/rating');
 const schema = pageSchema('WebPage', {
   name: pageMeta.title,
   description: pageMeta.description,
@@ -480,7 +480,7 @@ const distanceFloor = `После ${formatNumberUnitRu(lastDistancePoint.ringKm,
           <nav class="rating-page-nav-links">
             {nav.map(([id, label]) => (
               <a
-                href={withBase(`/rating/#${id}`)}
+                href={withBase(`/rating#${id}`)}
                 class="rating-page-nav-link"
                 data-rating-nav-link
                 data-section-id={id}

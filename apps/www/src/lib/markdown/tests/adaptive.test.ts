@@ -36,7 +36,7 @@ describe('author-written adaptive Markdown', () => {
 | --- | --- |
 | Газ | По запросу |
 
-[guide]: /kb/ok/`;
+[guide]: /kb/ok`;
     expect(renderMarkdown(source, { allowTables: true, adaptive: true })).toBe(
       renderMarkdown(source, { allowTables: true })
     );
@@ -66,10 +66,10 @@ describe('author-written adaptive Markdown', () => {
   it('keeps whole-document references and inline formatting in the mobile projection', () => {
     expect(
       mobileMarkdown(
-        `${block('Wide', '- **7. [Газ][gas]**\n\n  По запросу')}\n\n[gas]: /kb/services/gas/`
+        `${block('Wide', '- **7. [Газ][gas]**\n\n  По запросу')}\n\n[gas]: /kb/services/gas`
       )
     ).toMatchInlineSnapshot(`
-        "- **7. [Газ](/kb/services/gas/)**
+        "- **7. [Газ](/kb/services/gas)**
 
           По запросу
         "

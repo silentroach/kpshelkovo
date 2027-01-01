@@ -91,7 +91,7 @@ export function buildReglamentMarkdown(estimate: Estimate): string {
     md.heading(1, payload.title),
     md.paragraph([
       md.text('С 1 марта 2026 года ОК Комфорт начисляет жителям '),
-      md.link(absoluteUrl('/815/compare/settlements/shelkovo/'), 'Шелково'),
+      md.link(absoluteUrl('/815/compare/settlements/shelkovo'), 'Шелково'),
       md.text(' 815 ₽ за сотку в месяц по '),
       md.link(TARIFF_ORDER_2026_URL, 'приказу № SH-1/2026 (PDF)'),
       md.text('.')
@@ -105,7 +105,7 @@ export function buildReglamentMarkdown(estimate: Estimate): string {
     md.list([
       linkedUrlRow('Обзор регламента', reglamentUrl()),
       linkedUrlRow('Полный регламент', reglamentFullMarkdownUrl()),
-      linkedUrlRow('Услуги по договору', '/kb/ok/service-list/'),
+      linkedUrlRow('Услуги по договору', '/kb/ok/service-list'),
       linkedUrlRow('Аномалии сметы: калькулятор тарифа', reglamentScenariosUrl()),
       linkedUrlRow('Условия расчёта и источники в Markdown', reglamentScenariosMarkdownUrl()),
       linkedUrlRow('JSON сметы', reglamentEstimate2026DataUrl()),

@@ -41,13 +41,13 @@ describe('inventory identities and routes', () => {
       inventoryOwnerMarkdownPattern()
     ]).toMatchInlineSnapshot(`
       [
-        "/ukogo/owners/ikalashnikov/",
-        "/ukogo/owners/ikalashnikov/",
-        "https://kpshelkovo.online/ukogo/owners/ikalashnikov/",
-        "/ukogo/owners/ikalashnikov/index.md",
-        "/ukogo/owners/ikalashnikov/index.md",
-        "/ukogo/owners/:owner/",
-        "/ukogo/owners/:owner/index.md",
+        "/ukogo/owners/ikalashnikov",
+        "/ukogo/owners/ikalashnikov",
+        "https://kpshelkovo.online/ukogo/owners/ikalashnikov",
+        "/ukogo/owners/ikalashnikov.md",
+        "/ukogo/owners/ikalashnikov.md",
+        "/ukogo/owners/:owner",
+        "/ukogo/owners/:owner.md",
       ]
     `);
   });
@@ -77,24 +77,24 @@ describe('inventory identities and routes', () => {
     ]).toMatchInlineSnapshot(`
       [
         [
-          "/ukogo/",
-          "/ukogo/index.md",
-          "https://kpshelkovo.online/ukogo/",
+          "/ukogo",
+          "/ukogo.md",
+          "https://kpshelkovo.online/ukogo",
         ],
         [
-          "/ukogo/construction/",
-          "/ukogo/construction/index.md",
-          "https://kpshelkovo.online/ukogo/construction/",
+          "/ukogo/construction",
+          "/ukogo/construction.md",
+          "https://kpshelkovo.online/ukogo/construction",
         ],
         [
-          "/ukogo/construction/grinder-125/",
-          "/ukogo/construction/grinder-125/index.md",
-          "https://kpshelkovo.online/ukogo/construction/grinder-125/",
+          "/ukogo/construction/grinder-125",
+          "/ukogo/construction/grinder-125.md",
+          "https://kpshelkovo.online/ukogo/construction/grinder-125",
         ],
         [
-          "/ukogo/construction/grinder-125/neighbor-tool-1/",
-          "/ukogo/construction/grinder-125/neighbor-tool-1/index.md",
-          "https://kpshelkovo.online/ukogo/construction/grinder-125/neighbor-tool-1/",
+          "/ukogo/construction/grinder-125/neighbor-tool-1",
+          "/ukogo/construction/grinder-125/neighbor-tool-1.md",
+          "https://kpshelkovo.online/ukogo/construction/grinder-125/neighbor-tool-1",
         ],
       ]
     `);
@@ -111,10 +111,10 @@ describe('inventory identities and routes', () => {
       inventoryOfferMarkdownPattern()
     ]).toMatchInlineSnapshot(`
       [
-        "/ukogo/construction/circular-saws/saw-a/",
-        "/ukogo/construction/circular-saws/saw-a/index.md",
-        "/ukogo/:group/:kind/:offer/",
-        "/ukogo/:group/:kind/:offer/index.md",
+        "/ukogo/construction/circular-saws/saw-a",
+        "/ukogo/construction/circular-saws/saw-a.md",
+        "/ukogo/:group/:kind/:offer",
+        "/ukogo/:group/:kind/:offer.md",
       ]
     `);
   });

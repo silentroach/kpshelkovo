@@ -28,6 +28,7 @@ const title = 'Личный кабинет';
 ---
 
 <BaseLayout
+  canonical={Astro.params.path ? `/profile/${Astro.params.path}/` : '/profile/'}
   title={`${Astro.props.label} — ${title} — Шелково Онлайн`}
   description="Вход через Яндекс ID, данные профиля и завершение сеансов на всех устройствах."
   robots="noindex, nofollow"

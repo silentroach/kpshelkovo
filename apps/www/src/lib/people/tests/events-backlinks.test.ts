@@ -55,11 +55,9 @@ describe('event backlink consumers', () => {
       expect(z.fromJSONSchema(schema('https://example.com')).safeParse(payload).success).toBe(true);
       expect(backlink.mentioned_at).toBe(events.events[0]!.startsIso);
       expect(new URL(backlink.html_url).pathname + new URL(backlink.html_url).hash).toBe(
-        '/events/2026/12/winter-exhibition/'
+        '/events/2026/12/winter-exhibition'
       );
-      expect(new URL(backlink.markdown_url).pathname).toBe(
-        '/events/2026/12/winter-exhibition/index.md'
-      );
+      expect(new URL(backlink.markdown_url).pathname).toBe('/events/2026/12/winter-exhibition.md');
       expect(payload.stats.backlink_count).toBe(1);
       expect(payload.profiles[0]!.backlink_count).toBe(1);
       expect(personBacklinkGroups(profile.backlinks).map((group) => group.section)).toEqual([

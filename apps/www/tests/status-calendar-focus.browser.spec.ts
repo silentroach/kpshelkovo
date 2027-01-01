@@ -1,9 +1,9 @@
 import { expect, type Page, test } from '@playwright/test';
 
 const dayId = '2026-08-26';
-const monthPath = '/status/calendar/2026/08/';
+const monthPath = '/status/calendar/2026/08';
 const dayPath = `${monthPath}#${dayId}`;
-const yearPath = '/status/calendar/2026/';
+const yearPath = '/status/calendar/2026';
 
 const calendarListenerWork = (page: Page) =>
   page.evaluate(() => {
@@ -117,7 +117,7 @@ for (const viewport of [
 ] as const) {
   test(`opens a calendar day and returns to status on ${viewport.name}`, async ({ page }) => {
     await page.setViewportSize(viewport);
-    await page.goto('/status/', { waitUntil: 'networkidle' });
+    await page.goto('/status', { waitUntil: 'networkidle' });
 
     const entry = page.locator('[data-status-calendar-entry]');
     const entryHref = await entry.getAttribute('href');
@@ -157,7 +157,7 @@ for (const viewport of [
       .getByRole('navigation', { name: 'Хлебные крошки' })
       .getByRole('link', { name: 'Статус', exact: true })
       .click();
-    await page.waitForURL('/status/');
+    await page.waitForURL('/status');
 
     const calendarView = page.locator('[data-status-calendar-entry]');
     await expect(calendarView).toHaveAccessibleName(calendarHeading);
@@ -173,7 +173,7 @@ for (const viewport of [
 ] as const) {
   test(`shows the matching service timeline range on ${viewport.name}`, async ({ page }) => {
     await page.setViewportSize(viewport);
-    await page.goto('/status/', { waitUntil: 'networkidle' });
+    await page.goto('/status', { waitUntil: 'networkidle' });
 
     const card = page.locator('[data-status-service-card]').first();
     const visibleTimeline = card.locator(`[data-range-days="${viewport.visibleRange}"]`);
@@ -308,7 +308,7 @@ test('restores day focus after a client transition, Back, and Forward', async ({
 });
 
 test('scopes year calendar work to its custom element lifecycle', async ({ page }) => {
-  await page.goto('/status/', { waitUntil: 'networkidle' });
+  await page.goto('/status', { waitUntil: 'networkidle' });
   const calendarEntry = page.locator('[data-status-calendar-entry]');
   const lifecycleYearPath = await calendarEntry.getAttribute('href');
   const lifecycleYear = lifecycleYearPath?.match(/^\/status\/calendar\/(\d{4})\/$/)?.[1];

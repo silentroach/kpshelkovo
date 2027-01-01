@@ -78,7 +78,7 @@ export const place: PlaceMapItem = {
       }
     ]
   },
-  url: '/map/burzhuyka/'
+  url: '/map/burzhuyka'
 };
 export const publicPlace: PlaceMapPublicItemDto = {
   slug: 'burzhuyka',
@@ -95,7 +95,7 @@ export const publicPlace: PlaceMapPublicItemDto = {
       }
     ]
   },
-  html_url: 'https://kpshelkovo.online/map/burzhuyka/'
+  html_url: 'https://kpshelkovo.online/map/burzhuyka'
 };
 export const titanicPlace: PlaceMapItem = {
   ...place,
@@ -103,7 +103,7 @@ export const titanicPlace: PlaceMapItem = {
   name: 'Детская площадка «Титаник»',
   marker: 'titanic',
   coordinates: { lat: 55.060703, lng: 37.746894 },
-  url: '/map/titanic/'
+  url: '/map/titanic'
 };
 export const pondsPlace: PlaceMapItem = {
   ...titanicPlace,
@@ -164,7 +164,7 @@ export const pondsPlace: PlaceMapItem = {
       }
     ]
   },
-  url: '/map/hunting-ponds/'
+  url: '/map/hunting-ponds'
 };
 export const publicPondsPlace: PlaceMapPublicItemDto = {
   ...publicPlace,
@@ -390,7 +390,7 @@ export const registerPlaceMapSetup = (): void => {
     document.documentElement.style.setProperty('--parcel-map-boundary', '#64748b');
     document.documentElement.style.setProperty('--parcel-map-selection', parcelSelectionColor);
     document.documentElement.style.setProperty('--parcel-map-set', '#935632');
-    window.history.replaceState({}, '', '/map/');
+    window.history.replaceState({}, '', '/map');
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string) => {

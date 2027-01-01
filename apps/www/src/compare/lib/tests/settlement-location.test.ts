@@ -7,9 +7,9 @@ import { Window } from 'happy-dom';
 import { afterEach, expect, test, vi } from 'vitest';
 import { parse } from 'yaml';
 
+import { getStaticPaths as getMarkdownPaths } from '@/pages/815/compare/settlements/[slug].md';
 // @ts-expect-error Astro page modules are resolved by Astro/Vitest at test time.
 import Page, { getStaticPaths } from '@/pages/815/compare/settlements/[slug]/index.astro';
-import { getStaticPaths as getMarkdownPaths } from '@/pages/815/compare/settlements/[slug]/index.md';
 import { createAstroContainer } from '@/test/astro-container';
 
 import { loadAllData } from '../data';
@@ -57,7 +57,7 @@ test.each([
   const container = await createAstroContainer();
   const html = await container.renderToString(Page, {
     props: page.props,
-    request: new Request('https://kpshelkovo.online/815/compare/settlements/shelkovo/')
+    request: new Request('https://kpshelkovo.online/815/compare/settlements/shelkovo')
   });
   const window = new Window();
   try {

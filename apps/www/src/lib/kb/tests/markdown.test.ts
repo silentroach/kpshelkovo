@@ -29,10 +29,10 @@ const page = (input: {
   title: input.title,
   flags: input.flags ?? [],
   robots: input.flags?.includes('noindex') ? 'noindex, follow' : undefined,
-  url: input.routeSlug ? `/kb/${input.routeSlug}/` : '/kb/',
+  url: input.routeSlug ? `/kb/${input.routeSlug}` : '/kb',
   canonical: input.routeSlug
-    ? `https://example.com/kb/${input.routeSlug}/`
-    : 'https://example.com/kb/',
+    ? `https://example.com/kb/${input.routeSlug}`
+    : 'https://example.com/kb',
   routeSlug: input.routeSlug,
   body: input.body ?? '',
   mentions: []
@@ -68,7 +68,7 @@ describe('kb markdown companions', () => {
 
 :::
 
-[guide]: /kb/ok/`
+[guide]: /kb/ok`
         }
       ],
       {
@@ -79,8 +79,8 @@ describe('kb markdown companions', () => {
               type: 'place',
               slug: 'gate',
               label: 'КПП',
-              htmlUrl: '/map/gate/',
-              markdownUrl: '/map/gate/index.md'
+              htmlUrl: '/map/gate',
+              markdownUrl: '/map/gate.md'
             }
           ]
         ])
@@ -90,7 +90,7 @@ describe('kb markdown companions', () => {
       throw new Error('Expected KB page');
     }
     const html = renderMarkdown(entry.body, { adaptive: true, allowTables: true });
-    expect(html.match(/href="\/map\/gate\/"/gu)).toHaveLength(2);
+    expect(html.match(/href="\/map\/gate"/gu)).toHaveLength(2);
     expect(entry.mentions).toHaveLength(1);
     expect(buildKbPageMarkdown(entry)).toMatchInlineSnapshot(`
       "---
@@ -101,9 +101,9 @@ describe('kb markdown companions', () => {
 
       ## Общий раздел
 
-      - **7. [КПП](/map/gate/)**
+      - **7. [КПП](/map/gate)**
 
-        [Условия](https://example.com/kb/ok/index.md)
+        [Условия](https://example.com/kb/ok.md)
       "
     `);
   });
@@ -112,7 +112,7 @@ describe('kb markdown companions', () => {
       {
         id: 'test',
         data: { title: 'Табличные данные' },
-        body: '| № | Работа | Частота |\n| - | - | - |\n| 7 | **[Газ](/kb/services/gas/)** | По запросу |'
+        body: '| № | Работа | Частота |\n| - | - | - |\n| 7 | **[Газ](/kb/services/gas)** | По запросу |'
       }
     ]);
     expect(entry).toBeDefined();
@@ -132,7 +132,7 @@ describe('kb markdown companions', () => {
 
       - №: 7
 
-        Работа: **[Газ](https://example.com/kb/services/gas/index.md)**
+        Работа: **[Газ](https://example.com/kb/services/gas.md)**
 
         Частота: По запросу
       "
@@ -144,7 +144,7 @@ describe('kb markdown companions', () => {
         {
           id: 'travel',
           data: { title: 'Проезд' },
-          body: '> [!NOTE]\n> Пояснение.\n\n| Место | Правило |\n| - | - |\n| @gate | [Справка](/kb/ok/) |'
+          body: '> [!NOTE]\n> Пояснение.\n\n| Место | Правило |\n| - | - |\n| @gate | [Справка](/kb/ok) |'
         }
       ],
       {
@@ -155,8 +155,8 @@ describe('kb markdown companions', () => {
               type: 'place',
               slug: 'gate',
               label: 'КПП',
-              htmlUrl: '/map/gate/',
-              markdownUrl: '/map/gate/index.md'
+              htmlUrl: '/map/gate',
+              markdownUrl: '/map/gate.md'
             }
           ]
         ])
@@ -165,8 +165,8 @@ describe('kb markdown companions', () => {
     if (!entry) {
       throw new Error('Expected KB page');
     }
-    expect(renderMarkdown(entry.body, { allowTables: true })).toContain('href="/map/gate/"');
-    expect(buildKbPageMarkdown(entry)).toContain('[КПП](/map/gate/)');
+    expect(renderMarkdown(entry.body, { allowTables: true })).toContain('href="/map/gate"');
+    expect(buildKbPageMarkdown(entry)).toContain('[КПП](/map/gate)');
     expect(createKbPageMentionRefs(entry).map((ref) => ref.excerpt)).toMatchInlineSnapshot(`
       [
         "Примечание Пояснение.",
@@ -178,12 +178,12 @@ describe('kb markdown companions', () => {
       page({
         title: 'Условия',
         routeSlug: 'test',
-        body: '> [!NOTE]\n> **Условие**\n>\n> Проверка.\n>\n> [!SOURCE]\n> См. [справку](/kb/services/gas/).'
+        body: '> [!NOTE]\n> **Условие**\n>\n> Проверка.\n>\n> [!SOURCE]\n> См. [справку](/kb/services/gas).'
       })
     );
     expect(markdown.includes('[!')).toBe(false);
     expect(markdown.match(/\*\*Условие\*\*/gu)).toHaveLength(1);
-    expect(markdown).toContain('https://example.com/kb/services/gas/index.md');
+    expect(markdown).toContain('https://example.com/kb/services/gas.md');
   });
   it('keeps the original map URL and data while rewriting neighboring KB links', () => {
     const raw = JSON.stringify({
@@ -196,7 +196,7 @@ describe('kb markdown companions', () => {
     const markdown = buildKbPageMarkdown(
       page({
         title: 'Интернет',
-        body: `[Подробнее](/kb/services/internet/?part=1#access)\n\n\`\`\`map https://example.com/map\n${raw}\n\`\`\``
+        body: `[Подробнее](/kb/services/internet?part=1#access)\n\n\`\`\`map https://example.com/map\n${raw}\n\`\`\``
       })
     );
     const nodes = parseMarkdownFragment(markdown);
@@ -210,7 +210,7 @@ describe('kb markdown companions', () => {
           "{"type":"FeatureCollection","metadata":{"name":"Схема"},"features":[{"type":"Feature","properties":{},"geometry":{"type":"Point","coordinates":[37,55]}}]}",
         ]
       `);
-    expect(markdown).toContain('https://example.com/kb/services/internet/index.md?part=1#access');
+    expect(markdown).toContain('https://example.com/kb/services/internet.md?part=1#access');
     expect(markdown).toContain('[Схема](https://example.com/map)');
     expect(markdown.match(/\[Схема\]\(https:\/\/example\.com\/map\)/gu)).toHaveLength(1);
   });
@@ -219,7 +219,7 @@ describe('kb markdown companions', () => {
       page({
         title: 'Интернет',
         routeSlug: 'services/internet',
-        body: '- [База знаний](/kb/)\n- [Оптоволоконный интернет](/kb/services/internet/fiber/)\n- [Новости](/news/)\n'
+        body: '- [База знаний](/kb)\n- [Оптоволоконный интернет](/kb/services/internet/fiber)\n- [Новости](/news)\n'
       })
     );
 
@@ -230,9 +230,9 @@ describe('kb markdown companions', () => {
 
       # Интернет
 
-      - [База знаний](https://example.com/kb/index.md)
-      - [Оптоволоконный интернет](https://example.com/kb/services/internet/fiber/index.md)
-      - [Новости](/news/)
+      - [База знаний](https://example.com/kb.md)
+      - [Оптоволоконный интернет](https://example.com/kb/services/internet/fiber.md)
+      - [Новости](/news)
       "
     `);
   });
@@ -242,14 +242,14 @@ describe('kb markdown companions', () => {
       page({
         title: 'Газ',
         routeSlug: 'services/gas',
-        body: `Откройте [подключение газа](/kb/services/gas/connection/?from=guide#documents).
+        body: `Откройте [подключение газа](/kb/services/gas/connection?from=guide#documents).
 
-[Абсолютная ссылка](https://example.com/kb/services/gas/) и [новости](/news/).
+[Абсолютная ссылка](https://example.com/kb/services/gas) и [новости](/news).
 
-\`[Пример](/kb/services/gas/)\`
+\`[Пример](/kb/services/gas)\`
 
 \`\`\`md
-[Пример](/kb/services/gas/)
+[Пример](/kb/services/gas)
 \`\`\``
       })
     );
@@ -261,14 +261,14 @@ describe('kb markdown companions', () => {
 
       # Газ
 
-      Откройте [подключение газа](https://example.com/kb/services/gas/connection/index.md?from=guide#documents).
+      Откройте [подключение газа](https://example.com/kb/services/gas/connection.md?from=guide#documents).
 
-      [Абсолютная ссылка](https://example.com/kb/services/gas/) и [новости](/news/).
+      [Абсолютная ссылка](https://example.com/kb/services/gas) и [новости](/news).
 
-      \`[Пример](/kb/services/gas/)\`
+      \`[Пример](/kb/services/gas)\`
 
       \`\`\`md
-      [Пример](/kb/services/gas/)
+      [Пример](/kb/services/gas)
       \`\`\`
       "
     `);

@@ -32,25 +32,25 @@ const renderNavElement = async (pathname: string, variant: 'header' | 'mobile') 
 };
 
 const directoryDestinations = [
-  ['/map/', '/map/place/'],
-  ['/kb/', '/kb/document/'],
-  ['/sarafan/', '/sarafan/contact/'],
-  ['/ukogo/', '/ukogo/group/']
+  ['/map', '/map/place'],
+  ['/kb', '/kb/document'],
+  ['/sarafan', '/sarafan/contact'],
+  ['/ukogo', '/ukogo/group']
 ] as const;
 
 describe('SiteNav', () => {
   it.each(['header', 'mobile'] as const)(
     'temporarily omits events from the %s navigation',
     async (variant) => {
-      expect(await renderNav('/events/', variant)).not.toContain('href="/events/"');
-      expect(await renderNav('/events/2026/09/19/', variant)).not.toContain('aria-current');
+      expect(await renderNav('/events', variant)).not.toContain('href="/events"');
+      expect(await renderNav('/events/2026/09/19', variant)).not.toContain('aria-current');
     }
   );
   it.each([
-    ['header', '/news/', 'page'],
-    ['header', '/news/2026/07/report/', 'location'],
-    ['mobile', '/status/', 'page'],
-    ['mobile', '/status/water/', 'location']
+    ['header', '/news', 'page'],
+    ['header', '/news/2026/07/report', 'location'],
+    ['mobile', '/status', 'page'],
+    ['mobile', '/status/water', 'location']
   ] as const)(
     'marks the current %s navigation destination on %s',
     async (variant, pathname, current) => {
@@ -63,9 +63,9 @@ describe('SiteNav', () => {
   it.each(['header', 'mobile'] as const)(
     'links to the map from the %s primary navigation',
     async (variant) => {
-      const html = await renderNav('/map/', variant);
+      const html = await renderNav('/map', variant);
 
-      expect(html).toContain('href="/map/" aria-current="page"');
+      expect(html).toContain('href="/map" aria-current="page"');
     }
   );
 
@@ -89,9 +89,9 @@ describe('SiteNav', () => {
     });
 
     it('marks news as the current section for stories', async () => {
-      const element = await renderNavElement('/stories/example/', variant);
+      const element = await renderNavElement('/stories/example', variant);
       expect(element.querySelector('[aria-current="location"]')?.getAttribute('href')).toBe(
-        '/news/'
+        '/news'
       );
     });
 
@@ -120,16 +120,16 @@ describe('SiteNav', () => {
       ).toMatchInlineSnapshot(`
         [
           [
-            "/815/tldr/",
-            "/815/compare/",
-            "/815/regulation/",
+            "/815/tldr",
+            "/815/compare",
+            "/815/regulation",
           ],
           [
-            "/map/",
-            "/buy/",
-            "/kb/",
-            "/sarafan/",
-            "/ukogo/",
+            "/map",
+            "/buy",
+            "/kb",
+            "/sarafan",
+            "/ukogo",
           ],
         ]
       `);
@@ -148,11 +148,11 @@ describe('SiteNav', () => {
       }
     });
 
-    it.each(['/815/tldr/', '/815/tldr'])(
+    it.each(['/815/tldr', '/815/tldr'])(
       'marks the overview and tariff group at %s',
       async (pathname) => {
         const element = await renderNavElement(pathname, variant);
-        const link = element.querySelector('a[href="/815/tldr/"]');
+        const link = element.querySelector('a[href="/815/tldr"]');
 
         expect(link?.getAttribute('aria-current')).toBe('page');
         expect(link?.closest('[data-current-section]')?.textContent).toContain('Тариф 815');
@@ -166,7 +166,7 @@ describe('SiteNav', () => {
           [
             [href, href, 'page'],
             [href, nested, 'location'],
-            [href, href.slice(0, -1), 'page']
+            [href, `${href}/`, 'page']
           ] as const
       )
     )('marks %s at %s as %s', async (href, pathname, current) => {
@@ -187,12 +187,12 @@ describe('SiteNav', () => {
     });
 
     it.each([
-      ['/map/?p=SHP-C34', '/map/', 'page'],
-      ['/buy/', '/buy/', 'page'],
-      ['/buy/?q=D46', '/buy/', 'page'],
-      ['/ukogo/group/kind/', '/ukogo/', 'location'],
-      ['/ukogo/group/kind/offer/', '/ukogo/', 'location'],
-      ['/ukogo/owners/neighbor/', '/ukogo/', 'location']
+      ['/map?p=SHP-C34', '/map', 'page'],
+      ['/buy', '/buy', 'page'],
+      ['/buy?q=D46', '/buy', 'page'],
+      ['/ukogo/group/kind', '/ukogo', 'location'],
+      ['/ukogo/group/kind/offer', '/ukogo', 'location'],
+      ['/ukogo/owners/neighbor', '/ukogo', 'location']
     ] as const)('keeps the current destination for %s', async (pathname, href, current) => {
       const element = await renderNavElement(pathname, variant);
 
@@ -203,7 +203,7 @@ describe('SiteNav', () => {
       expect(element.querySelector('[data-current-section]')?.textContent).toContain('Справочник');
     });
 
-    it.each(['/', '/news/', '/reviews/', '/status/', '/ukogomore/', '/maps/'])(
+    it.each(['/', '/news', '/reviews', '/status', '/ukogomore/', '/maps/'])(
       'does not mark either group outside their destinations on %s',
       async (pathname) => {
         const element = await renderNavElement(pathname, variant);
@@ -233,7 +233,7 @@ describe('SiteNav', () => {
   it.each(['header', 'mobile'] as const)(
     'marks the tariff parent and exact child in the %s navigation',
     async (variant) => {
-      const html = await renderNav('/815/compare/', variant);
+      const html = await renderNav('/815/compare', variant);
 
       expect(html).toContain('data-current-section');
       expect(html).toContain('aria-current="page"');
@@ -242,7 +242,7 @@ describe('SiteNav', () => {
   );
 
   it('marks the tariff child as a location on a nested compare page', async () => {
-    const html = await renderNav('/815/compare/settlements/shelkovo/', 'header');
+    const html = await renderNav('/815/compare/settlements/shelkovo', 'header');
 
     expect(html).toContain('aria-current="location"');
   });

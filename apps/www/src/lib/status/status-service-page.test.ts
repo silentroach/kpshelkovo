@@ -61,7 +61,7 @@ const renderPage = async (): Promise<string> => {
 
   return container.renderToString(StatusServicePage, {
     params: { service: 'electricity' },
-    request: new Request('https://example.com/status/electricity/')
+    request: new Request('https://example.com/status/electricity')
   });
 };
 

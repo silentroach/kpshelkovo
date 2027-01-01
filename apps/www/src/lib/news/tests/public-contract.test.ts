@@ -34,8 +34,8 @@ const story: NewsStory = {
   summary: 'Story summary',
   status: 'ongoing',
   body: 'Story body',
-  url: '/stories/contract-story/',
-  markdownUrl: '/stories/contract-story/index.md'
+  url: '/stories/contract-story',
+  markdownUrl: '/stories/contract-story.md'
 };
 
 const dataset = (full = true): NewsDataset => {
@@ -324,8 +324,8 @@ describe('serialized news contracts', () => {
     ['$.articles[0].events[0].organizer', 'type', 'unknown'],
     ['$.articles[0].events[0].performer[0]', 'name', ''],
     ['$.articles[0].stories[0]', 'status', 'unknown'],
-    ['$.articles[0].stories[0]', 'url', '/stories/contract-story/'],
-    ['$.articles[0].stories[0]', 'markdownUrl', '/stories/contract-story/index.md'],
+    ['$.articles[0].stories[0]', 'url', '/stories/contract-story'],
+    ['$.articles[0].stories[0]', 'markdownUrl', '/stories/contract-story.md'],
     ['$.archives.years[0]', 'year', 3000],
     ['$.archives.years[0].months[0]', 'month', 13],
     ['$.archives.years[0].months[0]', 'count', -1],

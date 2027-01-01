@@ -22,9 +22,9 @@ const profile = (): PersonProfile => ({
   },
   company: 'ОК "Комфорт"',
   position: 'Исполняющий обязанности директора по эксплуатации',
-  url: '/people/kschemelinin/',
-  markdownUrl: '/people/kschemelinin/index.md',
-  canonical: 'https://example.com/people/kschemelinin/',
+  url: '/people/kschemelinin',
+  markdownUrl: '/people/kschemelinin.md',
+  canonical: 'https://example.com/people/kschemelinin',
   contacts: [
     {
       type: 'telegram',
@@ -39,8 +39,8 @@ const profile = (): PersonProfile => ({
       type: 'place',
       slug: 'apple-garden',
       label: 'Яблоневый сад',
-      htmlUrl: '/map/apple-garden/',
-      markdownUrl: '/map/apple-garden/index.md'
+      htmlUrl: '/map/apple-garden',
+      markdownUrl: '/map/apple-garden.md'
     }
   ],
   backlinks: {
@@ -51,8 +51,8 @@ const profile = (): PersonProfile => ({
         kind: 'article',
         sourceId: '2026/05/power-outage',
         title: 'Повреждение линии 10 кВ',
-        htmlUrl: '/news/2026/05/power-outage/',
-        markdownUrl: '/news/2026/05/power-outage/index.md',
+        htmlUrl: '/news/2026/05/power-outage',
+        markdownUrl: '/news/2026/05/power-outage.md',
         mentionedAt: '2026-05-03T08:00:00.000+03:00'
       }
     ],
@@ -64,8 +64,8 @@ const profile = (): PersonProfile => ({
         kind: 'place',
         sourceId: 'titanic',
         title: 'Детская площадка «Титаник»',
-        htmlUrl: '/map/titanic/',
-        markdownUrl: '/map/titanic/index.md',
+        htmlUrl: '/map/titanic',
+        markdownUrl: '/map/titanic.md',
         mentionedAt: '2026-08-19T00:00:00.000Z'
       }
     ],
@@ -88,9 +88,9 @@ describe('people public DTO adapters', () => {
               "events": [],
               "news": [
                 {
-                  "html_url": "https://example.com/news/2026/05/power-outage/",
+                  "html_url": "https://example.com/news/2026/05/power-outage",
                   "kind": "article",
-                  "markdown_url": "https://example.com/news/2026/05/power-outage/index.md",
+                  "markdown_url": "https://example.com/news/2026/05/power-outage.md",
                   "mentioned_at": "2026-05-03T08:00:00.000+03:00",
                   "section": "news",
                   "source_id": "2026/05/power-outage",
@@ -100,9 +100,9 @@ describe('people public DTO adapters', () => {
               "people": [],
               "places": [
                 {
-                  "html_url": "https://example.com/map/titanic/",
+                  "html_url": "https://example.com/map/titanic",
                   "kind": "place",
-                  "markdown_url": "https://example.com/map/titanic/index.md",
+                  "markdown_url": "https://example.com/map/titanic.md",
                   "mentioned_at": "2026-08-19T00:00:00.000Z",
                   "section": "places",
                   "source_id": "titanic",
@@ -122,14 +122,14 @@ describe('people public DTO adapters', () => {
                 "value": "@Kirill_ZemlyaMO",
               },
             ],
-            "html_url": "https://example.com/people/kschemelinin/",
+            "html_url": "https://example.com/people/kschemelinin",
             "id": "kschemelinin",
-            "markdown_url": "https://example.com/people/kschemelinin/index.md",
+            "markdown_url": "https://example.com/people/kschemelinin.md",
             "mention_count": 1,
             "mentions": [
               {
-                "html_url": "https://example.com/map/apple-garden/",
-                "markdown_url": "https://example.com/map/apple-garden/index.md",
+                "html_url": "https://example.com/map/apple-garden",
+                "markdown_url": "https://example.com/map/apple-garden.md",
                 "name": "Яблоневый сад",
                 "slug": "apple-garden",
                 "type": "place",

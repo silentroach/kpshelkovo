@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises';
 
 import { chromium, expect as expectPage, type Browser, type Locator } from '@playwright/test';
-import { preview, type PreviewServer } from 'vite';
+import { pagePath } from '@shelkovo/url';
+import { preview } from 'astro';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { z } from 'zod';
 
@@ -22,7 +23,7 @@ const isPublicEventSearchable = (
   });
 
 let browser: Browser;
-let server: PreviewServer;
+let server: Awaited<ReturnType<typeof preview>>;
 
 const readResults = async (target: Locator) =>
   target.locator('[data-search-result]').evaluateAll((links) =>
@@ -50,21 +51,15 @@ const readResults = async (target: Locator) =>
 
 beforeAll(async () => {
   server = await preview({
-    build: {
-      outDir: 'dist/site'
-    },
-    preview: {
-      host: '127.0.0.1',
-      port,
-      strictPort: true
-    }
+    server: { host: '127.0.0.1', port },
+    vite: { preview: { strictPort: true } }
   });
   browser = await chromium.launch();
 });
 
 afterAll(async () => {
   await browser.close();
-  await server.close();
+  await server.stop();
 });
 
 test('#243 cold search activation survives a delayed lazy chunk', async () => {
@@ -176,7 +171,7 @@ test.each(['тариф', 'калькулятор тарифа'])('#154 search re
   await searchDialog.getByRole('searchbox', { name: 'Что найти на сайте' }).fill(query);
   await expectPage(searchDialog).toHaveAttribute('data-search-state', 'results');
 
-  const result = searchDialog.locator('[data-search-result][href^="/815/regulation/"]').first();
+  const result = searchDialog.locator('[data-search-result][href^="/815/regulation"]').first();
   const links = searchDialog.locator('[data-search-result]');
   while ((await result.count()) === 0) {
     const count = await links.count();
@@ -201,13 +196,13 @@ test.each(['тариф', 'калькулятор тарифа'])('#154 search re
 
 test('adaptive KB copies share search highlights while only one is displayed', async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await page.goto(`${baseURL}/kb/ok/service-list/`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${baseURL}/kb/ok/service-list`, { waitUntil: 'domcontentloaded' });
   const title = await page.locator('.ui-adaptive__mobile li > p').first().textContent();
   const term = title?.match(/[а-яё]{3,}/iu)?.[0];
   if (!term) {
     throw new Error('Expected an adaptive entry title');
   }
-  await page.goto(`${baseURL}/kb/ok/service-list/?h=${encodeURIComponent(term)}`);
+  await page.goto(`${baseURL}/kb/ok/service-list?h=${encodeURIComponent(term)}`);
   const mobile = page.locator('.ui-adaptive__mobile').first();
   const wide = page.locator('.ui-adaptive__wide').first();
   await expectPage(mobile.locator(`mark.${SEARCH_HIGHLIGHT_CLASS}`).first()).toBeVisible();
@@ -224,7 +219,7 @@ test('adaptive KB content and print work without JavaScript', async () => {
     viewport: { width: 390, height: 844 },
     javaScriptEnabled: false
   });
-  await page.goto(`${baseURL}/kb/ok/service-list/`);
+  await page.goto(`${baseURL}/kb/ok/service-list`);
   const mobile = page.locator('.ui-adaptive__mobile').first();
   const wide = page.locator('.ui-adaptive__wide').first();
   await expectPage(mobile).toBeVisible();
@@ -288,7 +283,7 @@ test('#355 preserves results and pagination across ClientRouter navigations', as
 
       await searchInput.press('Escape');
       await page
-        .locator(index % 2 === 0 ? 'header a[href="/news/"]' : 'header a[href="/"]')
+        .locator(index % 2 === 0 ? 'header a[href="/news"]' : 'header a[href="/"]')
         .first()
         .click();
       await expectPage(page.locator('html')).toHaveAttribute(
@@ -468,11 +463,11 @@ test('parcel filter, status, #224 events, #372 KB and news archive indexing poli
         const parcelIds = new Set(parcels.results.map((result) => result.id));
         document.documentElement.dataset.pagefindParcelFilter = String(
           parcelIds.size > 0 && results.every((result, index) =>
-            parcelIds.has(search.results[index].id) === result.url.startsWith('/map/?p=')
+            parcelIds.has(search.results[index].id) === result.url.startsWith('/map?p=')
           )
         );
         document.documentElement.dataset.pagefindUrls = JSON.stringify(
-          results.filter((result) => !result.url.startsWith('/map/?p=')).map((result) => new URL(result.url, window.location.origin).pathname),
+          results.filter((result) => !result.url.startsWith('/map?p=')).map((result) => new URL(result.url, window.location.origin).pathname),
         );
       `
     });
@@ -481,12 +476,13 @@ test('parcel filter, status, #224 events, #372 KB and news archive indexing poli
     await expectPage(root).toHaveAttribute('data-pagefind-parcel-filter', 'true');
     const urls = z
       .array(z.string())
-      .parse(JSON.parse((await root.getAttribute('data-pagefind-urls')) ?? '[]'));
+      .parse(JSON.parse((await root.getAttribute('data-pagefind-urls')) ?? '[]'))
+      .map(pagePath);
 
     expect(urls.length).toBeGreaterThan(0);
-    expect(urls).toContain('/815/tldr/');
-    expect(urls.filter((url) => /^\/buy\/[^/]+\/[^/]+\/$/u.test(url))).toEqual([]);
-    expect(urls.filter((url) => /^\/news\/\d{4}\/(?:\d{2}\/)?$/u.test(url))).toEqual([]);
+    expect(urls).toContain('/815/tldr');
+    expect(urls.filter((url) => /^\/buy\/[^/]+\/[^/]+$/u.test(url))).toEqual([]);
+    expect(urls.filter((url) => /^\/news\/\d{4}(?:\/\d{2})?$/u.test(url))).toEqual([]);
     const news = z
       .object({
         articles: z.array(
@@ -506,29 +502,29 @@ test('parcel filter, status, #224 events, #372 KB and news archive indexing poli
     expect(urls.filter((url) => url.startsWith('/stories/')).sort()).toEqual(
       expectedStoryUrls.sort()
     );
-    expect(urls).not.toContain('/stories/');
-    const eventUrls = urls.filter((url) => url.startsWith('/events/'));
+    expect(urls).not.toContain('/stories');
+    const eventUrls = urls.filter((url) => url === '/events' || url.startsWith('/events/'));
     // Compare the filtered corpus: the root plus current/recent event details,
     // never one per day or monthly view.
     const events = EventsPublicPayloadSchema.parse(
       await (await page.request.get(`${baseURL}/events/events.json`)).json()
     );
     const expectedEventUrls = [
-      '/events/',
+      '/events',
       ...events.events.filter(isPublicEventSearchable).map((event) => new URL(event.url).pathname)
     ];
     expect(eventUrls.sort()).toEqual(expectedEventUrls.sort());
     expect(
-      eventUrls.filter((url) => /^\/events\/\d{4}\/\d{2}\/(?:$|\d{2}\/|list\/)/u.test(url))
+      eventUrls.filter((url) => /^\/events\/\d{4}\/\d{2}(?:\/(?:\d{2}|list))?$/u.test(url))
     ).toEqual([]);
     expect(urls.filter((url) => url.startsWith('/status/calendar/'))).toEqual([]);
-    expect(urls).not.toContain('/status/history/');
+    expect(urls).not.toContain('/status/history');
     const statusUrls = [
-      '/status/',
-      '/status/electricity/',
-      '/status/water/',
-      '/status/internet/',
-      '/status/dam/'
+      '/status',
+      '/status/electricity',
+      '/status/water',
+      '/status/internet',
+      '/status/dam'
     ];
     expect(urls).toEqual(expect.arrayContaining(statusUrls));
 
@@ -541,10 +537,10 @@ test('parcel filter, status, #224 events, #372 KB and news archive indexing poli
     ) as readonly string[];
     const indexNowStatusPaths = indexNowUrls
       .map((url) => new URL(url).pathname)
-      .filter((path) => path.startsWith('/status/'));
+      .filter((path) => path === '/status' || path.startsWith('/status/'));
 
     expect(indexNowStatusPaths.sort()).toEqual(statusUrls.sort());
-    expect(sitemap).not.toMatch(/\/status\/(?:incidents|calendar|history)\//u);
+    expect(sitemap).not.toMatch(/\/status\/(?:incidents|calendar|history)(?:\/|<)/u);
 
     for (const event of data.incidents) {
       if (!event.html_url) {
@@ -559,9 +555,9 @@ test('parcel filter, status, #224 events, #372 KB and news archive indexing poli
         `${path}: Pagefind must honor build opt-in even with noindex`
       ).toBe(html.includes('data-pagefind-root'));
     }
-    expect(urls).toContain('/kb/services/internet/fiber/');
-    expect(urls).not.toContain('/kb/ok/');
-    expect(urls).not.toContain('/kb/sos/');
+    expect(urls).toContain('/kb/services/internet/fiber');
+    expect(urls).not.toContain('/kb/ok');
+    expect(urls).not.toContain('/kb/sos');
   } finally {
     await page.close();
   }

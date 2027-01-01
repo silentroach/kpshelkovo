@@ -18,9 +18,9 @@ vi.mock('@/data/tariff-tldr.md?raw', () => ({
 > **Author's wording** with [the beach](@beach) and [details][details].
 >
 > - 815 per month
-> - [Local section](#cost), [relative page](../regulation/) and [«Beach»](@beach)
+> - [Local section](#cost), [relative page](./regulation) and [«Beach»](@beach)
 
-[details]: /815/regulation/`
+[details]: /815/regulation`
 }));
 
 const registry = createSiteMentionRegistry([
@@ -28,8 +28,8 @@ const registry = createSiteMentionRegistry([
     type: 'place',
     slug: 'beach',
     label: 'Beach',
-    htmlUrl: '/map/beach/',
-    markdownUrl: '/map/beach/index.md'
+    htmlUrl: '/map/beach',
+    markdownUrl: '/map/beach.md'
   }
 ]);
 
@@ -43,7 +43,7 @@ describe('tariff overview public representations', () => {
   it('keeps attribution, complete quote and list in the shared HTML and Markdown pipeline', () => {
     const html = documentFrom(
       renderMarkdown(TARIFF_TLDR.bodyMarkdown, {
-        mentions: { registry, context: '/815/tldr/' }
+        mentions: { registry, context: '/815/tldr' }
       })
     );
     const companion = documentFrom(renderMarkdown(buildTariffTldrMarkdown(registry)));
@@ -74,23 +74,23 @@ describe('tariff overview public representations', () => {
           "text": "Source dated 11.08.2026",
         },
         {
-          "href": "https://kpshelkovo.online/map/beach/",
+          "href": "https://kpshelkovo.online/map/beach",
           "text": "the beach",
         },
         {
-          "href": "https://kpshelkovo.online/815/regulation/",
+          "href": "https://kpshelkovo.online/815/regulation",
           "text": "details",
         },
         {
-          "href": "https://kpshelkovo.online/815/tldr/#cost",
+          "href": "https://kpshelkovo.online/815/tldr#cost",
           "text": "Local section",
         },
         {
-          "href": "https://kpshelkovo.online/815/regulation/",
+          "href": "https://kpshelkovo.online/815/regulation",
           "text": "relative page",
         },
         {
-          "href": "https://kpshelkovo.online/map/beach/",
+          "href": "https://kpshelkovo.online/map/beach",
           "text": "«Beach»",
         },
       ]

@@ -9,6 +9,7 @@ export const GET: APIRoute = async (context) => {
   const data = await loadNewsData();
 
   return rss({
+    trailingSlash: false,
     title: 'Новости Шелково',
     description: 'Новости КП Шелково для собственников: объявления и важные обновления.',
     site: context.site ?? 'https://kpshelkovo.online',

@@ -49,7 +49,7 @@ describe('shared event widget', () => {
         props: { event: { ...event, location }, newsSlug: event.slug }
       });
       expect(html).toContain(`href="${event.icsUrl}"`);
-      expect(html).not.toContain('href="/map/');
+      expect(html).not.toContain('href="/map');
       expect(html.includes('https://yandex.ru/maps/?text=')).toBe(!!location);
       expect(html).not.toContain('<iframe');
       expect(html).not.toContain('<map-preview');

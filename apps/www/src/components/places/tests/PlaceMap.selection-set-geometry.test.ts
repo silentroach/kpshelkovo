@@ -64,11 +64,7 @@ describe('PlaceMap selection-set own geometry', () => {
 
   it('frames the route outside its parcel, keeps it through selection and layers, and clears only the set', async () => {
     vi.stubGlobal('fetch', requestSet());
-    window.history.replaceState(
-      { navigation: 'route' },
-      '',
-      '/map/?q=a%20b&flag&set=route-set#map'
-    );
+    window.history.replaceState({ navigation: 'route' }, '', '/map?q=a%20b&flag&set=route-set#map');
     render(PlaceMap, { props: { places: [place] } });
     await waitFor(() => expect(fitCalls()).toHaveLength(1));
     expect(fitCalls()[0]?.[0].location.bounds).toMatchInlineSnapshot(`
@@ -140,7 +136,7 @@ describe('PlaceMap selection-set own geometry', () => {
     'does not override the direct target %s with route bounds',
     async (target) => {
       vi.stubGlobal('fetch', requestSet());
-      window.history.replaceState({}, '', `/map/?set=route-set&${target}`);
+      window.history.replaceState({}, '', `/map?set=route-set&${target}`);
       render(PlaceMap, { props: { places: [place] } });
       await waitFor(() =>
         expect(areaFeatures.some(({ props }) => props.id === 'parcel-SHR-L43')).toBe(true)
@@ -156,7 +152,7 @@ describe('PlaceMap selection-set own geometry', () => {
     const pending = Promise.withResolvers<Response>();
     const fetch = vi.fn(() => pending.promise);
     vi.stubGlobal('fetch', fetch);
-    window.history.replaceState({}, '', '/map/?set=route-set&flag');
+    window.history.replaceState({}, '', '/map?set=route-set&flag');
     const view = render(PlaceMap, { props: { places: [place] } });
     await waitFor(() => expect(fetch).toHaveBeenCalledWith(setUrl));
     if (action === 'clear') {
@@ -178,7 +174,7 @@ describe('PlaceMap selection-set own geometry', () => {
 
   it('removes both own objects on unmount', async () => {
     vi.stubGlobal('fetch', requestSet());
-    window.history.replaceState({}, '', '/map/?set=route-set');
+    window.history.replaceState({}, '', '/map?set=route-set');
     const view = render(PlaceMap, { props: { places: [place] } });
     await waitFor(() => expect(fitCalls()).toHaveLength(1));
     const objects = routeObjects();
@@ -197,7 +193,7 @@ describe('PlaceMap selection-set own geometry', () => {
         throw new Error('Route line rejected');
       }
     });
-    window.history.replaceState({}, '', '/map/?set=route-set');
+    window.history.replaceState({}, '', '/map?set=route-set');
     render(PlaceMap, { props: { places: [place] } });
     expect((await screen.findByRole('alert')).textContent).toContain('Не удалось показать набор.');
     const [marker, line] = routeObjects();

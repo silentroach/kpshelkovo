@@ -38,7 +38,7 @@ it.each([undefined, 'shr'] as const)(
   'links the canonical offer and the private ad before hydration (%s)',
   (part) => {
     const { body } = render(Catalog, { props: { rows: [row], part } });
-    expect(body).toContain('href="/buy/river/l43/"');
+    expect(body).toContain('href="/buy/river/l43"');
     expect(body).toContain('href="https://example.org/ad"');
   }
 );

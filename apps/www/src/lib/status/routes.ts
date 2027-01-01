@@ -1,15 +1,16 @@
 import { padNumber } from '@shelkovo/format';
+import { markdownPath } from '@shelkovo/url';
 
 import { canon, withBase } from '../site';
 import { availableStatusCalendarYears } from './calendar';
 import type { StatusCalendarProjection } from './calendar.types';
 import type { StatusService } from './schema';
 
-const STATUS_ROOT = '/status/';
-const STATUS_HISTORY = '/status/history/';
-const STATUS_MARKDOWN = '/status/index.md';
-const STATUS_CALENDAR_ROOT = '/status/calendar/';
-const STATUS_INCIDENTS_ROOT = '/status/incidents/';
+const STATUS_ROOT = '/status';
+const STATUS_HISTORY = '/status/history';
+const STATUS_MARKDOWN = '/status.md';
+const STATUS_CALENDAR_ROOT = '/status/calendar';
+const STATUS_INCIDENTS_ROOT = '/status/incidents';
 const STATUS_DATA = '/status/data/status.json';
 const STATUS_FEED = '/status/feed.xml';
 const STATUS_LLMS = '/status/llms.txt';
@@ -60,10 +61,10 @@ export const statusSchemaPath = (): string => STATUS_SCHEMA;
 
 export const statusOpenApiPath = (): string => STATUS_OPENAPI;
 
-export const statusServicePath = (service: StatusService): string => `${STATUS_ROOT}${service}/`;
+export const statusServicePath = (service: StatusService): string => `${STATUS_ROOT}/${service}`;
 
 export const statusCalendarYearPath = (input: StatusCalendarYearRouteInput): string =>
-  `${STATUS_CALENDAR_ROOT}${padNumber(input.year, 4)}/`;
+  `${STATUS_CALENDAR_ROOT}/${padNumber(input.year, 4)}`;
 
 export const statusCalendarYearStaticPaths = (calendar: StatusCalendarProjection) =>
   availableStatusCalendarYears(calendar).map((year) => ({
@@ -71,7 +72,7 @@ export const statusCalendarYearStaticPaths = (calendar: StatusCalendarProjection
   }));
 
 export const statusCalendarMonthPath = (input: StatusCalendarMonthRouteInput): string =>
-  `${STATUS_CALENDAR_ROOT}${padNumber(input.year, 4)}/${padNumber(input.month, 2)}/`;
+  `${STATUS_CALENDAR_ROOT}/${padNumber(input.year, 4)}/${padNumber(input.month, 2)}`;
 
 export const statusCalendarMonthStaticPaths = (calendar: StatusCalendarProjection) =>
   calendar.years.flatMap((year) =>
@@ -84,20 +85,19 @@ export const statusCalendarMonthStaticPaths = (calendar: StatusCalendarProjectio
   );
 
 export const statusIncidentPath = (input: StatusIncidentRouteInput): string =>
-  `${STATUS_INCIDENTS_ROOT}${padNumber(input.year, 4)}/${padNumber(input.month, 2)}/${need(input.slug, 'slug')}/`;
+  `${STATUS_INCIDENTS_ROOT}/${padNumber(input.year, 4)}/${padNumber(input.month, 2)}/${need(input.slug, 'slug')}`;
 
-export const statusServicePattern = (): string => '/status/:service/';
+export const statusServicePattern = (): string => '/status/:service';
 
-export const statusServiceMarkdownPattern = (): string => '/status/:service/index.md';
+export const statusServiceMarkdownPattern = (): string => '/status/:service.md';
 
-export const statusCalendarYearPattern = (): string => '/status/calendar/:year/';
+export const statusCalendarYearPattern = (): string => '/status/calendar/:year';
 
-export const statusCalendarYearMarkdownPattern = (): string => '/status/calendar/:year/index.md';
+export const statusCalendarYearMarkdownPattern = (): string => '/status/calendar/:year.md';
 
-export const statusCalendarMonthPattern = (): string => '/status/calendar/:year/:month/';
+export const statusCalendarMonthPattern = (): string => '/status/calendar/:year/:month';
 
-export const statusCalendarMonthMarkdownPattern = (): string =>
-  '/status/calendar/:year/:month/index.md';
+export const statusCalendarMonthMarkdownPattern = (): string => '/status/calendar/:year/:month.md';
 
 export const statusCalendarDayPattern = (): string => `${statusCalendarMonthPattern()}#:day`;
 
@@ -113,10 +113,10 @@ export const statusCalendarAgentPatterns = () =>
     day: statusCalendarAgentPattern(statusCalendarDayPattern())
   }) as const;
 
-export const statusIncidentPattern = (): string => '/status/incidents/:year/:month/:entry/';
+export const statusIncidentPattern = (): string => '/status/incidents/:year/:month/:entry';
 
 export const statusIncidentMarkdownPattern = (): string =>
-  '/status/incidents/:year/:month/:entry/index.md';
+  '/status/incidents/:year/:month/:entry.md';
 
 export const statusUrl = (): string => withBase(STATUS_ROOT);
 
@@ -140,13 +140,13 @@ export const statusServiceUrl = (service: StatusService): string =>
   withBase(statusServicePath(service));
 
 export const statusServiceMarkdownUrl = (service: StatusService): string =>
-  withBase(`${statusServicePath(service)}index.md`);
+  withBase(markdownPath(statusServicePath(service)));
 
 export const statusCalendarMonthUrl = (input: StatusCalendarMonthRouteInput): string =>
   withBase(statusCalendarMonthPath(input));
 
 export const statusCalendarMonthMarkdownUrl = (input: StatusCalendarMonthRouteInput): string =>
-  withBase(`${statusCalendarMonthPath(input)}index.md`);
+  withBase(markdownPath(statusCalendarMonthPath(input)));
 
 export const statusCalendarYearUrl = (input: StatusCalendarYearRouteInput): string =>
   withBase(statusCalendarYearPath(input));
@@ -170,7 +170,7 @@ export const statusIncidentUrl = (input: StatusIncidentRouteInput): string =>
   withBase(statusIncidentPath(input));
 
 export const statusIncidentMarkdownUrl = (input: StatusIncidentRouteInput): string =>
-  withBase(`${statusIncidentPath(input)}index.md`);
+  withBase(markdownPath(statusIncidentPath(input)));
 
 export const statusIncidentCanonical = (input: StatusIncidentRouteInput): string =>
   canon(statusIncidentPath(input));

@@ -20,15 +20,15 @@ describe('contact routes', () => {
   it('builds stable index, category and detail URLs', () => {
     const contact = { category: 'interior-design', slug: 'designer' };
 
-    expect(contactsUrl()).toBe('/sarafan/');
-    expect(contactsMarkdownUrl()).toBe('/sarafan/index.md');
-    expect(contactCategoryUrl(contact)).toBe('/sarafan/interior-design/');
-    expect(contactCategoryMarkdownUrl(contact)).toBe('/sarafan/interior-design/index.md');
-    expect(contactUrl(contact)).toBe('/sarafan/interior-design/designer/');
-    expect(contactMarkdownUrl(contact)).toBe('/sarafan/interior-design/designer/index.md');
+    expect(contactsUrl()).toBe('/sarafan');
+    expect(contactsMarkdownUrl()).toBe('/sarafan.md');
+    expect(contactCategoryUrl(contact)).toBe('/sarafan/interior-design');
+    expect(contactCategoryMarkdownUrl(contact)).toBe('/sarafan/interior-design.md');
+    expect(contactUrl(contact)).toBe('/sarafan/interior-design/designer');
+    expect(contactMarkdownUrl(contact)).toBe('/sarafan/interior-design/designer.md');
     expect(contactVcfUrl(contact)).toBe('/sarafan/interior-design/designer/contact.vcf');
     expect(contactCanonical(contact)).toBe(
-      'https://kpshelkovo.online/sarafan/interior-design/designer/'
+      'https://kpshelkovo.online/sarafan/interior-design/designer'
     );
   });
 
@@ -38,10 +38,10 @@ describe('contact routes', () => {
   });
 
   it('exposes route patterns for public surface registration', () => {
-    expect(contactCategoryPattern()).toBe('/sarafan/:category/');
-    expect(contactCategoryMarkdownPattern()).toBe('/sarafan/:category/index.md');
-    expect(contactPattern()).toBe('/sarafan/:category/:slug/');
-    expect(contactMarkdownPattern()).toBe('/sarafan/:category/:slug/index.md');
+    expect(contactCategoryPattern()).toBe('/sarafan/:category');
+    expect(contactCategoryMarkdownPattern()).toBe('/sarafan/:category.md');
+    expect(contactPattern()).toBe('/sarafan/:category/:slug');
+    expect(contactMarkdownPattern()).toBe('/sarafan/:category/:slug.md');
     expect(contactVcfPattern()).toBe('/sarafan/:category/:slug/contact.vcf');
   });
 });

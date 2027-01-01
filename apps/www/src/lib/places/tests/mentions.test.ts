@@ -11,10 +11,10 @@ const placeTarget = createPlaceMentionTarget('apple-garden', 'Яблоневый
 const place = (mentions: Place['mentions'] = [target]) => ({
   slug: 'burzhuyka',
   name: 'Буржуйка',
-  body: 'Первый абзац с [Кирилл Щемелинин](/people/kschemelinin/).\n\nВторой абзац.',
+  body: 'Первый абзац с [Кирилл Щемелинин](/people/kschemelinin).\n\nВторой абзац.',
   mentions,
-  url: '/map/burzhuyka/',
-  markdownUrl: '/map/burzhuyka/index.md'
+  url: '/map/burzhuyka',
+  markdownUrl: '/map/burzhuyka.md'
 });
 
 describe('createPlaceMentionRefs', () => {
@@ -25,12 +25,12 @@ describe('createPlaceMentionRefs', () => {
       })
     ).toMatchInlineSnapshot(`
       {
-        "htmlUrl": "/map/apple-garden/",
+        "htmlUrl": "/map/apple-garden",
         "label": "Яблоневый сад",
         "labelCases": {
           "gen": "Яблоневого сада",
         },
-        "markdownUrl": "/map/apple-garden/index.md",
+        "markdownUrl": "/map/apple-garden.md",
         "name": "Яблоневый сад",
         "nameCases": {
           "gen": "Яблоневого сада",
@@ -46,8 +46,8 @@ describe('createPlaceMentionRefs', () => {
       [
         {
           "excerpt": "Первый абзац с Кирилл Щемелинин.",
-          "htmlUrl": "/map/burzhuyka/",
-          "markdownUrl": "/map/burzhuyka/index.md",
+          "htmlUrl": "/map/burzhuyka",
+          "markdownUrl": "/map/burzhuyka.md",
           "source": {
             "id": "burzhuyka",
             "kind": "place",

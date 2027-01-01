@@ -1,6 +1,4 @@
-import { withBase as join } from '@shelkovo/url';
-
-import { COMPARE_BASE } from './url';
+import { COMPARE_BASE, withBase } from './url';
 
 const CANONICAL_SITE = 'https://kpshelkovo.online';
 const site = import.meta.env.SITE ?? CANONICAL_SITE;
@@ -28,7 +26,7 @@ function trim(path: string): string {
 }
 
 function abs(host: string | undefined, path: string): string {
-  return new URL(join(COMPARE_BASE, trim(path)), need(host, 'SITE')).toString();
+  return new URL(withBase(trim(path)), need(host, 'SITE')).toString();
 }
 
 export function canon(path: string): string {

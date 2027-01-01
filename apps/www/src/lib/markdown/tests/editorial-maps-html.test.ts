@@ -162,7 +162,7 @@ describe('editorial map HTML', () => {
     expect(page.querySelector('a[href="https://example.com/guide"]')?.textContent).toBe(
       'Пояснение'
     );
-    expect(page.querySelector('a[href="/people/kschemelinin/"]')?.textContent).toBe(
+    expect(page.querySelector('a[href="/people/kschemelinin"]')?.textContent).toBe(
       'Кирилл Щемелинин'
     );
     expect(page.querySelectorAll('pre code')).toHaveLength(2);

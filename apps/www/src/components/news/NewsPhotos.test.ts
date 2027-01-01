@@ -22,7 +22,7 @@ describe('NewsPhotos', () => {
             width: 960,
             height: 1280,
             alt: 'Протокол проверки воды',
-            caption: 'Ошибка описана [в Шелково Парк](/news/correction/).'
+            caption: 'Ошибка описана [в Шелково Парк](/news/correction).'
           }
         ]
       }
@@ -30,7 +30,7 @@ describe('NewsPhotos', () => {
     const caption = html.match(/<figcaption[\s\S]*?<\/figcaption>/u)?.[0];
 
     expect(visibleWhitespace(caption)).toContain(
-      '<p>Ошибка описана <a href="/news/correction/">в·Шелково·Парк</a>.</p>'
+      '<p>Ошибка описана <a href="/news/correction">в·Шелково·Парк</a>.</p>'
     );
   });
 

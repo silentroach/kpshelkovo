@@ -11,8 +11,8 @@ import { toNewsPublicPayload } from '@/lib/news/public-dto';
 import { newsPublicPayloadSchema } from '@/lib/news/public-schema';
 import { llmsPathForPage, publicSurfaceRegistry } from '@/lib/public-surface';
 import { absoluteUrl } from '@/lib/site';
-import { GET as getStoryMarkdown, getStaticPaths } from '@/pages/stories/[id]/index.md';
-import { GET as getStoriesMarkdown } from '@/pages/stories/index.md';
+import { GET as getStoriesMarkdown } from '@/pages/stories.md';
+import { GET as getStoryMarkdown, getStaticPaths } from '@/pages/stories/[id].md';
 
 import { buildStoriesMarkdown, buildStoryMarkdown } from '../markdown';
 import type { NewsStory } from '../types';
@@ -23,8 +23,8 @@ const story: NewsStory = {
   summary: 'Проверка нового источника.',
   status: 'ongoing',
   body: 'Проверка продолжается.',
-  url: '/stories/water/',
-  markdownUrl: '/stories/water/index.md'
+  url: '/stories/water',
+  markdownUrl: '/stories/water.md'
 };
 const entries = [
   newsArticleEntry({
@@ -88,10 +88,10 @@ describe('stories public contract', () => {
         "stories": [
           {
             "id": "water",
-            "markdownUrl": "https://kpshelkovo.online/stories/water/index.md",
+            "markdownUrl": "https://kpshelkovo.online/stories/water.md",
             "status": "ongoing",
             "title": "Водоснабжение",
-            "url": "https://kpshelkovo.online/stories/water/",
+            "url": "https://kpshelkovo.online/stories/water",
           },
         ],
         "updatedAt": "2024-05-02T12:00:00+03:00",
@@ -164,27 +164,27 @@ describe('stories public contract', () => {
         [
           [
             "stories:index",
-            "/stories/",
+            "/stories",
             "text/html",
           ],
           [
             "stories:index-markdown",
-            "/stories/index.md",
+            "/stories.md",
             "text/markdown",
           ],
           [
             "stories:detail",
-            "/stories/:id/",
+            "/stories/:id",
             "text/html",
           ],
           [
             "stories:detail-markdown",
-            "/stories/:id/index.md",
+            "/stories/:id.md",
             "text/markdown",
           ],
         ]
       `);
-    for (const path of ['/stories/', '/stories/water/', '/stories/water/index.md']) {
+    for (const path of ['/stories', '/stories/water', '/stories/water.md']) {
       expect(llmsPathForPage(path)).toBe('/llms.txt');
     }
     for (const document of [
@@ -192,7 +192,7 @@ describe('stories public contract', () => {
       buildNewsLlms(),
       JSON.stringify(catalog(absoluteUrl('/')))
     ]) {
-      expect(document).toContain(absoluteUrl('/stories/index.md'));
+      expect(document).toContain(absoluteUrl('/stories.md'));
       expect(document).not.toMatch(/\/stories\/(?:llms\.txt|stories\.json)|apps\/www|src\/data/u);
     }
   });

@@ -108,7 +108,7 @@ describe('homepage server HTML', () => {
     expect(cards.map((card) => card.querySelector('h2 a')?.getAttribute('href'))).toEqual(
       articles.map((item) => item.url)
     );
-    expect(main.querySelector('a[href="/news/"]')).toBeNull();
+    expect(main.querySelector('a[href="/news"]')).toBeNull();
   });
 
   it('renders title and summary typography without interpreting literal markup', async () => {
@@ -177,7 +177,7 @@ describe('homepage server HTML', () => {
           "author": "Автор official",
           "date": "2 октября",
           "datetime": "2026-10-01T21:30:00Z",
-          "href": "/news/2026/10/lead/",
+          "href": "/news/2026/10/lead",
           "pinned": true,
           "summary": "Подробности lead.",
         },
@@ -185,7 +185,7 @@ describe('homepage server HTML', () => {
           "author": undefined,
           "date": "2 октября",
           "datetime": "2026-10-02T00:00:00+03:00",
-          "href": "/news/2026/10/a-editorial/",
+          "href": "/news/2026/10/a-editorial",
           "pinned": false,
           "summary": "Подробности a-editorial.",
         },
@@ -193,7 +193,7 @@ describe('homepage server HTML', () => {
           "author": "Автор community",
           "date": "2 октября",
           "datetime": "2026-10-02T00:00:00+03:00",
-          "href": "/news/2026/10/b-community/",
+          "href": "/news/2026/10/b-community",
           "pinned": false,
           "summary": "Подробности b-community.",
         },
@@ -201,7 +201,7 @@ describe('homepage server HTML', () => {
           "author": "Автор official",
           "date": "2 октября",
           "datetime": "2026-10-02T00:00:00+03:00",
-          "href": "/news/2026/10/c-official/",
+          "href": "/news/2026/10/c-official",
           "pinned": false,
           "summary": "Подробности c-official.",
         },
@@ -284,7 +284,7 @@ describe('homepage server HTML', () => {
         "links": [
           {
             "hidden": false,
-            "href": "/status/electricity/",
+            "href": "/status/electricity",
             "kind": "incident",
             "label": "Есть проблемы",
             "phase": "active",
@@ -292,7 +292,7 @@ describe('homepage server HTML', () => {
           },
           {
             "hidden": false,
-            "href": "/status/dam/",
+            "href": "/status/dam",
             "kind": "maintenance",
             "label": "Идут работы",
             "phase": "active",
@@ -300,7 +300,7 @@ describe('homepage server HTML', () => {
           },
           {
             "hidden": false,
-            "href": "/status/water/",
+            "href": "/status/water",
             "kind": "maintenance",
             "label": "Работы с 8 октября",
             "phase": "scheduled",
@@ -308,7 +308,7 @@ describe('homepage server HTML', () => {
           },
           {
             "hidden": true,
-            "href": "/status/internet/",
+            "href": "/status/internet",
             "kind": "",
             "label": "",
             "phase": "",

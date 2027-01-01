@@ -1340,7 +1340,7 @@
         </div>
       </div>
       {#if hasParcelParts}
-        <a class="parcel-map-catalog" href="/buy/">Участки в продаже</a>
+        <a class="parcel-map-catalog" href="/buy">Участки в продаже</a>
       {/if}
       {#each failedParts as part (part)}
         <span class="ui-visually-hidden" role="alert">

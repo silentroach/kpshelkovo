@@ -71,7 +71,7 @@ test.beforeEach(async ({ page }) => {
 for (const width of [320, 390, 639, 640, 1440]) {
   test(`keeps settlement table statuses static and accessible at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/815/compare/settlements/artemovo-izhs/');
+    await page.goto('/815/compare/settlements/artemovo-izhs');
 
     for (const [section, property, column, symbol, value] of [
       ['infrastructure-section', 'Дороги', 1, '◐', 'Частично асфальт'],
@@ -115,7 +115,7 @@ test('defers the hidden settlement preview until desktop without shifting conten
     }
   });
   await page.setViewportSize(mobileViewports[1]);
-  await page.goto('/815/compare/settlements/shelkovo/', { waitUntil: 'networkidle' });
+  await page.goto('/815/compare/settlements/shelkovo', { waitUntil: 'networkidle' });
 
   const preview = page.locator('map-preview');
   await expect(preview).toBeHidden();
@@ -141,7 +141,7 @@ for (const { name, viewport } of breadcrumbViewports) {
       requestedPaths.add(new URL(request.url()).pathname);
     });
     await page.setViewportSize(viewport);
-    await page.goto('/815/compare/settlements/shelkovo/', {
+    await page.goto('/815/compare/settlements/shelkovo', {
       waitUntil: 'networkidle'
     });
 
@@ -206,21 +206,21 @@ test('keeps parent breadcrumbs on middle screens and aligns the full desktop hie
   for (const { name, viewport } of breadcrumbViewports) {
     await test.step(name, async () => {
       await page.setViewportSize(viewport);
-      await page.goto('/815/compare/', { waitUntil: 'domcontentloaded' });
+      await page.goto('/815/compare', { waitUntil: 'domcontentloaded' });
 
       await expect(breadcrumbs).toBeVisible();
       if (name === 'middle') {
-        await expectParents(['/815/tldr/']);
+        await expectParents(['/815/tldr']);
       }
       const indexTop = await breadcrumbs.evaluate((element) => element.getBoundingClientRect().top);
 
-      await page.goto('/815/compare/settlements/shelkovo/', {
+      await page.goto('/815/compare/settlements/shelkovo', {
         waitUntil: 'domcontentloaded'
       });
 
       await expect(breadcrumbs).toBeVisible();
       if (name === 'middle') {
-        await expectParents(['/815/tldr/', '/815/compare/']);
+        await expectParents(['/815/tldr', '/815/compare']);
         return;
       }
       const settlementTop = await breadcrumbs.evaluate(
@@ -263,7 +263,7 @@ test('keeps one settlement list before and after hydration', async ({
   });
 
   try {
-    await noJavaScriptPage.goto('/815/compare/', {
+    await noJavaScriptPage.goto('/815/compare', {
       waitUntil: 'networkidle'
     });
 
@@ -300,7 +300,7 @@ test('keeps one settlement list before and after hydration', async ({
       hydrationMessages.push(message.text());
     }
   });
-  await page.goto('/815/compare/', { waitUntil: 'networkidle' });
+  await page.goto('/815/compare', { waitUntil: 'networkidle' });
 
   await expect(page.getByTestId('settlement-card')).toHaveCount(expectedCount);
   const controlElements = page.locator(explorerControlSelector);
@@ -342,7 +342,7 @@ test('keeps SSR cards and retries explorer hydration after a data failure', asyn
     }
   });
 
-  await page.goto('/815/compare/', { waitUntil: 'domcontentloaded' });
+  await page.goto('/815/compare', { waitUntil: 'domcontentloaded' });
 
   expect(await page.getByTestId('settlement-card').count()).toBeGreaterThan(0);
   await expect(page.getByRole('alert')).toBeVisible();
@@ -389,7 +389,7 @@ test('recovers a failed component after browser reload without an automatic relo
     }
   });
 
-  await page.goto('/815/compare/', { waitUntil: 'domcontentloaded' });
+  await page.goto('/815/compare', { waitUntil: 'domcontentloaded' });
 
   for (const documentCount of [1, 2]) {
     await expect(page.getByRole('alert')).toContainText('обновить страницу');
@@ -447,7 +447,7 @@ test('reloads Yandex Maps after its ready promise rejects', async ({ page }) => 
   });
   await page.setViewportSize(mobileViewports[1]);
 
-  await page.goto('/815/compare/', { waitUntil: 'networkidle' });
+  await page.goto('/815/compare', { waitUntil: 'networkidle' });
 
   expect(componentRequests).toHaveLength(1);
   expect(explorerDataRequests).toHaveLength(1);
@@ -476,7 +476,7 @@ test('hydrates filters and sorting from the shared URL', async ({ page, request 
   };
 
   await page.setViewportSize(desktopViewport);
-  await page.goto('/815/compare/?sort=tariff_asc&price=cheaper', {
+  await page.goto('/815/compare?sort=tariff_asc&price=cheaper', {
     waitUntil: 'networkidle'
   });
 
@@ -497,7 +497,7 @@ test('keeps the desktop list position through hydration', async ({ baseURL, brow
   let serverListTop: number;
 
   try {
-    await noJavaScriptPage.goto('/815/compare/', {
+    await noJavaScriptPage.goto('/815/compare', {
       waitUntil: 'networkidle'
     });
     serverListTop = await noJavaScriptPage
@@ -508,7 +508,7 @@ test('keeps the desktop list position through hydration', async ({ baseURL, brow
   }
 
   await page.setViewportSize(desktopViewport);
-  await page.goto('/815/compare/', { waitUntil: 'networkidle' });
+  await page.goto('/815/compare', { waitUntil: 'networkidle' });
   await expect(page.getByTestId('filtered-map')).toBeVisible();
   const hydratedListTop = await page
     .getByTestId('explorer-summary-row')
@@ -528,7 +528,7 @@ for (const initialWidth of [767, 768]) {
       }
     });
     await page.setViewportSize({ width: initialWidth, height: 900 });
-    await page.goto('/815/compare/', { waitUntil: 'networkidle' });
+    await page.goto('/815/compare', { waitUntil: 'networkidle' });
     const button = page.getByTestId('map-toggle');
     const map = page.getByTestId('filtered-map');
     await expect(button).toBeEnabled();
@@ -592,7 +592,7 @@ test('releases and reconnects one explorer media subscription through Astro navi
   const activeSubscriptions = (): Promise<number> =>
     page.evaluate(() => Reflect.get(window, '__explorerMediaSubscriptions') as number);
   await page.setViewportSize(mobileViewports[1]);
-  await page.goto('/815/compare/', { waitUntil: 'networkidle' });
+  await page.goto('/815/compare', { waitUntil: 'networkidle' });
   await expect.poll(activeSubscriptions).toBe(1);
   await page.evaluate(() => Reflect.set(window, '__explorerClientNavigation', true));
 
@@ -621,7 +621,7 @@ test('releases and reconnects one explorer media subscription through Astro navi
 test('keeps keyboard-selected tariff filters fully visible on mobile', async ({ page }) => {
   for (const viewport of mobileViewports) {
     await page.setViewportSize(viewport);
-    await page.goto('/815/compare/');
+    await page.goto('/815/compare');
     const all = page.getByTestId('price-all');
     const mapButton = page.getByTestId('map-toggle');
     await expect(all).toBeEnabled();
@@ -669,7 +669,7 @@ test('keeps every tariff filter usable beside the map button on mobile', async (
   for (const viewport of mobileViewports) {
     await test.step(`${viewport.width}px`, async () => {
       await page.setViewportSize(viewport);
-      await page.goto('/815/compare/', { waitUntil: 'networkidle' });
+      await page.goto('/815/compare', { waitUntil: 'networkidle' });
 
       const controls = page.getByTestId('explorer-controls');
       const filterGroup = controls.getByTestId('price-filter-group');

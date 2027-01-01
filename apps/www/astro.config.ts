@@ -7,6 +7,7 @@ import sitemap from '@astrojs/sitemap';
 import svelte from '@astrojs/svelte';
 import seoGraph from '@jdevalk/astro-seo-graph/integration';
 import { wwwFonts } from '@shelkovo/ui/fonts';
+import { pagePath } from '@shelkovo/url';
 import compressor, { defaultFileExtensions, defaultFileFilter } from 'astro-compressor';
 import { defineConfig, type AstroIntegration } from 'astro/config';
 
@@ -42,7 +43,12 @@ await loadSitemapMetadataIndex();`
 });
 
 const serializeSitemapItem = async (item: SitemapItem): Promise<SitemapItem | undefined> => {
-  const serializedItem = applySitemapMetadata(item, await loadSitemapMetadataIndex());
+  const url = new URL(item.url);
+  url.pathname = pagePath(url.pathname);
+  const serializedItem = applySitemapMetadata(
+    { ...item, url: url.href },
+    await loadSitemapMetadataIndex()
+  );
 
   if (serializedItem) {
     indexNowUrls.add(serializedItem.url);

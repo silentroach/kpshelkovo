@@ -23,11 +23,11 @@
 
 ### Requirement: Контакт имеет самостоятельную карточку независимо от body
 
-Каждый опубликованный контакт SHALL иметь краткое описание специализации и важного контекста выбора, HTML-карточку `/sarafan/<category>/<slug>/` и Markdown companion `/sarafan/<category>/<slug>/index.md`, даже при пустом body. Общий и категорийные списки в HTML и Markdown SHALL показывать название, краткое описание и ссылку на карточку. Способы связи, адрес и доступная vCard SHALL публиковаться в карточке, а не в списках.
+Каждый опубликованный контакт SHALL иметь краткое описание специализации и важного контекста выбора, HTML-карточку `/sarafan/<category>/<slug>` и Markdown companion `/sarafan/<category>/<slug>.md`, даже при пустом body. Общий и категорийные списки в HTML и Markdown SHALL показывать название, краткое описание и ссылку на карточку. Способы связи, адрес и доступная vCard SHALL публиковаться в карточке, а не в списках.
 
 #### Scenario: Markdown запрошен по каноническому HTML URL
 
-- **WHEN** запрос к `/sarafan/`, опубликованному `/sarafan/<category>/` или карточке контакта содержит `Accept: text/markdown`
+- **WHEN** запрос к `/sarafan`, опубликованному `/sarafan/<category>` или карточке контакта содержит `Accept: text/markdown`
 - **THEN** возвращается соответствующий Markdown по [public-markdown-delivery](/openspec/specs/public-markdown-delivery/spec.md), сохраняя прямые companions и связи обнаружения по [public-content-discovery](/openspec/specs/public-content-discovery/spec.md)
 
 #### Scenario: Карточка без редакционного body
@@ -111,7 +111,7 @@ HTML-карточка SHALL показывать нейтральную выжи
 
 ### Requirement: Услуги объединяют туристические и страховые контакты
 
-Каталог SHALL размещать туристические и страховые контакты в общей категории «Услуги» с адресом `/sarafan/services/`. Карточки, Markdown companions и vCard этих контактов SHALL использовать категорию `services` в публичных URL.
+Каталог SHALL размещать туристические и страховые контакты в общей категории «Услуги» с адресом `/sarafan/services`. Карточки, Markdown companions и vCard этих контактов SHALL использовать категорию `services` в публичных URL.
 
 #### Scenario: Выбор услуги
 
@@ -136,7 +136,7 @@ HTML-карточка SHALL показывать нейтральную выжи
 #### Scenario: Поиск дизайнера интерьера
 
 - **WHEN** в каталоге опубликован контакт, основная услуга которого — дизайн интерьера
-- **THEN** «Дизайн интерьера» (`/sarafan/interior-design/`) следует сразу за «Строительством и ремонтом», если показаны обе категории
+- **THEN** «Дизайн интерьера» (`/sarafan/interior-design`) следует сразу за «Строительством и ремонтом», если показаны обе категории
 - **AND** HTML-карточка, Markdown и vCard при наличии используют `interior-design` в адресах
 
 ### Requirement: Категории следуют задачам жителя

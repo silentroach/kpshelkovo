@@ -104,8 +104,8 @@ describe('buildStatusPublicPayload', () => {
     expect(noPage?.markdown_url).toBeUndefined();
 
     expect(withPage).toMatchObject({
-      html_url: 'https://example.com/status/incidents/2026/05/water-with-page/',
-      markdown_url: 'https://example.com/status/incidents/2026/05/water-with-page/index.md'
+      html_url: 'https://example.com/status/incidents/2026/05/water-with-page',
+      markdown_url: 'https://example.com/status/incidents/2026/05/water-with-page.md'
     });
 
     expect(water?.latest_incident).toMatchObject({

@@ -14,17 +14,17 @@ const contact = {
     phone: '+7 900 000-00-00'
   },
   reviews: [],
-  url: '/sarafan/fence/ivan-petrov-fence/',
-  markdownUrl: '/sarafan/fence/ivan-petrov-fence/index.md',
-  canonical: 'https://example.com/sarafan/fence/ivan-petrov-fence/',
-  body: 'Перед началом работ стоит согласовать сроки с [соседом](/people/kschemelinin/).',
+  url: '/sarafan/fence/ivan-petrov-fence',
+  markdownUrl: '/sarafan/fence/ivan-petrov-fence.md',
+  canonical: 'https://example.com/sarafan/fence/ivan-petrov-fence',
+  body: 'Перед началом работ стоит согласовать сроки с [соседом](/people/kschemelinin).',
   mentions: [
     {
       type: 'person',
       slug: 'kschemelinin',
       label: 'Кирилл Щемелинин',
-      htmlUrl: '/people/kschemelinin/',
-      markdownUrl: '/people/kschemelinin/index.md'
+      htmlUrl: '/people/kschemelinin',
+      markdownUrl: '/people/kschemelinin.md'
     }
   ]
 } satisfies Contact;
@@ -35,8 +35,8 @@ describe('createContactMentionRefs', () => {
       [
         {
           "excerpt": "Перед началом работ стоит согласовать сроки с соседом.",
-          "htmlUrl": "/sarafan/fence/ivan-petrov-fence/",
-          "markdownUrl": "/sarafan/fence/ivan-petrov-fence/index.md",
+          "htmlUrl": "/sarafan/fence/ivan-petrov-fence",
+          "markdownUrl": "/sarafan/fence/ivan-petrov-fence.md",
           "mentionedAt": "2026-07-06T00:00:00.000Z",
           "sortKey": 1783296000000,
           "source": {

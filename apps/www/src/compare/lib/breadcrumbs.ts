@@ -11,4 +11,4 @@ export const comparePageBreadcrumbs = (label: string, path: string) =>
   [...compareBreadcrumbs(), { label, href: withBase(path) }] as const;
 
 export const settlementBreadcrumbs = (name: string, slug: string) =>
-  comparePageBreadcrumbs(name, `/settlements/${slug}/`);
+  comparePageBreadcrumbs(name, `/settlements/${slug}`);

@@ -1,5 +1,6 @@
 import { ChangeFreqEnum, type SitemapItem } from '@astrojs/sitemap';
 import { compareRuText, dateTimeFromISO, padNumber } from '@shelkovo/format';
+import { pagePath } from '@shelkovo/url';
 
 export interface SitemapMetadata {
   readonly lastmod?: string;
@@ -60,7 +61,7 @@ export interface SitemapMetadataSourceData {
 }
 
 const EXTENSION = /\.[^/]+$/u;
-const ERROR_PAGE = /\/404(?:\/|\.html)$/u;
+const ERROR_PAGE = /\/404(?:\.html)?$/u;
 const CHANGEFREQ = {
   daily: ChangeFreqEnum.DAILY,
   hourly: ChangeFreqEnum.HOURLY,
@@ -80,39 +81,33 @@ export const sitemapPathKey = (url: string): string => {
   const pathname = decodePathname(new URL(url, 'https://local.invalid').pathname)
     .replace(/\/index\.html$/iu, '/')
     .replace(/\/index$/iu, '/');
-  const normalized = pathname.startsWith('/') ? pathname : `/${pathname}`;
-
-  if (normalized === '/') {
-    return normalized;
-  }
-
-  return normalized.endsWith('/') || EXTENSION.test(normalized) ? normalized : `${normalized}/`;
+  return pagePath(pathname);
 };
 
 export const shouldIncludeSitemapPage = (url: string): boolean => {
   const path = sitemapPathKey(url);
 
-  if (path === '/auth/callback/' || path.startsWith('/profile/')) {
+  if (path === '/auth/callback' || path === '/profile' || path.startsWith('/profile/')) {
     return false;
   }
 
-  if (path.startsWith('/events/')) {
-    return /^\/events\/(?:\d{4}\/\d{2}\/(?:(?!list\/)[a-z0-9]+(?:-[a-z0-9]+)*\/)?)?$/u.test(path);
+  if (path === '/events.md' || path.startsWith('/events/')) {
+    return /^\/events\/\d{4}\/\d{2}(?:\/(?!list$)[a-z0-9]+(?:-[a-z0-9]+)*)?$/u.test(path);
   }
 
   if (path.startsWith('/buy/') && EXTENSION.test(path)) {
     return false;
   }
 
-  if (/^\/map\/(?:river|village|forest|park)\/[^/]+\/$/u.test(path)) {
+  if (/^\/map\/(?:river|village|forest|park)\/[^/]+$/u.test(path)) {
     return false;
   }
 
-  if (/^\/ukogo\/(?:owners\/[^/]+\/|[^/]+\/[^/]+\/[^/]+\/)$/u.test(path)) {
+  if (/^\/ukogo\/(?:owners\/[^/]+|[^/]+\/[^/]+\/[^/]+)$/u.test(path)) {
     return false;
   }
 
-  return !ERROR_PAGE.test(path) && !/^\/status\/(?:incidents|history|calendar)\//u.test(path);
+  return !ERROR_PAGE.test(path) && !/^\/status\/(?:incidents|history|calendar)(?:\/|$)/u.test(path);
 };
 
 const timestampMs = (value: string): number => {
@@ -192,11 +187,11 @@ const addNewsMetadata = (
 
     for (const path of [
       '/',
-      '/news/',
-      '/news/archive/',
-      `/news/${year}/`,
-      `/news/${year}/${month}/`,
-      '/news/tags/'
+      '/news',
+      '/news/archive',
+      `/news/${year}`,
+      `/news/${year}/${month}`,
+      '/news/tags'
     ]) {
       setMetadata(index, path, daily);
     }
@@ -222,15 +217,15 @@ const addStatusMetadata = (
     changefreq: CHANGEFREQ.hourly
   };
 
-  setMetadata(index, '/status/', calendarNavigationMetadata);
+  setMetadata(index, '/status', calendarNavigationMetadata);
 
   for (const incident of incidents) {
     const lastmod = incidentLastmod(incident);
     const hourly = { lastmod, changefreq: CHANGEFREQ.hourly };
 
     setMetadata(index, '/', { lastmod, changefreq: CHANGEFREQ.daily });
-    setMetadata(index, '/status/', hourly);
-    setMetadata(index, `/status/${incident.service}/`, hourly);
+    setMetadata(index, '/status', hourly);
+    setMetadata(index, `/status/${incident.service}`, hourly);
   }
 };
 
@@ -242,7 +237,7 @@ const addCompareMetadata = (
     return;
   }
 
-  setMetadata(index, '/815/compare/rating/', {
+  setMetadata(index, '/815/compare/rating', {
     changefreq: CHANGEFREQ.yearly
   });
 
@@ -255,8 +250,8 @@ const addCompareMetadata = (
 
     const monthly = { lastmod, changefreq: CHANGEFREQ.monthly };
 
-    setMetadata(index, '/815/compare/', monthly);
-    setMetadata(index, `/815/compare/settlements/${settlement.slug}/`, monthly);
+    setMetadata(index, '/815/compare', monthly);
+    setMetadata(index, `/815/compare/settlements/${settlement.slug}`, monthly);
   }
 };
 
@@ -293,14 +288,14 @@ const addContactsMetadata = (
   const latest = maxLastmod(contacts.map((contact) => contact.updatedIso));
 
   if (latest) {
-    setMetadata(index, '/sarafan/', {
+    setMetadata(index, '/sarafan', {
       lastmod: latest,
       changefreq: CHANGEFREQ.monthly
     });
   }
 
   for (const contact of contacts) {
-    setMetadata(index, `/sarafan/${contact.category}/`, {
+    setMetadata(index, `/sarafan/${contact.category}`, {
       lastmod: contact.updatedIso,
       changefreq: CHANGEFREQ.monthly
     });

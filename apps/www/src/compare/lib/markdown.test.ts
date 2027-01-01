@@ -96,11 +96,6 @@ vi.mock('./data', () => ({
   }
 }));
 
-vi.mock('./site', () => ({
-  canon: (path: string) =>
-    new URL(path.replace(/^\//, ''), 'https://kpshelkovo.online/815/compare/').toString()
-}));
-
 const loadMarkdown = () => import('./markdown');
 
 const settlement = toDomain({
@@ -207,26 +202,26 @@ describe('compare markdown navigation', () => {
 
       ## Навигация
 
-      - Методика рейтинга: <https://kpshelkovo.online/815/compare/rating/index.md>
+      - Методика рейтинга: <https://kpshelkovo.online/815/compare/rating.md>
       - Полный JSON-файл: <https://kpshelkovo.online/815/compare/data/settlements.json>
       - JSON для списка и карты: <https://kpshelkovo.online/815/compare/data/explorer.json>
 
       ## Что здесь сравнивается
 
       - Поселков в базе: 2
-      - Базовый поселок: КП Шелково (<https://kpshelkovo.online/815/compare/settlements/shelkovo/>)
+      - Базовый поселок: КП Шелково (<https://kpshelkovo.online/815/compare/settlements/shelkovo>)
       - Поселков дешевле Шелково: 1
       - Поселков дороже Шелково: 0
 
       ## Подборка поселков
 
-      - [КП Шелково](https://kpshelkovo.online/815/compare/settlements/shelkovo/index.md) — тариф 100·₽/сотка; рейтинг 81,2/100; Истринский район
-      - [КП Тестовый](https://kpshelkovo.online/815/compare/settlements/test/index.md) — тариф 90·₽/сотка; рейтинг 74,3/100; Истринский район
+      - [КП Шелково](https://kpshelkovo.online/815/compare/settlements/shelkovo.md) — тариф 100·₽/сотка; рейтинг 81,2/100; Истринский район
+      - [КП Тестовый](https://kpshelkovo.online/815/compare/settlements/test.md) — тариф 90·₽/сотка; рейтинг 74,3/100; Истринский район
 
       ## Markdown-доступ
 
-      - HTML-маршруты /815/compare/, /815/compare/rating/ и страницы поселков /815/compare/settlements/SLUG/ поддерживают заголовок Accept: text/markdown.
-      - Прямые Markdown-адреса: /815/compare/index.md, /815/compare/rating/index.md, /815/compare/settlements/SLUG/index.md.
+      - HTML-маршруты /815/compare, /815/compare/rating и страницы поселков /815/compare/settlements/SLUG поддерживают заголовок Accept: text/markdown.
+      - Прямые Markdown-адреса: /815/compare.md, /815/compare/rating.md, /815/compare/settlements/SLUG.md.
 
       ## Ограничения данных
 
@@ -256,7 +251,7 @@ describe('compare markdown navigation', () => {
     });
     const lastDistancePoint = RATING_METHODOLOGY.distancePoints.at(-1)!;
     const expected = [
-      'Главная в Markdown: <https://kpshelkovo.online/815/compare/index.md>',
+      'Главная в Markdown: <https://kpshelkovo.online/815/compare.md>',
       `rating = ${RATING_METHODOLOGY.scoreRange.max} * (infra * ${groupWeights.infrastructure} + spaces * ${groupWeights.commonSpaces} + service * ${groupWeights.serviceModel} + distance * ${groupWeights.distance})`,
       `Инфраструктура: ${percent(groupWeights.infrastructure)}`,
       `Общественные пространства: ${percent(groupWeights.commonSpaces)}`,
@@ -307,8 +302,8 @@ describe('compare markdown navigation', () => {
     ).toMatchInlineSnapshot(`
       "# КП Тестовый
 
-      - HTML: <https://kpshelkovo.online/815/compare/settlements/test/>
-      - Markdown: <https://kpshelkovo.online/815/compare/settlements/test/index.md>
+      - HTML: <https://kpshelkovo.online/815/compare/settlements/test>
+      - Markdown: <https://kpshelkovo.online/815/compare/settlements/test.md>
       - Район: Истринский район
       - Адрес: Истринский район, деревня Тестовая
       - Тариф: 900·₽/сотка в месяц

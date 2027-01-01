@@ -30,7 +30,7 @@ export function offerPage(row: BuySummary, places: ReadonlyMap<string, Pick<Plac
     { label }
   ]);
   const description = parcelDescription(row, places, row.offer);
-  const image = `${canonical}og.png`;
+  const image = `${canonical}/og.png`;
   const schema = pageSchema(
     'WebPage',
     { name, description, url: canonical, breadcrumbs },

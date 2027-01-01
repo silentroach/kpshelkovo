@@ -18,7 +18,7 @@ export const ownerEntry = (id = 'anna', data?: Record<string, unknown>): Invento
 export const kindEntry = (
   id = 'grinder',
   data?: Record<string, unknown>,
-  body = '[Инструкция](/kb/tool/).'
+  body = '[Инструкция](/kb/tool).'
 ): InventoryKindEntry => ({
   id,
   data: RawInventoryKindSchema.parse({ title: 'Болгарка', group: 'construction', ...data }),

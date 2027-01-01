@@ -87,8 +87,8 @@ const place: PlaceWithBacklinks = {
         kind: 'article',
         sourceId: '2026/07/food-truck',
         title: 'В Шелково открылся фудтрак',
-        htmlUrl: '/news/2026/07/food-truck/',
-        markdownUrl: '/news/2026/07/food-truck/index.md',
+        htmlUrl: '/news/2026/07/food-truck',
+        markdownUrl: '/news/2026/07/food-truck.md',
         excerpt: 'Фудтрак работает каждый день.',
         mentionedAt: '2026-07-23T09:00:00.000+03:00'
       }
@@ -115,11 +115,11 @@ const place: PlaceWithBacklinks = {
   },
   contact: {
     id: 'food/burzhuyka',
-    url: '/sarafan/food/burzhuyka/'
+    url: '/sarafan/food/burzhuyka'
   },
-  url: '/map/burzhuyka/',
-  markdownUrl: '/map/burzhuyka/index.md',
-  canonical: 'https://kpshelkovo.online/map/burzhuyka/'
+  url: '/map/burzhuyka',
+  markdownUrl: '/map/burzhuyka.md',
+  canonical: 'https://kpshelkovo.online/map/burzhuyka'
 };
 
 beforeAll(async () => {
@@ -164,7 +164,7 @@ describe('places Markdown', () => {
         {
           start: Date.parse('2026-11-15T00:00:00+03:00'),
           startIso: '2026-11-15',
-          sourceUrl: '/news/2026/11/checkpoint-closures/'
+          sourceUrl: '/news/2026/11/checkpoint-closures'
         },
         {
           start: Date.parse('2026-12-08T10:00:00+03:00'),
@@ -178,7 +178,7 @@ describe('places Markdown', () => {
       [
         {
           "start": "2026-11-15",
-          "url": "https://example.com/news/2026/11/checkpoint-closures/",
+          "url": "https://example.com/news/2026/11/checkpoint-closures",
         },
         {
           "end": "2026-12-08T14:00:00+03:00",
@@ -198,10 +198,10 @@ describe('places Markdown', () => {
     const refs = Array.from({ length: 5 }, (_, index) => ({
       section: 'kb' as const,
       kind: 'guide' as const,
-      sourceId: `/kb/guide-${index}/`,
+      sourceId: `/kb/guide-${index}`,
       title: `Справка ${index}`,
-      htmlUrl: `/kb/guide-${index}/`,
-      markdownUrl: `/kb/guide-${index}/index.md`,
+      htmlUrl: `/kb/guide-${index}`,
+      markdownUrl: `/kb/guide-${index}.md`,
       excerpt: `Контекст ${index}`
     }));
     const card: PlaceWithBacklinks = {
@@ -214,7 +214,7 @@ describe('places Markdown', () => {
         news: Array.from({ length: 5 }, (_, index) => ({
           ...place.backlinks.news[0]!,
           sourceId: `news-${index}`,
-          markdownUrl: `/news/item-${index}/index.md`
+          markdownUrl: `/news/item-${index}.md`
         })),
         events: [
           {
@@ -222,8 +222,8 @@ describe('places Markdown', () => {
             kind: 'event',
             sourceId: 'event',
             title: 'Встреча',
-            htmlUrl: '/events/event/',
-            markdownUrl: '/events/event/index.md'
+            htmlUrl: '/events/event',
+            markdownUrl: '/events/event.md'
           }
         ],
         reviews: [
@@ -232,8 +232,8 @@ describe('places Markdown', () => {
             kind: 'review',
             sourceId: 'review',
             title: 'Отзыв',
-            htmlUrl: '/reviews/review/',
-            markdownUrl: '/reviews/review/index.md'
+            htmlUrl: '/reviews/review',
+            markdownUrl: '/reviews/review.md'
           }
         ],
         people: [
@@ -242,8 +242,8 @@ describe('places Markdown', () => {
             kind: 'person',
             sourceId: 'person',
             title: 'Человек',
-            htmlUrl: '/people/person/',
-            markdownUrl: '/people/person/index.md'
+            htmlUrl: '/people/person',
+            markdownUrl: '/people/person.md'
           }
         ],
         places: [
@@ -252,8 +252,8 @@ describe('places Markdown', () => {
             kind: 'place',
             sourceId: 'place',
             title: 'Сосед',
-            htmlUrl: '/map/place/',
-            markdownUrl: '/map/place/index.md'
+            htmlUrl: '/map/place',
+            markdownUrl: '/map/place.md'
           }
         ],
         contacts: [
@@ -262,8 +262,8 @@ describe('places Markdown', () => {
             kind: 'contact',
             sourceId: 'contact',
             title: 'Контакт',
-            htmlUrl: '/sarafan/contact/',
-            markdownUrl: '/sarafan/contact/index.md'
+            htmlUrl: '/sarafan/contact',
+            markdownUrl: '/sarafan/contact.md'
           }
         ]
       }
@@ -280,10 +280,10 @@ describe('places Markdown', () => {
     }
     expect({
       sharedCalendarLinks: markdown.match(
-        /\]\(https:\/\/example.com\/status\/calendar\/2026\/11\/index.md\)/gu
+        /\]\(https:\/\/example.com\/status\/calendar\/2026\/11\.md\)/gu
       )?.length,
-      detailCompanion: markdown.includes('/status/incidents/2026/11/detailed/index.md'),
-      noCalendarFragment: !markdown.includes('index.md#2026-11-05'),
+      detailCompanion: markdown.includes('/status/incidents/2026/11/detailed.md'),
+      noCalendarFragment: !markdown.includes('.md#2026-11-05'),
       period: markdown.includes('5 ноября, 10:00'),
       maintenanceCompletionNote:
         markdown.includes('Заявленный период') || markdown.includes('; Завершено'),
@@ -359,9 +359,9 @@ describe('places Markdown', () => {
       {
         "address": "Шелково Форест, Берёзовая улица, 21А",
         "category": "food",
-        "contact_url": "https://example.com/sarafan/food/burzhuyka/",
-        "html_url": "https://kpshelkovo.online/map/burzhuyka/",
-        "index_url": "https://example.com/map/index.md",
+        "contact_url": "https://example.com/sarafan/food/burzhuyka",
+        "html_url": "https://kpshelkovo.online/map/burzhuyka",
+        "index_url": "https://example.com/map.md",
         "map": {
           "coordinates": {
             "lat": 55.060526,
@@ -506,12 +506,12 @@ describe('places Markdown', () => {
   it('keeps index links and visibility unchanged', () => {
     const markdown = buildPlacesMarkdown([
       place,
-      { ...place, slug: 'hidden', showOnMap: false, markdownUrl: '/map/hidden/index.md' }
+      { ...place, slug: 'hidden', showOnMap: false, markdownUrl: '/map/hidden.md' }
     ]);
-    expect(markdown).toContain('https://example.com/map/');
+    expect(markdown).toContain('https://example.com/map');
     expect(markdown).toContain('https://example.com/map/data/places.json');
     expect(markdown).not.toContain('/map/data/parcels');
-    expect(markdown).toContain('https://example.com/map/burzhuyka/index.md');
+    expect(markdown).toContain('https://example.com/map/burzhuyka.md');
     expect(markdown).not.toMatch(/^---|\/map\/hidden\/|apps\/www|src\/|repo:/u);
   });
 
@@ -520,7 +520,7 @@ describe('places Markdown', () => {
       ...place,
       showOnMap: false,
       mapUrl: 'https://yandex.ru/maps/?pt=37.716242,55.060526&z=17&l=map',
-      body: 'Описание **места**. Рядом [Пляж](/map/beach/).',
+      body: 'Описание **места**. Рядом [Пляж](/map/beach).',
       backlinks: {
         ...place.backlinks,
         places: [
@@ -529,8 +529,8 @@ describe('places Markdown', () => {
             kind: 'place',
             sourceId: 'beach',
             title: 'Пляж',
-            htmlUrl: '/map/beach/',
-            markdownUrl: '/map/beach/index.md',
+            htmlUrl: '/map/beach',
+            markdownUrl: '/map/beach.md',
             excerpt: 'Рядом с фудтраком.'
           }
         ]
@@ -539,20 +539,20 @@ describe('places Markdown', () => {
     expect({ html: frontmatter.html_url, map: frontmatter.map.url, index: frontmatter.index_url })
       .toMatchInlineSnapshot(`
       {
-        "html": "https://kpshelkovo.online/map/burzhuyka/",
-        "index": "https://example.com/map/index.md",
+        "html": "https://kpshelkovo.online/map/burzhuyka",
+        "index": "https://example.com/map.md",
         "map": "https://yandex.ru/maps/?pt=37.716242,55.060526&z=17&l=map",
       }
     `);
     expect(body).toContain(
-      '# Буржуйка\n\nФудтрак в Шелково Форест\n\nОписание **места**. Рядом [Пляж](/map/beach/).'
+      '# Буржуйка\n\nФудтрак в Шелково Форест\n\nОписание **места**. Рядом [Пляж](/map/beach).'
     );
     expect(body).toContain('## Где упоминается\n\n### Новости');
     expect(body).toContain(
-      '[В Шелково открылся фудтрак](https://example.com/news/2026/07/food-truck/index.md) — Новость; 23 июля'
+      '[В Шелково открылся фудтрак](https://example.com/news/2026/07/food-truck.md) — Новость; 23 июля'
     );
     expect(body).toContain('Фудтрак работает каждый день.');
-    expect(body).toContain('### Карта\n\n- [Пляж](https://example.com/map/beach/index.md) — Место');
+    expect(body).toContain('### Карта\n\n- [Пляж](https://example.com/map/beach.md) — Место');
     expect(body).toContain('Рядом с фудтраком.');
     expect(body).not.toMatch(/\?h=|apps\/www|src\/|repo:/u);
   });

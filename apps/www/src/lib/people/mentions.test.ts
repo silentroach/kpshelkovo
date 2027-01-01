@@ -18,13 +18,13 @@ describe('mapRawPersonMentionTarget', () => {
     ).toMatchInlineSnapshot(`
       {
         "company": "КПРФ",
-        "htmlUrl": "/people/kschemelinin/",
+        "htmlUrl": "/people/kschemelinin",
         "label": "Кирилл Щемелинин",
         "labelCases": {
           "gen": "Кирилла Щемелинина",
         },
         "linkTitle": "депутат, КПРФ",
-        "markdownUrl": "/people/kschemelinin/index.md",
+        "markdownUrl": "/people/kschemelinin.md",
         "name": "Кирилл Щемелинин",
         "nameCases": {
           "gen": "Кирилла Щемелинина",
