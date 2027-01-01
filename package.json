@@ -34,7 +34,7 @@
     "prepare": "pnpm openspec:generate"
   },
   "devDependencies": {
-    "@fission-ai/openspec": "2.4.2",
+    "@fission-ai/openspec": "2.5.0",
     "@jdevalk/seo-graph-core": "0.7.0",
     "@lhci/cli": "^0.18.0",
     "@oxlint/plugins": "1.99.0",
