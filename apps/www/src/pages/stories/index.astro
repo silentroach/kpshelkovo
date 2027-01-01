@@ -5,10 +5,7 @@ import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
 import PageHeading from '@/components/PageHeading.astro';
 import StoryStatus from '@/components/stories/StoryStatus.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import {
-  withHomeBreadcrumbs,
-  withHomeSchemaBreadcrumbs,
-} from '@/lib/breadcrumbs';
+import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 import { collectionPageSchema } from '@/lib/json-ld';
 import { loadNewsData } from '@/lib/news/load';
 import { newsUrl } from '@/lib/news/routes';
@@ -28,10 +25,7 @@ const schema = collectionPageSchema({
   name: 'Ход событий',
   description,
   url: storiesUrl(),
-  breadcrumbs: withHomeSchemaBreadcrumbs([
-    { name: 'Новости', url: newsUrl() },
-    { name: 'Ход событий', url: storiesUrl() },
-  ]),
+  breadcrumbs,
   items: pages.map(({ story }) => ({ name: story.title, url: story.url })),
 });
 ---

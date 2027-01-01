@@ -6,10 +6,7 @@ import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
 import PageHeading from '@/components/PageHeading.astro';
 import HeadingActionStatusCalendar from '@/components/heading-actions/HeadingActionStatusCalendar.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import {
-  withHomeBreadcrumbs,
-  withHomeSchemaBreadcrumbs,
-} from '@/lib/breadcrumbs';
+import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 import { collectionPageSchema } from '@/lib/json-ld';
 import { SEARCH_SECTIONS } from '@/lib/search/sections';
 import { isActiveOrScheduledMaintenance } from '@/lib/status/lifecycle';
@@ -47,9 +44,7 @@ const schema = collectionPageSchema({
   name: title,
   description,
   url: statusUrl(),
-  breadcrumbs: withHomeSchemaBreadcrumbs([
-    { name: 'Статус', url: statusUrl() },
-  ]),
+  breadcrumbs,
   items: historySchemaItems,
 });
 ---

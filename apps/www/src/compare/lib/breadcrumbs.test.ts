@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import type { BreadcrumbItem } from '@/lib/breadcrumbs';
 import { pageSchema } from '@/lib/json-ld';
-import { tariffSchemaBreadcrumbs } from '@/lib/tariff-tldr/breadcrumbs';
 
 import { compareBreadcrumbs, comparePageBreadcrumbs, settlementBreadcrumbs } from './breadcrumbs';
 
@@ -13,7 +12,7 @@ const assertPageContract = (breadcrumbs: readonly Required<BreadcrumbItem>[]) =>
     name: FIXTURE_LABEL,
     description: FIXTURE_LABEL,
     url: breadcrumbs.at(-1)!.href,
-    breadcrumbs: tariffSchemaBreadcrumbs(breadcrumbs)
+    breadcrumbs
   }).find((node) => node['@type'] === 'BreadcrumbList');
   expect(schema).not.toHaveProperty('@context');
   expect(schema).toMatchObject({

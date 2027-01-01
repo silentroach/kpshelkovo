@@ -16,7 +16,7 @@ import PlaceStatusAlerts from '@/components/places/PlaceStatusAlerts.astro';
 import '@/components/maps/map-frame.css';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
-import { normalizeCoordinate } from '@/lib/geometry/coordinate-precision';
+import { placePageSchema } from '@/lib/json-ld';
 import { renderMarkdown } from '@/lib/markdown/render';
 import { loadPlaces, loadPlaceWithBacklinks } from '@/lib/places/load';
 import { getNearbyPlaces } from '@/lib/places/nearby';
@@ -75,26 +75,22 @@ const search = {
     ? [formatPlaceCategory(place.category), ...(place.searchAliases ?? [])]
     : place.searchAliases,
 } satisfies SearchDocument;
-const schema = {
-  '@type': 'Place',
+const schema = placePageSchema({
   name: place.name,
   description: place.summary,
   url: place.canonical,
+  breadcrumbs,
   address: place.address,
-  geo: {
-    '@type': 'GeoCoordinates',
-    latitude: normalizeCoordinate(place.coordinates.lat),
-    longitude: normalizeCoordinate(place.coordinates.lng),
-  },
+  coordinates: place.coordinates,
   sameAs: place.mapUrl,
-};
+});
 ---
 
 <BaseLayout
   title={title}
   description={description}
   canonical={place.url}
-  schema={[schema]}
+  schema={schema}
   search={search}
 >
   <main class="ui-page place-page">

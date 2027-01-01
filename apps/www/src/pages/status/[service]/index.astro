@@ -8,10 +8,7 @@ import StatusServiceState from '@/components/status/StatusServiceState.astro';
 import StatusServiceTimeline from '@/components/status/StatusServiceTimeline.astro';
 import StatusTimelineLegend from '@/components/status/StatusTimelineLegend.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import {
-  withHomeBreadcrumbs,
-  withHomeSchemaBreadcrumbs,
-} from '@/lib/breadcrumbs';
+import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 import { collectionPageSchema } from '@/lib/json-ld';
 import { kbDetailUrl } from '@/lib/kb/routes';
 import { SEARCH_SECTIONS } from '@/lib/search/sections';
@@ -76,10 +73,7 @@ const schema = collectionPageSchema({
   name: title,
   description,
   url: statusServiceUrl(service),
-  breadcrumbs: withHomeSchemaBreadcrumbs([
-    { name: 'Статус', url: statusUrl() },
-    { name: serviceLabel, url: statusServiceUrl(service) },
-  ]),
+  breadcrumbs,
   items: schemaItems,
 });
 ---

@@ -5,10 +5,7 @@ import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
 
 import ContactListItem from '@/components/contacts/ContactListItem.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import {
-  withHomeBreadcrumbs,
-  withHomeSchemaBreadcrumbs,
-} from '@/lib/breadcrumbs';
+import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 import {
   loadContactCategories,
   loadContactCategory,
@@ -49,10 +46,7 @@ const schema = collectionPageSchema({
   name: title,
   description,
   url: category.url,
-  breadcrumbs: withHomeSchemaBreadcrumbs([
-    { name: 'Сарафан', url: contactsUrl() },
-    { name: label, url: category.url },
-  ]),
+  breadcrumbs,
   items: category.contacts.map<PageLink>((contact) => ({
     name: contact.title,
     url: contact.url,

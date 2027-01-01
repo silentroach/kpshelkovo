@@ -7,14 +7,6 @@ exports[`reviews schema > connects the collection, item list, and review entitie
     "@type": "CollectionPage",
     "about": {
       "@id": "https://example.com/815/compare/settlements/shelkovo/#place",
-      "@type": "Place",
-      "address": "Московская область, городской округ Ступино",
-      "alternateName": [
-        "Шелково",
-        "Шелково Эко Клаб",
-      ],
-      "name": "КП Шелково",
-      "url": "https://kpshelkovo.ru/",
     },
     "breadcrumb": {
       "@id": "https://example.com/reviews/#breadcrumb",
@@ -58,9 +50,6 @@ exports[`reviews schema > connects the collection, item list, and review entitie
         "@type": "ListItem",
         "item": {
           "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
-          "@type": "ItemPage",
-          "name": "Год жизни в Шелково",
-          "url": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
         },
         "name": "Год жизни в Шелково",
         "position": 1,
@@ -113,6 +102,23 @@ exports[`reviews schema > connects the collection, item list, and review entitie
     "name": "Шелково Онлайн",
     "url": "https://example.com/",
   },
+  {
+    "@id": "https://example.com/815/compare/settlements/shelkovo/#place",
+    "@type": "Place",
+    "address": "Московская область, городской округ Ступино",
+    "alternateName": [
+      "Шелково",
+      "Шелково Эко Клаб",
+    ],
+    "name": "КП Шелково",
+    "url": "https://kpshelkovo.ru/",
+  },
+  {
+    "@id": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
+    "@type": "ItemPage",
+    "name": "Год жизни в Шелково",
+    "url": "https://example.com/reviews/2026-06-25-life-in-shelkovo-forest/",
+  },
 ]
 `;
 
@@ -123,14 +129,6 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
     "@type": "ItemPage",
     "about": {
       "@id": "https://example.com/815/compare/settlements/shelkovo/#place",
-      "@type": "Place",
-      "address": "Московская область, городской округ Ступино",
-      "alternateName": [
-        "Шелково",
-        "Шелково Эко Клаб",
-      ],
-      "name": "КП Шелково",
-      "url": "https://kpshelkovo.ru/",
     },
     "author": {
       "@type": "Person",
@@ -315,6 +313,38 @@ exports[`reviews schema > publishes the page and full review without AggregateRa
     "@type": "Organization",
     "name": "Шелково Онлайн",
     "url": "https://example.com/",
+  },
+  {
+    "@id": "https://example.com/815/compare/settlements/shelkovo/#place",
+    "@type": "Place",
+    "address": "Московская область, городской округ Ступино",
+    "alternateName": [
+      "Шелково",
+      "Шелково Эко Клаб",
+    ],
+    "name": "КП Шелково",
+    "url": "https://kpshelkovo.ru/",
+  },
+  {
+    "@id": "https://example.com/reviews/",
+    "@type": "CollectionPage",
+    "about": {
+      "@id": "https://example.com/815/compare/settlements/shelkovo/#place",
+    },
+    "inLanguage": "ru-RU",
+    "isPartOf": {
+      "@id": "https://example.com/#/schema.org/WebSite",
+    },
+    "name": "Отзывы собственников",
+    "potentialAction": [
+      {
+        "@type": "ReadAction",
+        "target": [
+          "https://example.com/reviews/",
+        ],
+      },
+    ],
+    "url": "https://example.com/reviews/",
   },
 ]
 `;

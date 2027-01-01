@@ -3,6 +3,7 @@ import '@/styles/global.css';
 import '../styles/site.css';
 import '@/styles/print.css';
 import { ClientRouter } from 'astro:transitions';
+import { buildSeoContext, type SeoProps } from '@jdevalk/astro-seo-graph';
 import {
   BRAND_KEYWORDS,
   SHELKOVO_SITE_NAME,
@@ -32,7 +33,8 @@ interface Props {
   imageAlt?: string;
   readonly imageWidth?: number;
   readonly imageHeight?: number;
-  type?: string;
+  readonly type?: SeoProps['ogType'];
+  readonly article?: SeoProps['article'];
   schema?: readonly GraphEntity[];
   preconnectYandexMaps?: boolean;
   bodyClass?: string;
@@ -55,6 +57,7 @@ const {
   imageWidth,
   imageHeight,
   type = 'website',
+  article,
   schema = [],
   preconnectYandexMaps = false,
   bodyClass,
@@ -76,9 +79,24 @@ const markdownAlternate =
     ? undefined
     : absoluteUrl(markdownAlternatePath ?? markdownPath);
 const keywordContent = collectKeywords(keywords, BRAND_KEYWORDS).join(', ');
-const social = image ? absoluteUrl(image) : undefined;
-const socialAlt = social ? (imageAlt ?? title) : undefined;
-const socialMime = social ? imageMimeType(social) : undefined;
+const { og, twitter } = buildSeoContext(
+  {
+    title,
+    description,
+    canonical,
+    siteName: SHELKOVO_SITE_NAME,
+    locale: 'ru_RU',
+    ogType: type,
+    article,
+    ogImage: image ? absoluteUrl(image) : undefined,
+    ogImageAlt: imageAlt ?? title,
+    ogImageWidth: imageWidth,
+    ogImageHeight: imageHeight,
+    twitter: { card: image ? 'summary_large_image' : 'summary' },
+  },
+  Astro.url.href,
+);
+const socialMime = og.image ? imageMimeType(og.image) : undefined;
 const prod = import.meta.env.PROD;
 const disableAnalytics =
   import.meta.env.LIGHTHOUSE_DISABLE_ANALYTICS === 'true';
@@ -140,30 +158,35 @@ const hasTelegramEmbed = pageContent?.includes('<div class="telegram-embed"');
     )}
     {robots && <meta name="robots" content={robots} />}
 
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:locale" content="ru_RU" />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:type" content={type} />
-    <meta property="og:site_name" content={SHELKOVO_SITE_NAME} />
-    {social && <meta property="og:image" content={social} />}
-    {socialAlt && <meta property="og:image:alt" content={socialAlt} />}
+    <meta property="og:title" content={og.title} />
+    <meta property="og:description" content={og.description} />
+    <meta property="og:locale" content={og.locale} />
+    <meta property="og:url" content={og.url} />
+    <meta property="og:type" content={og.type} />
+    <meta property="og:site_name" content={og.siteName} />
+    {og.image && <meta property="og:image" content={og.image} />}
+    {og.imageAlt && <meta property="og:image:alt" content={og.imageAlt} />}
     {socialMime && <meta property="og:image:type" content={socialMime} />}
-    {social && imageWidth && (
-      <meta property="og:image:width" content={String(imageWidth)} />
+    {og.imageWidth && (
+      <meta property="og:image:width" content={String(og.imageWidth)} />
     )}
-    {social && imageHeight && (
-      <meta property="og:image:height" content={String(imageHeight)} />
+    {og.imageHeight && (
+      <meta property="og:image:height" content={String(og.imageHeight)} />
     )}
 
-    <meta
-      name="twitter:card"
-      content={social ? 'summary_large_image' : 'summary'}
-    />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    {social && <meta name="twitter:image" content={social} />}
-    {socialAlt && <meta name="twitter:image:alt" content={socialAlt} />}
+    {og.article?.publishedTime && (
+      <meta
+        property="article:published_time"
+        content={og.article.publishedTime}
+      />
+    )}
+    {og.article?.section && (
+      <meta property="article:section" content={og.article.section} />
+    )}
+    {og.article?.tags?.map((tag) => (
+      <meta property="article:tag" content={tag} />
+    ))}
+    {twitter && <meta name="twitter:card" content={twitter.card} />}
 
     {preconnectYandexMaps && (
       <>
@@ -196,7 +219,9 @@ const hasTelegramEmbed = pageContent?.includes('<div class="telegram-embed"');
     {schema.length > 0 && (
       <script
         type="application/ld+json"
-        set:html={serializeSchema(assembleGraph(schema))}
+        set:html={serializeSchema(
+          assembleGraph(schema, { warnOnDanglingReferences: true }),
+        )}
       />
     )}
     <script src="../scripts/local-history.ts"></script>

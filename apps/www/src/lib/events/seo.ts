@@ -1,6 +1,8 @@
 import type { GraphEntity } from '@jdevalk/seo-graph-core';
 import { extractMarkdownText } from '@shelkovo/markdown';
 
+import type { PageEntity } from '@/lib/json-ld-types';
+
 import { eventExportEnd } from './end';
 import { toPublicEventCoordinates } from './public-coordinates';
 import type { EventParticipant, EventRecord } from './types';
@@ -10,7 +12,7 @@ const participantSchema = (person: EventParticipant): GraphEntity => ({
   name: person.name
 });
 
-export const buildEventJsonLd = (event: EventRecord, siteUrl: string): GraphEntity => {
+export const buildEventJsonLd = (event: EventRecord, siteUrl: string): PageEntity => {
   const url = new URL(event.url, siteUrl).href;
   const coordinates = toPublicEventCoordinates(event.coordinates);
   const state =
@@ -21,7 +23,7 @@ export const buildEventJsonLd = (event: EventRecord, siteUrl: string): GraphEnti
         : '';
   return {
     '@type': 'Event',
-    '@id': url,
+    '@id': `${url}#event`,
     url,
     mainEntityOfPage: url,
     name: event.title,

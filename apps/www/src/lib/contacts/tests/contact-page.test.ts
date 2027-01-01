@@ -175,13 +175,14 @@ describe('/sarafan/[category]/[slug]/', () => {
       metadataMatches: [
         page.querySelector('meta[name="description"]')?.getAttribute('content'),
         page.querySelector('meta[property="og:description"]')?.getAttribute('content'),
-        page.querySelector('meta[name="twitter:description"]')?.getAttribute('content'),
         schema.find((item) => item['@type'] === 'ContactPage')?.description
       ].every((value) => value === expectedDescription),
+      duplicateDescription: Boolean(page.querySelector('meta[name="twitter:description"]')),
       searchDescription: searchRoot?.getAttribute('data-search-description'),
       phone: page.querySelector('a[href^="tel:"]')?.getAttribute('href')
     }).toMatchInlineSnapshot(`
       {
+        "duplicateDescription": false,
         "metadataMatches": true,
         "phone": "tel:+79969670018",
         "proseMatches": true,

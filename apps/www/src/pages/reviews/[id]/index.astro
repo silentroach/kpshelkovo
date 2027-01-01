@@ -6,10 +6,7 @@ import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
 import ReviewAspectList from '@/components/reviews/ReviewAspectList.astro';
 import ReviewMeta from '@/components/reviews/ReviewMeta.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import {
-  withHomeBreadcrumbs,
-  withHomeSchemaBreadcrumbs,
-} from '@/lib/breadcrumbs';
+import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 import { prepareArticleImages } from '@/lib/markdown/article-images';
 import { renderMarkdown } from '@/lib/markdown/render';
 import { loadReview, loadReviews } from '@/lib/reviews/load';
@@ -67,10 +64,7 @@ const breadcrumbs = withHomeBreadcrumbs([
 const schema = reviewPageSchema({
   review,
   description,
-  breadcrumbs: withHomeSchemaBreadcrumbs([
-    { name: 'Отзывы', url: reviewsUrl() },
-    { name: reviewTitle, url: review.url },
-  ]),
+  breadcrumbs,
 });
 ---
 

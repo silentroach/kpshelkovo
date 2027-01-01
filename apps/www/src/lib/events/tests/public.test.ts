@@ -303,15 +303,19 @@ describe('shared Event JSON-LD', () => {
     expect(new Set(docs.map((doc) => doc['@id'])).size).toBe(1);
     expect({
       id: docs[0]?.['@id'],
+      url: docs[0]?.url,
+      page: docs[0]?.mainEntityOfPage,
       start: docs[0]?.startDate,
       end: docs[0]?.endDate,
       status: docs[0]?.eventStatus
     }).toMatchInlineSnapshot(`
       {
         "end": "2027-01-03",
-        "id": "https://kpshelkovo.online/events/2026/12/period/",
+        "id": "https://kpshelkovo.online/events/2026/12/period/#event",
+        "page": "https://kpshelkovo.online/events/2026/12/period/",
         "start": "2026-12-30",
         "status": "https://schema.org/EventCancelled",
+        "url": "https://kpshelkovo.online/events/2026/12/period/",
       }
     `);
   });

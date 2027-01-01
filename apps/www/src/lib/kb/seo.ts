@@ -2,7 +2,6 @@ import type { GraphEntity } from '@jdevalk/seo-graph-core';
 
 import type { BreadcrumbItem } from '@/lib/breadcrumbs';
 import { collectionPageSchema } from '@/lib/json-ld';
-import type { BreadcrumbLink } from '@/lib/json-ld-types';
 import { techArticleSchema } from '@/lib/news/seo';
 
 import { extractFirstKbText } from './text';
@@ -51,35 +50,16 @@ export const kbPageDescription = (page: KbPage): string => {
   return normalizeDescription(text);
 };
 
-const breadcrumbLinks = (
-  items: readonly BreadcrumbItem[],
-  currentUrl: string
-): readonly BreadcrumbLink[] =>
-  items.map((item) => ({
-    name: item.label,
-    url: item.href ?? currentUrl
-  }));
-
 export const kbPageSchema = (input: {
   readonly page: KbPage;
   readonly breadcrumbs: readonly BreadcrumbItem[];
   readonly description: string;
 }): readonly GraphEntity[] => {
-  const breadcrumbs = breadcrumbLinks(input.breadcrumbs, input.page.url);
-
-  if (!input.page.routeSlug) {
-    return collectionPageSchema({
-      name: input.page.title,
-      description: input.description,
-      url: input.page.url,
-      breadcrumbs
-    });
-  }
-
-  return techArticleSchema({
+  const page = {
     name: input.page.title,
     description: input.description,
     url: input.page.url,
-    breadcrumbs
-  });
+    breadcrumbs: input.breadcrumbs
+  };
+  return input.page.routeSlug ? techArticleSchema(page) : collectionPageSchema(page);
 };

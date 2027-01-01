@@ -16,15 +16,42 @@ beforeAll(async () => {
 });
 
 describe('shared JSON-LD schemas', () => {
-  it('links the website, publisher and navigation in one homepage graph', () => {
+  it('links the homepage and seasonal cover to the site graph', () => {
     const names = { name: SHELKOVO_SITE_NAME, alternateName: SHELKOVO_SITE_ALTERNATE_NAMES };
     const publisher = { '@id': 'https://example.com/#/schema.org/Organization/publisher' };
-    expect(homeSchema()).toMatchObject([
-      { '@type': 'WebSite', ...names, publisher },
+    const url = 'https://example.com/';
+    const site = { '@id': `${url}#/schema.org/WebSite` };
+    const image = { '@id': `${url}#primaryimage` };
+    const metadata = {
+      description: 'Описание главной.',
+      image: '/winter.jpg',
+      imageAlt: 'Снежная дорога',
+      imageWidth: 1200,
+      imageHeight: 630
+    };
+    expect(homeSchema(metadata)).toMatchObject([
+      { '@type': 'WebSite', ...site, ...names, publisher },
       { '@type': 'Organization', ...names, ...publisher },
       {
         '@type': 'SiteNavigationElement',
-        isPartOf: { '@id': 'https://example.com/#/schema.org/WebSite' }
+        isPartOf: site
+      },
+      {
+        '@type': 'WebPage',
+        '@id': url,
+        url,
+        description: metadata.description,
+        isPartOf: site,
+        potentialAction: [{ '@type': 'ReadAction', target: [url] }],
+        primaryImageOfPage: image
+      },
+      {
+        '@type': 'ImageObject',
+        ...image,
+        url: 'https://example.com/winter.jpg',
+        width: metadata.imageWidth,
+        height: metadata.imageHeight,
+        caption: metadata.imageAlt
       }
     ]);
   });
@@ -36,8 +63,9 @@ describe('shared JSON-LD schemas', () => {
       url: '/section/',
       items: [{ name: 'Первый', url: '/section/first/' }, { name: 'Второй' }],
       breadcrumbs: [
-        { name: 'Главная', url: '/' },
-        { name: 'Раздел', url: '/section/' }
+        { label: 'Главная', href: '/' },
+        { label: 'Группа без ссылки' },
+        { label: 'Раздел', href: '/section/list/' }
       ]
     });
 
@@ -64,7 +92,14 @@ describe('shared JSON-LD schemas', () => {
           { position: 2, name: 'Второй' }
         ]
       },
-      { '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb` },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${url}#breadcrumb`,
+        itemListElement: [
+          { position: 1, name: 'Главная', item: 'https://example.com/' },
+          { position: 2, name: 'Раздел', item: { '@id': url } }
+        ]
+      },
       { '@type': 'WebSite', ...site, publisher },
       { '@type': 'Organization', ...publisher }
     ]);

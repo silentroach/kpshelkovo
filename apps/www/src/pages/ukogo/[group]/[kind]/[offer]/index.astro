@@ -6,6 +6,7 @@ import InventoryPage from '@/components/inventory/InventoryPage.astro';
 import InventoryDetailPrice from '@/components/inventory/InventoryDetailPrice.astro';
 import InventoryPhotos from '@/components/inventory/InventoryPhotos.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 import { loadInventoryData } from '@/lib/inventory/load';
 import { inventoryUrl } from '@/lib/inventory/routes';
 import { renderMarkdown } from '@/lib/markdown/render';
@@ -57,11 +58,12 @@ const bodyHtml = renderMarkdown(offer.body, { idPrefix: offer.bodyIdPrefix });
   <InventoryPage
     title={offer.title}
     searchable
-    parents={[
+    breadcrumbs={withHomeBreadcrumbs([
       { label: 'У кого есть', href: inventoryUrl() },
       { label: group.title, href: group.url },
       { label: kind.title, href: kind.url },
-    ]}
+      { label: offer.title },
+    ])}
   >
     <p
       slot="intro"

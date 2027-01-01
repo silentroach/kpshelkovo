@@ -48,6 +48,14 @@ const images = isWinterSeason(buildDate)
         'Иллюстрация Шелково: дорога к домам среди зелёных холмов и деревьев',
     };
 
+const metadata = {
+  description,
+  image: images.cover.src,
+  imageAlt: images.coverAlt,
+  imageWidth: images.cover.width,
+  imageHeight: images.cover.height,
+};
+
 const heroSizes = '100vw';
 const buildHeroImage = async (src: ImageMetadata) => {
   const widths = [960, 1280, 1536, 1916].filter((width) => width < src.width);
@@ -74,13 +82,9 @@ const heroImage = heroMode === 'day' ? dayHeroImage : nightHeroImage;
 ---
 
 <BaseLayout
-  description={description}
+  {...metadata}
   keywords={keywords}
-  schema={homeSchema()}
-  image={images.cover.src}
-  imageAlt={images.coverAlt}
-  imageWidth={images.cover.width}
-  imageHeight={images.cover.height}
+  schema={homeSchema(metadata)}
   buildNow={buildNow}
   overlaySiteHeader
 >

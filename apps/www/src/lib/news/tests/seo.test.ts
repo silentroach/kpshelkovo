@@ -13,7 +13,7 @@ it.each([
 ])('links $type to its page and publisher in the same graph', ({ type, build }) => {
   const input = {
     ...article,
-    breadcrumbs: [{ name: 'Home', url: '/' }, article],
+    breadcrumbs: [{ label: 'Home', href: '/' }, { label: article.name }],
     author: { '@type': 'Person', name: 'Alex' },
     datePublished: '2026-01-01',
     dateModified: '2026-01-02'

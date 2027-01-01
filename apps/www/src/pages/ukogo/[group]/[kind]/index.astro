@@ -3,8 +3,10 @@ import type { GetStaticPaths } from 'astro';
 import InventoryPage from '@/components/inventory/InventoryPage.astro';
 import InventoryOffer from '@/components/inventory/InventoryOffer.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { withHomeBreadcrumbs } from '@/lib/breadcrumbs';
 import { loadInventoryData } from '@/lib/inventory/load';
 import { inventoryUrl } from '@/lib/inventory/routes';
+import { pageSchema } from '@/lib/json-ld';
 import { renderMarkdown } from '@/lib/markdown/render';
 export const getStaticPaths = (async () =>
   (await loadInventoryData()).kinds.map((kind) => ({
@@ -24,20 +26,26 @@ if (!group) {
 const searchable = kind.offers.length > 0;
 const description = `${kind.title}: предложения соседей в Шелково, условия пользования и контакты владельцев.`;
 const bodyHtml = renderMarkdown(kind.body, { idPrefix: kind.bodyIdPrefix });
+const breadcrumbs = withHomeBreadcrumbs([
+  { label: 'У кого есть', href: inventoryUrl() },
+  { label: group.title, href: group.url },
+  { label: kind.title },
+]);
+const schema = pageSchema('WebPage', {
+  name: kind.title,
+  description,
+  url: kind.url,
+  breadcrumbs,
+});
 ---
 
 <BaseLayout
   title={`${kind.title} — У кого есть — Шелково Онлайн`}
   description={description}
   canonical={kind.url}
+  schema={schema}
 >
-  <InventoryPage
-    title={kind.title}
-    parents={[
-      { label: 'У кого есть', href: inventoryUrl() },
-      { label: group.title, href: group.url },
-    ]}
-  >
+  <InventoryPage title={kind.title} breadcrumbs={breadcrumbs}>
     {bodyHtml && <div class="ui-prose" set:html={bodyHtml} />}
     {searchable ? (
       <div>
