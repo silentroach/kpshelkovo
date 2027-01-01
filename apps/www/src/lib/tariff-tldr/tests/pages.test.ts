@@ -137,9 +137,14 @@ describe('tariff section page breadcrumbs', () => {
       expected.at(-1)?.[0]
     );
 
+    const graph = readSchemaGraph(document);
     const breadcrumb = breadcrumbSchema.parse(
-      readSchemaGraph(document).find((node) => node['@type'] === 'BreadcrumbList')
+      graph.find((node) => node['@type'] === 'BreadcrumbList')
     );
+    expect(graph.find((node) => node['@id'] === request.url)).toMatchObject({
+      '@type': page === OverviewPage || page === ScenariosPage ? 'WebPage' : 'CollectionPage',
+      breadcrumb: { '@id': `${request.url}#breadcrumb` }
+    });
     expect(breadcrumb.itemListElement).toEqual(
       visible.map(([name, href], index) => {
         const url = new URL(href ?? path, request.url).toString();

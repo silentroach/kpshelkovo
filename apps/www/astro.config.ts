@@ -5,6 +5,7 @@ import { constants } from 'node:zlib';
 import type { SitemapItem } from '@astrojs/sitemap';
 import sitemap from '@astrojs/sitemap';
 import svelte from '@astrojs/svelte';
+import seoGraph from '@jdevalk/astro-seo-graph/integration';
 import { wwwFonts } from '@shelkovo/ui/fonts';
 import compressor, { defaultFileExtensions, defaultFileFilter } from 'astro-compressor';
 import { defineConfig, type AstroIntegration } from 'astro/config';
@@ -138,6 +139,13 @@ export default defineConfig({
     }),
     statusCalendarAlternateValidation(new URL(site)),
     indexNowUrlManifest(indexNowUrls),
+    seoGraph({
+      validateInternalLinks: true,
+      validateImageAlt: true,
+      validateH1: false,
+      validateMetadataLength: false,
+      validateUniqueMetadata: false
+    }),
     compressor({
       gzip: {
         level: 9

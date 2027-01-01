@@ -230,7 +230,7 @@ format-date.js:
 highlight.js:
   apps/www/src/lib/search/highlight.ts: 1586
 home.js:
-  apps/www/src/lib/home/hero-scenes.ts: 2798
+  apps/www/src/lib/home/hero-scenes.ts: 3424
   apps/www/src/lib/home/hero.ts: 1210
   apps/www/src/pages/index.astro?astro&type=script&index=0&lang.ts: 112
   node_modules/.pnpm/suncalc@2.1.4/node_modules/suncalc/index.js: 9538
@@ -293,7 +293,7 @@ responses.js:
 runtime.js:
   apps/www/src/lib/yandex-maps/create-map.ts: 463
   apps/www/src/lib/yandex-maps/open-maps-control.ts: 349
-  apps/www/src/lib/yandex-maps/runtime.ts: 2389
+  apps/www/src/lib/yandex-maps/runtime.ts: 3669
 schema.js:
   packages/parcels/src/schema.ts: 363
 search-lazy.js:

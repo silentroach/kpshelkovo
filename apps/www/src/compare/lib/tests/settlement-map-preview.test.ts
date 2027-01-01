@@ -173,7 +173,19 @@ test.each([
     try {
       window.document.write(html);
       const preview = window.document.querySelector('map-preview');
-      const place = readSchemaGraph(window.document).find((schema) => schema['@type'] === 'Place');
+      const graph = readSchemaGraph(window.document);
+      const place = graph.find((schema) => schema['@type'] === 'Place');
+      const url = new URL(`/815/compare/settlements/${settlement.slug}/`, import.meta.env.SITE)
+        .href;
+      expect(graph.find((node) => node['@type'] === 'WebPage')).toMatchObject({
+        '@id': url,
+        mainEntity: { '@id': `${url}#place` },
+        breadcrumb: { '@id': `${url}#breadcrumb` }
+      });
+      expect(place).toMatchObject({
+        '@id': `${url}#place`,
+        mainEntityOfPage: { '@id': url }
+      });
 
       expect({
         preview: JSON.parse(preview?.getAttribute('data-preview') ?? '{}'),

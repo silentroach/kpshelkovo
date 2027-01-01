@@ -4,7 +4,7 @@ import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
 
 import PageHeading from '@/components/PageHeading.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { breadcrumbListSchema } from '@/lib/json-ld';
+import { pageSchema } from '@/lib/json-ld';
 import { renderMarkdown } from '@/lib/markdown/render';
 import { loadSiteMentionRegistry } from '@/lib/mentions/registry';
 import {
@@ -37,6 +37,12 @@ const breadcrumbs = [
   { label: 'Регламент', href: reglamentUrl() },
   { label: scenarioTitle, href: canonical },
 ];
+const schema = pageSchema('WebPage', {
+  name: title,
+  description,
+  url: canonical,
+  breadcrumbs: tariffSchemaBreadcrumbs(breadcrumbs),
+});
 const registry = await loadSiteMentionRegistry();
 const values = (field: 'rate' | 'difference') =>
   Object.fromEntries(
@@ -49,7 +55,7 @@ const values = (field: 'rate' | 'difference') =>
   description={description}
   canonical={canonical}
   markdownAlternate={reglamentScenariosMarkdownPath()}
-  schema={[breadcrumbListSchema(tariffSchemaBreadcrumbs(breadcrumbs))]}
+  schema={schema}
   search={{
     scope: 'manual',
     title,

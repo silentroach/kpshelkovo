@@ -425,6 +425,9 @@ importers:
       '@astrojs/sitemap':
         specifier: ^3.7.8
         version: 3.7.8
+      '@jdevalk/astro-seo-graph':
+        specifier: 2.2.0
+        version: 2.2.0(astro@7.5.3(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))
       '@jdevalk/seo-graph-core':
         specifier: 0.7.0
         version: 0.7.0
@@ -1737,6 +1740,11 @@ packages:
 
   '@ioredis/commands@2.4.0':
     resolution: {integrity: sha512-fyu7ZM5RvtsYZ3pz4DFlPqSGB3aoVD9ir0vL6/TLtRo8EMuC7f0Z+qGBskDkUL/gJs5fzelxityZAfNNUCrVrQ==}
+
+  '@jdevalk/astro-seo-graph@2.2.0':
+    resolution: {integrity: sha512-bnn4faHy7Ovf02gTsA2gTgra6fSsk/uT21p50qNj6gqfO5YslSs0p77KhjcLOVLjp7p3Hu7MAJAGYAVvKJaXBQ==}
+    peerDependencies:
+      astro: ^6.0.0 || ^7.0.0
 
   '@jdevalk/seo-graph-core@0.7.0':
     resolution: {integrity: sha512-eIksL6dGjnbYL0A5epklYvLYy5R4E31MlwSZtjKPWuGKJZmv2vbOaJsLbhN9GRwLyl6/H9rRSHqs/hONj1rp1w==}
@@ -6720,6 +6728,13 @@ snapshots:
       '@types/node': 26.6.12
 
   '@ioredis/commands@2.4.0': {}
+
+  '@jdevalk/astro-seo-graph@2.2.0(astro@7.5.3(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1))':
+    dependencies:
+      '@jdevalk/seo-graph-core': 0.7.0
+      astro: 7.5.3(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.9.1)
+      schema-dts: 2.1.0
+      zod: 4.6.7
 
   '@jdevalk/seo-graph-core@0.7.0':
     dependencies:
