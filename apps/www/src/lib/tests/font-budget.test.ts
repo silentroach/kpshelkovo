@@ -1,9 +1,9 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { extname, join, relative as relativePath, sep } from 'node:path';
+import { dirname, extname, join, relative as relativePath, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { mediaFonts, wwwFonts } from '@shelkovo/ui/fonts';
-import { describe, expect, it } from 'vitest';
+import { assert, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
 const appSrcRoot = fileURLToPath(new URL('../../', import.meta.url));
@@ -18,7 +18,7 @@ const disallowedWeightClassPattern =
 const arbitraryWeightClassPattern = /\bfont-\[(\d+)\]/gu;
 const cssWeightPattern = /font-weight:\s*([^;]+);/gu;
 const fontPolicySchema = z.object({
-  provider: z.object({ name: z.literal('local') }),
+  provider: z.object({ name: z.literal('npm') }),
   styles: z.tuple([z.literal('normal')]),
   formats: z.tuple([z.literal('woff2')]),
   display: z.literal('swap')
@@ -62,6 +62,12 @@ const findWeightViolations = (filePath: string): readonly string[] => {
   return violations;
 };
 
+function uncached<T>(key: string, init: () => T | Promise<T>): Promise<T>;
+function uncached(key: string): Promise<null>;
+async function uncached<T>(_key: string, init?: () => T | Promise<T>) {
+  return init ? init() : null;
+}
+
 describe('font budget', () => {
   it('keeps shared font definitions within the budget without resolving providers', () => {
     for (const font of [...wwwFonts, ...mediaFonts]) {
@@ -78,8 +84,8 @@ describe('font budget', () => {
     ).toMatchInlineSnapshot(`
       [
         [
-          "Fira Sans: 400/600 latin/cyrillic/latin-ext (--font-fira-sans; system-ui)",
-          "PT Serif: 700 latin/cyrillic/latin-ext (--font-pt-serif; Georgia, serif)",
+          "Fira Sans: 400/600 latin-ext/cyrillic/latin (--font-fira-sans; system-ui)",
+          "PT Serif: 700 latin-ext/cyrillic/latin (--font-pt-serif; Georgia, serif)",
         ],
         [
           "Fira Sans: 600 cyrillic (--font-fira-sans; system-ui)",
@@ -89,34 +95,45 @@ describe('font budget', () => {
     `);
   });
 
-  it('supplies a readable WOFF2 and unicode range for every required variant', () => {
-    for (const font of [...wwwFonts, ...mediaFonts]) {
-      expect(font.options.variants).toHaveLength(
-        font.subsets.length * font.styles.length * font.weights.length
-      );
-      for (const subset of font.subsets) {
-        for (const weight of font.weights) {
-          const variant = font.options.variants.find(
-            (item) =>
-              item.weight === weight && item.src[0].endsWith(`-${subset}-${weight}-normal.woff2`)
-          );
-          expect(variant, `${font.name} ${subset} ${weight}`).toBeDefined();
-          if (!variant) {
-            continue;
+  for (const families of [wwwFonts, mediaFonts]) {
+    const app = families === mediaFonts ? 'media' : 'www';
+    it.each([...families])(
+      `resolves local WOFF2 and Unicode ranges for ${app} $name`,
+      async (font) => {
+        await font.provider.init?.({
+          root: new URL(`../../../../${app}/`, import.meta.url),
+          storage: { getItem: uncached, setItem: () => {} },
+          fetch: (url) => assert.fail(`Unexpected font request: ${url}`)
+        });
+        const result = await font.provider.resolveFont({
+          familyName: font.name,
+          weights: font.weights.map(String),
+          styles: font.styles,
+          formats: font.formats,
+          subsets: font.subsets,
+          options: font.options
+        });
+        assert.isDefined(result);
+        const files = result.fonts.flatMap(({ src, unicodeRange }) =>
+          src.flatMap((source) => ('url' in source ? [{ path: source.url, unicodeRange }] : []))
+        );
+        if (app === 'media') {
+          expect(files).toHaveLength(font.subsets.length * font.weights.length);
+        }
+        for (const subset of font.subsets) {
+          for (const weight of font.weights) {
+            const suffix = `-${subset}-${weight}-normal.woff2`;
+            const file = files.find(({ path }) => path.endsWith(suffix));
+            assert.isDefined(file, suffix);
+            expect(readFileSync(file.path).subarray(0, 4).toString()).toBe('wOF2');
+            const packageRoot = dirname(dirname(file.path));
+            const css = readFileSync(join(packageRoot, `${subset}-${weight}.css`), 'utf8');
+            expect(css).toContain(`unicode-range: ${file.unicodeRange?.join(', ')};`);
           }
-          expect(readFileSync(variant.src[0]).subarray(0, 4).toString()).toBe('wOF2');
-          const ranges = variant.unicodeRange.join(',');
-          expect(ranges).toContain(
-            subset === 'cyrillic'
-              ? 'U+0400-045F'
-              : subset === 'latin'
-                ? 'U+0000-00FF'
-                : 'U+0100-02BA'
-          );
         }
       }
-    }
-  });
+    );
+  }
 
   it('keeps source weights within the shared budget', () => {
     const sourceFiles = [

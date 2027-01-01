@@ -9,9 +9,9 @@
       "sourceType": "github"
     },
     "agent-browser": {
-      "commit": "e461e8e92fc8b90d1952259f52b0351045ee6594",
+      "commit": "e8d8cd2531f4b945c2d442b23cdadad7f80d3b80",
       "computedHash": "36cf8ad2cbff53497cd8d3033903cd1f4221f89d26c1c975a7fef01a2e630172",
-      "ref": "e461e8e92fc8b90d1952259f52b0351045ee6594",
+      "ref": "e8d8cd2531f4b945c2d442b23cdadad7f80d3b80",
       "skillPath": "skills/agent-browser/SKILL.md",
       "source": "vercel-labs/agent-browser",
       "sourceType": "github"
@@ -25,9 +25,9 @@
       "sourceType": "github"
     },
     "apple-design": {
-      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "commit": "68bb9f8d35d914dc699e2e2e0540ab88d80f3717",
       "computedHash": "d1286bfd40bb6612bda04ae5d3bdc9dcbafe13980e97d5e721b076a7b90942ad",
-      "ref": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "ref": "68bb9f8d35d914dc699e2e2e0540ab88d80f3717",
       "skillPath": "skills/apple-design/SKILL.md",
       "source": "emilkowalski/skills",
       "sourceType": "github"
@@ -73,33 +73,33 @@
       "sourceType": "github"
     },
     "design-taste-frontend": {
-      "commit": "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb",
+      "commit": "033b4aa63209158a6a8dd90c8a20bc2e782efbca",
       "computedHash": "885144af31d84c86a175239f5afed5a1873440fb5238efd2c8ea100b48f9d445",
-      "ref": "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb",
+      "ref": "033b4aa63209158a6a8dd90c8a20bc2e782efbca",
       "skillPath": "skills/taste-skill/SKILL.md",
       "source": "Leonxlnx/taste-skill",
       "sourceType": "github"
     },
     "domain-modeling": {
-      "commit": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
       "computedHash": "e528181cc3ef908ba6267c47ec9877d4ac904fa5e74e7fdd106d4b067a687116",
-      "ref": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "ref": "558baad362af1352fb24c7998d758ba15ed8d581",
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "grilling": {
-      "commit": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
       "computedHash": "d5a97de4772ce8bd340be2870235fe94a0c97ec19cfb33f1d9459d59a9dbbd40",
-      "ref": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "ref": "558baad362af1352fb24c7998d758ba15ed8d581",
       "skillPath": "skills/productivity/grilling/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
     "humanizer-ru": {
-      "commit": "6c9825dbfa26b2831cc8aa1dd8bdd1473bc984c6",
-      "computedHash": "0233d1ace46e22ccfcbb78ae6d24b01590d6a59de2db9064bbe1bf486ea4d11d",
-      "ref": "6c9825dbfa26b2831cc8aa1dd8bdd1473bc984c6",
+      "commit": "5bc93a8b847b7281dd4c699fc705031038e8b57d",
+      "computedHash": "be2d91033f39cd7edd8e57c320c704d71f29f44c38a23073d0aeb1ba82476a61",
+      "ref": "5bc93a8b847b7281dd4c699fc705031038e8b57d",
       "skillPath": "skills/humanizer-ru/SKILL.md",
       "source": "ilyautov/humanizer-ru",
       "sourceType": "github"
@@ -129,9 +129,9 @@
       "sourceType": "github"
     },
     "mex": {
-      "commit": "7216fa84f3a3507884633d496c7e81c1a063ce4f",
-      "computedHash": "c5900e474b654275e1183669b96c84e61d2ef5ad7c5f210a9ea0b59772804c4f",
-      "ref": "7216fa84f3a3507884633d496c7e81c1a063ce4f",
+      "commit": "1fd4704500addf379dd69c6105920abc52fa49a2",
+      "computedHash": "d50413edad915dc2583551396c9eabf38c9aae1a3ac4f68b5a08774d2bb13cff",
+      "ref": "1fd4704500addf379dd69c6105920abc52fa49a2",
       "skillPath": "standalone/mex/SKILL.md",
       "source": "evilmartians/martian-explainer",
       "sourceType": "github"
@@ -217,9 +217,9 @@
       "sourceType": "github"
     },
     "research": {
-      "commit": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
       "computedHash": "7662666af51f8b1672ed7d88360d4b82656da21bb7b11c49e956eeb3036b85d5",
-      "ref": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "ref": "558baad362af1352fb24c7998d758ba15ed8d581",
       "skillPath": "skills/engineering/research/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
@@ -249,17 +249,17 @@
       "sourceType": "github"
     },
     "svelte-code-writer": {
-      "commit": "32e081d9b0e5f444bbdfda1cdad6a67a57275692",
+      "commit": "0b1b4fca5d3000b15ca0c05ae6528b419f3f108b",
       "computedHash": "8eccb2e23091d482aeaca1c95db6c5aa34d055ac2d0c9797efbbecbe5a8e4fd0",
-      "ref": "32e081d9b0e5f444bbdfda1cdad6a67a57275692",
+      "ref": "0b1b4fca5d3000b15ca0c05ae6528b419f3f108b",
       "skillPath": "tools/skills/svelte-code-writer/SKILL.md",
       "source": "sveltejs/ai-tools",
       "sourceType": "github"
     },
     "svelte-core-bestpractices": {
-      "commit": "32e081d9b0e5f444bbdfda1cdad6a67a57275692",
+      "commit": "0b1b4fca5d3000b15ca0c05ae6528b419f3f108b",
       "computedHash": "32070b91f54f92dba3f6e1739d82bf944c14e7a4a75cfe609a59bf1117c34338",
-      "ref": "32e081d9b0e5f444bbdfda1cdad6a67a57275692",
+      "ref": "0b1b4fca5d3000b15ca0c05ae6528b419f3f108b",
       "skillPath": "tools/skills/svelte-core-bestpractices/SKILL.md",
       "source": "sveltejs/ai-tools",
       "sourceType": "github"
@@ -273,9 +273,9 @@
       "sourceType": "github"
     },
     "wayfinder": {
-      "commit": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
       "computedHash": "06a01b840b54691c52a158e4f6da070eb7442743c6c7bb202ad39b5ccf312c10",
-      "ref": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "ref": "558baad362af1352fb24c7998d758ba15ed8d581",
       "skillPath": "skills/engineering/wayfinder/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
@@ -289,9 +289,9 @@
       "sourceType": "github"
     },
     "writing-for-agents": {
-      "commit": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
       "computedHash": "e79a2476b2417b228922453478d9505a6b9af19f3a412e560728ce62ed3555ca",
-      "ref": "a4351dd7ce7ab86cc94a183efb05abaccbae2470",
+      "ref": "558baad362af1352fb24c7998d758ba15ed8d581",
       "skillPath": "skills/productivity/writing-for-agents/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"

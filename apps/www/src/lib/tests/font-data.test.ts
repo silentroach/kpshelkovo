@@ -34,6 +34,19 @@ describe('required font faces', () => {
     expect(() => assertFontData(resolvedFonts(families), families)).not.toThrow();
   });
 
+  it('allows additional distinct faces in full stylesheets only', () => {
+    for (const families of [wwwFontFamilies, mediaFontFamilies]) {
+      const data = resolvedFonts(families);
+      const faces = data['--font-fira-sans']!;
+      faces.push({ ...faces[0]!, src: [{ url: '/extra.woff2', format: 'woff2' }] });
+      if (families === mediaFontFamilies) {
+        expect(() => assertFontData(data, families)).toThrow('expected one subset');
+      } else {
+        expect(() => assertFontData(data, families)).not.toThrow();
+      }
+    }
+  });
+
   it.each(['empty family', 'missing subset', 'duplicate subset'])(
     'rejects %s instead of publishing fallback-only pages',
     (failure) => {
@@ -44,11 +57,11 @@ describe('required font faces', () => {
       } else if (failure === 'missing subset') {
         faces.shift();
       } else {
-        faces[0] = faces[1]!;
+        faces.push(faces[0]!);
       }
 
       expect(() => assertFontData(data, wwwFontFamilies)).toThrowErrorMatchingInlineSnapshot(
-        `[Error: Incomplete font faces: Fira Sans 400 normal (expected 3 distinct subsets)]`
+        `[Error: Invalid font faces: Fira Sans 400 normal (expected at least 3 distinct subsets)]`
       );
     }
   );
