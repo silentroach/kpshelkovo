@@ -39,11 +39,29 @@ for pass in 1 2; do
     if [[ $pass == 2 ]]; then [[ $journal == "$first" ]]; fi
     first=$journal
 done
-for role in api worker; do
+sql "create role cli; $(<ops/storage/cli.sql)"
+for role in api worker cli; do
     [[ $(sql "select has_database_privilege('$role','kps','CREATE')
         or has_schema_privilege('$role','app','CREATE')
         or has_schema_privilege('$role','public','CREATE')") == f ]]
 done
+for role in api worker; do
+    [[ $(sql "select has_any_column_privilege('$role','app.ownership_decisions','SELECT,INSERT,UPDATE,REFERENCES')
+        or has_table_privilege('$role','app.ownership_decisions','DELETE,TRUNCATE,TRIGGER,MAINTAIN')") == f ]]
+done
+sql "set role cli;
+    select id, first_name, last_name, email, registered_at, deletion_requested_at from app.accounts limit 0;
+    select id, name from app.settlements limit 0;
+    select * from app.ownership_requests limit 0;
+    update app.ownership_requests set status = status, decided_at = decided_at where false;
+    insert into app.ownership_decisions (request_id, admin_id, action, reason, decided_at)
+    select request_id, admin_id, action, reason, decided_at from app.ownership_decisions where false"
+[[ $(sql "select has_table_privilege('cli','app.ownership_decisions','SELECT')
+    and not has_any_column_privilege('cli','app.ownership_decisions','UPDATE')
+    and not has_table_privilege('cli','app.ownership_decisions','DELETE,TRUNCATE')
+    and not has_any_column_privilege('cli','app.accounts','INSERT,UPDATE')
+    and not has_column_privilege('cli','app.accounts','yandex_id','SELECT')
+    and not has_function_privilege('cli','app.cleanup()','EXECUTE')") == t ]]
 [[ $(sql "select has_function_privilege('worker','app.cleanup()','EXECUTE')
     and not has_function_privilege('api','app.cleanup()','EXECUTE')
     and not has_table_privilege('api','app.accounts','DELETE,TRUNCATE')") == t ]]

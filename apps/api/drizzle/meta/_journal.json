@@ -29,6 +29,13 @@
       "when": 1798122782432,
       "tag": "0003_ownership_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798834655850,
+      "tag": "0004_ownership_decisions",
+      "breakpoints": true
     }
   ]
 }
