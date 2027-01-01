@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {
-  cpSync,
+  copyFileSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -14,7 +14,7 @@ import { join, relative } from 'node:path';
 import { test } from 'node:test';
 
 import { generatedSkillNames, generateOpenSpec, verifyGeneratedSkills } from './openspec.mjs';
-import { syncExternalSkills, verifyMex, verifyOpenCodeSkills } from './skills.mjs';
+import { verifyMex, verifyOpenCodeSkills, verifySkills } from './skills.mjs';
 
 const tree = (directory) =>
   readdirSync(directory, { recursive: true, withFileTypes: true })
@@ -25,8 +25,14 @@ const tree = (directory) =>
     })
     .sort(([a], [b]) => a.localeCompare(b));
 
-test('project setup restores a missing workflow independently of the caller profile', () => {
-  const temp = mkdtempSync(join(tmpdir(), 'openspec-test-'));
+function tempDir(t) {
+  const temp = mkdtempSync(join(tmpdir(), 'agent-tooling-'));
+  t.after(() => rmSync(temp, { recursive: true, force: true }));
+  return temp;
+}
+
+test('project setup restores a missing workflow independently of the caller profile', (t) => {
+  const temp = tempDir(t);
   const previous = process.env.XDG_CONFIG_HOME;
   try {
     const expected = join(temp, 'expected');
@@ -49,98 +55,65 @@ test('project setup restores a missing workflow independently of the caller prof
     } else {
       process.env.XDG_CONFIG_HOME = previous;
     }
-    rmSync(temp, { recursive: true, force: true });
   }
 });
 
-// Local sources let the real CLI restore the fixtures without contacting GitHub.
 function skillProject(t) {
-  const temp = mkdtempSync(join(tmpdir(), 'skills-test-'));
-  t.after(() => rmSync(temp, { recursive: true, force: true }));
+  const temp = tempDir(t);
   const directory = join(temp, '.agents/skills');
-  const source = (name, computedHash) => {
-    const path = join(temp, 'upstream', name);
+  const owned = new Set(['project-owned']);
+  for (const name of [...generatedSkillNames, ...owned, 'example']) {
+    const path = join(directory, name);
     mkdirSync(path, { recursive: true });
-    writeFileSync(
-      join(path, 'SKILL.md'),
-      `---\r\nname: ${name}\r\ndescription: Fixture\r\n---\r\n`
-    );
-    return { source: path, sourceType: 'local', computedHash };
-  };
-  const skills = {
-    example: source('example', '8aeaf66e9261e261a4f2cca58fb08ea8e045550a4db23542bcd4d10c3ff9e0dc'),
-    other: source('other', '99eb98c30fa68f2fe9c2e492d284de266326cb63a7ac8b3f2e259bf292681b72')
-  };
-  writeFileSync(join(skills.example.source, 'Binary'), Buffer.from([0, 13, 10]));
-  const lock = { version: 2, skills };
-  writeFileSync(join(temp, 'skills-lock.json'), JSON.stringify(lock));
-  for (const [name, entry] of Object.entries(skills)) {
-    cpSync(entry.source, join(directory, name), { recursive: true });
+    writeFileSync(join(path, 'SKILL.md'), `---\nname: ${name}\ndescription: Fixture\n---\n`);
   }
-  const allowed = new Set(['project-owned']);
-  mkdirSync(join(directory, 'project-owned'));
-  writeFileSync(join(directory, 'project-owned/SKILL.md'), 'Project-owned\n');
-  const run = (mode) => syncExternalSkills(temp, lock, mode, allowed);
-  return { temp, directory, skills, allowed, run };
+  writeFileSync(join(directory, '.openspec-target'), 'agents\n');
+  const example = {
+    source: 'owner/repo',
+    sourceType: 'github',
+    commit: 'a'.repeat(40),
+    skillPath: 'SKILL.md',
+    computedHash: '8507cabfd41a4aebd048184dd76934090de97dd11428e1bcc09f7f601a189d87'
+  };
+  const lock = { version: 2, skills: { example } };
+  writeFileSync(join(temp, 'skills-lock.json'), JSON.stringify(lock));
+  return { directory, owned, check: (beforeInstall) => verifySkills(temp, owned, beforeInstall) };
 }
 
-test('only missing and changed skills require a source; check leaves them untouched', async (t) => {
-  const { directory, skills, run } = skillProject(t);
-  rmSync(skills.other.source, { recursive: true });
-  writeFileSync(join(directory, 'other/metadata.json'), '{}\n');
-  const binary = join(directory, 'example/Binary');
-  await run('install');
-  writeFileSync(binary, 'Altered\n');
-  await assert.rejects(run('check'), /Missing or modified skills: example/);
-  assert.equal(readFileSync(binary, 'utf8'), 'Altered\n');
-  await run('install');
-  assert.deepEqual(readFileSync(binary), Buffer.from([0, 13, 10]));
-  rmSync(join(directory, 'example/SKILL.md'));
-  await assert.rejects(run('check'), /Missing or modified skills: example/);
-  await run('install');
-  await run('check');
-});
-
-test('a source hash mismatch leaves the other working copy and lock untouched', async (t) => {
-  const { temp, directory, skills, run } = skillProject(t);
-  writeFileSync(join(directory, 'example/SKILL.md'), 'Local changes\n');
-  rmSync(join(directory, 'other'), { recursive: true });
-  writeFileSync(join(skills.other.source, 'extra'), 'Unpinned content\n');
-  const before = tree(temp);
-  await assert.rejects(run('install'), /Command failed/);
-  assert.deepEqual(tree(temp), before);
+test('only the pre-install check allows missing and modified external skills', async (t) => {
+  const { directory, check } = skillProject(t);
+  const file = join(directory, 'example/SKILL.md');
+  await check();
+  writeFileSync(join(directory, 'example/extra'), 'Local changes');
+  await assert.rejects(check(), /Missing or modified skill: example/);
+  await check(true);
+  rmSync(file);
+  await assert.rejects(check(), /Missing or modified skill: example/);
+  await check(true);
 });
 
 test('unconfigured directories, conflicting names and symlinks stop installation', async (t) => {
-  const { directory, allowed, run } = skillProject(t);
+  const { directory, owned, check } = skillProject(t);
   mkdirSync(join(directory, 'unexpected'));
-  await assert.rejects(run('check'), /Unexpected skill: unexpected/);
-  await assert.rejects(run('install'), /Unexpected skill: unexpected/);
+  await assert.rejects(check(true), /Unexpected skill: unexpected/);
   rmSync(join(directory, 'unexpected'), { recursive: true });
-  allowed.add('example');
-  await assert.rejects(run('install'), /both project-owned and external/);
-  allowed.delete('example');
+  owned.add('example');
+  await assert.rejects(check(true), /both project-owned and external/);
+  owned.delete('example');
   symlinkSync('SKILL.md', join(directory, 'example/alias'));
-  await assert.rejects(run('install'), /Unexpected skill symlink/);
+  await assert.rejects(check(true), /Unexpected skill symlink/);
 });
 
-test('duplicate skill names cannot trigger replacement of a matching copy', async (t) => {
-  const { directory, run } = skillProject(t);
-  const other = join(directory, 'other/SKILL.md');
-  cpSync(other, join(directory, 'example/SKILL.md'));
-  const before = tree(directory);
-  await assert.rejects(run('check'), /Duplicate skill name: other/);
-  await assert.rejects(run('install'), /Duplicate skill name: other/);
-  assert.deepEqual(tree(directory), before);
-  cpSync(other, join(directory, 'project-owned/SKILL.md'));
-  rmSync(join(directory, 'other'), { recursive: true });
+test('a project-owned skill cannot claim the name of an external skill', async (t) => {
+  const { directory, check } = skillProject(t);
+  copyFileSync(join(directory, 'example/SKILL.md'), join(directory, 'project-owned/SKILL.md'));
+  await assert.rejects(check(true), /Duplicate skill name: example/);
   rmSync(join(directory, 'example'), { recursive: true });
-  await assert.rejects(run('install'), /Duplicate skill name: other/);
+  await assert.rejects(check(true), /Duplicate skill name: example/);
 });
 
 test('duplicate OpenCode skills and commands are rejected', (t) => {
-  const temp = mkdtempSync(join(tmpdir(), 'opencode-test-'));
-  t.after(() => rmSync(temp, { recursive: true, force: true }));
+  const temp = tempDir(t);
   const stale = join(temp, '.opencode/skills/ask-matt');
   mkdirSync(stale, { recursive: true });
   writeFileSync(join(stale, 'SKILL.md'), 'Old process');
@@ -152,8 +125,7 @@ test('duplicate OpenCode skills and commands are rejected', (t) => {
 });
 
 test('mex needs a built CLI and UI', (t) => {
-  const mex = mkdtempSync(join(tmpdir(), 'mex-test-'));
-  t.after(() => rmSync(mex, { recursive: true, force: true }));
+  const mex = tempDir(t);
   mkdirSync(join(mex, 'dist/ui'), { recursive: true });
   assert.throws(() => verifyMex(mex), /Missing mex\/dist\/cli\.js/);
   writeFileSync(join(mex, 'dist/cli.js'), 'export {};');
@@ -162,20 +134,11 @@ test('mex needs a built CLI and UI', (t) => {
   verifyMex(mex);
 });
 
-test('generated skills coexist with pinned skills without accepting unknown workflows', async (t) => {
-  const { directory, allowed, run } = skillProject(t);
-  for (const name of generatedSkillNames) {
-    allowed.add(name);
-    mkdirSync(join(directory, name), { recursive: true });
-    writeFileSync(join(directory, name, 'SKILL.md'), 'Generated\n');
-  }
-  allowed.add('.openspec-target');
-  writeFileSync(join(directory, '.openspec-target'), 'agents\n');
-  verifyGeneratedSkills(directory);
+test('generated skills reject an invalid target, unexpected or missing workflow', (t) => {
+  const { directory } = skillProject(t);
   writeFileSync(join(directory, '.openspec-target'), 'opencode\n');
   assert.throws(() => verifyGeneratedSkills(directory), /Unexpected OpenSpec target/);
   writeFileSync(join(directory, '.openspec-target'), 'agents\n');
-  await run('check');
   mkdirSync(join(directory, 'openspec-unknown'));
   assert.throws(() => verifyGeneratedSkills(directory), /Unexpected OpenSpec skill/);
   rmSync(join(directory, 'openspec-unknown'), { recursive: true });
