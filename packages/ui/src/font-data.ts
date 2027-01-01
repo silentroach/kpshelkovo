@@ -13,7 +13,7 @@ const fontDataSchema = z.record(
   )
 );
 
-// The local provider omits subset labels; each configured subset has its own WOFF2.
+// Fontsource 6 omits subset labels. Its full stylesheets may include extra faces.
 export const assertFontData = (
   data: unknown,
   families: typeof wwwFontFamilies | typeof mediaFontFamilies
@@ -30,11 +30,16 @@ export const assertFontData = (
         );
         const sources = new Set(matchingFaces.map((face) => face.src[0].url));
         if (
-          matchingFaces.length !== family.subsets.length ||
-          sources.size !== family.subsets.length
+          sources.size !== matchingFaces.length ||
+          sources.size < family.subsets.length ||
+          (family.subsets.length === 1 && sources.size > 1)
         ) {
+          const expected =
+            family.subsets.length === 1
+              ? 'one subset'
+              : `at least ${family.subsets.length} distinct subsets`;
           throw new Error(
-            `Incomplete font faces: ${family.name} ${weight} ${style} (expected ${family.subsets.length} distinct subsets)`
+            `Invalid font faces: ${family.name} ${weight} ${style} (expected ${expected})`
           );
         }
       }

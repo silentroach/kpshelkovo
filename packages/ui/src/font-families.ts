@@ -1,6 +1,6 @@
 import type { AstroUserConfig } from 'astro';
 
-// Later faces win for shared characters (spaces and accents) in Fontsource 6.
+// Required subsets. Fontsource's weight stylesheets may provide more.
 const subsets: [string, ...string[]] = ['latin-ext', 'cyrillic', 'latin'];
 
 const firaSans = {
