@@ -1,0 +1,36 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+
+case $(id -un) in
+    root) exec runuser -u kps-api -- "$0" "$@" ;;
+    kps-api) ;;
+    *) echo 'Запуск разрешён только администратору сервера.' >&2; exit 1 ;;
+esac
+
+cd "$HOME"
+export XDG_RUNTIME_DIR="/run/user/$UID"
+good=$HOME/.local/state/kps-api/good
+if [[ ! -r $good || ! $(<"$good") =~ ^(sha256:[a-f0-9]{64})(\ storage|\ worker)?$ ]]; then
+    echo 'Не удалось определить подтверждённый образ API.' >&2
+    exit 1
+fi
+image=ghcr.io/silentroach/kpshelkovo/api@${BASH_REMATCH[1]}
+
+options=(--rm --pull=never --network=none --log-driver=none --read-only
+    --cap-drop=all --security-opt=no-new-privileges)
+if [[ -t 0 && -t 1 ]]; then
+    options+=(--interactive --tty)
+fi
+
+help=false
+for arg in "$@"; do
+    if [[ $arg == --help || $arg == -h ]]; then help=true; fi
+done
+if [[ $# -gt 0 && $help == false ]]; then
+    options+=(--tmpfs /run/secrets:rw,noexec,nosuid,nodev,mode=0755
+        -v /run/postgresql:/run/postgresql:ro
+        --secret=cli-pg,uid=65532,mode=0400
+        --secret=cli-admin,uid=65532,mode=0400)
+fi
+exec podman run "${options[@]}" "$image" dist/cli.js "$@"

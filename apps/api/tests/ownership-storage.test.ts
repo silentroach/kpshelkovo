@@ -16,10 +16,15 @@ import type { Account } from '../src/accounts/accounts.types.ts';
 import { apiDatabaseConfig } from '../src/config/config.ts';
 import parcels from '../src/generated/parcels.json' with { type: 'json' };
 import { OwnershipRepository } from '../src/ownership/ownership.repository.ts';
-import { ownershipRequests as requests, settlements } from '../src/ownership/ownership.schema.ts';
+import {
+  ownershipDecisions,
+  ownershipRequests as requests,
+  settlements
+} from '../src/ownership/ownership.schema.ts';
 import { OwnershipService } from '../src/ownership/ownership.service.ts';
 import type { ParcelChoice } from '../src/ownership/ownership.types.ts';
 import * as numbers from '../src/ownership/request-number.ts';
+import { ReviewError, ReviewService } from '../src/ownership/review.service.ts';
 import { SettlementId } from '../src/ownership/settlement-id.ts';
 import type { DatabaseTransaction } from '../src/storage.types.ts';
 import { storageEnv } from './storage-env.ts';
@@ -104,6 +109,189 @@ describe.runIf(process.env.RUN_STORAGE_TESTS === '1')('Заявки в PostgreSQ
       })
     ).rejects.toBe(rollback);
   };
+
+  describe('Проверка владельцем сайта', () => {
+    let review: ReviewService;
+    let admin: Account;
+
+    beforeAll(async () => {
+      review = new ReviewService(db);
+      admin = await register();
+    });
+
+    test('совладелец и сосед под тем же кодом, пересмотр, отвязка', async () => {
+      const owner = await register();
+      const other = await register();
+      const binding = await submitFirst(other);
+      const neighbor = await service.submit(other, { parcels: [second] });
+      await decide(binding, 'confirmed');
+      const neighborNumber = requestNumber(neighbor.results[0]);
+      await decide(neighborNumber, 'confirmed');
+      const number = await submitFirst(owner);
+      const pending = await review.inspect(number, admin.id);
+      expect(pending.related).toContain(binding);
+      expect(pending.related).not.toContain(neighborNumber);
+      await review.decide(pending, 'reject', admin.id, 'Не удалось проверить');
+      await expect(review.decide(pending, 'approve', admin.id, 'Старая карточка')).rejects.toThrow(
+        ReviewError
+      );
+      const rejected = await review.inspect(number, admin.id);
+      await review.decide(rejected, 'approve', admin.id, '  Проверил лично  ');
+      const approved = await review.inspect(number, admin.id);
+      expect(approved.bindingCount).toBe(1);
+      await expect(review.decide(approved, 'reject', admin.id, 'Отзыв')).rejects.toThrow(
+        ReviewError
+      );
+      expect((await service.list(owner)).requests[0].status).toBe('confirmed');
+      expect(await service.close(owner, number, 'unlink')).toBe(true);
+      const closed = await review.inspect(number, admin.id);
+      expect(closed.closedAt).toBeInstanceOf(Date);
+      expect(
+        closed.decisions.map(({ action, reason, adminId }) => [
+          action,
+          reason,
+          adminId === admin.id
+        ])
+      ).toMatchInlineSnapshot(`
+          [
+            [
+              "reject",
+              "Не удалось проверить",
+              true,
+            ],
+            [
+              "reconsider",
+              "Проверил лично",
+              true,
+            ],
+          ]
+        `);
+      expect((await review.inspect(binding, admin.id)).bindingCount).toBe(2);
+    });
+
+    test('самостоятельная отмена во время диалога исключает решение', async () => {
+      const owner = await register();
+      const number = await submitFirst(owner);
+      const pending = await review.inspect(number, admin.id);
+      await service.close(owner, number, 'cancel');
+      await expect(review.decide(pending, 'approve', admin.id, 'Проверил')).rejects.toThrow(
+        ReviewError
+      );
+      expect((await review.inspect(number, admin.id)).decisions).toEqual([]);
+    });
+
+    test('решение своей заявки не ждёт блокировку аккаунта при отмене из кабинета', async () => {
+      const owner = await register();
+      const number = await submitFirst(owner);
+      const pending = await review.inspect(number, owner.id);
+      const web = new AccountsRepository(drizzle(api));
+      await web.transaction(async (tx) => {
+        expect(await web.lockCurrent(tx, owner.id, owner.version, 'active')).toBe(true);
+        // Между проверкой аккаунта и отменой CLI успевает занять заявку и записать решение.
+        await db.transaction(async (cli) => {
+          await cli.execute(sql`set local lock_timeout = '250ms'`);
+          await new ReviewService(cli).decide(pending, 'approve', owner.id, 'Проверил');
+        });
+        expect(await new OwnershipRepository(tx, owner.id).close(number, 'pending')).toBe(false);
+      });
+      expect((await review.inspect(number, owner.id)).status).toBe('confirmed');
+    });
+
+    test('решения по посёлку во время удаления не меняют его срок, журнал удаляется каскадно', async () => {
+      const owner = await register();
+      const { results } = await service.submit(owner, { settlements: [SettlementId.River] });
+      const number = requestNumber(results[0]);
+      const pending = await review.inspect(number, admin.id);
+      expect(pending.related).toEqual([]);
+      await withRollback(async (tx) => {
+        const scoped = new ReviewService(tx);
+        const [before] = await tx
+          .update(accounts)
+          .set({ deletionRequestedAt: sql`now() - interval '25 hours'` })
+          .where(eq(accounts.id, owner.id))
+          .returning({ at: accounts.deletionRequestedAt });
+        await scoped.decide(pending, 'approve', admin.id, 'Проверил');
+        const [after] = await tx
+          .select({ at: accounts.deletionRequestedAt })
+          .from(accounts)
+          .where(eq(accounts.id, owner.id));
+        expect(after).toEqual(before);
+        expect((await scoped.inspect(number, admin.id)).status).toBe('confirmed');
+        await tx.execute(sql`select * from app.cleanup()`);
+        await expect(scoped.inspect(number, admin.id)).rejects.toThrow(ReviewError);
+        expect(
+          await tx
+            .select()
+            .from(ownershipDecisions)
+            .where(eq(ownershipDecisions.requestId, pending.id))
+        ).toHaveLength(0);
+      });
+    });
+
+    test('после 720 часов пересмотр закрыт ещё до очистки', async () => {
+      const number = await submitFirst(await register());
+      await decide(number, 'revoked');
+      const recent = await review.inspect(number, admin.id);
+      expect(recent.canReconsider).toBe(true);
+      await db
+        .update(requests)
+        .set({ decidedAt: sql`now() - interval '720 hours'` })
+        .where(eq(requests.number, number));
+      const expired = await review.inspect(number, admin.id);
+      expect(expired.canReconsider).toBe(false);
+      // Диалог начат, когда пересмотр ещё был разрешён. При записи важны часы PostgreSQL.
+      await expect(
+        review.decide({ ...expired, canReconsider: true }, 'approve', admin.id, 'Поздно')
+      ).rejects.toThrow('Срок пересмотра истёк');
+      expect((await review.inspect(number, admin.id)).decisions).toEqual([]);
+    });
+
+    test('переименование позиции сохраняет участок, пропавший номер запрещает одобрение', async () => {
+      const number = await submitFirst(await register());
+      await db.update(requests).set({ code: 'SHF-Z9999' }).where(eq(requests.number, number));
+      const pending = await review.inspect(number, admin.id);
+      expect(pending.currentCode).toBe(first.code);
+      await db
+        .update(requests)
+        .set({ cadastralNumber: '00:00:0000000:0' })
+        .where(eq(requests.number, number));
+      await expect(review.decide(pending, 'approve', admin.id, 'Проверил')).rejects.toThrow(
+        ReviewError
+      );
+      const missing = await review.inspect(number, admin.id);
+      await expect(review.decide(missing, 'approve', admin.id, 'Проверил')).rejects.toThrow(
+        ReviewError
+      );
+      await review.decide(missing, 'reject', admin.id, 'Участок не найден');
+      await db
+        .update(requests)
+        .set({ cadastralNumber: first.cadastralNumber })
+        .where(eq(requests.number, number));
+      const renamed = await review.inspect(number, admin.id);
+      await review.decide(renamed, 'approve', admin.id, 'Проверил новый код');
+      expect((await review.inspect(number, admin.id)).status).toBe('confirmed');
+    });
+
+    test('ошибка добавления обоснования откатывает статус, при гонке проходит одно решение', async () => {
+      const number = await submitFirst(admin);
+      const pending = await review.inspect(number, admin.id);
+      await expect(review.decide(pending, 'approve', admin.id, ' \t ')).rejects.toThrow(
+        ReviewError
+      );
+      await expect(review.decide(pending, 'approve', randomUUIDv7(), 'Проверил')).rejects.toThrow(
+        ReviewError
+      );
+      // PostgreSQL не принимает нулевой байт в text. Ошибка возникает после смены статуса.
+      await expect(review.decide(pending, 'approve', admin.id, 'ошибка\0')).rejects.toThrow();
+      expect((await review.inspect(number, admin.id)).status).toBe('pending');
+      const attempts = await Promise.allSettled([
+        review.decide(pending, 'reject', admin.id, 'Отказ'),
+        review.decide(pending, 'approve', admin.id, 'Проверил')
+      ]);
+      expect(attempts.map(({ status }) => status).sort()).toEqual(['fulfilled', 'rejected']);
+      expect((await review.inspect(number, admin.id)).decisions).toHaveLength(1);
+    });
+  });
 
   test('повтор по алиасу, неверная пара и другой участок в одной отправке', async () => {
     const account = await register();

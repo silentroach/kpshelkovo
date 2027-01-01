@@ -63,7 +63,10 @@ export class ParcelRegistry {
     }
   }
 
-  public target(originalCode: string, cadastralNumber: string): OwnershipRequest['target'] {
+  public target(
+    originalCode: string,
+    cadastralNumber: string
+  ): Extract<OwnershipRequest['target'], { code: string }> {
     // Код мог перейти к другой позиции. Уже поданную заявку ищем только по участку.
     const current = this.byNumber.get(cadastralNumber);
     if (!current) {

@@ -56,3 +56,29 @@ export const ownershipRequests = app.table(
       .where(sql`${active} and cadastral_number is null`)
   ]
 );
+
+export const decisionAction = app.enum('ownership_decision_action', [
+  'approve',
+  'reject',
+  'reconsider'
+]);
+
+export const ownershipDecisions = app.table(
+  'ownership_decisions',
+  {
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    requestId: uuid('request_id')
+      .notNull()
+      .references(() => ownershipRequests.id, { onDelete: 'cascade' }),
+    adminId: uuid('admin_id').references(() => accounts.id, { onDelete: 'set null' }),
+    action: decisionAction().notNull(),
+    reason: text().notNull(),
+    decidedAt: timestamp('decided_at', { withTimezone: true }).notNull()
+  },
+  (decisions) => [
+    index('idx_ownership_decisions_request').on(decisions.requestId, decisions.decidedAt),
+    index('idx_ownership_decisions_admin').on(decisions.adminId)
+  ]
+);

@@ -87,7 +87,8 @@ export class AccountsRepository {
           scope === 'active' ? isNull(accounts.deletionRequestedAt) : undefined
         )
       )
-      .for('update');
+      // Сериализуем изменения аккаунта, не блокируя проверку внешнего ключа автора решения.
+      .for('no key update');
     return Boolean(row);
   }
 
