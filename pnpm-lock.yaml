@@ -656,8 +656,8 @@ importers:
         specifier: 5.3.1
         version: 5.3.1
       '@fontsource/pt-serif':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.0
+        version: 6.0.0
       '@shelkovo/data':
         specifier: workspace:*
         version: link:../data
@@ -1418,8 +1418,8 @@ packages:
   '@fontsource/fira-sans@5.3.1':
     resolution: {integrity: sha512-sBUso9lfQLENKKZXRPOesCtp7t/JmiivYGGI0lmK2s4eVneQxD1gkDcu8MoU39ovpJilcfU0VYraKLBMa2MHZA==}
 
-  '@fontsource/pt-serif@5.3.1':
-    resolution: {integrity: sha512-WHWFBg0mjGgXO/bhlkWl00CEhB+fCnbp7Jf9mWNiOW82uywFhhTtAkUH7S3lIyMPW+SUdvSp1BtFP3gsrZevpQ==}
+  '@fontsource/pt-serif@6.0.0':
+    resolution: {integrity: sha512-aT3TWq8wh3BV7u1y+smzasF9slzqV4+bJVnHIzPjcWTb4WF+XGVJt4OiAtOoqCthdu0/SNql7uw9iXvCFdOyjA==}
 
   '@formatjs/fast-memoize@3.1.8':
     resolution: {integrity: sha512-Y9YFFfeBDkAWmLWD3LVNHbHlyELsP2lYRNoY6+QhtPh1/ujCiX5QYBzAqe0cWdkCxKVezHLt0qjWz1veEUV7UA==}
@@ -6477,7 +6477,7 @@ snapshots:
 
   '@fontsource/fira-sans@5.3.1': {}
 
-  '@fontsource/pt-serif@5.3.1': {}
+  '@fontsource/pt-serif@6.0.0': {}
 
   '@formatjs/fast-memoize@3.1.8': {}
 

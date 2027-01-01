@@ -76,7 +76,7 @@
   },
   "dependencies": {
     "@fontsource/fira-sans": "5.3.1",
-    "@fontsource/pt-serif": "5.3.1",
+    "@fontsource/pt-serif": "6.0.0",
     "@shelkovo/data": "workspace:*",
     "@shelkovo/url": "workspace:*"
   },
