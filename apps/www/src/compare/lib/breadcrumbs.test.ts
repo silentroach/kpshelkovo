@@ -1,32 +1,25 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import type { BreadcrumbItem } from '@/lib/breadcrumbs';
+import { pageSchema } from '@/lib/json-ld';
+import { tariffSchemaBreadcrumbs } from '@/lib/tariff-tldr/breadcrumbs';
 
-const SITE = 'https://kpshelkovo.online';
+import { compareBreadcrumbs, comparePageBreadcrumbs, settlementBreadcrumbs } from './breadcrumbs';
+
 const FIXTURE_LABEL = 'Fixture';
 
-let compareBreadcrumbs: typeof import('./breadcrumbs').compareBreadcrumbs;
-let compareBreadcrumbSchema: typeof import('./breadcrumbs').compareBreadcrumbSchema;
-let comparePageBreadcrumbs: typeof import('./breadcrumbs').comparePageBreadcrumbs;
-let settlementBreadcrumbs: typeof import('./breadcrumbs').settlementBreadcrumbs;
-
-beforeAll(async () => {
-  Object.assign(import.meta.env, {
-    SITE,
-    BASE_URL: '/'
-  });
-
-  ({ compareBreadcrumbs, compareBreadcrumbSchema, comparePageBreadcrumbs, settlementBreadcrumbs } =
-    await import('./breadcrumbs'));
-});
-
 const assertPageContract = (breadcrumbs: readonly Required<BreadcrumbItem>[]) => {
-  const schema = compareBreadcrumbSchema(breadcrumbs);
+  const schema = pageSchema('WebPage', {
+    name: FIXTURE_LABEL,
+    description: FIXTURE_LABEL,
+    url: breadcrumbs.at(-1)!.href,
+    breadcrumbs: tariffSchemaBreadcrumbs(breadcrumbs)
+  }).find((node) => node['@type'] === 'BreadcrumbList');
   expect(schema).not.toHaveProperty('@context');
   expect(schema).toMatchObject({
     '@type': 'BreadcrumbList',
     itemListElement: breadcrumbs.map((breadcrumb, index) => {
-      const url = new URL(breadcrumb.href, SITE).toString();
+      const url = new URL(breadcrumb.href, import.meta.env.SITE).toString();
       return {
         name: breadcrumb.label,
         item: index === breadcrumbs.length - 1 ? { '@id': url } : url,

@@ -18,10 +18,7 @@ import {
   formatPercentage,
 } from '@shelkovo/format';
 import { calculateDistance } from '@shelkovo/geo';
-import {
-  compareBreadcrumbSchema,
-  settlementBreadcrumbs,
-} from '@/compare/lib/breadcrumbs';
+import { settlementBreadcrumbs } from '@/compare/lib/breadcrumbs';
 import { loadAllData } from '@/compare/lib/data';
 import {
   getLotCalc,
@@ -37,6 +34,8 @@ import {
 import { canon } from '@/compare/lib/site';
 import { telegram } from '@/compare/lib/url';
 import { normalizeCoordinate } from '@/lib/geometry/coordinate-precision';
+import { ids, pageSchema } from '@/lib/json-ld';
+import { tariffSchemaBreadcrumbs } from '@/lib/tariff-tldr/breadcrumbs';
 import { SEARCH_SECTIONS } from '@/lib/search/sections';
 import type { SearchDocument } from '@/lib/search/types';
 
@@ -129,16 +128,16 @@ const delta =
         ? 'Тариф как в Шелково.'
         : '';
 const breadcrumbs = settlementBreadcrumbs(settlement.name, settlement.slug);
-const breadcrumb = compareBreadcrumbSchema(breadcrumbs);
 const same = [settlement.website, ...(tg ? [tg] : [])];
-const schema = {
+const place = {
   '@type': 'Place',
+  '@id': `${pageUrl}#place`,
   name: settlement.name,
   url: pageUrl,
   description: pageMeta.description,
   keywords: pageMeta.keywords.join(', '),
   address: settlement.location.addressText,
-  mainEntityOfPage: pageUrl,
+  mainEntityOfPage: { '@id': ids.webPage(pageUrl) },
   sameAs: same.length ? same : undefined,
   geo: hasPoint
     ? {
@@ -148,6 +147,17 @@ const schema = {
       }
     : undefined,
 };
+const schema = pageSchema(
+  'WebPage',
+  {
+    name: settlement.name,
+    description: pageMeta.description,
+    url: pageUrl,
+    breadcrumbs: tariffSchemaBreadcrumbs(breadcrumbs),
+  },
+  {},
+  place,
+);
 const tariffCalc = getTariffCalc(
   settlement.tariff,
   settlement.lots,
@@ -168,7 +178,7 @@ const assumption = tariffCalc?.assumption;
   title={pageMeta.title}
   description={pageMeta.description}
   keywords={pageMeta.keywords}
-  schema={[schema, breadcrumb]}
+  schema={schema}
   search={search}
 >
   <main class="ui-page settlement-page">

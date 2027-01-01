@@ -63,7 +63,7 @@ export const homeSchema = (): readonly GraphEntity[] => {
   return [website, { ...publisher, alternateName: SHELKOVO_SITE_ALTERNATE_NAMES }, navigation];
 };
 
-export const breadcrumbListSchema = (links: readonly BreadcrumbLink[]) => {
+const breadcrumbListSchema = (links: readonly BreadcrumbLink[]) => {
   const items = links.map(({ name, url }) => ({ name, url: absoluteUrl(url) }));
   const page = items.at(-1);
   if (!page) {

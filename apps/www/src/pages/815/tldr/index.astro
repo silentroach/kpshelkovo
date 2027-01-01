@@ -3,7 +3,7 @@ import PageHeading from '@/components/PageHeading.astro';
 import Breadcrumbs from '@shelkovo/ui/Breadcrumbs.astro';
 
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { breadcrumbListSchema } from '@/lib/json-ld';
+import { pageSchema } from '@/lib/json-ld';
 import { renderMarkdown } from '@/lib/markdown/render';
 import { loadSiteMentionRegistry } from '@/lib/mentions/registry';
 import { SEARCH_SECTIONS } from '@/lib/search/sections';
@@ -32,14 +32,19 @@ const bodyHtml = renderMarkdown(TARIFF_TLDR.bodyMarkdown, {
   },
 });
 const breadcrumbs = tariffBreadcrumbs();
-const schema = breadcrumbListSchema(tariffSchemaBreadcrumbs(breadcrumbs));
+const schema = pageSchema('WebPage', {
+  name: TARIFF_TLDR.title,
+  description: TARIFF_TLDR_DESCRIPTION,
+  url: tariffTldrUrl(),
+  breadcrumbs: tariffSchemaBreadcrumbs(breadcrumbs),
+});
 ---
 
 <BaseLayout
   title={title}
   description={TARIFF_TLDR_DESCRIPTION}
   canonical={tariffTldrUrl()}
-  schema={[schema]}
+  schema={schema}
   search={search}
 >
   <main class="ui-page tariff-tldr-page">
