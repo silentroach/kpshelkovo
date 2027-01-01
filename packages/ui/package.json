@@ -82,7 +82,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
-    "astro": "^7.5.3",
+    "astro": "^7.5.4",
     "svelte": "^5.63.0",
     "typescript": "^7.0.2"
   }
