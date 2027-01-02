@@ -7,6 +7,8 @@ sources:
     description: Ссылка на чат жителей Грин Ривер.
   - url: https://t.me/+lGcG2MkY25E2NDli
     description: Название и тематика музыкального канала.
+  - url: https://t.me/greenforestclub
+    description: В описании чата Грин Фореста указаны бот для регистрации и срок в три дня после подачи заявки.
 ---
 
 **Наш поселок:** [чат жителей Шелково](https://t.me/shelkovoecoclub).
@@ -14,7 +16,7 @@ sources:
 ## 🏘️ Соседние поселки
 
 - [Гринвуд](https://t.me/MainChatGreenwood)
-- [Грин Форест](https://t.me/greenforestclub)
+- [Грин Форест](https://t.me/greenforestclub). Чтобы вступить в чат, [зарегистрируйтесь в боте](https://t.me/menshikovhelper_bot) **в течение трёх дней** после подачи заявки.
 - [Грин Ривер](https://t.me/GreenRiverKP)
 - [Панорама Ривер](https://t.me/panoramariver)
 - [Бекетово Парк](https://t.me/+GWASqY7XnA45Njhi)
