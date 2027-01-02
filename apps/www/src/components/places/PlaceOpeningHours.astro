@@ -80,6 +80,7 @@ const descriptionHtml = openingHours?.description
   }
 
   .place-opening-hours-value {
+    container-type: inline-size;
     display: grid;
     min-width: 0;
     padding-inline-start: 12px;
@@ -102,6 +103,13 @@ const descriptionHtml = openingHours?.description
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
+  }
+
+  @container (width < 12rem) {
+    .place-opening-hours-week {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0.5rem;
+    }
   }
 
   .place-opening-hours-interval {
@@ -136,13 +144,19 @@ const descriptionHtml = openingHours?.description
   }
 
   @media (min-width: 40rem) {
-    .place-opening-hours-value {
-      padding-inline-start: 0;
+    .place-opening-hours-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1rem;
     }
 
-    .place-opening-hours-row {
-      grid-template-columns: 8rem minmax(0, 1fr);
-      gap: 1rem;
+    .place-opening-hours-label {
+      flex-basis: 8rem;
+    }
+
+    .place-opening-hours-value {
+      flex: 1 1 12rem;
+      padding-inline-start: 0;
     }
   }
 </style>
